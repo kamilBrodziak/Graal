@@ -1,0 +1,16 @@
+{
+  "$comment": "Currency signs and codes as they appear on shop pages -> ISO code. An amount only counts as money with one of these next to it.",
+  "currencies": {
+    "zł": "PLN",
+    "zl": "PLN",
+    "pln": "PLN",
+    "€": "EUR",
+    "eur": "EUR",
+    "$": "USD",
+    "usd": "USD",
+    "£": "GBP",
+    "gbp": "GBP",
+    "czk": "CZK",
+    "kč": "CZK"
+  }
+}

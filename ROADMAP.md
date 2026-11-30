@@ -1,0 +1,53 @@
+# MyGrail roadmap
+
+What's planned next, with the user's decisions (2026-11-30). A new session: read CLAUDE.md first, then the README of
+the feature you work on (extension/features/<feature>/README.md). Remove an item here when it's done; add notes
+under it as decisions are made.
+
+## Next features (agreed)
+
+### Spending statistics (Games page or a Stats page)
+
+- Spending over time: per month / year; per shop; per currency (converted with the NBP rates already used).
+- Cost per play: what a game (with its expansions / upgrades / inserts / sleeves) cost ÷ its BGG plays (`numplays`
+  is already in bgg.json).
+- Sold games (see Selling): how much was "lost" – paid minus sold for.
+- Not now: "preorders still to pay" (no API; captured data goes stale – installments change, items get added).
+
+### Selling
+
+- A sell template for one game or several from the "Want to sell" tab (BGG "fortrade"): the game with its expansions,
+  upgrades, insert (your model) and sleeves, generated from what's in bgg.json / your models.
+- A sell price per item (and for the set), suggested from what you paid.
+- Publishing the offer: the forum (gry-planszowe.pl sale topic; BBCode via core/bbcode.js and the publish panel's
+  forum steps) and shops like OLX (a new site in features/publish/sites.js; never clicking the final publish button).
+- Sold games recorded (price, date) for the statistics.
+
+### Listing performance (Printables / MakerWorld)
+
+- Downloads / likes / makes over time per model, via Sync (the Printables GraphQL and MakerWorld API it already
+  uses; store a snapshot per Sync to draw trends).
+- A view of the latest comments on your models (check whether the APIs expose them first).
+
+## Later / maybe
+
+- Collection export (CSV / PDF with what you paid; for insurance or selling).
+- Preorder tracker – only with an API (pledge managers change installments, items and delivery dates).
+- Print queue, filament spool stock – not now (too much tracking for the benefit).
+
+## Waiting on something
+
+- Sleeve sizes / counts per game: an API is coming soon; until then sleeves are entered by hand (Games page).
+- BGG API token: once registered, Sync fetches the collection without the CSV export.
+
+## Open items from the 2026-11-30 work
+
+- Saving from the capture panel (features/orders/capture/direct-save.js) works in the browser test; in the user's
+  Chrome, folder access from inside a shop's page may be blocked (storage partitioning / permission) – then it falls
+  back to the queue (the status line's tooltip says why). Check after the first real captures.
+- Practice pages (training/ in the config folder) start accumulating with the next captures: run
+  `npm run orders:training-report <config folder>` now and then; promote taught rules with
+  `npm run orders:promote-rules`.
+- The browser test (e2e/smoke.py) is one long run; split it into scenarios if it gets flaky.
+- Publish steps are only tested against stub pages; a "check this page" dry run for the sites' forms was considered
+  and not done (each step would need a find-only mode).

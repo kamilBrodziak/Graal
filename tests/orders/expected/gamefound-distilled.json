@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "name": "Metal Washback Keys & Unlock Tokens",
+      "qty": 1,
+      "price": 20,
+      "tax": 4.6,
+      "currency": "USD"
+    },
+    {
+      "name": "Acrylic Mixer Tokens",
+      "qty": 1,
+      "price": 25,
+      "tax": 5.75,
+      "currency": "USD"
+    },
+    {
+      "name": "Distilled - Year One Promo Pack",
+      "qty": 1,
+      "price": 5,
+      "tax": 1.15,
+      "currency": "USD"
+    },
+    {
+      "name": "Distilled Promo Pack",
+      "qty": 1,
+      "price": 5,
+      "tax": 1.15,
+      "currency": "USD"
+    },
+    {
+      "name": "Distilled - Mini Metal Cocktail Glasses",
+      "qty": 1,
+      "price": 25,
+      "tax": 5.75,
+      "currency": "USD"
+    }
+  ],
+  "summary": {
+    "subtotal": 80,
+    "shipping": 17,
+    "tax": 22.31,
+    "total": 119.31
+  },
+  "date": "2026-01-28",
+  "currency": "USD",
+  "productsTotal": 98.4,
+  "site": "gamefound"
+}

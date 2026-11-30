@@ -1,0 +1,17 @@
+{
+  "$comment": "Per shop (matched by the page's host; '*' matches any part, 'amazon.*' is amazon.pl, amazon.co.uk…): `add` has the same shape as the other rule files and adds phrases for that shop only; `fixups.off` turns fixups off there (ids in ../reader/fixups.js). Shop profiles you teach in the capture panel (selectors) are kept in shops.json and apply on top.",
+  "sites": {
+    "amazon": {
+      "hosts": ["amazon.*", "*.amazon.*"],
+      "notes": "Order details: title, seller and price are sibling divs (the page reader climbs past a block holding only a price). Prices include VAT; 'Darmowa dostawa: -35,00 zł' is a promotion. Carousels under the order are recommendations.",
+      "add": {},
+      "fixups": { "off": [] }
+    },
+    "gamefound": {
+      "hosts": ["gamefound.com", "*.gamefound.com"],
+      "notes": "Net prices with '+€x (tax)'; a line's price is its total with Quantity: 2; Stretch Pay installments; bundles with 'show products (N)'.",
+      "add": {},
+      "fixups": { "off": [] }
+    }
+  }
+}

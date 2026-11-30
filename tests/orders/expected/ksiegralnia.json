@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "name": "Zatoka kupców: Sekretna skrytka",
+      "qty": 1,
+      "price": 97.9,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 97.9,
+    "shipping": 16.5,
+    "total": 114.4
+  },
+  "date": "2023-04-28",
+  "currency": "PLN",
+  "productsTotal": 97.9,
+  "site": null
+}

@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "name": "Gothic - A Shadow´s Quest -- Deluxe \"Old Camp Edition\"",
+      "qty": 1,
+      "price": 110,
+      "tax": 25.3,
+      "currency": "EUR",
+      "bundle": true,
+      "members": []
+    },
+    {
+      "name": "Free Gift: Pair of six-sided Gothic dice for Follower",
+      "qty": 1,
+      "price": 0,
+      "currency": "EUR"
+    },
+    {
+      "name": "Gothic D12 Dice Set (24 Dice)",
+      "qty": 1,
+      "price": 16,
+      "tax": 3.68,
+      "currency": "EUR"
+    }
+  ],
+  "summary": {
+    "subtotal": 126,
+    "tax": 28.98,
+    "remaining": 116.22,
+    "total": 154.98
+  },
+  "date": "2026-10-15",
+  "currency": "EUR",
+  "productsTotal": 154.98,
+  "site": "gamefound"
+}

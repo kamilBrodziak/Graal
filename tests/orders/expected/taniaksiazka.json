@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "name": "Eclipse. Drugi świt galaktyki",
+      "qty": 1,
+      "price": 540.71,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 540.71,
+    "discount": 27.04,
+    "shipping": 0,
+    "total": 513.67
+  },
+  "date": "2023-07-28",
+  "currency": "PLN",
+  "productsTotal": 540.71,
+  "site": null
+}

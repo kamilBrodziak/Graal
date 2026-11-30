@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "name": "Cloud Storage Box",
+      "qty": 1,
+      "price": 100,
+      "tax": 23,
+      "currency": "USD"
+    },
+    {
+      "name": "Double-thick Health and Source Chips",
+      "qty": 3,
+      "price": 5,
+      "tax": 1.15,
+      "currency": "USD"
+    },
+    {
+      "name": "Harbinger Gameplay Bundle",
+      "qty": 1,
+      "price": 110,
+      "tax": 25.3,
+      "currency": "USD",
+      "bundle": true,
+      "members": []
+    },
+    {
+      "name": "20 Strong: Cloudspire Deck",
+      "qty": 1,
+      "price": 20,
+      "tax": 4.6,
+      "currency": "USD",
+      "variant": "🇬🇧 English"
+    },
+    {
+      "name": "Book Cloudspire: Volume 3 - Harbinger",
+      "qty": 1,
+      "price": 30,
+      "tax": 1.5,
+      "currency": "USD",
+      "variant": "🇬🇧 English"
+    }
+  ],
+  "summary": {
+    "subtotal": 275,
+    "shipping": 15,
+    "tax": 61.3,
+    "total": 351.3
+  },
+  "date": "2024-10-08",
+  "currency": "USD",
+  "productsTotal": 332.85,
+  "site": "gamefound"
+}

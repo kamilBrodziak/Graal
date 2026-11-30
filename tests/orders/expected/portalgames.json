@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "name": "Spirit Island Znaczniki Premium 2",
+      "qty": 1,
+      "price": 199.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Barrage: Dyrektor Wykonawczy Zestaw C (PL)",
+      "qty": 1,
+      "price": 19.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Barrage: Dyrektor Wykonawczy Zestaw D (PL)",
+      "qty": 1,
+      "price": 19.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Barrage: Dyrektorzy Wykonawczy Zestaw B (PL)",
+      "qty": 1,
+      "price": 29.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Barrage: Dyrektorzy Wykonawczy Zestaw A (PL)",
+      "qty": 1,
+      "price": 29.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Barrage: Dyrektor Wykonawczy Zestaw E + Geological Factor (PL)",
+      "qty": 1,
+      "price": 59.95,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "shipping": 0,
+    "discount": 7.2,
+    "total": 352.5
+  },
+  "date": "2026-11-02",
+  "currency": "PLN",
+  "productsTotal": 359.7,
+  "site": null
+}

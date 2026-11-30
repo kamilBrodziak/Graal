@@ -1,0 +1,57 @@
+# core: shared building blocks
+
+Knows no feature (features import core, never the other way round).
+
+```
+lang.js, md.js, bbcode.js, text.js   languages, markdown subset, BBCode, names / titles / part files
+search.js       searching by name in any language (norm, searchByName)
+async.js        debounceAsync
+net.js          fetchTimeout: every network request (Sync, BGG, NBP, imports) fails after 30 s instead of hanging
+id.js           newId(prefix): ids for new records (time + random: two pages never collide)
+storage.js      entriesWithPrefix: chrome.storage entries by key prefix (the queues) without reading everything
+privacy.js      personal details in page text (PERSONAL, redactLines): practice pages, the fixtures test
+messages.js     every channel between the extension's parts (runtime messages, panel commands, storage keys)
+data/
+  store.js      ConfigStore: the config folder's files; folder handles in IndexedDB (kvGet / kvSet)
+  json-file.js  JsonFile: one JSON file – read, merge-safe save, update, lock, check, backup
+  merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
+  backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)
+ui/             dom (h, toggle, select…), tabs (tabbed forms, "Find a setting"), suggest (suggestion input), i18n
+```
+
+## Saving data (data/)
+
+Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
+
+- **Merge-safe**: `save(value)` re-reads the file; if it changed since this tab read it (another tab, the capture
+  panel, an edit by hand), it merges three ways and updates `value` in place (`onMerged` → the app's notice and log).
+  A file that exists though this tab never read it (another tab created it meanwhile) is merged too.
+- **One held object**: `read()` hands out an object; reading again merges the file into _that same object_ (its
+  unsaved edits kept), never a new one, so pages and rows holding it or its parts stay current. `refresh(value)`
+  does the same for an object the app made itself (state.js `reloadBgg`). Updates are in place all the way down
+  (`assignInPlace`: nested objects, and array items with the same `id`, keep their identity). Never replace
+  `state.bgg` (or another loaded object) with a fresh read.
+- **Arrays merge item by item** when their items have a key: objects with unique `id`s (plans) or unique strings /
+  numbers (names, photo order). Other arrays are one value (this tab's wins, reported as a conflict).
+- **Deleted stays deleted** for models/ (`staysDeleted`): a model moved to trash isn't written back by a save still
+  waiting in another tab (`DeletedElsewhere`); `ConfigStore.idTaken` keeps a trashed id from being reused.
+- **Locked**: saves of one file run one at a time, across all the extension's pages (`navigator.locks`
+  `mg-file:<path>`).
+- **Checked**: a `validate` function (bgg.json + orders.json: features/games/validate.js `checkBgg`) runs first; errors stop the
+  save (`InvalidData`), warnings are returned.
+- **Backed up**: before overwriting, what's on disk goes to `backups/` (not for logs/ and training/). A failed backup
+  never blocks the save.
+- `update(fn)` changes the file as it is on disk (read, fn, write, under the lock): for appends and for applying a
+  change from a page without its in-memory copy (the capture panel, captured purchases). The object this tab holds
+  gets the change too, so its next save doesn't revert it.
+- **bgg.json + orders.json**: one object in memory (the collection with `orders`), two files – bgg.json doesn't
+  store `orders` (`omit`), orders.json is the orders map. Read and write them only with `ConfigStore.bgg()`,
+  `refreshBgg(db)`, `saveBgg(db)` and `updateBgg(fn)`: checked together (`checkBgg` sees both), under the `mg-bgg`
+  lock. A bgg.json from before the split is upgraded on first use (logged).
+- **Publish jobs** (IndexedDB): `saveJob` keeps each file under its own key (`jobfile:<site>:<n>`, stored from disk,
+  never copied into memory), the job (`job:<site>`) placeholders; `loadJob` puts the files back, `clearJob` forgets
+  both.
+- `ConfigStore.log(kind, text, details)` appends to `logs/activity-YYYY-MM.json` (entries keyed by id, so two tabs
+  never lose each other's); `activity(months)` reads it (the app's #/log page).
+
+Tests: tests/data.test.js (an in-memory folder), tests/merge.test.js.

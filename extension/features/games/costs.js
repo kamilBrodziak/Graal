@@ -1,0 +1,203 @@
+// @ts-check
+// Prices on the Games page: what you paid for games, expansions and upgrades, in your currencies.
+// Converted with a converter from ./rates.js (NBP rate of the purchase date), or fixed rates from
+// Settings (how many PLN one unit costs) when no rate is known.
+import { expansionsOf, extrasOf } from "./bgg.js";
+import { shippingShare } from "../orders/data.js";
+import { lookup } from "./lookup.js";
+
+export const CURRENCIES = ["PLN", "EUR", "USD"]; // the default set; Settings › Currencies picks yours
+// rates on 2026-11-26 (rounded); editable in Settings
+export const DEFAULT_RATES = { PLN: 1, EUR: 4.25, USD: 3.65 };
+
+/** amount in `from` -> `to`. Unknown currencies count as PLN. */
+export function convert(amount, from, to, rates = DEFAULT_RATES) {
+  const r = { ...DEFAULT_RATES, ...rates };
+  const a = Number(amount);
+  if (!isFinite(a)) return 0;
+  return (a * (r[String(from || "PLN").toUpperCase()] || 1)) / (r[String(to || "PLN").toUpperCase()] || 1);
+}
+
+export const priced = (paid) =>
+  !!paid && paid.price !== null && paid.price !== undefined && paid.price !== "" && isFinite(Number(paid.price));
+
+export function formatMoney(amount, currency) {
+  const n = Math.round(Number(amount) * 100) / 100;
+  return `${n.toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} ${currency}`;
+}
+
+/** conv: a converter from ./rates.js ((amount, from, to, date) -> { value, exact }), or plain rates (PLN per unit). */
+const asConv = (conv) =>
+  typeof conv === "function" ? conv : (a, f, t) => ({ value: convert(a, f, t, conv), exact: false });
+
+/**
+ * What a game cost with everything bought for it: the game, its expansions in your collection (any kept
+ * status) and your own expansions / upgrades, each converted with the rate of its purchase date.
+ * { total, parts: [{ name, kind, amount, exact }], count, exact }
+ */
+export function gameCost(db, game, currency, conv, materials = null, expansionFilter = null, opts = {}) {
+  if (!game) return { total: 0, parts: [], count: 0, exact: true };
+  const c = asConv(conv);
+  const parts = [];
+  // materials = { currency, sleeves: products, filamentPerKg, insertGrams(game) } (Settings › Materials)
+  const mat = (amount, kind, name) => {
+    if (!amount) return;
+    const r = c(amount, materials.currency, currency, "");
+    parts.push({ name, kind, amount: r.value, exact: r.exact });
+  };
+  const add = (it, kind) => {
+    if (!priced(it?.paid)) return;
+    // what it really cost (discount, VAT), converted with the rate of its purchase date
+    const r = c(effectivePrice(it.paid).total, it.paid.currency, currency, it.paid.date);
+    let amount = r.value;
+    let exact = r.exact;
+    // with the Shipping switch on: its share of its order's shipping
+    if (opts.shipping) {
+      const sh = shippingShare(
+        db,
+        kind === "game" || kind === "expansion" ? "bgg" : kind === "bundle" ? "bundle" : "extra",
+        it.id,
+      );
+      if (sh) {
+        const s = c(sh.amount, sh.currency, currency, sh.date);
+        amount += s.value;
+        exact = exact && s.exact;
+      }
+    }
+    parts.push({ name: it.name, kind, amount, exact });
+  };
+  add(game, "game");
+  // expansionFilter: only those in the same Games tab (each item counts in its own status's tab)
+  const exps = expansionsOf(db, game.id).filter((e) => e.inCollection && (!expansionFilter || expansionFilter(e)));
+  for (const e of exps) add(e, "expansion");
+  for (const x of extrasOf(db, game.id)) add(x, x.kind);
+  // bundles bought for this game (one price for the game and / or expansions and upgrades)
+  for (const b of bundlesOf(db, game.id)) add(b, "bundle");
+  if (materials) {
+    mat(
+      sleevesCost([...(game.sleeves || []), ...exps.flatMap((e) => e.sleeves || [])], materials.sleeves),
+      "sleeves",
+      "Sleeves",
+    );
+    mat(filamentCost(materials.insertGrams?.(game), materials.filamentPerKg), "insert", "Insert");
+  }
+  return {
+    total: parts.reduce((s, p) => s + p.amount, 0),
+    parts,
+    count: parts.length,
+    exact: parts.every((p) => p.exact),
+  };
+}
+
+/**
+ * Tiles for a list of games: the most expensive (with everything), the average and the total. Unpriced games
+ * are left out of the average. opts.expansionFilter: which expansions count with their game; opts.loose:
+ * expansions counted on their own (their game is in another tab) – in the total, not in the average / top.
+ */
+export function costStats(db, games, currency, conv, materials = null, opts = {}) {
+  const costs = games
+    .filter(Boolean)
+    .map((g) => ({ g, ...gameCost(db, g, currency, conv, materials, opts.expansionFilter, opts) }))
+    .filter((c) => c.count);
+  const c = asConv(conv);
+  const shipOf = (e) => {
+    const sh = opts.shipping && shippingShare(db, "bgg", e.id);
+    return sh ? c(sh.amount, sh.currency, currency, sh.date).value : 0;
+  };
+  const loose = (opts.loose || [])
+    .filter((e) => priced(e?.paid))
+    .map((e) => c(effectivePrice(e.paid).total, e.paid.currency, currency, e.paid.date).value + shipOf(e));
+  const gamesTotal = costs.reduce((s, x) => s + x.total, 0);
+  const top = costs.reduce((best, x) => (!best || x.total > best.total ? x : best), null);
+  return {
+    total: gamesTotal + loose.reduce((s, v) => s + v, 0),
+    average: costs.length ? gamesTotal / costs.length : 0,
+    priced: costs.length,
+    loose: loose.length,
+    top: top ? { game: top.g, total: top.total } : null,
+  };
+}
+
+/* ---------- what a purchase really cost: discount and shipping ---------- */
+
+/**
+ * paid = { price, currency, date, url, discount: { value, kind: "amount" | "%" }, shipping }
+ * The price is what you paid for it, tax included (a shop that adds tax on top: add it to the price).
+ * -> { total, price, discount, shipping, extras: bool } in the price's currency; the discount comes off the price.
+ */
+export function effectivePrice(paid) {
+  const num = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? 0 : Number(v));
+  const price = num(paid?.price);
+  const d = paid?.discount;
+  const discount = Math.min(price, Math.max(0, d?.kind === "%" ? (price * num(d.value)) / 100 : num(d?.value)));
+  const shipping = Math.max(0, num(paid?.shipping));
+  const total = Math.round((price - discount + shipping) * 100) / 100;
+  return { total, price, discount, shipping, extras: !!(discount || shipping) };
+}
+
+/** Prices saved with the old "VAT added on top" setting: fold the VAT into price and shipping. Returns true when changed. */
+export function foldVat(paid) {
+  if (!paid || paid.vat === undefined) return false;
+  const rate = paid.vat === "incl" || paid.vat === null ? 0 : Number(paid.vat) || 0;
+  if (rate && priced(paid)) paid.price = Math.round(Number(paid.price) * (100 + rate)) / 100;
+  if (rate && paid.vatShipping !== false && Number(paid.shipping))
+    paid.shipping = Math.round(Number(paid.shipping) * (100 + rate)) / 100;
+  delete paid.vat;
+  delete paid.vatShipping;
+  return true;
+}
+
+/* ---------- materials: sleeves and the insert's filament (Settings › Materials, in your main currency) ---------- */
+
+// Sloyca, 100 per pack; the user's prices (26 Nov 2026)
+export const DEFAULT_SLEEVES = [
+  ["Mini American", "41x63", 8.45],
+  ["Mini European", "44x68", 7.94],
+  ["Mini Special", "51x76", 8.52],
+  ["Standard American", "56x87", 9.35],
+  ["Wyrmspan", "57x57", 9.35],
+  ["Universal", "58x88", 10.9],
+  ["Standard CCG", "63.5x88", 8.95],
+  ["Standard CCG Max", "66x91", 9.95],
+  ["Square", "70x70", 8.95],
+  ["Magnum Silver", "70x110", 11.29],
+  ["Tarot", "70x120", 11.44],
+  ["Square Big", "80x80", 8.95],
+  ["Magnum Gold", "80x120", 11.35],
+  ["Talisman", "103x128", 13.99],
+  ["Kings", "101.5x153", 15.05],
+].map(([name, size, packPrice]) => ({ id: `sloyca-${size}`, brand: "Sloyca", name, size, perPack: 100, packPrice }));
+
+export const sleeveLabel = (p) =>
+  p ? `${p.brand ? `${p.brand} ` : ""}${p.name ? `${p.name} ` : ""}${p.size || ""}`.trim() : "?";
+
+/** Sleeves for a game: [{ productId, count }] -> what they cost (the share of packs used). */
+export function sleevesCost(rows, products) {
+  let total = 0;
+  for (const r of rows || []) {
+    const p = (products || []).find((x) => x.id === r.productId);
+    const per = Number(p?.perPack) || 0;
+    if (p && per && Number(r.count) > 0) total += (Number(r.count) / per) * (Number(p.packPrice) || 0);
+  }
+  return Math.round(total * 100) / 100;
+}
+
+/** The insert's filament: grams × price per kg. */
+export const filamentCost = (grams, perKg) =>
+  Number(grams) > 0 && Number(perKg) > 0 ? Math.round(((Number(grams) * Number(perKg)) / 1000) * 100) / 100 : 0;
+
+/* ---------- bundles: one price for several items (a pledge, a big box deal) ---------- */
+// db.bundles[id] = { id, baseId (the game it's listed and counted with), name, items: [{ kind: "bgg" | "extra", id }], paid }
+
+export const bundlesOf = (db, gameId) => Object.values(db.bundles || {}).filter((b) => b.baseId === gameId);
+
+/** The bundle an item belongs to (its price covers the item), or null. */
+export function bundleOfItem(db, kind, id) {
+  const ix = lookup(db);
+  if (ix) return ix.bundleByItem.get(`${kind}:${id}`) || null;
+  return (
+    Object.values(db.bundles || {}).find((b) => (b.items || []).some((m) => m.kind === kind && m.id === id)) || null
+  );
+}
+
+/* ---------- orders: what was bought together, and its shipping ---------- */

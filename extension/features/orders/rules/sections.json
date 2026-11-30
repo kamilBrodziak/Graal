@@ -1,0 +1,68 @@
+{
+  "$comment": "Parts of an order page that aren't the order.",
+  "recommendations": {
+    "$comment": "Section headings of recommendations / carousels. Rows under them are skipped until the summary; the summary reader skips the page's lines from such a heading (after the order's total) to the next summary heading.",
+    "phrases": [
+      "other users added",
+      "users also",
+      "customers also",
+      "customers who viewed",
+      "customers who bought",
+      "you may also like",
+      "recommended",
+      "related products",
+      "related to items",
+      "similar products",
+      "frequently bought",
+      "buy it again",
+      "inspired by your",
+      "browsing history",
+      "pick up where you left off",
+      "continue shopping",
+      "keep shopping",
+      "sponsored",
+      "polecane",
+      "polecamy",
+      "inni kupili",
+      "klienci kupili",
+      "klienci, którzy",
+      "może cię zainteresować",
+      "podobne produkty",
+      "kontynuuj ostatnie zakupy",
+      "kontynuuj zakupy",
+      "zainspirowane",
+      "histori* przeglądania",
+      "kup ponownie",
+      "często kupowane",
+      "sponsorowane"
+    ]
+  },
+  "installments": {
+    "$comment": "A payment schedule (Gamefound Stretch Pay): its 'Amount to pay' / 'Total paid' lines are installments. Rows under it are skipped and the summary stops there.",
+    "phrases": [
+      "^stretch pay*",
+      "^installment",
+      "^installments",
+      "^payment schedule",
+      "^harmonogram rat",
+      "^harmonogram płatności",
+      "^raty"
+    ]
+  },
+  "offers": {
+    "$comment": "A row with one of these lines is an offer, not something you bought.",
+    "phrases": [
+      "lowest price in last # days",
+      "lowest price in the last # days",
+      "najniższa cena z # dni",
+      "najniższa cena z ostatnich # dni",
+      { "re": "^najniższa:" },
+      "^okazja",
+      "deal of the day",
+      "black friday deal",
+      "add to cart",
+      "dodaj do koszyka",
+      "^pay remaining"
+    ]
+  }
+}

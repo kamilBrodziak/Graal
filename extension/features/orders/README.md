@@ -1,0 +1,141 @@
+# Orders: capturing what you bought
+
+Right-click a shop's order page → "MyGrail: capture this order" (or Alt+Shift+M). The panel reads the order,
+you review each line (which game / expansion / upgrade it is, a new one, or skip) and save: straight into the config
+folder when the panel can reach it, else queued for the app. The Orders page lists orders, flags problems and
+rechecks them against their pages.
+
+```
+page/snapshot.js   reads the page (injected into the shop's tab only when you ask: activeTab + scripting)
+page/shop.js       the panel's frame on the page, picking values, site-profile commands (replaces an older copy)
+capture/           the panel (an iframe), capture.js wires:
+  bridge.js          messages to page/shop.js (core/messages.js CAPTURE_PANEL)
+  catalog.js         your collection (`gamesIndex`) and what a line is in it (pure)
+  session.js         one review: lines, the order's values, the totals check, the purchase (pure)
+  teach.js           suggestions from your corrections, practice pages (pure)
+  direct-save.js     saving into the config folder from the panel (fallback: the queue)
+  order-card.js, line-list.js, line-detail.js, bundle-contents.js, extra-lines.js, profile-editor.js, why.js, ui.js
+reader/            the order reader: stages (reader/order.js), match.js (names -> your items)
+rules/             the reader's vocabulary and matching thresholds (JSON), see rules/README.md
+profiles.js        site profiles taught in the panel (selectors), shops.json
+data.js            orders (orders.json; `db.orders` in memory): orderKey, orderFor, addToOrder, fillPaid, shippingShare, split / migrate
+purchases.js       gamesIndex for the panel, applying a purchase, resolving bundles' "new" items (pure)
+panel-sync.js      chrome.storage glue for the app: gamesIndex, orderRules, shopProfiles, queued purchases /
+                   rule changes / practice pages
+orders-page.js     #/orders: orders with items, shipping, problems (games/problems.js orderProblems)
+recheck-panel.js   ↻ Recheck all orders (tabs, guidance, fixes); recheck.js compares a reading with what you saved
+```
+
+## Orders are the one place for a purchase
+
+- `db.orders[id] = { id, url, shop, name?, date, currency, shipping, total?, items: [{ kind, id }] }` (orders.json). An
+  item's `paid` keeps its price, discount, variant, and copies of its order's url / date / currency / orderId:
+  `syncPaid(db)` rewrites them from the orders before every save (state.saveBgg, applyPurchase). Two orders may
+  share a link (a pledge paid on two dates); `orderFor` then takes the one of that date.
+- Every priced item is in an order (migration `2026-11-30-own-orders`: `ownOrders`). An order removed takes its
+  items' prices; an item removed in the app leaves its order (`forgetItem`).
+- The Orders page's editor is the capture panel in the app (`capture.html?app=1&mode=new[&add=kind:id]` or
+  `mode=edit&order=<id>`, an iframe; `panel.app` in ui.js: no ⌖ picking, link / name / total typed). Saving sends
+  `order: { id }` (edit: the order becomes exactly its lines, a removed line's price goes) or `{ fresh: true }` (a
+  new order even when another has its link) to `applyPurchase`. "Paste text (PDF)…": `reader/text.js
+textSnapshot` turns pasted text into a page reading (one-line invoice rows split into name, quantity, amounts).
+- Move to… / Merge into… (orders-page.js) regroup orders; merging adds the shipping and totals.
+
+## Flow
+
+1. background.js injects `page/snapshot.js` then `page/shop.js` into the tab. shop.js adds the panel
+   (`capture/capture.html?href=…`); an older copy left in the page is always replaced (no revision number to bump).
+2. The panel reads `gamesIndex`, `orderRules`, `shopProfiles` from chrome.storage, asks for the snapshot (passing the
+   currency signs from rules/money.json – the one source for them) and runs `readOrder({ …snapshot, url },
+{ userRules })`, or a site profile's layouts first (`readWithProfile`).
+3. `Session` holds the review: lines from `Catalog.lineFrom`, then `Catalog.inOrder` (a generic line – "Playmat"
+   – matched to another game's upgrade goes to the order's game: the game its other lines name, or that only one
+   game's upgrades are named like; with no order game and several games' upgrades alike, you choose; threshold
+   rules/matching.json `orderGame`; a bundle line listing ≥2 products stays a bundle even when its name matches
+   the game), a known order preselected (`Catalog.knownOrder`), the
+   totals check, the purchase.
+4. Save: `saveDirect` (direct-save.js) opens the config folder from the panel (IndexedDB handle, permission asked
+   with the click), applies the purchase to bgg.json under the `mg-apply-purchases` lock, logs it, refreshes
+   `gamesIndex` and sets `bggChangedAt` (open app tabs read bgg.json again). If it can't, `purchase:<time>` is queued
+   and the app applies it (panel-sync.js `applyPurchases`, same lock) when it's open. A practice page is saved too.
+
+## The reader (reader/)
+
+Stages: `rows.js` (products, each with its page `section`; recommendations, payment schedules, offers skipped;
+bundle cards joined) → `summary.js` (labels from the page's lines) → `fixups.js` (named corrections, can be turned
+off per shop) → `dates.js`. Every decision goes into `order.trace` ("Why?" in the panel, printed by failing tests).
+
+- **Vocabulary and thresholds are JSON** (`rules/*.json`, phrase notation in rules/README.md; `matching.json` for how
+  sure a match must be). Add a phrase before touching code; per shop in `sites.json`; yours in the config folder's
+  `rules/orders.json` (`!phrase` removes; `sites.<host>` with `hosts` for one shop).
+- **Tests** (tests/orders): `pages/<shop>.json` + `expected/<shop>.json` (the reading; `npm run orders:accept`),
+  `matching/collection.json` (a snapshot of the user's collection, no prices / links) + `matching/expected.json` (what
+  each line saves as; `npm run orders:collection <bgg.json>`, `npm run orders:accept-matching`), `privacy.test.js`
+  (no personal details in saved pages), rules / teach / capture unit tests. Review every diff before accepting.
+- Money: an amount needs a currency sign; thousands groups only when they end the number ("1837,00 zł" is 1837).
+- The total is the paid one (`summary.paidTotal`) over a generic one, never 0 when another isn't; paid +
+  "Remaining installments" with Stretch Pay. Discount lines add up unless one is a total.
+- `taxOnTop(order)`: products' tax rate and the shipping's tax from the page's VAT line; the discount is net too.
+- Names (`match.js`): `cleanName` drops shop words, marketplace title parts (Amazon), "<Publisher> Gra planszowa";
+  `matchLine` matches any language; on a tie the item whose own words are all in the line wins; expansions first when
+  the shop says "expansion"; a "Big Box" suffix dropped when nothing matches exactly. A bundle you have matches by
+  spelling or by shared words (`Catalog.lineFrom`).
+
+## Teaching (capture/teach.js)
+
+The panel learns from your corrections; nothing is learned without your click.
+
+- A value picked with ⌖ (total / shipping / discount / date) whose label the rules don't read that way → "Add
+  '<label>' as the shipping label?".
+- A section whose every line you skipped / removed yourself (not ones it just couldn't match), while the order is
+  elsewhere → "Skip '<heading>'?". "⊘ Not the order…" picks a heading on the page directly.
+- **This shop** / **All shops** → `ruleChange` into your rules (`rules/orders.json`; written by the panel, or queued
+  `ruleChange:<time>` for the app), the page is read again.
+- Each save writes a **practice page** (`training/<host>/<time>.json` in the config folder; personal details removed
+  by core/privacy.js `redactLines`) with what you saved.
+- In a development session: `npm run orders:training-report <config folder>` lists where the reader still disagrees
+  with your saved corrections (the to-do list), `npm run orders:training-import <config folder> [file]` turns
+  practice pages into test pages, `npm run orders:promote-rules <config>/rules/orders.json` moves your rules into the
+  built-in JSON. Then `npm test`, review, accept.
+
+## Shops learned from (all in tests/orders/pages)
+
+- **Gamefound**: net prices "+€x (tax)"; a line's price is its total with Quantity: 2 (`line-totals` fixup);
+  "ITEMS ADDED ON …" headings; bundles with "show products (N)" (the page reader opens collapsed lists first; the
+  toggle text is split over spans); variants after "Quantity: 1"; Stretch Pay schedules.
+- **Allegro**: one block with date, seller ("Od" + link), buttons, delivery and total (`summaryStart` cuts it);
+  crossed-out shipping (`crossed-shipping` fixup); "1 × 84,50 zł".
+- **Kickstarter / BackerKit**: "Add-ons" subtotal, "Pledged amount" / "Paid with Credit Card on 02/18/26".
+- **Amazon** (.pl / .co.uk): title, seller, price as sibling divs (a block with only a price is never a row); prices
+  include VAT; "Darmowa dostawa: -35,00 zł" is a discount; carousels under the order are recommendations.
+- **Shoper** (Portal, mepel): "Zapłacono" is the total, not "Do zapłaty: 0,00"; the mini cart isn't a product.
+- **taniaksiazka**: one "1x Name" + a subtotal (`single-unpriced-product`). Vinted's buyer protection is a fee;
+  OLX "Zamówione 3 Sty, 2024". Forum deals: "+ Add a line", Esc to type.
+
+## The capture panel (capture/)
+
+Design 4 of the user's canvas (2026-11-27): list and detail, dark palette with an orange accent (capture.css). Left:
+the order card, the lines, "+ Add a line". Right: the selected line (keep, name, ⑂ variant / name in a language,
+⇆ split, ×), "Saves as", "Price", a new item's game / name / bundle contents. Top: "Reading with", "Why?",
+"⊘ Not the order…", the site profile; "Teach the reader" suggestions under it. The total paid only checks.
+The frame (page/shop.js): default 830 × 920 bottom right; drag the header, grips on both bottom corners; saved in
+`shopPanelRect`, ↺ resets.
+
+Site profiles (profiles.js, profile-editor.js): per host, layouts tried in order (selectors from your picks);
+what a layout doesn't find comes from the default reader; `shopProfiles` + the config folder's `shops.json`.
+
+## Orders in bgg.json (data.js)
+
+`db.orders[id] = { id, url, shop, date, currency, shipping (tax included), total?, shippingUnset?, items }`.
+Items keep their own `paid` (with `orderId`), never shipping; `shippingShare` splits it equally. Order links compare
+by `orderKey` (host + path + the parameters that pick the order, not tracking ones). Orders split by
+`splitOrders` get `shippingUnset` until you type their shipping. Problems per order (Orders page, "Problems only"):
+no date, unpriced items, another currency, shipping not set, a total that doesn't add up.
+
+## Recheck (recheck-panel.js)
+
+Asks for the shops' origins (`optional_host_permissions`), opens each order link in a background tab, reads it
+(2.5 s, again after 4 s when empty), closes it. Unreadable pages get a reason (`unreadableReason`: sign-in page,
+moved link, gone page) and what to do; each order has open / retry, "use the page's price" for price differences,
+"Retry the N not readable" after signing in, "Fill N missing dates". Each run goes into the activity log. Not in the
+browser test (it would open real shop sites).

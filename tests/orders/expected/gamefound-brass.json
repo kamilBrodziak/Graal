@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "name": "Iron Coins 100",
+      "qty": 1,
+      "price": 100,
+      "tax": 23,
+      "currency": "USD"
+    },
+    {
+      "name": "POLISH Localized Edition of Brass: Pittsburgh Collector's Edition",
+      "qty": 1,
+      "price": 125,
+      "tax": 28.75,
+      "currency": "USD"
+    },
+    {
+      "name": "Artfolio",
+      "qty": 1,
+      "price": 0,
+      "currency": "USD"
+    }
+  ],
+  "summary": {
+    "subtotal": 225,
+    "shipping": 29,
+    "tax": 58.42,
+    "total": 312.42
+  },
+  "date": "2026-03-24",
+  "currency": "USD",
+  "productsTotal": 276.75,
+  "site": "gamefound"
+}

@@ -1,0 +1,46 @@
+// @ts-check
+// settings.json: its defaults and what a loaded copy is completed with. Shared by the app (state.js) and the
+// read-only workspace a site panel opens (workspace.js).
+import { SITES } from "../features/publish/sites.js";
+import { BASE, setLanguages, DEFAULT_LANGUAGES } from "../core/lang.js";
+import { DEFAULT_RATES, CURRENCIES, DEFAULT_SLEEVES } from "../features/games/costs.js";
+
+export const DEFAULT_SETTINGS = {
+  printablesUserId: "",
+  makerworldHandle: "",
+  publishUrls: { printables: SITES.printables.newUrl, makerworld: SITES.makerworld.newUrl, forum: SITES.forum.newUrl },
+  // the languages besides English (Settings › Languages), and the one each site gets (preview, publish)
+  languages: DEFAULT_LANGUAGES,
+  langs: { printables: "en", makerworld: "en", forum: "pl" },
+  // Games page prices: the currencies you use, the default one (new prices, totals), NBP rates per
+  // purchase date (fetched automatically), and these rates (PLN per unit) when NBP has none
+  currencies: [...CURRENCIES],
+  currency: "PLN",
+  // tax added to shipping shown without it (Gamefound): your country's rate (it depends on where it's delivered)
+  shippingTax: 23,
+  autoRates: true,
+  rates: { ...DEFAULT_RATES },
+  // Settings › Materials (in the default currency): sleeve products, filament per kg
+  sleeves: null,
+  filamentPerKg: null,
+  // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
+  syncEvery: "manual",
+  lastSync: "",
+};
+
+/** settings.json as read (or null) -> complete settings (defaults filled in, nested ones too). */
+export function withDefaults(saved) {
+  const s = { ...DEFAULT_SETTINGS, ...(saved || {}) };
+  s.publishUrls = { ...DEFAULT_SETTINGS.publishUrls, ...(s.publishUrls || {}) };
+  s.langs = { ...DEFAULT_SETTINGS.langs, ...(s.langs || {}) };
+  s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };
+  if (!Array.isArray(s.sleeves)) s.sleeves = structuredClone(DEFAULT_SLEEVES);
+  applyLanguages(s);
+  return s;
+}
+
+/** Make the settings' languages the ones offered everywhere; a site whose language was removed gets English. */
+export function applyLanguages(s) {
+  const langs = setLanguages(s.languages);
+  for (const [site, l] of Object.entries(s.langs)) if (!langs.some((x) => x.id === l)) s.langs[site] = BASE;
+}

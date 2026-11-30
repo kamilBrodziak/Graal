@@ -1,0 +1,16 @@
+{
+  // Type checking without a build: `npm run check` (tsc reads JSDoc types). Files opt in with // @ts-check.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "resolveJsonModule": true,
+    "moduleResolution": "bundler",
+    "checkJs": false,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["chrome"]
+  },
+  "include": ["extension/**/*.js"]
+}

@@ -1,0 +1,12 @@
+# Dev tooling
+.venv/
+__pycache__/
+node_modules/
+
+# Local output (browser test screenshots / report)
+/e2e-out/
+/data/
+
+# IDE
+.idea/
+.vscode/

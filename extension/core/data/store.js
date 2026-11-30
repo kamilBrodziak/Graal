@@ -1,0 +1,462 @@
+// @ts-check
+// Persistence: folder handles (config folder, models folder, `dir:<ref>` = a model's own folder outside
+// the models folder) + publish jobs in IndexedDB, everything else as files in the config folder.
+//
+// Config folder layout:
+//   settings.json
+//   bgg.json                   BoardGameGeek collection (games, expansions, statuses, details, what you paid)
+//   orders.json                { "<order id>": order } your orders (shop, shipping, items); in memory bgg's `orders`
+//   games.json                 { "<game>": { expansions: ["..."] } }
+//   templates/v1.json, v2.json ...
+//   models/<id>.json
+//   thumbs/<id>.jpg
+//   trash/<id>.json            deleted models (never hard-deleted)
+//   shops.json                 order-capture site profiles
+//   rules/orders.json          your additions to the order reader's rules
+//   backups/<file>/<time>.json earlier versions of each file (backups.js)
+//   logs/activity-YYYY-MM.json what MyGrail did (log())
+//
+// Every JSON file goes through JsonFile (json-file.js): a save never overwrites changes made elsewhere.
+
+import { JsonFile } from "./json-file.js";
+const DB_NAME = "mygrail";
+const KV = "kv";
+
+/** @type {Promise<IDBDatabase> | null} one connection per page, opened on first use */
+let dbOpen = null;
+function openDb() {
+  dbOpen ||= new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(KV);
+    req.onsuccess = () => {
+      const db = req.result;
+      // a newer version opened elsewhere, or the browser closed it: open again next time
+      db.onversionchange = () => (db.close(), (dbOpen = null));
+      db.onclose = () => (dbOpen = null);
+      resolve(db);
+    };
+    req.onerror = () => reject(req.error);
+  }).catch((e) => {
+    dbOpen = null;
+    throw e;
+  });
+  return dbOpen;
+}
+
+export async function kvGet(key) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const r = db.transaction(KV).objectStore(KV).get(key);
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+}
+
+export async function kvSet(key, value) {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(KV, "readwrite");
+    if (value === undefined) tx.objectStore(KV).delete(key);
+    else tx.objectStore(KV).put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/** "granted" | "prompt" | "denied" | "missing" */
+export async function permissionOf(handle, ask = false, mode = "readwrite") {
+  if (!handle) return "missing";
+  const opts = { mode };
+  let p = await handle.queryPermission(opts);
+  if (p !== "granted" && ask) p = await handle.requestPermission(opts);
+  return p;
+}
+
+/* ---------- config folder ---------- */
+
+async function dir(parent, name, create = true) {
+  return parent.getDirectoryHandle(name, { create });
+}
+
+async function writeFile(d, name, data) {
+  const fh = await d.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(data);
+  await w.close();
+}
+
+const json = (o) => JSON.stringify(o, null, 2);
+
+export class ConfigStore {
+  /**
+   * @param {FileSystemDirectoryHandle} root the config folder
+   * @param {{ onMerged?: (path: string, info: import("./json-file.js").SaveInfo) => void, validators?: Record<string, (v: any) => { errors: string[], warnings: string[] }> }} [opts] onMerged: called when a
+   *   save merged in changes made elsewhere (the app shows it and redraws)
+   */
+  constructor(root, { onMerged, validators = {} } = {}) {
+    this.root = root;
+    this.onMerged = onMerged;
+    /** path -> a check run before each save of that file (errors stop the save), e.g. bgg.json's */
+    this.validators = validators;
+    /** @type {Map<string, JsonFile>} */
+    this.files = new Map();
+    /** model ids moved to trash by this page: never saved again, never given to a new model */
+    this.trashed = new Set();
+  }
+
+  /** The config folder's JSON file at `path` (one object per path, so it keeps what it last read). */
+  file(path) {
+    if (!this.files.has(path))
+      this.files.set(
+        path,
+        new JsonFile(this.root, path, {
+          onMerged: this.onMerged,
+          // bgg.json's check needs the orders too: bgg() / saveBgg() / updateBgg() run it on both files together
+          validate: path === "bgg.json" ? undefined : this.validators[path],
+          // earlier versions kept in backups/ (not for the log itself)
+          backups: !path.startsWith("logs/") && !path.startsWith("training/"),
+          // a model moved to trash (in any tab) isn't brought back by a save still waiting in another
+          staysDeleted: path.startsWith("models/"),
+          // bgg.json doesn't store the orders: orders.json does
+          omit: path === "bgg.json" ? ["orders"] : [],
+        }),
+      );
+    return this.files.get(path);
+  }
+
+  async settings() {
+    return (await this.file("settings.json").read()) || {};
+  }
+  saveSettings(s) {
+    return this.file("settings.json").save(s);
+  }
+
+  /* ---------- bgg.json + orders.json: your collection and your orders ---------- */
+  // One object in memory – the collection with `orders` – kept in two files: orders change with every captured
+  // order, the collection with every price you type, and neither rewrites the other. Every read and write of
+  // either goes through these four, one at a time across the extension's pages (the `mg-bgg` lock).
+
+  /** @template T @param {() => Promise<T>} fn @returns {Promise<T>} */
+  bggLock(fn) {
+    return globalThis.navigator?.locks ? navigator.locks.request("mg-bgg", fn) : fn();
+  }
+
+  /** Before orders.json existed they were in bgg.json: moved once (logged), on first use. */
+  async upgradeOrders() {
+    if (this.ordersUpgraded) return;
+    await this.bggLock(async () => {
+      const raw = await this.file("bgg.json").readRaw();
+      if (raw?.orders && typeof raw.orders === "object") {
+        const n = Object.keys(raw.orders).length;
+        await this.file("orders.json").update((o) => ({ ...raw.orders, ...o }));
+        await this.file("bgg.json").update((d) => void delete d.orders);
+        await this.log("migration", `Orders moved from bgg.json to their own file, orders.json (${n})`);
+      }
+    });
+    this.ordersUpgraded = true;
+  }
+
+  checkBgg(db) {
+    const check = this.validators["bgg.json"]?.(db);
+    if (check?.errors?.length) {
+      const e = new Error(`bgg.json not saved – it would contain invalid data: ${check.errors.slice(0, 3).join("; ")}`);
+      e.name = "InvalidData";
+      throw e;
+    }
+    return check?.warnings || [];
+  }
+
+  /**
+   * BoardGameGeek collection (features/games/bgg.js) with `orders`, or null before the first refresh / import.
+   * Read again, it's the same object with what changed on disk merged in.
+   */
+  async bgg() {
+    await this.upgradeOrders();
+    return this.bggLock(async () => {
+      const db = await this.file("bgg.json").read();
+      const file = this.file("orders.json");
+      // the orders object pages already hold stays the one they hold
+      const orders = db?.orders && file.live !== db.orders ? await file.refresh(db.orders) : await file.read();
+      if (!db && !orders) return null;
+      const out = db || {};
+      // no orders.json yet: the empty orders handed out become the file's held object (a later change reaches it)
+      out.orders = orders || (await file.refresh(out.orders || {}));
+      return out;
+    });
+  }
+
+  /** Merges both files as they are on disk into `db` (in place; its unsaved edits kept). -> `db` */
+  async refreshBgg(db) {
+    await this.upgradeOrders();
+    return this.bggLock(async () => {
+      await this.file("bgg.json").refresh(db);
+      db.orders = await this.file("orders.json").refresh(db.orders || {});
+      return db;
+    });
+  }
+
+  /**
+   * Saves the collection and its orders (checked together first: errors stop the save). `db` is updated in place
+   * when changes made elsewhere were merged in. -> { merged, conflicts, warnings }
+   */
+  async saveBgg(db) {
+    await this.upgradeOrders();
+    return this.bggLock(async () => {
+      const warnings = this.checkBgg(db);
+      db.orders ||= {};
+      const o = await this.file("orders.json").save(db.orders);
+      const b = await this.file("bgg.json").save(db);
+      return {
+        merged: o.merged || b.merged,
+        conflicts: [...b.conflicts, ...o.conflicts.map((c) => `orders.${c}`)],
+        warnings,
+      };
+    });
+  }
+
+  /**
+   * Changes both files as they are on disk now (`fn(db)` on the collection with its orders), checked, written,
+   * under the lock: for a page without the app's copy (the capture panel) and for queued purchases. The object
+   * this page holds gets the change too. -> the new collection with orders
+   * @param {(db: any) => any} fn
+   */
+  async updateBgg(fn) {
+    await this.upgradeOrders();
+    return this.bggLock(async () => {
+      /** @type {any} */
+      let out;
+      await this.file("orders.json").update(async (orders) => {
+        await this.file("bgg.json").update(async (d) => {
+          d.orders = orders;
+          await fn(d);
+          this.checkBgg(d);
+          out = { ...d };
+          orders = d.orders;
+          return d; // written without `orders` (bgg.json's omit)
+        });
+        return orders;
+      });
+      return out;
+    });
+  }
+
+  rates() {
+    return this.file("rates.json").read();
+  }
+  saveRates(r) {
+    return this.file("rates.json").save(r);
+  }
+
+  /** Site profiles of the order-capture panel ({ [host]: profile }, features/orders/profiles.js). */
+  async shops() {
+    return (await this.file("shops.json").read()) || {};
+  }
+  saveShops(p) {
+    return this.file("shops.json").save(p);
+  }
+
+  /** Your additions to the order reader's rules (features/orders/rules/README.md), or null. */
+  orderRules() {
+    return this.file("rules/orders.json").read();
+  }
+
+  /**
+   * Adds an entry to the activity log (logs/activity-YYYY-MM.json, keyed by id so tabs never lose each other's):
+   * what MyGrail did on its own or for you – purchases applied, merges, migrations, rechecks, backups.
+   * @param {string} kind e.g. "purchase", "merge", "migration", "recheck" @param {string} text one line @param {any} [details]
+   */
+  async log(kind, text, details = undefined) {
+    const at = new Date().toISOString();
+    const id = `${at}-${Math.random().toString(36).slice(2, 6)}`;
+    try {
+      await this.file(`logs/activity-${at.slice(0, 7)}.json`).update((f) => {
+        f.entries = f.entries || {};
+        f.entries[id] = { at, kind, text, ...(details !== undefined ? { details } : {}) };
+      });
+    } catch (e) {
+      console.warn("MyGrail: couldn't write the activity log", e);
+    }
+  }
+
+  /** The activity log's entries, newest first (this month and `months` - 1 before it). */
+  async activity(months = 3) {
+    const out = [];
+    const d = new Date();
+    for (let i = 0; i < months; i++) {
+      const ym = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
+      const f = await this.file(`logs/activity-${ym}.json`).readRaw();
+      if (f?.entries) out.push(...Object.values(f.entries));
+    }
+    return out.sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+
+  async plans() {
+    return (await this.file("plans.json").read()) || { items: [] };
+  }
+  savePlans(p) {
+    return this.file("plans.json").save(p);
+  }
+
+  async games() {
+    return (await this.file("games.json").read()) || {};
+  }
+  saveGames(g) {
+    return this.file("games.json").save(g);
+  }
+
+  async templates() {
+    const d = await dir(this.root, "templates");
+    const out = [];
+    for await (const [name, h] of d.entries()) {
+      if (h.kind === "file" && /^v\d+\.json$/.test(name)) out.push(await this.file(`templates/${name}`).read());
+    }
+    return out.sort((a, b) => a.version - b.version);
+  }
+  saveTemplate(t) {
+    return this.file(`templates/v${t.version}.json`).save(t);
+  }
+
+  /** Every model; files are read 8 at a time (a broken one is skipped with a warning). */
+  async models() {
+    const d = await dir(this.root, "models");
+    const names = [];
+    for await (const [name, h] of d.entries()) if (h.kind === "file" && name.endsWith(".json")) names.push(name);
+    const out = [];
+    for (let i = 0; i < names.length; i += 8) {
+      const read = await Promise.all(
+        names.slice(i, i + 8).map((name) =>
+          this.file(`models/${name}`)
+            .read()
+            .catch((e) => console.warn("Skipping broken model file", name, e)),
+        ),
+      );
+      out.push(...read.filter(Boolean));
+    }
+    return out;
+  }
+  /** A model has this id: its file exists (any tab may have created it) or this page moved it to trash. */
+  async idTaken(id) {
+    if (this.trashed.has(id)) return true;
+    try {
+      await (await dir(this.root, "models")).getFileHandle(`${id}.json`);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  model(id) {
+    return this.file(`models/${id}.json`).read();
+  }
+  saveModel(m) {
+    if (this.trashed.has(m.id)) return Promise.reject(new Error(`"${m.title || m.id}" was moved to trash: not saved.`));
+    return this.file(`models/${m.id}.json`).save(m);
+  }
+  /** Moves the model JSON to trash/ (recoverable by moving it back). */
+  async trashModel(id) {
+    const m = await this.model(id);
+    if (!m) return;
+    await writeFile(await dir(this.root, "trash"), `${id}-${Date.now()}.json`, json(m));
+    await (await dir(this.root, "models")).removeEntry(`${id}.json`);
+    this.trashed.add(id);
+    this.files.delete(`models/${id}.json`);
+  }
+
+  async saveThumb(id, blob) {
+    await writeFile(await dir(this.root, "thumbs"), `${id}.jpg`, blob);
+  }
+  async thumb(id) {
+    try {
+      const fh = await (await dir(this.root, "thumbs")).getFileHandle(`${id}.jpg`);
+      return await fh.getFile();
+    } catch {
+      return null;
+    }
+  }
+}
+
+/* ---------- models folder (e.g. D:\3dPrints) ---------- */
+
+export async function resolvePath(root, path) {
+  let d = root;
+  for (const seg of String(path || "")
+    .split(/[\\/]/)
+    .filter(Boolean))
+    d = await d.getDirectoryHandle(seg);
+  return d;
+}
+
+export async function listEntries(d) {
+  const dirs = [];
+  const files = [];
+  for await (const [name, h] of d.entries()) (h.kind === "directory" ? dirs : files).push({ name, handle: h });
+  const nat = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+  return { dirs: dirs.sort(nat), files: files.sort(nat) };
+}
+
+/* ---------- publish jobs (read by the panel injected into the sites) ---------- */
+// A job's files are kept one per key (`jobfile:<site>:<n>`) and the job itself (`job:<site>`) holds placeholders
+// ({ jobFile: key, name, size }): IndexedDB copies each file from disk into its own storage, one at a time, so
+// preparing a job never holds a model's files in memory. Files read back are disk-backed too.
+
+const JOB_GROUPS = ["stl", "threeMf", "photos"];
+
+/** The job's `files` with `fn` applied to each file, one at a time (groups, then the extra sets). */
+async function mapJobFiles(files, fn) {
+  if (!files) return files;
+  const out = { ...files };
+  for (const g of JOB_GROUPS) {
+    out[g] = [];
+    for (const f of files[g] || []) out[g].push(await fn(f));
+  }
+  out.extra = [];
+  for (const x of files.extra || []) {
+    const set = { ...x, files: [] };
+    for (const f of x.files || []) set.files.push(await fn(f));
+    out.extra.push(set);
+  }
+  return out;
+}
+
+const jobFileKeys = (job) => {
+  const keys = [];
+  const f = job?.files || {};
+  for (const x of [...JOB_GROUPS.flatMap((g) => f[g] || []), ...(f.extra || []).flatMap((s) => s.files || [])])
+    if (x?.jobFile) keys.push(x.jobFile);
+  return keys;
+};
+
+/** Stores the job for a site (replacing the previous one and its files). */
+export async function saveJob(site, job) {
+  const old = await kvGet(`job:${site}`);
+  let n = 0;
+  const put = async (/** @type {File} */ f) => {
+    const key = `jobfile:${site}:${n++}`;
+    try {
+      await kvSet(key, f);
+    } catch {
+      // a file Chrome won't store straight from disk: a copy in memory, this one file only
+      await kvSet(key, new File([await f.arrayBuffer()], f.name, { type: f.type, lastModified: f.lastModified }));
+    }
+    return { jobFile: key, name: f.name, size: f.size, lastModified: f.lastModified, type: f.type };
+  };
+  const files = await mapJobFiles(job.files, put);
+  await kvSet(`job:${site}`, { ...job, files, allFiles: undefined });
+  const used = new Set(jobFileKeys({ files }));
+  for (const key of jobFileKeys(old)) if (!used.has(key)) await kvSet(key, undefined);
+}
+
+/** The site's job with its files (or undefined). */
+export async function loadJob(site) {
+  const job = await kvGet(`job:${site}`);
+  if (!job) return job;
+  job.files = await mapJobFiles(job.files, async (p) => (p?.jobFile ? (await kvGet(p.jobFile)) || null : p));
+  for (const g of JOB_GROUPS) if (job.files?.[g]) job.files[g] = job.files[g].filter(Boolean);
+  return job;
+}
+
+/** Forgets the site's job and its files. */
+export async function clearJob(site) {
+  const job = await kvGet(`job:${site}`);
+  for (const key of jobFileKeys(job)) await kvSet(key, undefined);
+  await kvSet(`job:${site}`, undefined);
+}

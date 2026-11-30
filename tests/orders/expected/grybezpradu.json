@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "name": "Spirit Island: Pióra i Płomienie (dodatek)",
+      "qty": 1,
+      "price": 124.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Korona Starego Króla (gra planszowa)",
+      "qty": 1,
+      "price": 239.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "SETI: Poszukiwania pozaziemskich cywilizacji - Agencje kosmiczne (dodatek)",
+      "qty": 1,
+      "price": 93.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "Spirit Island: Rozdarta Ziemia (dodatek)",
+      "qty": 1,
+      "price": 197.95,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 656.8,
+    "shipping": 16.99,
+    "total": 673.79
+  },
+  "date": "2026-02-03",
+  "currency": "PLN",
+  "productsTotal": 656.8,
+  "site": null
+}
