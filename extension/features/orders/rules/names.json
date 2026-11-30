@@ -1,0 +1,136 @@
+{
+  "$comment": "Turning a shop's product name into a game's name, and guessing what kind of thing it is.",
+  "shopWords": {
+    "$comment": "Removed when they end the name or sit in parentheses: 'Frostpunk: Pionierzy (przedsprzedaż)' -> 'Frostpunk: Pionierzy'.",
+    "phrases": [
+      "przedsprzedaż",
+      "przedsprzedaz",
+      "pre-order",
+      "preorder",
+      "dodatek do gry",
+      "dodatek",
+      "gra planszowa",
+      "gra karciana",
+      "board game",
+      "expansion",
+      "eng",
+      "pl",
+      "wersja polska",
+      "wersja angielska",
+      "edycja polska",
+      "polska edycja",
+      "nowość",
+      "kickstarter",
+      "gamefound"
+    ]
+  },
+  "descriptors": {
+    "$comment": "Parts of a marketplace title (split at ', ' or ' | ', 3+ parts) that describe the product: dropped. Amazon: 'Plan B Games, Era: Medieval Age, Board Game, Ages 8+, 1-4 Players, 45-60 Minute Playing Time'.",
+    "phrases": [
+      { "re": "^(board ?games?|card games?|family games?|strategy games?|party games?|tabletop games?)$" },
+      { "re": "^(gra (planszowa|karciana|rodzinna|strategiczna|towarzyska)|gry planszowe)$" },
+      { "re": "^for (ages|adults|kids|families).*$" },
+      { "re": "^ages?\\s*\\d+.*$" },
+      { "re": "^\\d+\\+?\\s*(years?|yrs?)\\b.*$" },
+      { "re": "^(od )?\\d+\\+?\\s*lat.*$" },
+      { "re": "^wiek\\b.*$" },
+      { "re": "^\\d+\\s*[-–]?\\s*\\d*\\+?\\s*(players?|graczy|osób|osoby)\\b.*$" },
+      { "re": "^.*\\b(playing time|minutes?|minut|min\\.?)\\s*$" },
+      { "re": "^made by\\b.*$" },
+      {
+        "re": "^(multilingual|english( edition| version)?|polish( edition| version)?|(wersja|edycja) (polska|angielska))$"
+      }
+    ]
+  },
+  "publishers": {
+    "$comment": "A marketplace title's first part that is the publisher ('Plan B Games'): dropped when a part follows.",
+    "phrases": [
+      "game",
+      "games",
+      "gry",
+      "publishing",
+      "studio",
+      "studios",
+      "wydawnictwo",
+      "entertainment",
+      "^rebel",
+      "^portal",
+      "^galakta",
+      "^lucrum",
+      "^asmodee",
+      "^hobbity",
+      "^bard",
+      "^egmont",
+      "^trefl",
+      "^granna",
+      "^nasza księgarnia",
+      "^foxgames",
+      "^lacerta",
+      "^ogry",
+      "^phalanx",
+      "^cube",
+      "^fantasy flight"
+    ]
+  },
+  "gameKinds": {
+    "$comment": "'<Publisher> Gra planszowa <name>': these words and up to three words before them are dropped from the start.",
+    "words": ["planszowa", "karciana", "rodzinna", "strategiczna", "towarzyska"]
+  },
+  "editionSuffixes": {
+    "$comment": "With no exact match, the name is tried again without one of these at its end ('Zamki Burgundii: Big Box'), a bit less sure.",
+    "phrases": [
+      "big box",
+      "bigbox",
+      "deluxe",
+      "deluxe edition",
+      "collector's edition",
+      "collectors edition",
+      "edycja kolekcjonerska",
+      "edycja deluxe",
+      "wydanie kolekcjonerskie",
+      "wydanie deluxe"
+    ]
+  },
+  "trailingShop": {
+    "$comment": "A shop or publisher name after the product's name (taniaksiazka: 'Nemesis lautapelit.fi').",
+    "phrases": [{ "re": "\\s+(lautapelit\\.fi|wydawnictwo\\s+\\S+)$" }]
+  },
+  "upgrade": {
+    "$comment": "Words that make a line a component upgrade (sleeves, coins, inserts…) rather than a game or expansion.",
+    "phrases": [
+      "metal*",
+      "coin",
+      "coins",
+      "monet*",
+      "playmat*",
+      "mata",
+      "ulepsz*",
+      "upgrade*",
+      "komponent*",
+      "sleeve*",
+      "koszulk*",
+      "insert*",
+      "organiser*",
+      "organizer*",
+      "token*",
+      "znacznik*",
+      "żeton*",
+      "akryl*",
+      "acrylic*",
+      "realistic*",
+      "figurk*",
+      "miniatur*",
+      "storage*",
+      "pudełk*",
+      "deluxe*",
+      "neopren*",
+      "dice tray*",
+      "wypraska*",
+      "chips*"
+    ]
+  },
+  "expansion": {
+    "$comment": "Words in a shop's name that say it's an expansion: expansions go first among exact matches.",
+    "phrases": ["expansion", "dodatek", "rozszerzenie", "erweiterung"]
+  }
+}

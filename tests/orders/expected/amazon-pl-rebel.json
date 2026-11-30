@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "name": "Rebel Gra planszowa 7 Cudów Świata: Pojedynek - Agora dodatek",
+      "qty": 1,
+      "price": 67.99,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 55.28,
+    "shipping": 0,
+    "tax": 12.71,
+    "discount": 20,
+    "total": 47.99
+  },
+  "date": "2022-12-03",
+  "currency": "PLN",
+  "productsTotal": 67.99,
+  "site": "amazon"
+}

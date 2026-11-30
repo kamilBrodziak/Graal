@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "name": "Dominant Species Władcy Ziemi Phalanx Stan Idealny",
+      "qty": 1,
+      "price": 210,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 210,
+    "shipping": 5,
+    "fee": 9.3,
+    "total": 224.3
+  },
+  "date": "2024-01-03",
+  "currency": "PLN",
+  "productsTotal": 210,
+  "site": null
+}

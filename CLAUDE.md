@@ -1,0 +1,119 @@
+# MyGrail
+
+Chrome extension (Manifest V3, plain JS modules, no build step) for the user's board game inserts and collection:
+writing, storing and publishing insert listings on Printables, MakerWorld and the Polish forum gry-planszowe.pl; their
+BGG collection with what they paid (prices, orders, shipping, materials); capturing shop orders. User docs:
+README.md. Planned work: ROADMAP.md; the agreed component framework (and the Games page on it): docs/component-framework.md.
+
+## Start here (a new session)
+
+1. Read this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
+   models, publish, sync), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
+   `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
+   `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
+3. The user's data lives in their config folder (`D:\3dPrints\_MyGrail_` on their machine): bgg.json, models/,
+   orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
+   merge keeps both sides – and a backup exists.
+
+## Commands
+
+- `npm test`: unit tests (Node's runner, `tests/**/*.test.js`; they import the extension's modules directly).
+- `npm run test:e2e`: the browser test (`e2e/smoke.py`: headless Chromium with the extension, an OPFS sandbox as the
+  config folder, stub Printables / MakerWorld / forum / shop pages). Each run starts from a clean config folder. On
+  a failure it prints the page errors it collected. Takes ~4 minutes.
+- `npm run verify`: format check, lint, type check, unit tests.
+- `npm run format` (Prettier, 120 columns), `npm run lint` (ESLint: real mistakes), `npm run check` (tsc on files with
+  `// @ts-check`).
+- Order reader tests (tests/orders): `npm run orders:accept [page…]` (expected readings), `npm run orders:collection <bgg.json>` + `npm run orders:accept-matching` (what lines match in the user's collection),
+  `npm run orders:training-report <config folder>`, `npm run orders:training-import <config folder> [file]`,
+  `npm run orders:promote-rules <config>/rules/orders.json`. Always review the diff before accepting.
+- Load in Chrome: `chrome://extensions` → Developer mode → Load unpacked → `MyGrail/extension/` (not
+  `MyGrail/`). No build: after edits reload the extension (and the page, for page scripts).
+
+## Layout
+
+```
+extension/
+  manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
+  app/        the MyGrail tab: app.js (router), state.js (the tab's singleton: loaded data, saving, start-up
+              work, `app`), workspace.js (reading the data; read-only for the site panel), settings.js (defaults),
+              migrations.js, setup.js, prepare.js, settings-page.js, log-page.js (#/log)
+  core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
+              data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n)
+  features/
+    orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
+              purchases, Orders page, Recheck
+    games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page (page/),
+              lookup (the draw-time index)
+    models/   library, editor (editor/ parts), templates (template/ parts), template editor, imports, plans, files
+              (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
+              games-json (games.json edits)
+    publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
+    sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
+tests/        unit tests; tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
+              (backups, validation, log, problems); structure.test.js (paths, exports, page parts, messages)
+e2e/smoke.py  the browser test
+```
+
+## How code is organised
+
+- **Pure logic is separate from the DOM and chrome.\*** (readers, catalog / session / teach, costs, data, problems,
+  merge…), so it's unit tested. Pages and panels draw it.
+- **Only the MyGrail tab's pages import `app/state.js`.** Logic modules get what they need as an argument: the
+  data (`state`, or a panel's workspace: publish/job.js, models/context.js) or the app (`app` from state.js:
+  publish/results.js, orders/panel-sync.js, games/collection.js). The site and capture panels never load it – the
+  site panel reads the config folder with `openWorkspace()` (no start-up work). structure.test.js checks it.
+- **Pure modules are type-checked**: `// @ts-check` (`npm run check`); give a parameter a JSDoc type where inference
+  guesses wrong. New pure modules start with it; UI modules don't.
+- **Big pages are a shell plus parts**: `xxxPart(page)` factories get the page's shared state in a `page` object
+  (games-page.js, editor.js, template-editor.js). Shared values that change live on `page` (`page.lang`); functions
+  of other parts are called through `page`; parts are added in order. structure.test.js checks every `page.x` read is
+  put there. Keep files under ~500 lines; split by what the code is about.
+- **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through
+  `newId` (core/id.js). A page draw that looks up orders / bundles / expansions per row runs inside
+  `indexed(db, draw)` (features/games/lookup.js): one index per draw instead of a scan per row.
+- **Vocabulary and thresholds go in JSON, logic in JS**: the order reader's phrases and matching thresholds are in
+  `features/orders/rules/*.json`. Add a phrase before adding code; the user's own rules (rules/orders.json in the
+  config folder) are merged on top, per shop by host.
+- **Every config file goes through `JsonFile`** (core/README.md): merge-safe, locked across the extension's pages,
+  checked (bgg.json: `checkBgg`), backed up to backups/. Use `state.store.file(path)`; never write files another way.
+- **What MyGrail does on its own is logged**: `state.store.log(kind, text, details)` (#/log page) – purchases,
+  merges, migrations, rechecks, fixes, rules taught, publish lookups.
+- **Data clean-ups are migrations** (app/migrations.js): named, in order, safe to run again, logged; recorded in
+  bgg.json `migrations` and not run again (`always: true` for one that should).
+- **Loaded data is held, never replaced**: re-reading a file merges into the object already held (core/README.md);
+  to pick up another page's change use `reloadBgg()` / `JsonFile.refresh`, not `state.x = await store.x()`.
+- **Messages** between the app, panels, page scripts and background, and the chrome.storage keys, are listed in
+  core/messages.js; structure.test.js checks the handlers exist, every import resolves and every imported name is
+  exported. Page scripts (features/orders/page, features/publish/page) are classic scripts: no imports; the publish
+  ones share `globalThis.__mgPublish` and load in the manifest's order.
+- **Locks**: `mg-apply-purchases` (applying captured orders: the app's tabs and the capture panel), `mg-file:<path>`
+  (each file's saves).
+
+## Rules
+
+- Never point automated browsers at the real printables.com / makerworld.com (Cloudflare bot checks), shops or
+  etsy.com. The browser test uses stub pages (Playwright doesn't route tabs the extension opens; Recheck isn't in it).
+- Never click a site's final Publish / Submit / Wyślij button; on shops nothing irreversible (the page reader only
+  opens collapsed "show products" lists). In code: publish/page/dom.js `FINAL_BUTTON` – choose.js `press()` (the
+  page scripts' only click) refuses those buttons, main.js records your click on them; structure.test.js checks it.
+- Every chrome.storage key is listed in core/messages.js `STORAGE` (structure.test.js fails on one that isn't).
+- Data lives as files in the user's config folder, never only in browser storage (chrome.storage is a channel to the
+  panels). The BGG token stays in chrome.storage. No addresses are read or kept from order pages; practice pages are
+  redacted (core/privacy.js); test pages are checked for personal details (tests/orders/privacy.test.js).
+- Don't probe BGG's undocumented internal endpoints.
+- The user makes all git commits; don't commit.
+
+## Gotchas
+
+- Editing files with Python: a non-raw string turns `"\b"` into a backspace character, and shell heredocs eat
+  backslashes. Write the script to a file with raw strings, or use the Edit tool. Invisible characters
+  (non-breaking spaces, combining marks) belong in regexes as `\u00a0`-style escapes, not literally – some tools turn
+  escapes into the raw characters (the Write and Edit tools and shell heredocs included); structure.test.js fails on
+  them. Put such an escape in with a Node one-liner (`String.fromCharCode(92) + "u0300"`).
+- With the regex `u` flag, `\-` outside a character class is an error (the order rules compile with `iu`).
+- Prettier rewraps long lines: an edit script matching a line exactly can miss after `npm run format`.
+- Mock shop pages in tests must be served with `charset=utf-8`.
+- The capture panel can save straight into the config folder (direct-save.js); when it can't, it queues for the app.
+  Code that applies a purchase must hold the `mg-apply-purchases` lock.

@@ -1,0 +1,61 @@
+{
+  "items": [
+    {
+      "name": "Green Stuff World: Kapsle na żetony 32mm",
+      "qty": 2,
+      "price": 14.5,
+      "currency": "PLN"
+    },
+    {
+      "name": "Elementy zamienne do Karczmy pod Pękatym Kuflem",
+      "qty": 1,
+      "price": 113,
+      "currency": "PLN"
+    },
+    {
+      "name": "Sakiewka welurowa Pathfinder",
+      "qty": 1,
+      "price": 55,
+      "currency": "PLN"
+    },
+    {
+      "name": "Kości Chessex - kostka k6 16mm Festive Sunburst/red",
+      "qty": 3,
+      "price": 3.4,
+      "currency": "PLN"
+    },
+    {
+      "name": "Kości Chessex - kostka k6 16mm Lustrous Purple/gold",
+      "qty": 3,
+      "price": 3.2,
+      "currency": "PLN"
+    },
+    {
+      "name": "Kości Chessex - kostka k6 12mm Velvet Black/red",
+      "qty": 3,
+      "price": 1.5,
+      "currency": "PLN"
+    },
+    {
+      "name": "Kości Chessex - kostka k6 12mm Gemini Blue-Steel/white",
+      "qty": 3,
+      "price": 1.45,
+      "currency": "PLN"
+    },
+    {
+      "name": "Mata gumowa Premium: Anubis 61x35 cm ze złotym wykończeniem",
+      "qty": 1,
+      "price": 96,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "shipping": 16,
+    "discount": 9.62,
+    "total": 328.03
+  },
+  "date": "2024-10-12",
+  "currency": "PLN",
+  "productsTotal": 321.65,
+  "site": null
+}

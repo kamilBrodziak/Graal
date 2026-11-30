@@ -1,0 +1,61 @@
+{
+  "items": [
+    {
+      "name": "Abalone GO (edycja polska)",
+      "qty": 1,
+      "price": 41.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "SLOYCA Koszulki Standard American (56x87mm) 100 szt..",
+      "qty": 11,
+      "price": 9.75,
+      "currency": "PLN"
+    },
+    {
+      "name": "Kraken - znaczniki pistoletów do gry (Games Unplugged)",
+      "qty": 1,
+      "price": 20.97,
+      "currency": "PLN"
+    },
+    {
+      "name": "ISS Vanguard - zestaw żetonów (e-Raptor)",
+      "qty": 1,
+      "price": 32.4,
+      "currency": "PLN"
+    },
+    {
+      "name": "Odkrywcy Nocnego Nieba (przedsprzedaż)",
+      "qty": 1,
+      "price": 60.95,
+      "currency": "PLN"
+    },
+    {
+      "name": "SLOYCA Koszulki Special sizes (54x80mm) 100 szt",
+      "qty": 6,
+      "price": 8.94,
+      "currency": "PLN"
+    },
+    {
+      "name": "SLOYCA Koszulki Standard CCG (63,5x88mm) 100 szt.",
+      "qty": 2,
+      "price": 8.94,
+      "currency": "PLN"
+    },
+    {
+      "name": "SLOYCA Koszulki Mini American (41x63mm) 100 sztu.",
+      "qty": 2,
+      "price": 8.12,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 351.26,
+    "shipping": 0,
+    "total": 351.26
+  },
+  "date": "2024-11-16",
+  "currency": "PLN",
+  "productsTotal": 351.28,
+  "site": null
+}

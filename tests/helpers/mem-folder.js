@@ -1,0 +1,42 @@
+// Test helper: an in-memory config folder (File System Access calls the store uses).
+
+/** An in-memory folder with the File System Access calls the store uses. */
+export function memFolder() {
+  const make = () => {
+    const files = new Map();
+    const dirs = new Map();
+    const dir = {
+      kind: "directory",
+      files,
+      dirs,
+      async getDirectoryHandle(name, o) {
+        if (!dirs.has(name)) {
+          if (!o?.create) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+          dirs.set(name, make());
+        }
+        return dirs.get(name);
+      },
+      async getFileHandle(name, o) {
+        if (!files.has(name) && !o?.create) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
+        return {
+          kind: "file",
+          getFile: async () => ({ text: async () => files.get(name) }),
+          createWritable: async () => {
+            let buf = "";
+            return { write: async (d) => void (buf += d), close: async () => void files.set(name, buf) };
+          },
+        };
+      },
+      async removeEntry(name) {
+        files.delete(name);
+        dirs.delete(name);
+      },
+      async *entries() {
+        for (const n of files.keys()) yield [n, { kind: "file" }];
+        for (const [n, d] of dirs) yield [n, d];
+      },
+    };
+    return dir;
+  };
+  return make();
+}

@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "MyGrail",
+  "version": "0.1.0",
+  "description": "Write, store and publish board game insert listings for Printables, MakerWorld and the gry-planszowe.pl forum.",
+  "action": {
+    "default_title": "Open MyGrail"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "unlimitedStorage", "clipboardWrite", "contextMenus", "scripting", "activeTab"],
+  "optional_host_permissions": ["https://*/*", "http://*/*"],
+  "host_permissions": [
+    "https://api.printables.com/*",
+    "https://media.printables.com/*",
+    "https://www.printables.com/*",
+    "https://makerworld.com/*",
+    "https://*.bblmw.com/*",
+    "https://boardgamegeek.com/*",
+    "https://api.nbp.pl/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.printables.com/*",
+        "https://makerworld.com/*",
+        "https://www.gry-planszowe.pl/*",
+        "https://gry-planszowe.pl/*"
+      ],
+      "js": [
+        "features/publish/page/dom.js",
+        "features/publish/page/fill.js",
+        "features/publish/page/attach.js",
+        "features/publish/page/choose.js",
+        "features/publish/page/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "features/publish/panel.html",
+        "features/models/published.js",
+        "features/sync/sources.js",
+        "core/net.js",
+        "core/search.js"
+      ],
+      "matches": [
+        "https://www.printables.com/*",
+        "https://makerworld.com/*",
+        "https://www.gry-planszowe.pl/*",
+        "https://gry-planszowe.pl/*"
+      ]
+    },
+    {
+      "resources": ["features/orders/capture/capture.html"],
+      "matches": ["<all_urls>"],
+      "use_dynamic_url": true
+    }
+  ],
+  "commands": {
+    "capture-order": {
+      "suggested_key": {
+        "default": "Alt+Shift+M"
+      },
+      "description": "Capture this order (shop page) into MyGrail"
+    }
+  }
+}

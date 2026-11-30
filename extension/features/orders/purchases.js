@@ -1,0 +1,190 @@
+// @ts-check
+// Between the capture panel (it only has chrome.storage) and your data (bgg.json + orders.json): what the panel
+// needs to know about your collection (`gamesIndex`), and applying the purchases it queues (`purchase:<time>`).
+// Pure functions over the data; panel-sync.js and direct-save.js read and write around them.
+import { basesOf } from "../games/bgg.js";
+import { orderFor, newOrder, setOrderFields, addToOrder, fillPaid, syncPaid, itemOf } from "./data.js";
+import { newId } from "../../core/id.js";
+
+const paidOf = (p) => (p ? { price: p.price, currency: p.currency, date: p.date } : undefined);
+
+/**
+ * What the capture panel matches lines against: your games / expansions / own entries / bundles, everything bought
+ * with an order link (it recognises an order it has seen), your currencies, languages and shipping tax.
+ * @param {any} db bgg.json @param {any} settings @param {{ id: string }[]} langs your languages besides English
+ */
+export function gamesIndex(db, settings, langs) {
+  const items = Object.values(db.items)
+    .filter((it) => it.inCollection || it.type === "expansion")
+    .map((it) => ({
+      id: it.id,
+      name: it.name,
+      type: it.type,
+      names: it.names,
+      myNames: it.myNames,
+      inCollection: !!it.inCollection,
+      baseIds: basesOf(it),
+      paid: paidOf(it.paid),
+    }));
+  const extras = Object.values(db.extras || {}).map((x) => ({
+    id: x.id,
+    name: x.name,
+    kind: x.kind,
+    baseId: x.baseId || null,
+    names: x.names,
+    paid: paidOf(x.paid),
+  }));
+  const bundles = Object.values(db.bundles || {}).map((b) => ({
+    id: b.id,
+    name: b.name,
+    names: b.names,
+    baseId: b.baseId || null,
+    paid: paidOf(b.paid),
+  }));
+  const bought = [];
+  const add = (kind, it) =>
+    it.paid?.url &&
+    bought.push({
+      kind,
+      id: it.id,
+      name: it.name,
+      names: { ...(it.names || {}), ...(it.myNames || {}) },
+      url: it.paid.url,
+      price: it.paid.price,
+      currency: it.paid.currency,
+      date: it.paid.date || "",
+      variant: it.paid.variant || "",
+    });
+  for (const it of Object.values(db.items)) add("bgg", it);
+  for (const x of Object.values(db.extras || {})) add("extra", x);
+  for (const b of Object.values(db.bundles || {})) add("bundle", b);
+  return {
+    at: new Date().toISOString(),
+    items,
+    extras,
+    bundles,
+    bought,
+    currencies: settings.currencies,
+    currency: settings.currency,
+    langs,
+    shippingTax: Number(settings.shippingTax ?? 23),
+  };
+}
+
+const withNames = (names) => (names && Object.keys(names).length ? { names } : {});
+
+/** The item a line saves to: an existing one, or a new own entry / bundle made for it. -> { it, kind } or null */
+function targetOf(db, t) {
+  if (t.kind === "bgg") return db.items[t.id] ? { it: db.items[t.id], kind: "bgg" } : null;
+  if (t.kind === "extra") return db.extras[t.id] ? { it: db.extras[t.id], kind: "extra" } : null;
+  if (t.kind === "bundle") return db.bundles?.[t.id] ? { it: db.bundles[t.id], kind: "bundle" } : null;
+  if (t.kind !== "new" || !t.name) return null;
+  if (t.type === "bundle" && t.baseId) {
+    const id = newId("b");
+    db.bundles = db.bundles || {};
+    // new upgrades / expansions listed in the bundle are created for its game
+    const items = (t.items || [{ kind: "bgg", id: t.baseId }]).map((m, k) => {
+      if (m.kind !== "new") return m;
+      const xid = newId("x");
+      db.extras[xid] = {
+        id: xid,
+        baseId: t.baseId,
+        name: m.name,
+        kind: m.type === "expansion" ? "expansion" : "upgrade",
+        ...withNames(m.names),
+      };
+      return { kind: "extra", id: xid, ...(m.variant ? { variant: m.variant } : {}) };
+    });
+    db.bundles[id] = { id, baseId: t.baseId, name: t.name, items, ...withNames(t.names) };
+    return { it: db.bundles[id], kind: "bundle" };
+  }
+  const id = newId("x");
+  db.extras[id] = {
+    id,
+    baseId: t.baseId || null,
+    name: t.name,
+    kind: t.type === "expansion" ? "expansion" : "upgrade",
+    ...withNames(t.names),
+  };
+  return { it: db.extras[id], kind: "extra" };
+}
+
+/**
+ * One purchase from the panel: its order (link, date, shipping, total) and lines, each with a target and `paid`.
+ * A price that's already there is only replaced when the line says so ("replace"); otherwise the item keeps its
+ * price but gets what it lacks (date, link, variant) and joins the order. -> how many lines changed something.
+ */
+export function applyPurchase(db, p, n0 = 0) {
+  let n = n0;
+  // the Orders page's editor: an order edited (p.order.id: it becomes exactly its lines) or made new (p.order.fresh)
+  const editing = p.order?.id ? db.orders?.[p.order.id] || null : null;
+  const fields = { url: p.order?.url || p.url || "", date: p.order?.date || "", currency: p.order?.currency || "PLN" };
+  const order = editing
+    ? editing
+    : p.order?.fresh
+      ? newOrder(db, { ...fields, name: p.order.name || "" })
+      : p.order
+        ? orderFor(db, fields)
+        : null;
+  const before = editing ? [...(editing.items || [])] : [];
+  const saved = new Set();
+  if (editing) setOrderFields(editing, { url: p.order.url ?? "", name: p.order.name ?? "", date: p.order.date ?? "" });
+  if (order) {
+    if (p.order.shipping != null) order.shipping = Number(p.order.shipping) || 0;
+    if (p.order.total != null) order.total = Number(p.order.total);
+    else if (editing) delete order.total; // cleared in the editor
+    if (p.order.currency) order.currency = p.order.currency;
+  }
+  for (const line of p.lines || []) {
+    const target = targetOf(db, line.target || {});
+    if (!target) continue;
+    const { it, kind } = target;
+    saved.add(`${kind}:${it.id}`);
+    if (it.paid?.price != null && !line.replace && !editing) {
+      if (fillPaid(db, kind, it, line.paid, order)) n++;
+      continue;
+    }
+    const variant = it.paid?.variant; // typed on the Games page: kept unless the line has its own
+    it.paid = { ...line.paid, ...(order ? { orderId: order.id } : {}) };
+    if (variant && !it.paid.variant && !editing) it.paid.variant = variant; // the editor shows it: yours wins there
+    if (order) addToOrder(db, order, kind, it.id);
+    n++;
+  }
+  // an edited order's lines you removed: out of the order, and their price goes with it (the variant stays)
+  for (const m of before) {
+    if (saved.has(`${m.kind}:${m.id}`)) continue;
+    order.items = order.items.filter((x) => !(x.kind === m.kind && x.id === m.id));
+    const it = itemOf(db, m.kind, m.id);
+    if (it?.paid) {
+      if (it.paid.variant) it.paid = { variant: it.paid.variant };
+      else delete it.paid;
+    }
+    n++;
+  }
+  syncPaid(db);
+  return n - n0;
+}
+
+/**
+ * Bundles still listing { kind: "new" } items (saved before new items were created with the bundle): each becomes
+ * your own upgrade / expansion of the bundle's game. -> what was made ("Mesopotamia: Mari and Eblaite (expansion)")
+ */
+export function resolveBundleNewItems(db) {
+  const made = [];
+  db.extras = db.extras || {};
+  for (const b of Object.values(db.bundles || {})) {
+    if (!(b.items || []).some((m) => m.kind === "new")) continue;
+    b.items = b.items
+      .map((m) => {
+        if (m.kind !== "new") return m;
+        if (!String(m.name || "").trim()) return null;
+        const id = newId("x");
+        const kind = m.type === "expansion" ? "expansion" : "upgrade";
+        db.extras[id] = { id, baseId: b.baseId || null, name: m.name, kind, ...withNames(m.names) };
+        made.push(`${b.name}: ${m.name} (${kind})`);
+        return { kind: "extra", id, ...(m.variant ? { variant: m.variant } : {}) };
+      })
+      .filter(Boolean);
+  }
+  return made;
+}

@@ -1,0 +1,104 @@
+{
+  "$comment": "Labels of the order's summary lines ('Label: 12,00 zł' or the label with the amount on the next line). A line gets the first kind (in `order`) whose phrases match; lines over 60 characters are never labels.",
+  "order": ["remaining", "fee", "discount", "shipping", "tax", "subtotal", "total"],
+  "labels": {
+    "subtotal": [
+      "^produkty",
+      "^product",
+      "^products",
+      "^subtotal",
+      "^suma bez vat",
+      "^suma częściowa",
+      "^podsuma",
+      "^wartość produktów",
+      "^item",
+      "^items",
+      "^przedmiot",
+      "^przedmioty",
+      "^add-ons",
+      "^addons",
+      "^dodatki",
+      "^# item",
+      "^# items",
+      "^# przedmiot*",
+      "^# produkt*"
+    ],
+    "remaining": [
+      "^remaining installments",
+      "^remaining amount",
+      "^pozostał* raty",
+      "^pozostał* kwota",
+      "^pozostał* do zapłaty"
+    ],
+    "fee": [
+      "^pakiet ochronny",
+      "^buyer protection",
+      "^ochrona kupującego",
+      "^opłata serwisowa",
+      "^opłata za ochronę",
+      "^service fee",
+      "^handling fee"
+    ],
+    "discount": [
+      "rabat*",
+      "discount*",
+      "zniżk*",
+      "kupon*",
+      "coupon*",
+      "voucher*",
+      "promocj*",
+      "promotion*",
+      "kod rabatowy",
+      { "phrase": "darmowa dostawa", "why": "Amazon: 'Darmowa dostawa: -35,00 zł' takes the delivery promotion off" },
+      "free delivery",
+      "free shipping",
+      "free postage"
+    ],
+    "shipping": ["wysyłka*", "dostaw*", "shipping", "delivery", "postage", "doręczenie*", "przesyłka*", "kurier*"],
+    "tax": ["^tax", "^vat", "^podatek"],
+    "total": [
+      "razem*",
+      "^suma",
+      "total*",
+      "zapłacono",
+      "do zapłaty",
+      "łącznie",
+      "amount paid",
+      "grand total",
+      "pledged amount",
+      "pledge amount",
+      "^paid with",
+      "amount charged",
+      "wartość zamówienia",
+      "łączna kwota"
+    ]
+  },
+  "paidTotal": {
+    "$comment": "The total that was really paid wins over a generic 'Razem' / 'Total' (Shoper's 'Razem' is the products, 'Do zapłaty: 0,00' what's left).",
+    "phrases": [
+      "zapłacono",
+      "total paid",
+      "amount paid",
+      "order total",
+      "grand total",
+      "wartość zamówienia",
+      "łączna kwota",
+      "^paid with",
+      "amount charged",
+      "pledged amount",
+      "^suma$"
+    ]
+  },
+  "discountTotal": {
+    "$comment": "A discount line that sums the others replaces them ('Total discounts'); other discount lines add up.",
+    "phrases": ["total*", "łącz*", "razem", "suma", "w sumie"]
+  },
+  "freeShipping": {
+    "$comment": "A shipping label with no amount but one of these is free shipping (0).",
+    "phrases": ["za darmo", "free", "gratis", { "re": "0[,.]00" }]
+  },
+  "summaryHeadings": {
+    "$comment": "Headings of the summary part of a page: a recommendation section ends at one.",
+    "phrases": ["order summary", "summary", "podsumowanie", "payment*", "płatność", "stretch pay", "balance*", "cart*"]
+  }
+}

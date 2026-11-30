@@ -1,0 +1,164 @@
+{
+  "$comment": "Lines inside a product block (a row with a price).",
+  "meta": {
+    "$comment": "Lines of a product block that are details, not its name (quantity, tax, language, codes). A variant line can still be one of these ('Polish').",
+    "phrases": [
+      "czas wysyłki",
+      "czas realizacji",
+      "quantity",
+      "ilość",
+      "w tym",
+      "vat",
+      "(tax)",
+      "show product*",
+      "hide product*",
+      "dostępność",
+      "punkty*",
+      "^sku",
+      "^kod",
+      "^id zamówienia",
+      "^numer zamówienia",
+      "^nr zamówienia",
+      "^order id",
+      "^paczka",
+      "^zamówione",
+      "^ordered",
+      {
+        "re": "^\\d+\\s*x\\s*szt"
+      },
+      {
+        "re": "^\\d+\\s*x\\b"
+      },
+      {
+        "re": "^x\\s*\\d+"
+      },
+      {
+        "re": "^\\d+$"
+      },
+      {
+        "re": "^(?:[a-z]{2}\\s+)?(?:english|polish|german|french|spanish|italian|czech|polski|angielski|niemiecki)$",
+        "why": "a line that's only a language ('GB English'); a name containing one is still a name"
+      }
+    ]
+  },
+  "notName": {
+    "$comment": "Lines that are never a product's name nor its variant: seller, shop buttons, statuses, notices.",
+    "phrases": [
+      {
+        "re": "^od\\s",
+        "why": "Allegro: 'Od Planszomaniak' is the seller"
+      },
+      "^informacje pozakupowe",
+      "^do koszyka",
+      "^kup teraz",
+      "^oceń produkt",
+      "^przesyłka odebrana",
+      "^zakup bez faktury",
+      "^rozwiń",
+      "^zwiń",
+      "^share",
+      "^udostępnij",
+      "^order summary",
+      "^order items",
+      "^order totals",
+      "^order details",
+      "^podsumowanie zamówienia",
+      "^return window",
+      "^this project does not accept",
+      "^pledges closed",
+      "^pledge closed",
+      "^pledges are closed",
+      "^estimated reprint",
+      "^estimated delivery"
+    ]
+  },
+  "orderInfo": {
+    "$comment": "A block with one of these lines holds the order's details (number, status, payment), not a product.",
+    "phrases": [
+      "^twój koszyk",
+      "^your cart",
+      "^your basket",
+      "^koszyk$",
+      "dostępne punkty",
+      "loyalty points",
+      "numer zamówienia",
+      "nr zamówienia",
+      "order number",
+      {
+        "re": "order (no\\.?|#)"
+      },
+      "^status",
+      "data złożenia",
+      "data zamówienia",
+      "order date",
+      "zapłacono",
+      "płatność",
+      "payment method"
+    ]
+  },
+  "groupHeadings": {
+    "$comment": "A group heading that can end up in a block with its only product (Gamefound 'ITEMS ADDED ON 09/10/2024 00:17'): dropped before reading.",
+    "phrases": ["^items added on", "^added on", "^original order", "^original pledge", "^dodane", "^dodano"]
+  },
+  "summaryStart": {
+    "$comment": "Where a block's summary part starts (Allegro puts delivery and the total inside the product's block): the block is cut there.",
+    "phrases": [
+      "^dostawa",
+      "^wysyłka",
+      "^shipping",
+      "^delivery",
+      "^razem",
+      "^suma",
+      "^total",
+      "^łącznie",
+      "^do zapłaty",
+      "^koszt dostawy"
+    ]
+  },
+  "bundleToggle": {
+    "$comment": "Gamefound's 'show products (8)' / 'hide products (8)': the block before it is a bundle.",
+    "phrases": [
+      {
+        "re": "(show|hide|pokaż|ukryj) (products?|produkty?)\\s*\\(\\d+\\)"
+      }
+    ]
+  },
+  "seller": {
+    "$comment": "A seller label alone on its line: the next line is the seller's name, not the product's.",
+    "phrases": [
+      {
+        "re": "^(od|from|sprzedawca|seller|sold by|sprzedający):?$"
+      }
+    ]
+  },
+  "sellerLine": {
+    "$comment": "'Sprzedawca: Amazon.pl' / 'Sold by: …' is never a name.",
+    "phrases": [
+      {
+        "re": "^(sprzedawca|seller|sold by|sprzedający):?\\s"
+      }
+    ]
+  },
+  "taxLine": {
+    "$comment": "'+$23.00 (tax)': tax added on top of the price (with a '+' in front).",
+    "phrases": ["tax", "vat", "podatek"]
+  },
+  "quantity": {
+    "$comment": "The product's quantity: the first group is the number. The last matching line wins.",
+    "patterns": [
+      "quantity:?\\s*(\\d+)",
+      "ilość:?\\s*(\\d+)",
+      "^(\\d+)\\s*[x×](?=\\s|$)",
+      "^x\\s*(\\d+)$",
+      "^(\\d+)\\s*szt\\.?$"
+    ]
+  },
+  "quantityLine": {
+    "$comment": "A line that is only the quantity ('Quantity: 1'): a product card without a price after a bundle is one of its products.",
+    "phrases": [
+      {
+        "re": "^(quantity|ilość|qty)\\s*:?\\s*\\d+$"
+      }
+    ]
+  }
+}

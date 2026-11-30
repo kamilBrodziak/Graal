@@ -1,0 +1,37 @@
+{
+  "$comment": "How sure a match must be (0..1) for the capture panel to pick it. Scores: an exact word match is 1 (0.9 without a 'Big Box' / deluxe suffix); a fuzzy one is the share of words in common; 'similar' is 1 − edit distance / length (typos). Changing one changes how every shop's lines are matched: run `npm test` (tests/orders/matching) and look at what moved.",
+  "sure": {
+    "$comment": "A match is picked for a line at this score (not when the line looks like an upgrade and the match isn't one) or at `exact` whatever it looks like.",
+    "score": 0.75,
+    "exact": 0.95
+  },
+  "fuzzy": {
+    "$comment": "Lowest word overlap offered as a match at all (and for guessing the game of a new upgrade).",
+    "score": 0.5
+  },
+  "editionSuffixScore": {
+    "$comment": "The score of an exact match found only without an edition suffix ('Zamki Burgundii: Big Box').",
+    "score": 0.9
+  },
+  "expansionBoost": {
+    "$comment": "Added to an expansion's ordering when the shop's name says 'expansion' / 'dodatek'.",
+    "score": 0.5
+  },
+  "sameBundle": {
+    "$comment": "A bundle you already have is saved to again (not a duplicate) when its name is this similar.",
+    "score": 0.85
+  },
+  "closeExpansion": {
+    "$comment": "A misspelt / untranslated expansion name ('Nowe kortrakty') picks the game's expansion this similar.",
+    "score": 0.8
+  },
+  "orderGame": {
+    "$comment": "A generic line ('Playmat', 'Dice') matched to another game's upgrade without naming a game: the order's game (named by its other lines) is used instead – its own upgrade this similar, else a new upgrade of it.",
+    "score": 0.8
+  },
+  "knownOrder": {
+    "$comment": "Capturing an order saved before: a line takes a saved item whose name is this alike, else the one with the same price (within `priceTolerance`).",
+    "score": 0.55,
+    "priceTolerance": 0.02
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "name": "Gra planszowa Zamki Burgundii: Big Box",
+      "qty": 1,
+      "price": 143.01,
+      "currency": "PLN"
+    }
+  ],
+  "summary": {
+    "subtotal": 116.27,
+    "shipping": 0,
+    "tax": 26.74,
+    "discount": 35,
+    "total": 108.01
+  },
+  "date": "2022-12-08",
+  "currency": "PLN",
+  "productsTotal": 143.01,
+  "site": "amazon"
+}

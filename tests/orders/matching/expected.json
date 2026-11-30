@@ -1,0 +1,290 @@
+{
+  "3trolle": [
+    {
+      "line": "Nucleum Australia",
+      "saves": "Nucleum: Australia (expansion)"
+    },
+    {
+      "line": "Nucleum (edycja polska)",
+      "saves": "Nucleum"
+    }
+  ],
+  "aleplanszowki": [
+    {
+      "line": "Abalone GO (edycja polska)",
+      "saves": "Abalone"
+    },
+    {
+      "line": "SLOYCA Koszulki Standard American (56x87mm) 100 szt..",
+      "saves": "SLOYCA Koszulki Standard American (56x87mm) 100 szt.. (your upgrade · any game)"
+    },
+    {
+      "line": "Kraken - znaczniki pistoletów do gry (Games Unplugged)",
+      "saves": "pistols (Games Unplugged) (your upgrade · Feed the Kraken)"
+    },
+    {
+      "line": "ISS Vanguard - zestaw żetonów (e-Raptor)",
+      "saves": "acrylic tokens (e-Raptor) (your upgrade · ISS Vanguard)"
+    },
+    {
+      "line": "Odkrywcy Nocnego Nieba (przedsprzedaż)",
+      "saves": "Star Explorer"
+    },
+    {
+      "line": "SLOYCA Koszulki Special sizes (54x80mm) 100 szt",
+      "saves": "SLOYCA Koszulki Special sizes (54x80mm) 100 szt (your upgrade · any game)"
+    },
+    {
+      "line": "SLOYCA Koszulki Standard CCG (63,5x88mm) 100 szt.",
+      "saves": "SLOYCA Koszulki Standard CCG (63,5x88mm) 100 szt. (your upgrade · any game)"
+    },
+    {
+      "line": "SLOYCA Koszulki Mini American (41x63mm) 100 sztu.",
+      "saves": "SLOYCA Koszulki Mini American (41x63mm) 100 sztu. (your upgrade · any game)"
+    }
+  ],
+  "allegro": [
+    {
+      "line": "Zaginiona wyspa Arnak Przywódcy ekspedycji dodatek",
+      "saves": "Lost Ruins of Arnak: Expedition Leaders (expansion)"
+    }
+  ],
+  "amazon-pl": [
+    {
+      "line": "Plan B Games, Era: Medieval Age, Board Game, Ages 8+, 1-4 Players, 45-60 Minute Playing Time",
+      "saves": "Era: Medieval Age"
+    }
+  ],
+  "amazon-pl-free-delivery": [
+    {
+      "line": "Gra planszowa Zamki Burgundii: Big Box",
+      "saves": "The Castles of Burgundy"
+    }
+  ],
+  "amazon-pl-rebel": [
+    {
+      "line": "Rebel Gra planszowa 7 Cudów Świata: Pojedynek - Agora dodatek",
+      "saves": "7 Wonders Duel: Agora (expansion)"
+    }
+  ],
+  "amazon-uk": [
+    {
+      "line": "Plan B Games | Era: Medieval Age Expansion | Board Game | Ages 8+ | 1-4 Players | 45-60 Minute Playing Time",
+      "saves": "Era: Medieval Age – Rivers & Roads Expansion (expansion)"
+    }
+  ],
+  "ebay": [
+    {
+      "line": "Arydia The Paths We Dare Tread Kickstarter Englisch NEU Bundle mit Epic Hunt",
+      "saves": "Arydia: The Paths We Dare Tread (Kickstarter bundle with Epic Hunt) (your bundle)"
+    }
+  ],
+  "gamefound-2023-qty": [
+    {
+      "line": "Royal pledge (Sundrop)",
+      "saves": "New bundle · no game yet"
+    },
+    {
+      "line": "Upgraded Tokens (acrylic)",
+      "saves": "Upgraded Tokens (acrylic) (your upgrade · The Castles of Burgundy: Special Edition)"
+    },
+    {
+      "line": "Playmat",
+      "saves": "Playmat (your upgrade · The Castles of Burgundy: Special Edition)"
+    }
+  ],
+  "gamefound-brass": [
+    {
+      "line": "Iron Coins 100",
+      "saves": "Iron Coins 100 (your upgrade · Brass: Pittsburgh)"
+    },
+    {
+      "line": "POLISH Localized Edition of Brass: Pittsburgh Collector's Edition",
+      "saves": "skipped"
+    },
+    {
+      "line": "Artfolio",
+      "saves": "skipped"
+    }
+  ],
+  "gamefound-closed": [
+    {
+      "line": "Cruel Frost Deluxe Pledge",
+      "saves": "New bundle · no game yet"
+    }
+  ],
+  "gamefound-cloudspire": [
+    {
+      "line": "Cloud Storage Box",
+      "saves": "Cloud Storage Box (your upgrade · Cloudspire)"
+    },
+    {
+      "line": "Double-thick Health and Source Chips",
+      "saves": "Double-thick Health and Source Chips (your upgrade · Cloudspire)"
+    },
+    {
+      "line": "Harbinger Gameplay Bundle",
+      "saves": "Harbinger Gameplay Bundle (your bundle)"
+    },
+    {
+      "line": "20 Strong: Cloudspire Deck",
+      "saves": "20 Strong: Cloudspire (expansion)"
+    },
+    {
+      "line": "Book Cloudspire: Volume 3 - Harbinger",
+      "saves": "New expansion · Cloudspire"
+    }
+  ],
+  "gamefound-discount": [
+    {
+      "line": "The Crowdfunding Revolution",
+      "saves": "Tabletop Inc: Crowdfunding Revolution (expansion)"
+    },
+    {
+      "line": "Victory Medal",
+      "saves": "Victory Medal (your upgrade · Tabletop Inc.)"
+    },
+    {
+      "line": "Free Gift: Victory Medal",
+      "saves": "Victory Medal (your upgrade · Tabletop Inc.)"
+    }
+  ],
+  "gamefound-distilled": [
+    {
+      "line": "Metal Washback Keys & Unlock Tokens",
+      "saves": "Metal Washback Keys & Unlock Tokens (your upgrade · Distilled)"
+    },
+    {
+      "line": "Acrylic Mixer Tokens",
+      "saves": "Acrylic Mixer Tokens (your upgrade · Distilled)"
+    },
+    {
+      "line": "Distilled - Year One Promo Pack",
+      "saves": "Distilled: Year One Promo Pack (expansion)"
+    },
+    {
+      "line": "Distilled Promo Pack",
+      "saves": "Distilled: Promo Pack 1 (expansion)"
+    },
+    {
+      "line": "Distilled - Mini Metal Cocktail Glasses",
+      "saves": "Mini Metal Cocktail Glasses (your upgrade · Distilled)"
+    }
+  ],
+  "gamefound-installments": [
+    {
+      "line": "Gothic - A Shadow´s Quest -- Deluxe \"Old Camp Edition\"",
+      "saves": "New bundle · Gothic: A Shadow's Quest"
+    },
+    {
+      "line": "Free Gift: Pair of six-sided Gothic dice for Follower",
+      "saves": "Free Gift: Pair of six-sided Gothic dice for Follower (your upgrade · Gothic: A Shadow's Quest)"
+    },
+    {
+      "line": "Gothic D12 Dice Set (24 Dice)",
+      "saves": "Gothic D12 Dice Set (24 Dice) (your upgrade · Gothic: A Shadow's Quest)"
+    }
+  ],
+  "grybezpradu": [
+    {
+      "line": "Spirit Island: Pióra i Płomienie (dodatek)",
+      "saves": "Spirit Island: Feather & Flame (expansion)"
+    },
+    {
+      "line": "Korona Starego Króla (gra planszowa)",
+      "saves": "The Old King's Crown"
+    },
+    {
+      "line": "SETI: Poszukiwania pozaziemskich cywilizacji - Agencje kosmiczne (dodatek)",
+      "saves": "New expansion · SETI: Search for Extraterrestrial Intelligence"
+    },
+    {
+      "line": "Spirit Island: Rozdarta Ziemia (dodatek)",
+      "saves": "Spirit Island: Jagged Earth (expansion)"
+    }
+  ],
+  "ksiegralnia": [
+    {
+      "line": "Zatoka kupców: Sekretna skrytka",
+      "saves": "Merchants Cove: The Secret Stash (expansion)"
+    }
+  ],
+  "mepel": [
+    {
+      "line": "Green Stuff World: Kapsle na żetony 32mm",
+      "saves": "Green Stuff World: Kapsle na żetony 32mm (your upgrade · any game)"
+    },
+    {
+      "line": "Elementy zamienne do Karczmy pod Pękatym Kuflem",
+      "saves": "skipped"
+    },
+    {
+      "line": "Sakiewka welurowa Pathfinder",
+      "saves": "Sakiewka welurowa Pathfinder (your upgrade · any game)"
+    },
+    {
+      "line": "Kości Chessex - kostka k6 16mm Festive Sunburst/red",
+      "saves": "kostka k6 16mm Festive Sunburst/red (your upgrade · any game)"
+    },
+    {
+      "line": "Kości Chessex - kostka k6 16mm Lustrous Purple/gold",
+      "saves": "kostka k6 16mm Lustrous Purple/gold (your upgrade · any game)"
+    },
+    {
+      "line": "Kości Chessex - kostka k6 12mm Velvet Black/red",
+      "saves": "kostka k6 12mm Velvet Black/red (your upgrade · any game)"
+    },
+    {
+      "line": "Kości Chessex - kostka k6 12mm Gemini Blue-Steel/white",
+      "saves": "kostka k6 12mm Gemini Blue-Steel/white (your upgrade · any game)"
+    },
+    {
+      "line": "Mata gumowa Premium: Anubis 61x35 cm ze złotym wykończeniem",
+      "saves": "Mata gumowa Premium: Anubis 61x35 cm ze złotym wykończeniem (your upgrade · any game)"
+    }
+  ],
+  "olx": [
+    {
+      "line": "Dominant Species Władcy Ziemi Phalanx Stan Idealny",
+      "saves": "Dominant Species"
+    }
+  ],
+  "portalgames": [
+    {
+      "line": "Spirit Island Znaczniki Premium 2",
+      "saves": "New upgrade · no game yet"
+    },
+    {
+      "line": "Barrage: Dyrektor Wykonawczy Zestaw C (PL)",
+      "saves": "Barrage: Executive Officer Promo C (expansion)"
+    },
+    {
+      "line": "Barrage: Dyrektor Wykonawczy Zestaw D (PL)",
+      "saves": "Barrage: Executive Officer Promo D (expansion)"
+    },
+    {
+      "line": "Barrage: Dyrektorzy Wykonawczy Zestaw B (PL)",
+      "saves": "Barrage: Executive Officer Promo B (expansion)"
+    },
+    {
+      "line": "Barrage: Dyrektorzy Wykonawczy Zestaw A (PL)",
+      "saves": "Barrage: Executive Officer Promo A (expansion)"
+    },
+    {
+      "line": "Barrage: Dyrektor Wykonawczy Zestaw E + Geological Factor (PL)",
+      "saves": "New expansion · Barrage"
+    }
+  ],
+  "shopify": [
+    {
+      "line": "Too Many Bones: Trover",
+      "saves": "Too Many Bones: Trover (expansion)"
+    }
+  ],
+  "taniaksiazka": [
+    {
+      "line": "Eclipse. Drugi świt galaktyki",
+      "saves": "Eclipse: Second Dawn for the Galaxy"
+    }
+  ]
+}
