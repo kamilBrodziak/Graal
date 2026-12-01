@@ -24,6 +24,11 @@ import {
   onlyTranslationsDiffer,
   forumSections,
   plansFor,
+  templateTexts,
+  newSection,
+  freeSectionId,
+  hasForumSections,
+  addForumSections,
 } from "../extension/features/models/template.js";
 import { inlineBB, listBB, bbcodeToHtml } from "../extension/core/bbcode.js";
 
@@ -285,4 +290,37 @@ test("expansions and upgrades render with their name in the language (ctx.itemNa
   assert.match(pl, /\[b\]Metalowe monety\[\/b\]/);
   // English keeps the English names (the caller passes no map for English)
   assert.match(renderDescription(m, t, { files: [] }, { site: "printables" }), /Metal coins/);
+});
+
+test("templateTexts lists what's worth translating, by group, with the editors' keys", () => {
+  const t = defaultTemplate();
+  const groups = templateTexts(t);
+  const keys = groups.flatMap((g) => g.rows.map((r) => r.key));
+  assert.equal(groups[0].id, "@titles");
+  assert.ok(keys.includes("pattern") && keys.includes("forumPattern"));
+  assert.ok(keys.includes("heading:requirements"));
+  assert.ok(keys.includes("item:instructions:joints"));
+  // no words once variables and links are out: nothing to translate
+  assert.ok(!keys.includes("format:links"));
+  assert.ok(!groups.some((g) => g.rows.some((r) => r.obj[r.field] === "" || r.obj[r.field] === undefined)));
+  // a row points at the object holding the English, so a translation is written next to it
+  const row = groups.flatMap((g) => g.rows).find((r) => r.key === "heading:requirements");
+  setTr(row.obj, row.field, "pl", "Wymagania");
+  assert.equal(t.sections.find((s) => s.id === "requirements").i18n.pl.heading, "Wymagania");
+});
+
+test("new sections by kind; forum sections added once, with the forum title", () => {
+  const t = defaultTemplate();
+  assert.equal(newSection("links", "x").sites[0], "forum");
+  assert.deepEqual(newSection("list", "x").items, [{ id: "@custom" }]);
+  const id = freeSectionId(t);
+  assert.ok(!t.sections.some((s) => s.id === id));
+  t.sections = t.sections.filter((s) => !s.sites || s.sites.join() !== "forum");
+  delete t.forumTitlePattern;
+  assert.equal(hasForumSections(t), false);
+  addForumSections(t);
+  addForumSections(t);
+  assert.equal(hasForumSections(t), true);
+  assert.equal(t.sections.filter((s) => s.id === "links").length, 1);
+  assert.ok(t.forumTitlePattern && t.i18n.pl.forumTitlePattern);
 });

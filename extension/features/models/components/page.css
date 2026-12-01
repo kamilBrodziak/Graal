@@ -1,4 +1,5 @@
-/* the model page: title, facts, the rail beside the content, the form beside the sticky preview */
+/* The model page's and the template page's shell (static sheets = ['../page.css']): the title with its actions, the
+   facts under it, the rail beside the content, the form beside the sticky preview. */
 .mhd {
     display: flex;
     align-items: flex-start;

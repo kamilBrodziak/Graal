@@ -16,7 +16,7 @@ data/
   json-file.js  JsonFile: one JSON file – read, merge-safe save, update, lock, check, backup
   merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
   backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)
-ui/             dom (h, toggle, select…), tabs (tabbed forms, "Find a setting"), suggest (suggestion input), i18n
+ui/             dom (h, toggle, select…), tabs (flash: show a setting found), suggest (suggestion input), i18n
   component/    components: custom elements with an .html template, .css and a class, re-rendered when data they
                 read changes (docs/component-framework.md): component (define, Component), template (parse -> plan,
                 pure), bind (plan -> DOM, patches), styles

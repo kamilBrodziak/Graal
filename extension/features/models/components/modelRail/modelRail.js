@@ -2,8 +2,7 @@
 // label, heading or item on every tab: Ctrl+K), and the sites: on each, whether its copy is up to date, behind your
 // edits or what a publish there still needs; the template version (Upgrade when there's a newer one).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { h, fmtDate } from '../../../../core/ui/dom.js';
-import { suggestInput } from '../../../../core/ui/suggest.js';
+import { fmtDate } from '../../../../core/ui/dom.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { deepAll } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
@@ -24,7 +23,6 @@ function tabOf(el) {
 export class ModelRail extends Component {
     static sheets = ['../model.css'];
     ui = ui;
-    find = null;
 
     get thumb() {
         mp.rev;
@@ -66,39 +64,25 @@ export class ModelRail extends Component {
         return this.outdated ? format(this.labels.latestIs, { v: latestTemplate().version }) : this.labels.latest;
     }
 
-    connectedCallback() {
-        thumbs.delete(mp.model.id); // the cover may have changed
-        // Ctrl+K (⌘K): Find a setting
-        this.listen(document, 'keydown', e => {
-            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && this.find) {
-                e.preventDefault();
-                this.find.input.focus();
-                this.find.input.select();
-            }
-        });
+    /** Find a setting: any label, heading or item on every tab. */
+    get search() {
+        return q => searchByName(this.index(), q, { limit: 12 });
     }
 
-    renderedCallback() {
-        if (this.find || !this.refs.find) return;
-        this.find = suggestInput({
-            placeholder: this.labels.find,
-            find: q => (q.trim() ? searchByName(this.index(), q, { limit: 12 }) : []),
-            meta: it => h('span.badge', it.where),
-            onPick: it => {
-                ui.tab = it.tab;
-                this.find.input.value = '';
-                this.find.input.blur();
-                requestAnimationFrame(() => flash(it.target));
-            },
-        });
-        this.find.el.classList.add('find');
-        this.refs.find.append(this.find.el);
+    connectedCallback() {
+        thumbs.delete(mp.model.id); // the cover may have changed
     }
 
     pickTab(e) {
         ui.tab = e.detail;
         const top = this.getBoundingClientRect().top + scrollY - 20;
         if (scrollY > top) scrollTo({ top: Math.max(0, top) });
+    }
+
+    pickFound(e) {
+        const it = e.detail;
+        ui.tab = it.tab;
+        requestAnimationFrame(() => flash(it.target));
     }
 
     upgrade() {

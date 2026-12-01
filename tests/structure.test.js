@@ -128,37 +128,6 @@ test("every listed message is handled where it goes", async () => {
   assert.deepEqual(missing, []);
 });
 
-// big pages are a shell plus parts sharing a `page` object (template-editor.js): a name read from
-// `page` that nothing puts there only fails when that click happens, so check it here
-test("every name a page part reads from `page` is put there", () => {
-  const groups = [["features/models/template-editor.js", "features/models/template-editor"]];
-  const missing = [];
-  for (const [shell, dir] of groups) {
-    const srcs = [shell, ...fs.readdirSync(path.join(EXT, dir)).map((f) => `${dir}/${f}`)].map((p) => [
-      p,
-      fs.readFileSync(path.join(EXT, p), "utf8"),
-    ]);
-    const put = new Set();
-    const names = (list) =>
-      list
-        .split(",")
-        .map((x) => x.trim().split(/\s*:\s*/)[0])
-        .filter((x) => /^[\w$]+$/.test(x));
-    for (const [, s] of srcs) {
-      for (const m of s.matchAll(/Object\.assign\(page,\s*\{([^}]*)\}/g)) names(m[1]).forEach((n) => put.add(n));
-      for (const m of s.matchAll(/^\s*return \{([^}]*)\};\s*\n\}\s*$/gm)) names(m[1]).forEach((n) => put.add(n));
-      for (const m of s.matchAll(/\bpage\.([\w$]+)\s*=(?!=)/g)) put.add(m[1]);
-      for (const m of s.matchAll(/const page = \{([^}]*)\}/g)) names(m[1]).forEach((n) => put.add(n));
-    }
-    for (const [p, s] of srcs) {
-      const read = new Set([...s.matchAll(/(?<![\w$.\-/])page\.([\w$]+)/g)].map((m) => m[1]));
-      for (const m of s.matchAll(/const \{([^}]*)\} = page;/g)) names(m[1]).forEach((n) => read.add(n));
-      for (const n of read) if (!put.has(n)) missing.push(`${p}: page.${n}`);
-    }
-  }
-  assert.deepEqual(missing, []);
-});
-
 /** The modules `entry` loads (static and dynamic relative imports, transitively), as paths relative to extension/. */
 function moduleGraph(entry) {
   const seen = new Set();

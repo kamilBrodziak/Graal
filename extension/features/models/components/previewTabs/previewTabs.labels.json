@@ -1,0 +1,14 @@
+{
+    "en": {
+        "pv_printables": "Printables",
+        "pv_makerworld": "MakerWorld",
+        "pv_forum": "Forum",
+        "pv_html": "HTML",
+        "pv_bbcode": "BBCode",
+        "inLang": "In {lang} (Settings › Languages)"
+    },
+    "pl": {
+        "pv_forum": "Forum",
+        "inLang": "Po {lang} (Ustawienia › Języki)"
+    }
+}

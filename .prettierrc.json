@@ -14,6 +14,7 @@
         "extension/features/games/games-data.js",
         "extension/features/models/models-data.js",
         "extension/features/models/model-data.js",
+        "extension/features/models/template-data.js",
         "tests/component.test.js",
         "tools/**"
       ],

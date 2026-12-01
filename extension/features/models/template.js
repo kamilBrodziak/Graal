@@ -7,6 +7,12 @@ export {
   DEFAULT_FORUM_TITLE,
   AUTO_VARS,
   SECTION_KINDS,
+  PREVIEWS,
+  pvSiteOf,
+  newSection,
+  freeSectionId,
+  hasForumSections,
+  addForumSections,
   forumSections,
   defaultTemplate,
 } from "./template/defaults.js";
@@ -29,7 +35,7 @@ export {
   renderBBCode,
   titleFor,
 } from "./template/render.js";
-export { untranslated } from "./template/translations.js";
+export { untranslated, templateTexts } from "./template/translations.js";
 export {
   expansionLine,
   expansionItems,

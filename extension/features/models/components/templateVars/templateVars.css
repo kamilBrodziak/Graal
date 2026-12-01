@@ -1,0 +1,23 @@
+.autos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0 14px;
+}
+.vrow {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr) minmax(0, 1.4fr) 24px;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+}
+.vhead {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 500;
+}
+.add {
+    margin-top: 10px;
+}

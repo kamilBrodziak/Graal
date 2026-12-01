@@ -1,13 +1,6 @@
-<g-tab-bar look="underline" tabs={tabs} active={ui.pv} onpick={pickTab}></g-tab-bar>
-<div class="warnbox error" g:if={issues.length}>
-    <div class="row"><strong class="grow">{issuesTitle}</strong><button type="button" class="icon" title={labels.hide}
-                onclick={hideIssues}>×</button></div>
-    <ul class="issues">
-        <li g:for={issues} g:item="it" key={it.key}><button class="link" onclick={jump}>{it.text}</button> <span
-                  class="small muted">{it.where}</span></li>
-    </ul>
-</div>
-<div class="warnbox ok" g:elseif={ready}>
+<g-preview-tabs active={ui.pv} onpick={pickTab}></g-preview-tabs>
+<g-check-list g:if={issues.length} look="error" items={issues} heading={issuesTitle} onpick={jump} ondismiss={hideIssues}></g-check-list>
+<div class="warnbox ok" g:if={ready}>
     <div class="row"><strong class="grow">{readyText}</strong><button type="button" class="icon" title={labels.hide}
                 onclick={hideIssues}>×</button></div>
 </div>
@@ -16,16 +9,5 @@
         <li g:for={lint} g:item="w" key={w.key}>{w.text}</li>
     </ul>
 </div>
-<details class="warnbox soft" g:if={untranslated.length}>
-    <summary>{untranslatedTitle}</summary>
-    <ul class="issues">
-        <li g:for={untranslated} g:item="it" key={it.key}><button class="link" onclick={jump}>{it.label}</button> <span
-                  class="small muted">{it.where}</span></li>
-    </ul>
-</details>
-<div class="pvwrap">
-    <div class="pvhd"><span class={dot}></span><span class="grow">{what}</span><button type="button" class="cp" title={labels.copyHint}
-                onclick={copy}>{labels.copy}</button></div>
-    <pre class="pv code" g:if={code}>{rendered}</pre>
-    <g-rich-text g:else look={look} html={rendered}></g-rich-text>
-</div>
+<g-check-list g:if={untranslated.length} items={untranslated} heading={untranslatedTitle} onpick={jump}></g-check-list>
+<g-preview-box what={what} dot={dot} text={rendered} look={look} code={code} oncopytext={copy}></g-preview-box>

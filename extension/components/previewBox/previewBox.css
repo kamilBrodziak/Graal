@@ -1,0 +1,43 @@
+.pvwrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.pvhd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--muted);
+}
+.grow {
+    flex: 1;
+}
+.cp {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+.cp:hover {
+    background: var(--panel);
+    color: var(--text);
+}
+g-rich-text,
+.code {
+    display: block;
+    max-height: var(--gPreviewBoxHeight, calc(100vh - 190px));
+    overflow: auto;
+}
+.code {
+    margin: 0;
+    padding: 18px 20px;
+    white-space: pre-wrap;
+    font-size: 12px;
+    background: var(--panel);
+}

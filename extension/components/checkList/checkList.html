@@ -1,0 +1,15 @@
+<div class="warnbox error" g:if={showError}>
+    <div class="row"><strong class="grow">{heading}</strong><button type="button" class="icon" title={labels.hide}
+                onclick={dismiss}>×</button></div>
+    <ul class="issues">
+        <li g:for={items} g:item="it" key={it.key}><button class="link" onclick={pick}>{it.text}</button> <span
+                  class="small muted">{it.where}</span></li>
+    </ul>
+</div>
+<details class="warnbox soft" g:elseif={showSoft}>
+    <summary>{heading}</summary>
+    <ul class="issues">
+        <li g:for={items} g:item="it" key={it.key}><button class="link" onclick={pick}>{it.text}</button> <span
+                  class="small muted">{it.where}</span></li>
+    </ul>
+</details>

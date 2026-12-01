@@ -1,6 +1,6 @@
 <div class="cover"><img g:if={thumb} src={thumb} alt="" /></div>
 <g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
-<div class="findbox" g:ref="find"></div>
+<g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
 <div class="sites">
     <span class="k2">{labels.sites}</span>
     <div class="rs" g:for={sites} g:item="s" key={s.id}>

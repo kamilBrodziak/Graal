@@ -350,34 +350,6 @@ label.check {
   align-items: center;
 }
 
-/* editor */
-.editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(380px, 46%);
-  gap: 20px;
-  align-items: start;
-}
-.editor .side {
-  position: sticky;
-  top: 16px;
-  max-height: calc(100vh - 32px);
-  display: flex;
-  flex-direction: column;
-}
-.ebar {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--bg);
-  padding: 8px 0 10px;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.ebar h1 {
-  margin-right: auto;
-}
 .item {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -576,29 +548,20 @@ label.check {
   white-space: pre-wrap;
   font-size: 12px;
 }
-
-/* template editor */
-.tsec {
-  border-left: 3px solid var(--line);
-  padding-left: 12px;
+/* the template page's preview: the section picked is outlined, the others dimmed; a click picks one */
+.pv .blk[data-sid] {
+  cursor: pointer;
+  border-radius: 4px;
 }
-.titem {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
-  gap: 8px;
-  padding: 8px 0;
-  border-top: 1px dashed var(--line);
+.pv .blk.dim {
+  opacity: 0.4;
 }
-.titem > .badge {
-  align-self: start;
-  justify-self: start;
+.pv .blk.cur {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
 }
-.titem .opts {
-  display: grid;
-  grid-template-columns: auto 1fr 1fr;
-  gap: 8px;
-  align-items: center;
-  grid-column: 2 / 4;
+.pv.forum .blk + .blk {
+  margin-top: 1em;
 }
 
 table.list {
@@ -639,16 +602,6 @@ table.list th {
 #toast.error {
   background: var(--bad);
   color: #fff;
-}
-
-@media (max-width: 1000px) {
-  .editor {
-    grid-template-columns: 1fr;
-  }
-  .editor .side {
-    position: static;
-    max-height: none;
-  }
 }
 
 /* BGG status colours; the sites' colours (bars and dots on the Models page and the model page: checked for
@@ -810,13 +763,6 @@ label.switch:has(input:disabled) {
 }
 
 /* form tabs + setting search */
-.tabrow {
-  flex-basis: 100%;
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
 .ftabs {
   display: flex;
   gap: 2px;
@@ -1028,18 +974,6 @@ section.plans > .head {
   object-fit: cover;
   border-radius: 6px;
 }
-.opts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  align-items: center;
-}
-.langpick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
 .warnbox.error ul.issues,
 .warnbox.soft ul.issues {
   max-height: 38vh;
@@ -1189,9 +1123,6 @@ section.plans > .head {
 }
 .langlist .row {
   align-items: center;
-}
-.langpick:has(.seg[hidden]) {
-  display: none;
 }
 .price.extras {
   font-size: 12px;

@@ -7,11 +7,14 @@ model-page.js      #/model/<id>, #/model/new: mounts <g-model-page> (opens a cop
                    model-data.js: the open model (reactive, saved by itself), language, checks, marks, publishing;
                    model-actions.js: copy, publish job, photo thumbnails
 stats.js           (pure) the sites' counts Sync keeps (stats / statsPrev) and what the pages work out from them
-components/        the two pages' components (docs/component-framework.md); model.css: what the form parts share
+components/        the pages' components (docs/component-framework.md); model.css: what the form parts share,
+                   page.css: the model page's and the template page's shell (title, rail, form, preview)
 template.js        the public entry for template/ (pure): defaults (the default template), model (items,
                    variables), render (markdown / HTML / BBCode, titles), translations (untranslated), expansions,
                    upgrade (lint, upgrading models), copies (translation-only changes)
-template-editor.js #/template; its section cards in template-editor/sections.js (a page part)
+template-page.js   #/template: mounts <g-template-page> (opens a copy of the latest version: template-data.js
+                   openTemplate); template-data.js: the template on the page (reactive, saved by itself), the
+                   language, the tab and the section picked, the sample model the preview renders
 importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings)
 plans-page.js      #/plans (plans.json)
 files.js           folder scans (analyze): STL / 3MF / photos, sizes, filament; threemf.js + zip.js read 3MF and STL
@@ -36,6 +39,26 @@ searches them all.
   missing) outlines through core/ui/marks.js, and `goTo(it)` switches to the field's tab and reveals it.
 - Expansions and upgrades are picked in Basics (the template's @expansions / @upgrades slots list them).
 
+## The template page (components)
+
+`<g-template-page>` holds the header (the version shown – an older one read-only –, the language, "+ Section": a section
+of any kind or the forum's sections), `templateRail` (the tabs; on Sections the outline: the listing's sections and the
+forum-only ones, picked with a click, moved by dragging; Find a setting; how many sections each site gets), the open
+tab – `templateTitles`, `templateVars`, `templateSection` (+ `templateItems` for a list), `templateTranslations`,
+`templateVersions` – and the sticky `templatePreview` (sample data; the section picked is outlined, a click on one
+picks it).
+
+- The template is `tp.t` (template-data.js): a reactive copy of a version. A deep watch bumps `tp.rev` (what the
+  preview and the versions read) and saves it (debounced, `saveTemplate`): the first change to a version models use
+  makes a new version. Two sections with one id aren't saved until they differ.
+- Translations edits a language besides English: opening it switches English to the first other language (a
+  language picked already stays); leaving it brings back the one you had. Its rows are `templateTexts()` (pure,
+  template/translations.js); typing in a "Missing" row keeps it on the list until the filter or the language changes.
+- A model's "translate in the template" link sets `state.templateFocus` ({ key, lang }): the page opens on that
+  field's tab and section (`goToKey`).
+- Shared with the model page: `<g-preview-tabs>`, the page shell (page.css) and the app's shared `<g-lang-switch>`,
+  `<g-find-box>`, `<g-preview-box>`, `<g-check-list>`.
+
 ## Filament (Analyze, files.js)
 
 The model's filament grams: the weight from sliced 3MFs (`Metadata/slice_info.config`, summed over the selected
@@ -51,7 +74,7 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
   (app/state.js); own-folder handles need read permission again after a restart (`NeedsPermission`, ask from a click).
 - Editor keys (`data-key`: `title`, `game`, `var:x`, `sec:sid:text`, `item:sid:iid`, `custom:sid:i`, `exp:name`,
   `feat:id:title|text`, `upd:i`, `plan:id`…): `untranslated` and the publish check use them to outline (`.untr`,
-  `.invalid`) and jump (`revealKey`). One element per key.
+  `.invalid`) and jump (`reveal`, core/ui/marks.js). One element per key.
 - Expansions / upgrades: names shared per game (games.json), on/off per model (`model.expansions[name]`,
   `model.upgrades[name]`), per-model notes. Per-model item text: `model.sections[sid].overrides[itemId]` (read via
   `itemSource` / `itemText`); `upgradeModel` turns overrides of dropped items into custom items.
@@ -72,5 +95,5 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
   `st.i18n[lang]` (custom items by index: `spliceTr`). Rendering never reads i18n directly: `localizeTemplate` /
   `localizeModel` make a copy in that language with English fallback. `settings.langs[site]` is each site's language.
 - `toggle()` (core/ui/dom.js) for on/off settings; `checkbox()` only for picking items from a list.
-- Long forms use `tabbed()` + `settingSearch()` (core/ui/tabs.js): all panels are rendered and only hidden, so search
-  indexes every tab. The e2e test must switch tabs before using fields on them.
+- Find a setting is the shared `<g-find-box>`: the model page searches what its tabs draw (every tab is drawn, the
+  hidden ones too), the template page its data (titles, variables, sections, items).

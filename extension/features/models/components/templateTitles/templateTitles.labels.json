@@ -1,0 +1,22 @@
+{
+    "en": {
+        "titles": "Titles",
+        "titlesHint": "New models get their title from this pattern until you switch on Custom title in the model.",
+        "pattern": "Title pattern (Printables, MakerWorld)",
+        "forumPattern": "Forum post title",
+        "varGame": "the game, e.g. Hegemony (in a translation: the game's name in that language, when you've set one)",
+        "varExpansions": "\" + 2 exp.\" when the model has expansions ticked, nothing when it has none, or \" ALL IN\" when the model's ALL IN switch is on",
+        "varTitle": "forum title only: the model's title",
+        "examples": "Examples:"
+    },
+    "pl": {
+        "titles": "Tytuły",
+        "titlesHint": "Nowe modele biorą tytuł z tego wzoru, dopóki nie włączysz w modelu Własnego tytułu.",
+        "pattern": "Wzór tytułu (Printables, MakerWorld)",
+        "forumPattern": "Tytuł posta na forum",
+        "varGame": "gra, np. Hegemony (w tłumaczeniu: nazwa gry w tym języku, jeśli ją podałeś)",
+        "varExpansions": "„ + 2 exp.”, gdy model ma zaznaczone dodatki, nic, gdy nie ma żadnego, albo „ ALL IN”, gdy w modelu włączono ALL IN",
+        "varTitle": "tylko tytuł na forum: tytuł modelu",
+        "examples": "Przykłady:"
+    }
+}

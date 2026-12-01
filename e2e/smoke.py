@@ -447,8 +447,8 @@ def main():
         model_url = page.url
         page.goto(base + "#/template")
         page.wait_for_timeout(600)
-        page.locator(".ftabs button", has_text="Sections").click()
-        page.click("button:has-text('+ Forum sections')")
+        page.locator("g-template-page .addsec button.primary").click()
+        page.locator("g-template-page .addsec .menu button", has_text="Forum sections").click()
         page.wait_for_timeout(300)
         page.wait_for_timeout(2500)  # autosave
         tpl_saved = page.locator("#toast").inner_text()
@@ -1009,10 +1009,50 @@ def main():
         page.goto(base + "#/template")
         page.wait_for_timeout(800)
         page.screenshot(path=str(out / "08-template.png"), full_page=True)
-        page.locator(".tabs button[data-t=forum]").click()
+        page.locator("g-template-preview .itabs button", has_text="Forum").click()
         page.wait_for_timeout(600)
-        tpl_forum = {"lang": page.locator(".ebar .seg button.on").inner_text(), "preview": page.inner_text(".pv")[:400]}
+        tpl_lang = lambda: page.locator("g-template-page .langs .seg button.on").inner_text()
+        tpl_forum = {"lang": tpl_lang(), "preview": page.inner_text(".pv")[:400]}
         page.screenshot(path=str(out / "08b-template-forum.png"), full_page=True)
+
+        def tpl_tab(name):
+            page.locator("g-template-rail .vtabs button", has_text=name).first.click()
+            page.wait_for_timeout(300)
+
+        # the template page: a section picked in the outline is edited and outlined in the preview
+        page.locator("g-template-preview .itabs button", has_text="Printables").click()
+        tpl_tab("Sections")
+        page.locator("g-template-rail .oi", has_text="Requirements").click()
+        page.wait_for_timeout(400)
+        tpl_forum["section"] = {
+            "picked": page.locator("g-template-rail .oi.on").inner_text(),
+            "editor": deep_text(page.locator("g-template-section h3")),
+            "outlined": page.locator(".pv .blk.cur").count(),
+            "dimmed": page.locator(".pv .blk.dim").count(),
+            "items": page.locator("g-template-items .it").count(),
+        }
+        page.locator("g-template-items button.add", has_text="+ Item").click()
+        page.wait_for_timeout(300)
+        tpl_forum["section"]["itemAdded"] = page.locator("g-template-items .it").count()
+        tpl_forum["section"]["optionsOpen"] = page.locator("g-template-items .opts").count()
+        page.screenshot(path=str(out / "08c-template-section.png"), full_page=True)
+        # Translations: English switches to the first other language, and back when you leave
+        page.locator("g-template-page .langs .seg button", has_text="EN").click()
+        page.wait_for_timeout(200)
+        tpl_tab("Translations")
+        rows = page.locator("g-template-translations .tr")
+        tr_check = {"langOn": tpl_lang(), "langs": page.locator("g-template-page .langs .seg").inner_text(), "rows": rows.count()}
+        first = rows.first.locator("input, textarea").first
+        first.fill("Test")
+        page.wait_for_timeout(300)
+        tr_check["rowStays"] = rows.count() == tr_check["rows"]
+        first.fill("")
+        page.screenshot(path=str(out / "08d-template-translations.png"), full_page=True)
+        tpl_tab("Titles")
+        tr_check["langAfter"] = tpl_lang()
+        tpl_tab("Versions")
+        tr_check["versions"] = page.locator("g-template-versions .ver").count()
+        tpl_forum["translations"] = tr_check
         page.goto(base + "#/games")
         page.wait_for_timeout(800)
         games_text = deep_text(page.locator(".glist"))
@@ -1027,7 +1067,7 @@ def main():
         page.screenshot(path=str(out / "09-settings.png"), full_page=True)
         page.goto(base + "#/template")
         page.wait_for_timeout(700)
-        lang_switch = page.locator(".ebar .seg").inner_text()
+        lang_switch = page.locator("g-template-page .langs .seg").inner_text()
         if import_id:
             page.goto(base + "#/import")
             page.wait_for_timeout(500)

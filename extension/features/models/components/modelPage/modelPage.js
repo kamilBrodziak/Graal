@@ -5,7 +5,7 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal, toast } from '../../../../core/ui/dom.js';
 import { newId } from '../../../../core/id.js';
-import { BASE, LANGS, langLabel } from '../../../../core/lang.js';
+import { BASE, langLabel } from '../../../../core/lang.js';
 import { currentVersion } from '../../../../core/text.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
 import { latestTemplate, siteLang, trashModel } from '../../../../app/state.js';
@@ -17,6 +17,8 @@ const SITES = ['printables', 'makerworld', 'forum'];
 const DOT = { printables: 'var(--printables)', makerworld: 'var(--makerworld)', forum: 'var(--info)' };
 
 export class ModelPage extends Component {
+    static sheets = ['../page.css'];
+    static css = false;
     mp = mp;
     ui = ui;
 
@@ -26,10 +28,6 @@ export class ModelPage extends Component {
 
     get heading() {
         return mp.isNew && !mp.model.title ? this.labels.newModel : mp.model.title || this.labels.untitled;
-    }
-
-    get langTabs() {
-        return [{ id: BASE, label: 'EN' }, ...LANGS.filter(l => l.id !== BASE).map(l => ({ id: l.id, label: (l.short || l.id).toUpperCase(), title: l.label }))];
     }
 
     get langHint() {

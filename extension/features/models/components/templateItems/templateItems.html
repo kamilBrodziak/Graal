@@ -1,0 +1,56 @@
+<div class="ihead"><span></span><span>{labels.id}</span><span>{labels.text}</span><span></span></div>
+<template g:for={rows} g:item="r" key={r.key}>
+    <div class="it" g:if={r.plain}>
+        <input type="checkbox" checked={r.it.on} title={labels.onHint} disabled={tp.readOnly} onchange={tick} />
+        <input type="text" class="iid" value={r.it.id} title={labels.idHint} readonly={tp.readOnly} oninput={rename} />
+        <div class="txt">
+            <g-tr-field obj={r.it} field="text" text-lang={tp.lang} multiline field-key={r.fieldKey} readonly={tp.readOnly}></g-tr-field>
+            <div class="opts" g:if={r.open}>
+                <label><span>{labels.when}</span><input type="text" value={r.when} placeholder={labels.whenPlaceholder}
+                           readonly={tp.readOnly} oninput={setWhen} /></label>
+                <label><span>{labels.match}</span><input type="text" value={r.match} placeholder={labels.matchPlaceholder}
+                           readonly={tp.readOnly} oninput={setMatch} /></label>
+            </div>
+            <span class="small muted" g:elseif={r.autoNote}>{r.autoNote}</span>
+        </div>
+        <span class="acts">
+            <button type="button" class="icon" title={labels.options} onclick={toggleOpen}>{r.optIcon}</button>
+            <template g:if={canEdit}>
+                <button type="button" class="icon" title={labels.up} onclick={up}>↑</button>
+                <button type="button" class="icon" title={labels.down} onclick={down}>↓</button>
+                <button type="button" class="x" title={labels.removeItem} onclick={removeItem}>×</button>
+            </template>
+        </span>
+    </div>
+    <div class="it slot" g:elseif={r.group}>
+        <span></span>
+        <span class="badge accent">{r.slotLabel}</span>
+        <div class="txt">
+            <g-tr-field obj={r.it} field="text" text-lang={tp.lang} field-key={r.fieldKey} placeholder={r.placeholder}
+                        readonly={tp.readOnly}>
+            </g-tr-field>
+            <span class="small muted">{r.slotHint}</span>
+        </div>
+        <span class="acts" g:if={canEdit}>
+            <button type="button" class="icon" title={labels.up} onclick={up}>↑</button>
+            <button type="button" class="icon" title={labels.down} onclick={down}>↓</button>
+            <button type="button" class="x" title={labels.removeSlot} onclick={removeItem}>×</button>
+        </span>
+    </div>
+    <div class="it slot" g:else>
+        <span></span>
+        <span class="badge accent">{labels.customSlot}</span>
+        <span class="small muted txt">{labels.customHint}</span>
+        <span class="acts" g:if={canEdit}>
+            <button type="button" class="icon" title={labels.up} onclick={up}>↑</button>
+            <button type="button" class="icon" title={labels.down} onclick={down}>↓</button>
+            <button type="button" class="x" title={labels.removeSlot} onclick={removeItem}>×</button>
+        </span>
+    </div>
+</template>
+<div class="adds" g:if={canEdit}>
+    <button type="button" class="add" onclick={addItem}>{labels.addItem}</button>
+    <button type="button" class="add" g:if={canCustom} onclick={addCustom}>{labels.addCustom}</button>
+    <button type="button" class="add" g:if={canExpansions} onclick={addExpansions}>{labels.addExpansions}</button>
+    <button type="button" class="add" g:if={canUpgrades} onclick={addUpgrades}>{labels.addUpgrades}</button>
+</div>

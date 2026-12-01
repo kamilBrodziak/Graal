@@ -7,6 +7,48 @@ import { enabledExpansions, enabledUpgrades } from "./expansions.js";
 import { renderBlocks } from "./render.js";
 
 /**
+ * Every text of a template worth translating (with words once variables and links are out), grouped: the titles,
+ * each section, the variables. A group: { id, sec? , rows }; a row: { key, obj, field, what, name } – the English is
+ * `obj[field]`, its translation `obj.i18n[lang][field]` (core/lang.js); `key` is the editors' field key, `what` says
+ * what the text is (the page words it), `name` an item's or a variable's id.
+ * @param {any} template
+ */
+export function templateTexts(template) {
+  const row = (key, obj, field, what, name = "") => ({ key, obj, field, what, name });
+  const worth = (rows) => rows.filter((r) => needsWords(r.obj[r.field]));
+  const groups = [
+    {
+      id: "@titles",
+      rows: worth([
+        row("pattern", template, "titlePattern", "pattern"),
+        row("forumPattern", template, "forumTitlePattern", "forumPattern"),
+      ]),
+    },
+  ];
+  for (const sec of template.sections) {
+    const rows = [];
+    if (sec.kind === "updates") {
+      rows.push(row(`heading:${sec.id}`, sec, "heading", "updateHeading"));
+      rows.push(row(`heading:${sec.id}:nov`, sec, "headingNoVersion", "updateHeadingNoVersion"));
+    } else rows.push(row(`heading:${sec.id}`, sec, "heading", "heading"));
+    if (sec.kind === "text") rows.push(row(`sec:${sec.id}:text`, sec, "text", "text"));
+    for (const it of sec.items || []) {
+      if (it.id === "@expansions") rows.push(row(`slot:${sec.id}`, it, "text", "expansionsLine"));
+      else if (it.id === "@upgrades") rows.push(row(`slot:${sec.id}:up`, it, "text", "upgradesLine"));
+      else if (it.id !== "@custom") rows.push(row(`item:${sec.id}:${it.id}`, it, "text", "item", it.id));
+    }
+    if (sec.kind === "features" || sec.kind === "links" || sec.kind === "plans")
+      rows.push(row(`format:${sec.id}`, sec, "itemFormat", "itemFormat"));
+    groups.push({ id: sec.id, sec, rows: worth(rows) });
+  }
+  groups.push({
+    id: "@vars",
+    rows: worth((template.vars || []).map((v) => row(`tvar:${v.id}`, v, "default", "var", v.id))),
+  });
+  return groups.filter((g) => g.rows.length);
+}
+
+/**
  * Texts that would be published in English while publishing in `lang`. Each entry:
  * { key, scope: "model" | "template" | "plan", label }. `key` matches the editors' data-key attributes.
  */

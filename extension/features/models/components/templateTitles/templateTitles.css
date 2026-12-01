@@ -1,0 +1,7 @@
+.legend {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 14px;
+    font-size: 13px;
+    margin: 4px 0 10px;
+}

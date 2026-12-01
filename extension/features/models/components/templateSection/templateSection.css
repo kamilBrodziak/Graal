@@ -1,0 +1,27 @@
+.sec > h3 .grow {
+    flex: 1;
+}
+.sec > h3 button {
+    font-weight: 400;
+}
+.showon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 9px 12px;
+    margin: 2px 0 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.showon .grow {
+    flex: 1;
+}
+.hint.warn {
+    color: var(--warn);
+    margin: -8px 0 12px;
+}
+select {
+    width: auto;
+}

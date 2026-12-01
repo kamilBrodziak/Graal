@@ -1,0 +1,5 @@
+<g-preview-tabs active={ui.pv} onpick={pickTab}></g-preview-tabs>
+<g-check-list g:if={untranslated.length} items={untranslated} heading={untranslatedTitle} onpick={jump}></g-check-list>
+<div class="warnbox" g:if={notHere}>{notHere}</div>
+<g-preview-box what={what} dot={dot} text={rendered} look={look} code={code} oncopytext={copy} onclick={pickBlock}></g-preview-box>
+<p class="hint">{labels.sample}</p>
