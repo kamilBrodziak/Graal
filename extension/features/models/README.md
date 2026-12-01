@@ -1,21 +1,40 @@
 # Models: writing the listings
 
 ```
-library-page.js    #/ : your models, sites, dates, filters
-editor.js          #/model/<id>: the form + live preview; its cards in editor/ (basics, files, stats, sections,
-                   features, tags), helpers.js, view.js (open tabs kept while the app is open)
+models-page.js     #/ : mounts <g-models-page> – your models as cards (search, sort, site filter, switches) and the
+                   Statistics tab; models-data.js: the view state, sorting / filters, covers, number formats
+model-page.js      #/model/<id>, #/model/new: mounts <g-model-page> (opens a copy: model-data.js openModel);
+                   model-data.js: the open model (reactive, saved by itself), language, checks, marks, publishing;
+                   model-actions.js: copy, publish job, photo thumbnails
+stats.js           (pure) the sites' counts Sync keeps (stats / statsPrev) and what the pages work out from them
+components/        the two pages' components (docs/component-framework.md); model.css: what the form parts share
 template.js        the public entry for template/ (pure): defaults (the default template), model (items,
                    variables), render (markdown / HTML / BBCode, titles), translations (untranslated), expansions,
                    upgrade (lint, upgrading models), copies (translation-only changes)
-template-editor.js #/template; its section cards in template-editor/sections.js (a part, like the editor's)
+template-editor.js #/template; its section cards in template-editor/sections.js (a page part)
 importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings)
 plans-page.js      #/plans (plans.json)
 files.js           folder scans (analyze): STL / 3MF / photos, sizes, filament; threemf.js + zip.js read 3MF and STL
 published.js       dates, site files manifests, diffs against what a site has
 ```
 
-The editor's parts are factories (`basicsPart(page)` …). What changes while the editor is open lives on `page`
-(`page.lang`, `page.dirty`, `page.syncTitle`, `page.issues`, `page.formTabs`…), so read it from there each time.
+## The model page (components)
+
+`<g-model-page>` holds the header (title, language, the Publish menu – each site in its language –, ⋯ Duplicate /
+Move to trash), `modelRail` (cover, tabs, Find a setting, the Sites list, the template version), `modelStrip` (the
+site numbers), the form's tabs (`modelBasics` + `modelExpansions`, `modelFiles` + `modelPhotos` +
+`modelSiteFiles`, `modelNumbers`, a `modelSection` per template section with `modelFeatures` / `modelUpdates`,
+`modelTags`), the sticky `modelPreview` and `modelStats`. Every tab is drawn (hidden ones too), so Find a setting
+searches them all.
+
+- The model is `mp.model` (model-data.js): a reactive copy. A component writes through it; a deep watch then bumps
+  `mp.rev` (what derived values read: preview, checks), keeps the generated title in step and saves (debounced). A
+  change to only `published` (links, dates, numbers) saves without moving "last modified". After a change made on
+  the raw model (a state.js call given `toRaw`), call `changed()`.
+- Translatable texts are the shared `<g-tr-field>`; field keys (`data-fkey`, the checks' keys: "title",
+  "sec:intro:text", "item:glance:filament"…) give the yellow (would go out in English) and red (Publish found it
+  missing) outlines through core/ui/marks.js, and `goTo(it)` switches to the field's tab and reveals it.
+- Expansions and upgrades are picked in Basics (the template's @expansions / @upgrades slots list them).
 
 ## Filament (Analyze, files.js)
 

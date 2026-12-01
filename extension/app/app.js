@@ -1,11 +1,11 @@
 // The MyGrail tab: the router (#/…) and app-wide listeners. Pages:
 //   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · app/settings-page.js (#/settings)
-//   features/models/library-page.js (#/) · editor.js (#/model/…) · template-editor.js · import-page.js · plans-page.js
+//   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-editor.js · import-page.js · plans-page.js
 //   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders)
 import { h, clear, toast } from "../core/ui/dom.js";
 import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
-import { renderEditor, newModel } from "../features/models/editor.js";
+import { renderModel, newModel } from "../features/models/model-page.js";
 import { renderTemplateEditor } from "../features/models/template-editor.js";
 import { renderImport } from "../features/models/import-page.js";
 import { renderGames } from "../features/games/games-page.js";
@@ -15,7 +15,7 @@ import { renderLog } from "./log-page.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
 import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
-import { renderLibrary } from "../features/models/library-page.js";
+import { renderModels } from "../features/models/models-page.js";
 import { renderSettings } from "./settings-page.js";
 import { setLanguage } from "../core/ui/component/labels.js";
 
@@ -62,9 +62,9 @@ export async function route() {
   // "?…" after a page: its parameters (the Orders page's "?add=" / "?open="), not part of its name
   const [, page, arg] = hash.split("?")[0].split("/");
   try {
-    if (!page) return renderLibrary();
+    if (!page) return renderModels($view);
     if (page === "model" && arg === "new") return newModel($view);
-    if (page === "model") return renderEditor($view, decodeURIComponent(arg));
+    if (page === "model") return renderModel($view, decodeURIComponent(arg));
     if (page === "template") return renderTemplateEditor($view);
     if (page === "import") return renderImport($view);
     if (page === "games") return renderGames($view);
@@ -73,7 +73,7 @@ export async function route() {
     if (page === "log") return renderLog($view);
     if (page === "prepare") return renderPrepare(hash.split("/").slice(2));
     if (page === "settings") return renderSettings();
-    renderLibrary();
+    renderModels($view);
   } catch (e) {
     console.error(e);
     clear($view, h("div.warnbox", `Something went wrong: ${e.message}`));

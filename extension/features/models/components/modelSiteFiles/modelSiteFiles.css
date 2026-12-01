@@ -1,0 +1,13 @@
+.sfr {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+}
+.sfr ul {
+    margin: 6px 0 0 18px;
+    padding: 0;
+}
+.sfr p {
+    margin: 6px 0 0;
+}

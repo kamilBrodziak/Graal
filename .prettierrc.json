@@ -12,6 +12,8 @@
         "extension/features/*/components/**",
         "extension/app/reactive-state.js",
         "extension/features/games/games-data.js",
+        "extension/features/models/models-data.js",
+        "extension/features/models/model-data.js",
         "tests/component.test.js",
         "tools/**"
       ],

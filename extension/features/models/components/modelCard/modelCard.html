@@ -1,0 +1,24 @@
+<a class="mcard" href={href}>
+    <div class="pic">
+        <img g:if={thumb} src={thumb} alt="" />
+        <div g:else class="noimg"></div>
+    </div>
+    <div class="b">
+        <div class="top"><span class="grow">{gameLine}</span><span g:if={changed} class="chg" title={changedHint}>✎</span></div>
+        <div class="tt">{heading}</div>
+        <div class="sum" g:if={item.summary}>{item.summary}</div>
+        <div class="badges">
+            <span g:for={sites} g:item="s" key={s.id} class={s.cls} title={s.hint}>{s.label}</span>
+            <span g:if={draft} class="badge">{labels.draft}</span>
+            <span g:if={oldTemplate} class="badge warn" title={templateHint}>{templateBadge}</span>
+        </div>
+        <div class="nums" g:if={hasNums}>
+            <span g:for={nums} g:item="n" key={n.id}><b>{n.v}</b>{n.label}</span>
+        </div>
+        <div class="note" g:elseif={draft}>{labels.notPublished}</div>
+        <div class="note" g:elseif={waiting}>{labels.waiting}</div>
+    </div>
+    <div class="dates">
+        <span g:for={dates} g:item="d" key={d.id}><i>{d.label}</i>{d.value}</span>
+    </div>
+</a>

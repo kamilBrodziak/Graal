@@ -1,0 +1,79 @@
+<div class="sec" data-fkey="folder" data-game={game}>
+    <h3>{labels.modelFolder}<span class="r">{where}</span></h3>
+    <div class="warnbox" g:for={notes} g:item="n" key={n.key}>{n.text}</div>
+    <div class="fld">
+        <span class="lab"><span>{labels.modelFolder}</span></span>
+        <div class="row">
+            <select class="grow" value={folderValue} title={labels.folderHint} onchange={pickFolder}>
+                <option g:for={folderOptions} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select>
+            <button type="button" title={labels.browseHint} onclick={browse}>{labels.browse}</button>
+        </div>
+    </div>
+    <div class="warnbox row" g:if={problem}><span class="grow">{problem.text}</span><button g:if={problem.permission}
+                onclick={allow}>{labels.allow}</button></div>
+    <div class="row"><button type="button" onclick={reread}>{labels.reread}</button><span class="small muted">{progress}</span></div>
+    <p class="hint" g:if={analysis}>{analysis}</p>
+    <div class="warnbox" g:if={warnings.length}><strong>{labels.fileCheck}</strong>
+        <ul>
+            <li g:for={warnings} g:item="w" key={w.key}>{w.text}</li>
+        </ul>
+    </div>
+</div>
+<template g:if={scan}>
+    <div class="sec">
+        <h3>{labels.mainVersion}<span class="r">{labels.sellHint}</span></h3>
+        <div class="f2">
+            <div class="fld">
+                <span class="lab"><span>{labels.photosFolder}</span></span>
+                <select value={files.photosDir} onchange={pickPhotos}>
+                    <option g:for={dirOptions} g:item="o" key={o.id} value={o.id} disabled={o.off}>{o.label}</option>
+                </select>
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.stlFolder}</span></span>
+                <select value={files.stlDir} onchange={pickStl}>
+                    <option g:for={dirOptions} g:item="o" key={o.id} value={o.id} disabled={o.off}>{o.label}</option>
+                </select>
+            </div>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.tmf}</span></span>
+            <div class="checks">
+                <template g:for={threeMf} g:item="t" key={t.id}>
+                    <span g:if={t.sell} class="badge" title={labels.sellHint}>{t.name}</span>
+                    <label g:else class="check"><input type="checkbox" checked={t.on} onchange={toggle3mf} /> {t.name}</label>
+                </template>
+                <span g:if={!threeMf.length} class="small muted">{labels.noTmf}</span>
+            </div>
+        </div>
+    </div>
+    <div class="sec">
+        <h3>{labels.otherSets}<span class="r"><button type="button" class="add" onclick={addSet}>{labels.addSet}</button></span></h3>
+        <p class="hint">{labels.otherSetsHint}</p>
+        <div class="set" g:for={sets} g:item="x" key={x.key}>
+            <div class="row"><input type="text" class="grow" value={x.s.name} placeholder={labels.setName} oninput={nameSet} /><button
+                        type="button" class="x" title={labels.removeSet} onclick={dropSet}>×</button></div>
+            <div class="f2">
+                <div class="fld">
+                    <span class="lab"><span>{labels.photosOptional}</span></span>
+                    <select data-which="photosDir" value={x.s.photosDir} onchange={setDir}>
+                        <option g:for={dirOptions} g:item="o" key={o.id} value={o.id} disabled={o.off}>{o.label}</option>
+                    </select>
+                </div>
+                <div class="fld">
+                    <span class="lab"><span>{labels.stlOptional}</span></span>
+                    <select data-which="stlDir" value={x.s.stlDir} onchange={setDir}>
+                        <option g:for={dirOptions} g:item="o" key={o.id} value={o.id} disabled={o.off}>{o.label}</option>
+                    </select>
+                </div>
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.tmfOptional}</span></span>
+                <div class="checks"><label class="check" g:for={x.tmf} g:item="t" key={t.id}><input type="checkbox" checked={t.on}
+                               onchange={toggleSet3mf} />
+                        {t.name}</label></div>
+            </div>
+        </div>
+    </div>
+</template>

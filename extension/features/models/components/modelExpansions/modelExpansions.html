@@ -1,0 +1,36 @@
+<div class="fld">
+    <div class="lab"><span>{heading}</span>
+        <div class="r">
+            <g-switch-toggle g:if={!up} checked={mp.model.allIn} label={labels.allIn} hint={labels.allInHint} onchange={setAllIn}>
+            </g-switch-toggle>
+            <span class="addm">
+                <button type="button" class="add" onclick={toggleMenu}>{labels.add}</button>
+                <div class="menu" g:if={open}>
+                    <input type="text" g:ref="q" value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
+                    <button type="button" class="it all" g:if={owned.length}
+                            onclick={addAllOwned}>{ownedLabel}<small>{labels.addOwnedHint}</small></button>
+                    <button type="button" class="it" g:for={candidates} g:item="c" key={c.id} onclick={pickOne}><span
+                              class="grow">{c.name}</span><span g:for={c.badges} g:item="b" key={b.key}
+                              class={b.cls}>{b.label}</span></button>
+                    <button type="button" class="it" g:if={freeText} onclick={addFree}>{freeText}</button>
+                    <div class="foot" g:if={!up}>
+                        <g-switch-toggle checked={ui.expOwnedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint}
+                                         onchange={setOwnedOnly}></g-switch-toggle>
+                        <span class="small muted">{labels.sharedHint}</span>
+                    </div>
+                </div>
+            </span>
+        </div>
+    </div>
+    <div class="exl">
+        <div g:for={rows} g:item="r" key={r.id} class={r.cls} data-fkey={r.key}>
+            <input type="checkbox" checked={r.on} onchange={toggleOne} />
+            <span class="txt">{r.name}</span>
+            <g-tr-field g:if={r.on} obj={mp.model} map={notesKey} sub={r.name} text-lang={mp.lang} field-key={r.key}
+                        placeholder={labels.description}></g-tr-field>
+            <span g:else class="small muted">{labels.offHere}</span>
+            <button type="button" class="x" title={labels.remove} onclick={drop}>×</button>
+        </div>
+        <p class="hint" g:if={none}>{labels.none}</p>
+    </div>
+</div>

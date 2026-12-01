@@ -1,0 +1,50 @@
+.bars {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) auto;
+    gap: 7px 12px;
+    align-items: center;
+    font-size: 13px;
+}
+.hd {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.bars > span:not(.bx):not(.v):not(.hd) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.link {
+    cursor: pointer;
+}
+.link:hover {
+    color: var(--accent);
+}
+.me {
+    font-weight: 700;
+}
+.bx {
+    display: flex;
+    gap: 2px;
+    height: 12px;
+    position: relative;
+}
+.bx span {
+    height: 100%;
+    border-radius: 3px;
+}
+.share .bx::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    border-left: 1px dashed var(--muted);
+}
+.v {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    min-width: 48px;
+}

@@ -1,0 +1,29 @@
+<div class="toolbar head">
+    <h1>{labels.models}</h1>
+    <g-tab-bar class="pagetabs" tabs={tabs} active={lib.tab} onpick={pickTab}></g-tab-bar>
+    <span class="grow"></span>
+    <span class="small muted">{syncNote}</span>
+    <button class="primary" onclick={newModel}>{labels.newModel}</button>
+</div>
+<g-models-stats g:if={isStats}></g-models-stats>
+<template g:else>
+    <div class="toolbar find">
+        <input type="search" placeholder={labels.search} value={lib.q} oninput={search} />
+        <select class="sort" value={lib.sort} onchange={setSort}>
+            <option g:for={sorts} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+        </select>
+        <select class="sitefilter" value={lib.site} onchange={setSite}>
+            <option g:for={siteFilters} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+        </select>
+        <g-switch-toggle checked={lib.changed} label={labels.changed} hint={labels.changedTitle} onchange={setChanged}></g-switch-toggle>
+        <g-switch-toggle checked={lib.outdated} label={labels.outdated} hint={labels.outdatedTitle} onchange={setOutdated}>
+        </g-switch-toggle>
+        <span class="grow"></span>
+        <span class="small muted">{count}</span>
+    </div>
+    <div class="card" g:if={noModels}>{labels.noModels} <a href="#/import">{labels.importLink}</a></div>
+    <div class="card" g:elseif={nothing}>{labels.nothing}</div>
+    <div class="mgrid" g:else>
+        <g-model-card g:for={shown} g:item="m" key={m.id} item={m}></g-model-card>
+    </div>
+</template>

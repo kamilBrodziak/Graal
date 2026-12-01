@@ -1,0 +1,22 @@
+.head {
+    margin-bottom: 14px;
+}
+.head h1 {
+    margin: 0 6px 0 0;
+}
+.find input[type='search'] {
+    flex: 0 1 280px;
+    min-width: 180px;
+}
+.find g-switch-toggle,
+.find .small {
+    white-space: nowrap;
+}
+.find select {
+    width: auto;
+}
+.mgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+    gap: 18px;
+}

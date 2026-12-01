@@ -1,5 +1,6 @@
 // Sync (top-right button): 1. your BGG games (API, or a CSV export when there's no token, or skipped),
-// 2. games picked by a local name get the English one, 3. links and dates from Printables and MakerWorld.
+// 2. games picked by a local name get the English one, 3. links, dates and numbers (downloads, likes…) from
+// Printables and MakerWorld.
 // Everything is reported in one dialog at the end. It runs when you click ↻ Sync, or by itself when the app
 // opens and Settings › Sync says it's due (`syncDue`): then without the dialog (a toast sums it up) and without
 // asking for a CSV.
@@ -8,6 +9,7 @@ import { state, app, saveModel, saveSettings, applySiteResults } from "../../app
 import { refreshBgg, importBggCsv, fixGameNames } from "../games/collection.js";
 import { printablesDates, makerworldModels, makerworldFiles } from "./sources.js";
 import { matchListings } from "../models/published.js";
+import { applyStats } from "../models/stats.js";
 import { syncDue, SYNC_EVERY } from "./sync-schedule.js";
 
 export { syncDue, SYNC_EVERY };
@@ -111,7 +113,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
     }
 
     // 3. links and dates from the sites
-    const sites = line("Printables and MakerWorld: links and dates");
+    const sites = line("Printables and MakerWorld: links, dates and numbers");
     try {
       await applySiteResults();
       const listings = [];
@@ -165,6 +167,9 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
           /* not critical: the 3MF button just stays hidden */
         }
       }
+      // the counts (downloads, likes…): today's totals; the previous Sync's stay for "+N since the previous Sync"
+      const counted = applyStats(state.models, listings, new Date().toISOString());
+      for (const m of counted) await saveModel(m, { touch: false });
       const rows = [...perModel].map(([m, list]) =>
         row(
           "ok",
@@ -190,7 +195,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
         skipped ? null : listings.length > 0,
         skipped
           ? "Skipped – add your Printables user id and MakerWorld handle in Settings."
-          : `${listings.length} listings read, ${perModel.size} models updated${unmatched.length ? `, ${unmatched.length} not matched` : ""}.`,
+          : `${listings.length} listings read, ${perModel.size} models updated${counted.length ? `, numbers for ${counted.length}` : ""}${unmatched.length ? `, ${unmatched.length} not matched` : ""}.`,
         skipped ? [] : rows,
       );
     } catch (e) {

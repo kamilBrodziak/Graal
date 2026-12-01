@@ -1,0 +1,8 @@
+<div class="stat-tiles" style={gridStyle}>
+    <div class="stat" g:for={rows} g:item="t" key={t.id}>
+        <div class="k">{t.k}</div>
+        <div class="v">{t.v}</div>
+        <div class="bar" g:if={t.hasBar}><span g:for={t.parts} g:item="p" key={p.key} style={p.style} title={p.hint}></span></div>
+        <div class="s"><span class="grow">{t.s}</span><span g:if={t.note} class={t.noteCls}>{t.note}</span></div>
+    </div>
+</div>

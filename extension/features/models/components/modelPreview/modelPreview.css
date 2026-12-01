@@ -1,0 +1,67 @@
+:host {
+    position: sticky;
+    top: 12px;
+    display: grid;
+    gap: 10px;
+    --gTabBarGap: 0;
+    --gTabBarLine: var(--text);
+}
+.warnbox {
+    margin: 0;
+}
+.warnbox.ok {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+}
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.grow {
+    flex: 1;
+}
+ul.issues {
+    margin: 4px 0 0 18px;
+    padding: 0;
+}
+.pvwrap {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.pvhd {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 12px;
+    font-size: 12.5px;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+    color: var(--muted);
+}
+.cp {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 12.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+.cp:hover {
+    background: var(--panel);
+    color: var(--text);
+}
+.pvwrap g-rich-text,
+.pvwrap .code {
+    display: block;
+    max-height: calc(100vh - 190px);
+    overflow: auto;
+}
+.code {
+    margin: 0;
+    padding: 18px 20px;
+    white-space: pre-wrap;
+    font-size: 12px;
+    background: var(--panel);
+}

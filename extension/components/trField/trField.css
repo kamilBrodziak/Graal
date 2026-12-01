@@ -1,0 +1,10 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+textarea {
+    overflow: hidden;
+}
+input[readonly] {
+    color: var(--muted);
+}

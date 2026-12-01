@@ -36,14 +36,7 @@ export class GameDetail extends Component {
 
     get tabs() {
         const counts = this.counts;
-        const cur = this.cur;
-        return INNER.filter(id => id in counts).map(id => ({
-            id,
-            label: this.labels[`tab_${id}`],
-            cls: id === cur ? 'on' : '',
-            count: counts[id],
-            hasCount: counts[id] !== null,
-        }));
+        return INNER.filter(id => id in counts).map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id] }));
     }
 
     get is() {
@@ -74,7 +67,7 @@ export class GameDetail extends Component {
         return format(this.labels.plays, { n: this.item.numplays });
     }
 
-    pick(e, { t }) {
-        view.inner.set(this.rowKey, t.id);
+    pick(e) {
+        view.inner.set(this.rowKey, e.detail);
     }
 }

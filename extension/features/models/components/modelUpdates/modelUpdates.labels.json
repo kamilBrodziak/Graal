@@ -1,0 +1,27 @@
+{
+    "en": {
+        "current": "Current version: {v}",
+        "minor": "Minor update ({v})",
+        "major": "Major update ({v})",
+        "majorText": "Major redesign, all files replaced. The old files are in the Version {v} folder.",
+        "points": "One point per line. Indent with - for sub-points.",
+        "version": "version",
+        "show": "show",
+        "remove": "Remove this update",
+        "removeAsk": "Remove this update?",
+        "none": "No updates yet. Use the buttons when you publish a new version.",
+        "how": "Use the buttons when you publish a new version. One point per line; indent with - for sub-points."
+    },
+    "pl": {
+        "current": "Obecna wersja: {v}",
+        "minor": "Mała aktualizacja ({v})",
+        "major": "Duża aktualizacja ({v})",
+        "points": "Jeden punkt w linii. Wcięcie z - to podpunkt.",
+        "version": "wersja",
+        "show": "pokaż",
+        "remove": "Usuń tę aktualizację",
+        "removeAsk": "Usunąć tę aktualizację?",
+        "none": "Jeszcze nie ma aktualizacji. Użyj przycisków, gdy publikujesz nową wersję.",
+        "how": "Użyj przycisków, gdy publikujesz nową wersję. Jeden punkt w linii; wcięcie z - to podpunkt."
+    }
+}

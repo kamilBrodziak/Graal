@@ -1,0 +1,10 @@
+<div class="strip">
+    <div class="col" g:for={cols} g:item="c" key={c.id}>
+        <div class="h"><span class={c.dot}></span><span class="grow">{c.name}</span><a g:if={c.url} href={c.url} target="_blank"
+               rel="noopener">{labels.open}</a></div>
+        <div class="g4" g:if={c.has}>
+            <div g:for={c.cells} g:item="x" key={x.id}><b>{x.v}</b><small>{x.label} <span class="plus">{x.plus}</span></small></div>
+        </div>
+        <div class="off" g:else>{c.empty}</div>
+    </div>
+</div>

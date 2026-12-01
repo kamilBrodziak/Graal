@@ -18,18 +18,12 @@
         <span class="viewwrap">
             <button class="viewbtn" title={labels.viewTitle} onclick={toggleViewMenu}>{labels.view}</button>
             <div class="viewmenu" hidden={!view.viewMenu}>
-                <label class="switch" title={labels.sleevesTitle}>
-                    <input type="checkbox" role="switch" data-setting="gamesSleeves" checked={sleeves} onchange={setSwitch} />
-                    <span class="track"></span><span>{labels.sleeves}</span>
-                </label>
-                <label class="switch" title={labels.insertsTitle}>
-                    <input type="checkbox" role="switch" data-setting="gamesInserts" checked={inserts} onchange={setSwitch} />
-                    <span class="track"></span><span>{labels.inserts}</span>
-                </label>
-                <label class="switch" title={labels.shippingTitle}>
-                    <input type="checkbox" role="switch" data-setting="gamesShipping" checked={shipping} onchange={setSwitch} />
-                    <span class="track"></span><span>{labels.shipping}</span>
-                </label>
+                <g-switch-toggle data-setting="gamesSleeves" checked={sleeves} label={labels.sleeves} hint={labels.sleevesTitle}
+                                 onchange={setSwitch}></g-switch-toggle>
+                <g-switch-toggle data-setting="gamesInserts" checked={inserts} label={labels.inserts} hint={labels.insertsTitle}
+                                 onchange={setSwitch}></g-switch-toggle>
+                <g-switch-toggle data-setting="gamesShipping" checked={shipping} label={labels.shipping} hint={labels.shippingTitle}
+                                 onchange={setSwitch}></g-switch-toggle>
             </div>
         </span>
         <span class="small muted">{labels.totalsIn}</span>
@@ -38,9 +32,7 @@
         </select>
         <button title={labels.importCsvTitle} onclick={pickCsv}>{labels.importCsv}</button>
     </div>
-    <div class="ftabs">
-        <button g:for={tabs} g:item="t" key={t.id} class={t.cls} onclick={pickTab}>{t.label}</button>
-    </div>
+    <g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>
     <g-games-problems g:if={isProblems}></g-games-problems>
     <template g:else>
         <g-games-tiles></g-games-tiles>

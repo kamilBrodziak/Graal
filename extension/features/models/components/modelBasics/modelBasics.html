@@ -1,0 +1,52 @@
+<div class="sec">
+    <h3>{labels.titleAndGame}</h3>
+    <div class="fld">
+        <div class="lab"><span>{labels.game}</span>
+            <div class="r">
+                <g-switch-toggle checked={ui.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint} onchange={setOwnedOnly}>
+                </g-switch-toggle>
+            </div>
+        </div>
+        <div class="gamebox" g:ref="game"></div>
+        <p class="hint" g:if={linked}>{labels.bgg} <a href={linkedHref} target="_blank" rel="noopener">{linked.name}</a> {linkedYear} <span
+                  g:for={linkedStatus} g:item="b" key={b.key} class={b.cls}>{b.label}</span> · {labels.shared}</p>
+        <p class="hint" g:elseif={gameNote}>{gameNote}</p>
+    </div>
+    <div class="fld" g:if={gameNameHere}>
+        <span class="lab"><span>{gameNameHere.label}</span></span>
+        <input type="text" value={gameNameHere.value} placeholder={gameNameHere.placeholder} title={labels.localNameHint}
+               onchange={setLocalName} />
+    </div>
+    <div class="fld">
+        <div class="lab"><span>{labels.title}</span>
+            <div class="r">
+                <g-switch-toggle checked={custom} label={labels.customTitle} hint={labels.customTitleHint} onchange={setCustom}>
+                </g-switch-toggle><span class={counterCls}>{counter}</span>
+            </div>
+        </div>
+        <g-tr-field g:if={custom} obj={mp.model} field="title" text-lang={mp.lang} field-key="title" placeholder={labels.titlePlaceholder}>
+        </g-tr-field>
+        <input g:else type="text" class="gen" readonly value={titleNow} title={labels.generatedHint} data-fkey="title" />
+        <p class="hint" g:if={mwLine}>{mwLine} <button class="link small" onclick={editMwTitle}>{labels.edit}</button></p>
+        <p class="hint">{labels.forumTitle} <strong>{forumTitle}</strong> {labels.forumPattern}</p>
+    </div>
+    <g-model-expansions></g-model-expansions>
+    <g-model-expansions g:if={hasUpgrades} kind="upgrade"></g-model-expansions>
+    <div class="fld">
+        <div class="lab"><span>{labels.summary}</span><span class="r small">{labels.summaryWhere}</span></div>
+        <g-tr-field obj={mp.model} field="summary" text-lang={mp.lang} field-key="summary" placeholder={labels.summaryPlaceholder}>
+        </g-tr-field>
+    </div>
+</div>
+<div class="sec" data-fkey="links">
+    <h3>{labels.linksAndDates}</h3>
+    <div class="lnk" g:for={links} g:item="l" key={l.id}>
+        <span class="nm"><span class={l.dot}></span> {l.name}</span>
+        <input type="text" value={l.url} placeholder={l.placeholder} onchange={setLink} />
+        <span class="dts">
+            <label>{labels.published} <input type="date" data-which="date" value={l.date} disabled={l.off} onchange={setDate} /></label>
+            <label>{labels.updated} <input type="date" data-which="updated" value={l.updated} disabled={l.off} onchange={setDate} /></label>
+        </span>
+    </div>
+    <p class="hint">{labels.linksHint}</p>
+</div>

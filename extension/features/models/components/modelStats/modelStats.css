@@ -1,0 +1,26 @@
+.cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 30px;
+}
+dl.spec {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    margin: 0;
+    font-size: 14px;
+}
+dl.spec dt {
+    color: var(--muted);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+dl.spec dd {
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.plus {
+    color: var(--ok);
+}

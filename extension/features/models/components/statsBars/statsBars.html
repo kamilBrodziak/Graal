@@ -1,0 +1,10 @@
+<div class={shareCls}>
+    <template g:if={nameHead}>
+        <span class="hd">{nameHead}</span><span class="hd">{barHead}</span><span class="hd"></span>
+    </template>
+    <template g:for={lines} g:item="r" key={r.id}>
+        <span class={r.nameCls} title={r.name} onclick={pick}>{r.name}</span>
+        <span class="bx"><span g:for={r.parts} g:item="p" key={p.site} style={p.style}></span></span>
+        <span class="v">{r.value}</span>
+    </template>
+</div>

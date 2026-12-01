@@ -1,0 +1,93 @@
+<div class="sec">
+    <h3>
+        <g-switch-toggle checked={on} hint={labels.onHint} onchange={toggleSection}></g-switch-toggle>
+        <span class={headCls} data-fkey={headKey}>{heading}</span>
+        <span class="r"><span g:for={badges} g:item="b" key={b.key} class={b.cls} title={b.hint}>{b.label}</span></span>
+    </h3>
+    <div class="ttr" g:if={headingTr}><span class="small muted">{trTitle}</span><input type="text" placeholder={headingTr.base}
+               title={labels.trHint} data-fkey={headingTr.key} oninput={translateHeading} /></div>
+    <div class="body" hidden={!on}>
+        <template g:if={isText}>
+            <template g:if={ownText}>
+                <g-tr-field obj={st} field="text" text-lang={mp.lang} multiline rows="3" field-key={textKey} placeholder={labels.writeText}>
+                </g-tr-field>
+                <div class="row small">
+                    <template g:if={suggestions.length}><span class="muted">{labels.insert}</span><button g:for={suggestions} g:item="s"
+                                key={s.key} class="link" onclick={insert}>{s.shown}</button></template>
+                    <span class="grow"></span>
+                    <button class="link" g:if={canReset} onclick={useTemplate}>{labels.useTemplate}</button>
+                </div>
+            </template>
+            <template g:else>
+                <g-rich-text class={textCls} data-fkey={textKey} html={templateHtml}></g-rich-text>
+                <div class="ttr" g:if={textTr}><span class="small muted">{trTitle}</span><textarea rows="2" placeholder={textTr.base}
+                              title={labels.trHint} data-fkey={textTr.key} oninput={translateText}></textarea></div>
+                <div class="row small">
+                    <button class="link" onclick={customize}>{labels.customize}</button>
+                    <template g:if={suggestions.length}><span class="muted">{labels.insert}</span><button g:for={suggestions} g:item="s"
+                                key={s.key} class="link" onclick={insert}>{s.shown}</button></template>
+                </div>
+            </template>
+        </template>
+        <template g:elseif={isList}>
+            <template g:for={items} g:item="it" key={it.key}>
+                <div class="own" g:if={it.custom}>
+                    <span class="k2">{labels.ownItems}</span>
+                    <div class="it2" g:for={it.rows} g:item="c" key={c.key} data-fkey={c.fieldKey}>
+                        <span class="muted">•</span>
+                        <g-tr-field g:if={!baseLangNow} obj={st} map="custom" sub={c.i} base={c.txt} text-lang={mp.lang} multiline
+                                    field-key={c.fieldKey}></g-tr-field>
+                        <textarea g:else rows="1" value={c.txt} placeholder={labels.customPlaceholder} oninput={editCustom}></textarea>
+                        <button type="button" class="x" title={labels.removeItem} onclick={dropCustom}>×</button>
+                    </div>
+                    <button type="button" class="add" onclick={addCustom}>{labels.addItem}</button>
+                </div>
+                <div class="it2 slot" g:elseif={it.slot} data-fkey={it.slotKey}>
+                    <span class="muted">⊕</span>
+                    <div>
+                        <g-rich-text html={it.html}></g-rich-text>
+                        <span class="small muted">{it.note}</span>
+                        <ul class="small" g:if={it.names.length}>
+                            <li g:for={it.names} g:item="n" key={n.key}>{n.text}</li>
+                        </ul>
+                        <div class="ttr" g:if={it.slotTr}><span class="small muted">{trTitle}</span><input type="text"
+                                   placeholder={it.slotTr.base} title={labels.trHint} data-fkey={it.slotKey} oninput={translateItem} />
+                        </div>
+                    </div>
+                    <span></span>
+                </div>
+                <div g:else class={it.rowCls} data-item={it.id}>
+                    <input type="checkbox" checked={it.on} onchange={tick} />
+                    <div>
+                        <template g:if={it.editing}>
+                            <g-tr-field g:if={it.viaTr} obj={st} map="overrides" sub={it.id} base={it.trBase} text-lang={mp.lang} multiline
+                                        field-key={it.fieldKey} hint={labels.ownTextHint}></g-tr-field>
+                            <textarea g:else rows="1" value={it.own} title={labels.ownTextHint} data-fkey={it.fieldKey}
+                                      oninput={editOverride}></textarea>
+                        </template>
+                        <g-rich-text g:else class={it.cls} data-fkey={it.fieldKey} html={it.html}></g-rich-text>
+                        <div class="ttr" g:if={it.itemTr}><span class="small muted">{trTitle}</span><textarea rows="1"
+                                      placeholder={it.itemTr.base} title={labels.trHint} oninput={translateItem}></textarea></div>
+                    </div>
+                    <span class="acts">
+                        <span g:if={it.auto} class="badge accent" title={it.autoHint}>{labels.auto}</span>
+                        <button g:if={it.backToAuto} class="link small" title={labels.backToAuto} onclick={backToAuto}>↺</button>
+                        <button g:if={it.ownHere} class="link small" title={labels.backToTemplate}
+                                onclick={resetItem}>{labels.templateText}</button>
+                        <button g:elseif={!it.editing} class="icon" title={labels.overrideHint} onclick={override}>✎</button>
+                    </span>
+                </div>
+            </template>
+        </template>
+        <g-model-features g:elseif={isFeatures} sec={sec}></g-model-features>
+        <g-model-updates g:elseif={isUpdates}></g-model-updates>
+        <p g:elseif={isLinks} class="hint">{labels.links}</p>
+        <template g:elseif={isPlans}>
+            <ul class="small" g:if={plans.length}>
+                <li g:for={plans} g:item="p" key={p.key}><strong>{p.game}</strong>{p.text}</li>
+            </ul>
+            <p class="hint" g:else>{labels.noPlans}</p>
+            <p class="hint">{plansNote}</p>
+        </template>
+    </div>
+</div>

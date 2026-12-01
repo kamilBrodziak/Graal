@@ -1,0 +1,27 @@
+<div class="sec" g:if={!any}>
+    <h3>{labels.heading}</h3>
+    <p class="hint">{none}</p>
+</div>
+<template g:else>
+    <div class="sec">
+        <h3>{labels.among}<span class="r">{asOf}</span></h3>
+        <dl class="spec"><template g:for={standing} g:item="s" key={s.key}>
+                <dt>{s.label}</dt>
+                <dd>{s.v}</dd>
+            </template></dl>
+    </div>
+    <div class="cols">
+        <div class="sec" g:for={sites} g:item="c" key={c.id}>
+            <h3><span class={c.dot}></span> {c.name}<span class="r">{c.up}</span></h3>
+            <p class="hint" g:if={c.none}>{c.none}</p>
+            <dl class="spec" g:else><template g:for={c.rows} g:item="r" key={r.key}>
+                    <dt>{r.label}</dt>
+                    <dd>{r.v} <span class="plus">{r.plus}</span></dd>
+                </template></dl>
+        </div>
+    </div>
+    <div class="sec">
+        <h3>{labels.ranked}<span class="r">{labels.thisOne}</span></h3>
+        <g-stats-bars rows={rankRows} name-head={labels.model} bar-head={labels.perMonth} onpick={open}></g-stats-bars>
+    </div>
+</template>

@@ -128,13 +128,10 @@ test("every listed message is handled where it goes", async () => {
   assert.deepEqual(missing, []);
 });
 
-// big pages are a shell plus parts sharing a `page` object (editor.js, template-editor.js): a name read from
+// big pages are a shell plus parts sharing a `page` object (template-editor.js): a name read from
 // `page` that nothing puts there only fails when that click happens, so check it here
 test("every name a page part reads from `page` is put there", () => {
-  const groups = [
-    ["features/models/editor.js", "features/models/editor"],
-    ["features/models/template-editor.js", "features/models/template-editor"],
-  ];
+  const groups = [["features/models/template-editor.js", "features/models/template-editor"]];
   const missing = [];
   for (const [shell, dir] of groups) {
     const srcs = [shell, ...fs.readdirSync(path.join(EXT, dir)).map((f) => `${dir}/${f}`)].map((p) => [

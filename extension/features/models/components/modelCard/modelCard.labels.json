@@ -1,0 +1,39 @@
+{
+    "en": {
+        "untitled": "(untitled)",
+        "changedHint": "Edited {date}, after its last site update ({updated}): update it on {sites} to publish the changes",
+        "site_printables": "Printables",
+        "site_makerworld": "MakerWorld",
+        "site_forum": "Forum",
+        "siteHint": "{site}: published {date}, updated {updated}",
+        "draft": "draft",
+        "templateOld": "template v{v}",
+        "templateHint": "The latest template is v{v}",
+        "n_downloads": "downloads",
+        "n_likes": "likes",
+        "n_makes": "makes",
+        "notPublished": "Not published yet.",
+        "waiting": "Downloads and likes come with the next ↻ Sync.",
+        "d_created": "Created",
+        "d_published": "Published",
+        "d_updated": "Updated on a site",
+        "d_modified": "Modified"
+    },
+    "pl": {
+        "untitled": "(bez tytułu)",
+        "changedHint": "Edytowany {date}, po ostatniej aktualizacji na stronie ({updated}): zaktualizuj go na {sites}, by opublikować zmiany",
+        "siteHint": "{site}: opublikowany {date}, zaktualizowany {updated}",
+        "draft": "szkic",
+        "templateOld": "szablon v{v}",
+        "templateHint": "Najnowszy szablon to v{v}",
+        "n_downloads": "pobrań",
+        "n_likes": "polubień",
+        "n_makes": "wydruków",
+        "notPublished": "Jeszcze nieopublikowany.",
+        "waiting": "Pobrania i polubienia przyjdą z następną ↻ synchronizacją.",
+        "d_created": "Utworzony",
+        "d_published": "Opublikowany",
+        "d_updated": "Zaktualizowany na stronie",
+        "d_modified": "Zmieniony"
+    }
+}

@@ -1,0 +1,7 @@
+/* label.switch is app.css's (the older pages build the same switch with toggle() in core/ui/dom.js) */
+:host {
+    display: inline-flex;
+}
+label.switch {
+    color: var(--gSwitchToggleColor, var(--text));
+}

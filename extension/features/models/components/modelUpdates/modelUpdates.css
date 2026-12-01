@@ -1,0 +1,15 @@
+.bar {
+    margin-bottom: 10px;
+}
+.upd {
+    display: grid;
+    gap: 6px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+.ver {
+    width: 80px;
+}
+.date {
+    width: 150px;
+}

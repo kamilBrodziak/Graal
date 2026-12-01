@@ -1,0 +1,16 @@
+<div class="sec">
+    <h3>{labels.heading}<span class="r"><button type="button" g:if={!none} disabled={busy} onclick={compare}>{button}</button></span></h3>
+    <p class="hint" g:if={none}>{labels.notYet}</p>
+    <template g:else>
+        <div class="sfr" g:for={results} g:item="r" key={r.site}>
+            <div class="row"><span class={r.dot}></span><strong class="grow">{r.name}</strong><span
+                      class="small muted">{r.source}</span><button type="button" title={r.markHint} onclick={mark}>{r.markLabel}</button>
+            </div>
+            <ul class="small" g:if={r.lines.length}>
+                <li g:for={r.lines} g:item="l" key={l.key}>{l.text}</li>
+            </ul>
+            <p class="small muted" g:else>{labels.same}</p>
+        </div>
+        <p class="hint">{labels.how}</p>
+    </template>
+</div>

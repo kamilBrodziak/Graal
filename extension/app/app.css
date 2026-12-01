@@ -651,16 +651,50 @@ table.list th {
   }
 }
 
-/* BGG status colours */
+/* BGG status colours; the sites' colours (bars and dots on the Models page and the model page: checked for
+   colour-blind readers in both themes) */
 :root {
   --info: #1f5fbf;
   --info-soft: #e5eefb;
+  --printables: #e8622c;
+  --makerworld: #1e9e55;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --info: #6ea8fe;
     --info-soft: #1a2a44;
+    --printables: #dc6029;
+    --makerworld: #45b873;
   }
+}
+.badge.site-printables {
+  background: color-mix(in srgb, var(--printables) 16%, transparent);
+  color: var(--printables);
+}
+.badge.site-makerworld {
+  background: color-mix(in srgb, var(--makerworld) 16%, transparent);
+  color: var(--makerworld);
+}
+.badge.site-forum {
+  background: var(--info-soft);
+  color: var(--info);
+}
+.sdot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--line);
+}
+.sdot.printables {
+  background: var(--printables);
+}
+.sdot.makerworld {
+  background: var(--makerworld);
+}
+.sdot.forum {
+  background: var(--info);
 }
 .badge.st-ok {
   background: color-mix(in srgb, var(--ok) 15%, transparent);
@@ -936,6 +970,42 @@ ul.issues button.link {
   cursor: pointer;
   color: #105289;
   font-weight: bold;
+}
+/* in the dark theme each site's own dark look (Printables and MakerWorld have one; the forum's is close to its style) */
+@media (prefers-color-scheme: dark) {
+  .pv.printables {
+    background: #18191b;
+    color: #e9e9ea;
+  }
+  .pv.printables h3,
+  .pv.makerworld h3 {
+    color: inherit;
+  }
+  .pv.printables a {
+    color: #ff7a45;
+  }
+  .pv.makerworld {
+    background: #1c1e21;
+    color: #e6e7e9;
+  }
+  .pv.makerworld a {
+    color: #2fd16b;
+  }
+  .pv.forum {
+    background: #1d2227;
+    color: #d6dbe0;
+  }
+  .pv.forum a,
+  .pv.forum details.spoiler summary {
+    color: #7fb2e5;
+  }
+  .pv.forum details.spoiler {
+    border-color: #3a434c;
+    background: #252b31;
+  }
+  .pv .pv-sum {
+    color: #9a9ba0;
+  }
 }
 
 /* plans page */

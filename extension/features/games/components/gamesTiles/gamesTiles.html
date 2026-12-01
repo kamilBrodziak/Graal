@@ -1,7 +1,1 @@
-<div class="stat-tiles" g:if={shown}>
-    <div class="stat" g:for={tiles} g:item="t" key={t.id}>
-        <div class="k">{t.k}</div>
-        <div class="v">{t.v}</div>
-        <div class="s">{t.s}</div>
-    </div>
-</div>
+<g-stat-tiles g:if={shown} tiles={tiles}></g-stat-tiles>
