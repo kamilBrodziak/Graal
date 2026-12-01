@@ -1,0 +1,48 @@
+.totaltab {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+}
+.bigt {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.kpis {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 13px;
+}
+.kpis > div {
+    display: grid;
+}
+.kpis strong {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+}
+.stack {
+    display: flex;
+    height: 14px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--soft);
+    margin-bottom: 12px;
+}
+.stack span {
+    height: 100%;
+}
+.sq {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 7px;
+}
+.ptable tr.sub td {
+    color: var(--muted);
+    font-size: 12.5px;
+}

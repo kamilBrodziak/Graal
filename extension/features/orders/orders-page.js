@@ -3,7 +3,7 @@
 // the Games page counts it only with its Shipping switch on. Orders come from the capture panel on a shop's page,
 // and from the editor here (+ New order, ✎ Edit: the same panel in the app, ?app=1; text pasted from a PDF too).
 // Regrouping: an item moves to another order, an order merges into another.
-import { h, clear, toggle } from "../../core/ui/dom.js";
+import { h, clear, toggle, confirmModal } from "../../core/ui/dom.js";
 import { orderProblems } from "../games/problems.js";
 import { state, saveBgg, reloadBgg } from "../../app/state.js";
 import { formatMoney, priced, effectivePrice } from "../games/costs.js";
@@ -195,10 +195,11 @@ export function renderOrders($view) {
             "button.icon.danger",
             {
               title: "Delete the order and its items' prices",
-              onclick: () =>
-                confirm(
+              onclick: async () =>
+                (await confirmModal(
                   `Delete this order${o.shop ? ` from ${o.shop}` : ""}? Its ${items.length} item${items.length === 1 ? "" : "s"} lose their price.`,
-                ) && (remove(o), save(), fill()),
+                  { title: "Delete the order?", ok: "Delete" },
+                )) && (remove(o), save(), fill()),
             },
             "×",
           ),
@@ -292,13 +293,17 @@ export function renderOrders($view) {
       "select.small",
       {
         title: "Its items, shipping and total go to the other order (keeping that one's link and date)",
-        onchange: (e) => {
-          const to = db.orders[e.target.value];
+        onchange: async (e) => {
+          const sel = e.target;
+          const to = db.orders[sel.value];
           if (
             !to ||
-            !confirm(`Merge this order into ${orderLabel(to)}? Its link and date are kept; the shipping is added.`)
+            !(await confirmModal(
+              `Merge this order into ${orderLabel(to)}? Its link and date are kept; the shipping is added.`,
+              { title: "Merge the orders?", ok: "Merge", danger: false },
+            ))
           )
-            return (e.target.value = "");
+            return (sel.value = "");
           for (const m of [...(o.items || [])]) addToOrder(db, to, m.kind, m.id);
           to.shipping = Math.round(((Number(to.shipping) || 0) + (Number(o.shipping) || 0)) * 100) / 100;
           if (o.total != null) to.total = Math.round(((Number(to.total) || 0) + Number(o.total)) * 100) / 100;

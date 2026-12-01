@@ -1,0 +1,9 @@
+<span class="gname-l">
+    <input g:if={editing} g:ref="input" value={shown} placeholder={placeholder} title={inputTitle} onkeydown={key} onblur={done} />
+    <template g:else>
+        <span g:if={shown} title={shownTitle}>{shown}</span>
+        <span g:else class="muted">{labels.sameAsEnglish}</span>
+        <span g:if={bggOnly} class="muted"> {labels.bgg}</span>
+        <button class="link small" title={editTitle} onclick={edit}>✎</button>
+    </template>
+</span>

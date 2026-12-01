@@ -1,0 +1,42 @@
+.materials {
+    display: grid;
+    font-size: 13.5px;
+}
+.materials .mhead,
+.materials .mitem {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: 14px;
+    padding: 8px 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    align-items: start;
+}
+.materials .mhead {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+}
+.materials .mrows {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+}
+.materials .slrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.materials select {
+    width: auto;
+    font-size: 12.5px;
+    padding: 3px 6px;
+}
+.materials input.cnt {
+    width: 80px;
+    font-size: 12.5px;
+    padding: 3px 6px;
+}
+.materials .mcost {
+    min-width: 70px;
+    color: var(--muted);
+}

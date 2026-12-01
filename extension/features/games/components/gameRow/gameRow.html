@@ -1,0 +1,34 @@
+<div class={rowCls} data-key={rowKey} onclick={toggle}>
+    <span class="tog" g:if={open}>▾</span>
+    <span class="tog" g:else>▸</span>
+    <img g:if={img} class="gthumb" src={img} alt="" loading="lazy" />
+    <span g:else class="gthumb noimg">{noImg}</span>
+    <div class="gcell">
+        <div>
+            <a g:if={bgg} class="gname plain" href={bgg} target="_blank" rel="noopener" title={labels.openOnBgg}>{item.name}</a><span g:else
+                  class="gname">{item.name}</span><span class="muted" g:if={year}> ({year})</span><span class="muted"
+                  g:if={item.paid.variant}> · {item.paid.variant}</span>
+        </div>
+        <div class="small muted" g:if={subline}>{subline}</div>
+        <div class="small muted" g:if={people}>{people}</div>
+        <div class="small warnline" g:if={warn}>{warn}</div>
+    </div>
+    <div class="gstatus">
+        <span g:for={badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
+    </div>
+    <div class="gbought">
+        <span class="num" g:if={boughtDate}>{boughtDate}</span>
+        <span class="badge warn" g:elseif={boughtWarn}>{boughtWarn}</span>
+    </div>
+    <div class="gins">
+        <template g:if={hasInsert}>
+            <span class="yes" g:if={models.length} title={modelTitles}>✓</span>
+            <span class="no" g:else title={labels.noInsert}>–</span>
+        </template>
+    </div>
+    <div class="gtotal">
+        <strong class="num" g:if={total} title={totalTitle}>{total}</strong>
+        <span class="small muted" g:elseif={noTotal}>{labels.noPrices}</span>
+    </div>
+</div>
+<g-game-detail g:if={open} item={item} row-key={rowKey} kind={kind}></g-game-detail>

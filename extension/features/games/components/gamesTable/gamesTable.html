@@ -1,0 +1,14 @@
+<div class="glist">
+    <div class="gtable">
+        <g-games-head games={table.games}></g-games-head>
+        <g-game-row g:for={table.rows} g:item="r" key={r.key} item={r.item} row-key={r.key} kind={r.kind}></g-game-row>
+        <template g:if={table.orphans.length}>
+            <div class="gsection">{labels.orphans}</div>
+            <g-game-row g:for={table.orphans} g:item="r" key={r.key} item={r.item} row-key={r.key} kind={r.kind}>
+            </g-game-row>
+        </template>
+        <div class="gempty" g:if={table.empty}>{table.empty}</div>
+    </div>
+    <g-add-extra g:if={universal}></g-add-extra>
+</div>
+<p class="hint">{table.info}</p>

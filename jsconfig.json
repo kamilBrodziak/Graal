@@ -12,5 +12,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["chrome"]
   },
-  "include": ["extension/**/*.js"]
+  "include": ["extension/**/*.js"],
+  "exclude": ["extension/core/vendor/**"]
 }

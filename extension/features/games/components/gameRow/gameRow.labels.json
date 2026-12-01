@@ -1,0 +1,26 @@
+{
+    "en": {
+        "kids": "{n} expansions & upgrades",
+        "plays": "{n} plays",
+        "expansion": "Expansion",
+        "kidsWithoutPrice": "{n} of its expansions & upgrades without a price",
+        "universal": "universal upgrade",
+        "noDate": "no date",
+        "noInsert": "No insert yet",
+        "noPrices": "no prices yet",
+        "totalTitle": "The game with its expansions, upgrades, sleeves and insert",
+        "openOnBgg": "Open on BGG"
+    },
+    "pl": {
+        "kids": "dodatki i ulepszenia: {n}",
+        "plays": "rozgrywki: {n}",
+        "expansion": "Dodatek",
+        "kidsWithoutPrice": "dodatki i ulepszenia bez ceny: {n}",
+        "universal": "uniwersalne ulepszenie",
+        "noDate": "bez daty",
+        "noInsert": "Jeszcze bez insertu",
+        "noPrices": "jeszcze bez cen",
+        "totalTitle": "Gra z dodatkami, ulepszeniami, koszulkami i insertem",
+        "openOnBgg": "Otwórz na BGG"
+    }
+}

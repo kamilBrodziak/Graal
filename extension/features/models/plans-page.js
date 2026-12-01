@@ -1,6 +1,6 @@
 // Plans page: future updates of existing inserts and new inserts, with a game from your collection,
 // a description and when. Saved in plans.json; the forum post's "plans" sections list the open ones.
-import { h, clear, toast, debounce, toggle, langSwitch } from "../../core/ui/dom.js";
+import { h, clear, toast, debounce, toggle, langSwitch, confirmModal } from "../../core/ui/dom.js";
 import { suggestInput } from "../../core/ui/suggest.js";
 import { statusBadges } from "../games/badges.js";
 import { state, savePlans, setGameName, siteLang } from "../../app/state.js";
@@ -129,8 +129,8 @@ export function renderPlans($view) {
           "button.icon.danger",
           {
             title: "Remove",
-            onclick: () =>
-              confirm(`Remove the plan for ${p.game || "this game"}?`) &&
+            onclick: async () =>
+              (await confirmModal(`Remove the plan for ${p.game || "this game"}?`)) &&
               ((plans.items = plans.items.filter((x) => x !== p)), draw(), changed()),
           },
           "×",

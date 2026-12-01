@@ -1,0 +1,24 @@
+{
+    "en": {
+        "addToOrder": "+ add to an order…",
+        "addToOrderTitle": "Its price, date and link are saved with the order it was bought in: a new order with it",
+        "nbpRateOf": "NBP rate of {date}",
+        "nbpRateToday": "today's NBP rate",
+        "settingsRate": "Settings rate",
+        "noDate": "no date",
+        "order": "Order",
+        "orderTitle": "Its order on the Orders page: edit the price, date, link and shipping there",
+        "shop": "shop"
+    },
+    "pl": {
+        "addToOrder": "+ dodaj do zamówienia…",
+        "addToOrderTitle": "Cena, data i link zapisują się z zamówieniem, w którym to kupiono: nowe zamówienie z tą pozycją",
+        "nbpRateOf": "kurs NBP z {date}",
+        "nbpRateToday": "dzisiejszy kurs NBP",
+        "settingsRate": "kurs z Ustawień",
+        "noDate": "bez daty",
+        "order": "Zamówienie",
+        "orderTitle": "Jego zamówienie na stronie Orders: tam zmienisz cenę, datę, link i wysyłkę",
+        "shop": "sklep"
+    }
+}

@@ -3,11 +3,13 @@
 Chrome extension (Manifest V3, plain JS modules, no build step) for the user's board game inserts and collection:
 writing, storing and publishing insert listings on Printables, MakerWorld and the Polish forum gry-planszowe.pl; their
 BGG collection with what they paid (prices, orders, shipping, materials); capturing shop orders. User docs:
-README.md. Planned work: ROADMAP.md; the agreed component framework (and the Games page on it): docs/component-framework.md.
+README.md. Planned work: ROADMAP.md. The component framework (the Games page is built on it): docs/component-framework.md.
 
 ## Start here (a new session)
 
-1. Read this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
+0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
+   shared components). Follow it for every change; it's the reference for reviews too.
+1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
    models, publish, sync), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
@@ -23,7 +25,8 @@ README.md. Planned work: ROADMAP.md; the agreed component framework (and the Gam
   config folder, stub Printables / MakerWorld / forum / shop pages). Each run starts from a clean config folder. On
   a failure it prints the page errors it collected. Takes ~4 minutes.
 - `npm run verify`: format check, lint, type check, unit tests.
-- `npm run format` (Prettier, 120 columns), `npm run lint` (ESLint: real mistakes), `npm run check` (tsc on files with
+- `npm run format` (Prettier, 120 columns; components and the framework: 4 spaces, 200 columns, single quotes, their
+  .html via js-beautify – .prettierrc.json overrides), `npm run lint` (ESLint: real mistakes), `npm run check` (tsc on files with
   `// @ts-check`).
 - Order reader tests (tests/orders): `npm run orders:accept [page…]` (expected readings), `npm run orders:collection <bgg.json>` + `npm run orders:accept-matching` (what lines match in the user's collection),
   `npm run orders:training-report <config folder>`, `npm run orders:training-import <config folder> [file]`,
@@ -37,21 +40,23 @@ README.md. Planned work: ROADMAP.md; the agreed component framework (and the Gam
 extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the MyGrail tab: app.js (router), state.js (the tab's singleton: loaded data, saving, start-up
-              work, `app`), workspace.js (reading the data; read-only for the site panel), settings.js (defaults),
-              migrations.js, setup.js, prepare.js, settings-page.js, log-page.js (#/log)
+              work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
+              workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js, settings-page.js, log-page.js (#/log)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
-              data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n)
+              data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n, component/: the component
+              framework), vendor/ (@vue/reactivity)
+  components/ shared components (buttons, inputs…; none yet): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
-    games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page (page/),
-              lookup (the draw-time index)
+    games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page
+              (components/, games-data, view), lookup (the draw-time index)
     models/   library, editor (editor/ parts), templates (template/ parts), template editor, imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
               games-json (games.json edits)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
-tests/        unit tests; tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
+tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, page parts, messages)
 e2e/smoke.py  the browser test
 ```
@@ -66,8 +71,14 @@ e2e/smoke.py  the browser test
   site panel reads the config folder with `openWorkspace()` (no start-up work). structure.test.js checks it.
 - **Pure modules are type-checked**: `// @ts-check` (`npm run check`); give a parameter a JSDoc type where inference
   guesses wrong. New pure modules start with it; UI modules don't.
-- **Big pages are a shell plus parts**: `xxxPart(page)` factories get the page's shared state in a `page` object
-  (games-page.js, editor.js, template-editor.js). Shared values that change live on `page` (`page.lang`); functions
+- **New UI is components** (docs/component-framework.md): a folder `name/name.{js,html,css}` -> `<g-name>`
+  (camelCase file, kebab-case tag), templates with `{path}` bindings and `g:if` / `g:elseif` / `g:else` / `g:for` /
+  `g:ref`; public props are `item = prop()`; the UI's text is the component's `<name>.labels.json` (`{labels.x}`,
+  Settings › App language); data through `rs` (app/reactive-state.js), so a change shows everywhere it's read. Derived values on raw
+  data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
+  structure.test.js checks every component's files and tags and parses every template.
+- **Big pages are a shell plus parts** (the older pages): `xxxPart(page)` factories get the page's shared state in a
+  `page` object (editor.js, template-editor.js). Shared values that change live on `page` (`page.lang`); functions
   of other parts are called through `page`; parts are added in order. structure.test.js checks every `page.x` read is
   put there. Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

@@ -1,0 +1,8 @@
+<div class="glist">
+    <div class="card problem" g:for={list} g:item="x" key={x.key}>
+        <span class="grow">{x.p.text}</span>
+        <button g:if={x.p.fix} onclick={fix}>{x.p.fix.label}</button>
+        <span g:else class="small muted">{labels.byHand}</span>
+    </div>
+</div>
+<p class="hint">{info}</p>

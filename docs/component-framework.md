@@ -1,183 +1,172 @@
-# Plan: an LWC-style component framework (and the Games page converted to it)
+# The component framework (and the Games page on it)
 
-Status: **agreed, not started** (2026-11-30). Read this, CLAUDE.md and `extension/features/games/README.md` before
-starting. Nothing here is built yet; the Games page still uses `h()` (core/ui/dom.js) and page parts.
+Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`, the Games page is converted
+(`extension/features/games/components/`). The other pages still use `h()` (core/ui/dom.js) and page parts. Read this,
+CLAUDE.md and `extension/features/games/README.md` before working on components.
 
 ## Why
 
-The UI is built in JS with `h("div.card", …)`. The user wants what they like in Salesforce LWC: **each component a
-folder of `.html` + `.js` + `.css`**, templates with `{bindings}`, `lwc:if` / `lwc:elseif` / `lwc:else`, `for:each`,
-re-render on property change – and one thing LWC doesn't do: **a child may change data it was given, and every
-component showing that data (parent, child, sibling) updates by itself**, no events needed.
+The UI was built in JS with `h("div.card", …)`. What the user wanted (the good parts of Salesforce LWC, under our own
+names): **each component a folder of `.html` + `.js` + `.css`**, templates with `{bindings}`, `g:if` / `g:elseif` /
+`g:else`, `g:for`, re-render on property change – and one thing LWC doesn't do: **a child may change data it was
+given, and every component showing that data (parent, child, sibling) updates by itself**, no events needed.
 
 ## Constraints (don't break these)
 
 - **No build step.** Chrome loads `extension/` as it is. Plain ES modules.
-- **MV3 CSP: no `eval` / `new Function`.** Templates are parsed into a DOM-walk + property-path lookups, never
+- **MV3 CSP: no `eval` / `new Function`.** Templates are parsed into a plan of DOM steps + property-path lookups, never
   compiled to code. This is also why expressions are limited (below).
-- **Saving stays as it is.** `JsonFile` (core/data/json-file.js) clones with `JSON.parse(JSON.stringify())` – Proxies
+- **Saving stays as it is.** `JsonFile` (core/data/json-file.js) clones with `JSON.parse(JSON.stringify())` – proxies
   serialise fine, but `structuredClone` / `postMessage` / `chrome.storage` must get plain objects (`toRaw`). Loaded
   data is "held, never replaced" (core/README.md): reloads merge into the same raw objects.
-- `npm run verify` and `npm run test:e2e` must pass. e2e selectors on the Games page must keep working (they use
-  `.ftabs`, `.gtable .grow-row`, `.gopen`, `.itabs`, `.ptable`, `.materials`, `.viewmenu label.switch`, `.addextra`,
-  `.stat-tiles`, `.glist`, `.gcell`, `.gtotal`, `.badge.warn`, `[data-key^='l:']`). Playwright CSS locators pierce
-  open shadow roots, so keep the class names; check `page.evaluate` code doesn't `document.querySelector` into them.
-- structure.test.js checks every relative import resolves and every imported name is exported, and checks the
-  page-part `page.x` convention for games-page.js – update that test when the parts go away.
+- `npm run verify` and `npm run test:e2e` must pass. Playwright's CSS locators reach into open shadow roots, so class
+  names in components keep working as selectors; `innerText` doesn't – the e2e test reads text with `deep_text()`.
 
-## Decisions
-
-### 1. Reactivity: vendor `@vue/reactivity`
-
-- Copy `dist/reactivity.esm-browser.prod.js` from `@vue/reactivity` **3.5.x** (3.5.46 was checked: ~20 KB, no
-  `eval` / `new Function`, MIT; it inlines `@vue/shared`) to `extension/core/vendor/reactivity.js`, with a header
-  comment naming the version and licence. Exclude `core/vendor/` from Prettier / ESLint / tsc.
-- Use only `reactive`, `shallowReactive`, `ref`, `computed`, `effect` / `ReactiveEffect`, `effectScope`, `toRaw`,
-  `markRaw`, `watch` (with a scheduler – in this package `watch` runs synchronously by default).
-- Vue stores raw values on set (`toRaw(value)`), so raw data under a reactive proxy stays plain – but arrays built
-  from reactive arrays (`filter`, spread) can hold proxies of their items; JSON is fine with that, structuredClone isn't.
-
-### 2. Components: custom elements, folder per component
+## Names and files
 
 ```
+extension/core/vendor/reactivity.js   @vue/reactivity 3.5.46 (unchanged, MIT; not formatted / linted / type-checked)
 extension/core/ui/component/
-  component.js     Component base class (extends HTMLElement), define(), the render effect, props, refs
-  template.js      parse an .html template once -> a reusable "plan" (bindings, directives, chains, lists)
-  bind.js          instantiate a plan for a component; patch on re-render
-  styles.js        shared app sheet + per-component sheets (constructable stylesheets)
-extension/features/games/components/<name>/<name>.{html,js,css}
+  component.js   Component base class, load() (finds components by tag), fields -> reactive, the render effect
+  template.js    an .html template -> a plan (pure: tests/component.test.js)
+  bind.js        a plan -> DOM, patched on every render
+  styles.js      the page's sheet + per-component sheets (constructable stylesheets)
+extension/app/reactive-state.js        the app's data, reactive (rs.bgg, rs.settings), dataVersion / bumpData
+extension/components/                  shared components any page uses (buttons, inputs…): knows no feature
+extension/features/<feature>/components/<name>/<name>.{js,html,css}   a feature's components
 ```
 
-A component module:
+- **Tags**: `g-` + the file name in kebab-case: `gameBought/gameBought.js` -> `<g-game-bought>`. Names are global to
+  the page, so a feature's components start with what they're about (`games…`, `game…`).
+- **Directives** are ours, in the `g:` namespace: `g:if`, `g:elseif`, `g:else`, `g:for`, `g:item`, `g:index`, `g:ref`,
+  plus `key`.
+- A component may not use an element's own names (`remove`, `click`, `focus`, `title`, `hidden`, `lang`…) for a method,
+  getter, prop or field: loading it throws (a handler called `remove` broke taking the element out of the page).
+- Formatting (`.prettierrc.json` overrides): the framework and components use 4 spaces, 200 columns, single quotes;
+  their `.html` goes through js-beautify (`tools/prettier-plugin-beautify.cjs`, as in the optimize repo). The rest of
+  the repo keeps its style.
+
+## A component
 
 ```js
-import { Component, define } from "../../../../core/ui/component/component.js";
-export default define(
-  import.meta.url,
-  class GameRow extends Component {
-    static api = ["game", "rowKey"]; // public props (LWC @api); parent sets them, re-render on change
-    static track = ["draft"]; // deep-reactive own fields (LWC @track); other fields are shallow
-    open = false; // plain field: reassigning re-renders
-    get title() {
-      return this.game.name;
-    } // getters are how templates get derived values
-    toggle() {
-      this.open = !this.open;
-    }
-  },
-);
+// features/games/components/gameRow/gameRow.js (+ gameRow.html, gameRow.css) -> <g-game-row>
+import { Component, prop, track, format } from "../../../../core/ui/component/component.js";
+
+export class GameRow extends Component {
+  static sheets = ["../games.css"]; // stylesheets shared with other components (before its own .css)
+  item = prop(); // a public prop: the parent's template sets it (item={g}, row-key={k} -> rowKey); re-renders on change
+  kind = prop("game"); // …with a default
+  draft = track({}); // deep-reactive (changes inside re-render); other fields are shallow (reassigning re-renders)
+  open = false;
+
+  get heading() {
+    return format(this.labels.heading, { name: this.item.name }); // getters: derived values; labels: its text
+  }
+
+  toggle(e, locals) {
+    this.open = !this.open; // handlers: onclick={toggle}; locals: the g:for names in scope ({ r, i })
+  }
+}
 ```
 
-- `define(import.meta.url, Class)` derives the tag (`mg-<file name>`) and loads `<name>.html` / `<name>.css` next to
-  the module (fetch once, cache; top-level `await` in the module is fine). Tags are prefixed `mg-`.
-- **Shadow DOM** (open), like LWC: each root adopts `[appSheet, componentSheet]`. `appSheet` is `app/app.css` built
-  once as a `CSSStyleSheet` and shared by every root, so buttons / badges / tabs / cards look the same; the Games
-  page's own styles (app.css "games page" section, ~line 1310 to the end of the Total tab block) move into the
-  component `.css` files. CSS custom properties inherit through shadow roots.
-  - Events crossing a shadow root are retargeted: document-level "click elsewhere closes the menu" handlers use
-    `e.composedPath()`, not `e.target.closest()`.
-  - Tables: a custom element can't sit between `<table>` and `<tr>`. Keep each table inside one component and render
-    its rows with `for:each`; or use CSS grid rows.
-- Lifecycle: `connectedCallback` (first render, then fields become reactive), `disconnectedCallback` (stop the render
-  effect / effect scope), optional `renderedCallback()`.
-- Fields: after the constructor, own enumerable fields are turned into accessors backed by `shallowRef`s (class
-  fields are defined after `super()` returns, so do it on first connect). Names in `static track` use `reactive`.
-- `this.refs.<name>` for elements with `lwc:ref="name"` – the escape hatch for imperative widgets (`suggestInput`,
-  modal, file input) until those become components.
-- `this.dispatch(name, detail)` for real events (rarely needed with shared reactive data).
+- **Nothing registers a component by hand.** A module exports the class named after its file. `load(url)`
+  (component.js) imports it, fetches its `.html` / `.css` once, loads every component its template uses (by tag: a
+  sibling folder `../gameDetail/gameDetail.js`, or `extension/components/<name>/` for a shared one listed in
+  `components/index.js`) and registers it. A page loads its top component once (`await load(…)` in games-page.js)
+  and creates the element; children never import each other.
+- Order and spacing of a class's members: `.claude/skills/mygrail-conventions/SKILL.md`.
+- **Props without decorators**: `@public item` is a syntax error in Chrome (no decorators, checked on Chromium 159), and
+  with no build step and MV3's CSP (no eval, no blob: modules) nothing can rewrite the source. So a field's initializer
+  marks it: `item = prop()` (`prop(default)`), `draft = track({})`. The engine sees the marks when the element is made.
+  Mixins work as they are: a function `Base => class extends Base {…}`, used as `class X extends Mixin(Component)`.
+- **Shadow DOM** (open). Each root adopts [the page's sheet (app.css, read once from the document), a base sheet
+  (`:host { display: block }`), the shared `sheets`, its own `.css`]. CSS custom properties inherit through shadow
+  roots. Events crossing a root are retargeted: "click elsewhere" handlers use `e.composedPath()`; inside a component,
+  `document.activeElement` is the component (use `el.getRootNode().activeElement`).
+- Tables: a custom element can't sit between `<table>` and `<tr>`: keep a table in one component and render its rows
+  with `g:for` (cells may hold components: `<td><g-paid-cell …>`).
+- Lifecycle: `connectedCallback` (fields have become reactive; the first render follows), `renderedCallback()` after
+  every render, `disconnectedCallback`. A component moved by `g:for` keeps its render effect; one taken out stops it.
+- `this.refs.<name>` for elements with `g:ref="name"` – for imperative widgets (`suggestInput`) until they're
+  components. `this.listen(target, type, fn)` – a listener on document / window while the component is on the page.
+  `this.dispatch(name, detail)` – a real event (rarely needed with shared reactive data).
+- Fields: own fields become accessors over a shallow-reactive store on first connect; a field added later
+  (`this.x = 1` in a handler, never declared) is plain, not reactive. A field may hold a `computed(…)`: templates
+  unwrap refs (`{table.rows}` for `table = computed(…)`), which caches work that several bindings read.
 
-### 3. Template syntax (an LWC subset, plus what the user asked for)
+## Template syntax
 
 ```html
-<p class="spinner" lwc:if="{loading}">Loading…</p>
-<p class="error" lwc:elseif="{error}">{error}</p>
-<template lwc:else>
+<p class="spinner" g:if="{loading}">Loading…</p>
+<p class="error" g:elseif="{error}">{error}</p>
+<template g:else>
   <h2>{title}</h2>
-  <ul>
-    <li for:each="{games}" for:item="g" for:index="i" key="{g.id}" onclick="{open}" data-id="{g.id}">
-      {g.name} <span lwc:if="{!g.paid}">no price</span>
-    </li>
-  </ul>
+  <li g:for="{games}" g:item="g" g:index="i" key="{g.id}" onclick="{open}">
+    {g.name} <span g:if="{!g.paid}">no price</span>
+  </li>
 </template>
-<mg-game-row game="{game}" row-key="{key}"></mg-game-row>
+<g-game-row item="{game}" row-key="{key}"></g-game-row>
 ```
 
-- **Expressions**: a property path with an optional leading `!`: `{loading}`, `{!loading}`, `{game.paid.date}`,
-  `{g.name}`. Nothing else (no `&&`, comparisons, calls) – use a getter. Paths resolve on the component, or on
-  `for:item` / `for:index` names in scope.
-- **Text**: `{path}` anywhere in a text node (mixed text allowed: `"{n} games"`). `null` / `undefined` -> empty.
-- **Attributes**: `attr={path}`; `false` / `null` / `undefined` removes it, `true` sets it empty. `class={path}`
-  takes a string or `{ name: bool }`. `value` / `checked` / `disabled` / `hidden` set the property.
-  `data-x={path}` -> dataset.
-- **Events**: `onclick={handler}` (any `on<event>`), `handler` is a method name; called with `this` = the component
-  and the event. Inside `for:each`, read the row from `event.currentTarget.dataset` or use a child component.
-- **Conditions**: `lwc:if={x}` / `lwc:elseif={y}` / `lwc:else` on **any element or `<template>`**; a chain is
-  consecutive siblings (whitespace / comments between them ignored). An `elseif` / `else` without an `if` before it
-  throws when the template is parsed (message names the file). Same branch still winning -> patched in place
-  (inputs keep focus / text); another branch -> old one removed, new one built.
-- **Lists**: `for:each={list}` + `for:item="x"` (+ `for:index="i"`) on an element or `<template>`; `key={x.id}` is
-  required (error at parse time without it). Rows are reused by key and moved, not rebuilt.
-- **Child components**: an `mg-*` tag; attributes in kebab-case map to its `static api` camelCase props
-  (`row-key={k}` -> `rowKey`). Props are passed **by reference** – a reactive object stays reactive in the child.
-- `lwc:ref="name"`; `<slot>` works natively (shadow DOM).
+- **Expressions**: a property path with an optional leading `!`: `{loading}`, `{!loading}`, `{game.paid.date}`.
+  Nothing else (no `&&`, comparisons, calls) – use a getter. Paths resolve on `g:item` / `g:index` names in scope
+  first, then on the component. A missing step gives `undefined`. An attribute that is one expression is written
+  without quotes (`g:if={x}`, `title={labels.x}`); mixed text is quoted (`class="th {c.align}"`). structure.test.js
+  checks it.
+- **Text**: `{path}` anywhere in text (`"{n} games"`); `null` / `undefined` / `false` -> empty.
+- **Attributes**: `attr={path}`; `false` / `null` / `undefined` removes it, `true` sets it empty. Mixed text works
+  (`title="Edit the {l.label} name"`). `class={x}`: a string, `{ name: bool }` or an array (added to the static class).
+  `style={x}`: a string or `{ prop: value }`. `value` / `checked` are set as properties and compared with the live
+  value (what you typed stays until the data changes); `disabled` / `hidden` as properties; `data-x={x}` -> dataset.
+  A `<select value={x}>` gets its value after its options.
+- **Events**: `onclick={handler}` (any `on<event>`): a method, called with `this` = the component, the event and the
+  `g:for` names in scope.
+- **Conditions**: `g:if` / `g:elseif` / `g:else` on any element or `<template>`; a chain is consecutive siblings
+  (whitespace / comments between them ignored). An `elseif` / `else` without an `if` before it throws when the
+  template is parsed. The same branch still winning is patched in place (inputs keep focus); another one is rebuilt.
+- **Lists**: `g:for={list}` + `g:item="x"` (+ `g:index="i"`) + `key={x.id}` (required) on an element or `<template>`;
+  a `g:if` on the same element applies per row. Rows are reused by key and moved, not rebuilt.
+- **Child components**: a `g-*` tag; its attributes (kebab-case) set its props (`row-key={k}` -> `rowKey`), except
+  `class`, `style`, `id`, `title`, `hidden`, `slot`, `role`, `data-*`, `aria-*`. Props are passed **by reference**: a
+  reactive object stays reactive in the child.
+- **Whitespace** follows what the browser shows, so formatting can't change a page: indentation (whitespace with a line
+  break) next to a block element or at an element's edges goes; between two inline elements it's one space; text at
+  the edges of a `<template>` keeps its spaces (its content sits inline in the parent).
 
-### 4. Shared data: one reactive view of the app's data
+## Labels (the UI's text, translated)
 
-- `extension/app/reactive-state.js` (Games page first): `bgg = reactive(state.bgg)`, `settings =
-reactive(state.settings)`, the page view state (`reactive(view)` in games/page/view.js). Components import these,
-  never `state.bgg` directly. Writes through them change the same raw objects `JsonFile` saves.
-- **Fine-grained**: a component re-renders only when a property it read during its last render changes (`effect`
-  per component, batched to one render per microtask, parents before children).
-- **Totals, filters, stats** (costStats / gameCost / dataProblems / sorting) run on **raw** data inside
-  `indexed(toRaw(db), …)` (features/games/lookup.js – its Symbol is set on the raw object; never set it through
-  the proxy or every reader re-renders forever). They depend on a `dataVersion` ref: a `watch(bgg, …, { deep: true
-})` with a microtask scheduler bumps it on any change, and `bumpData()` bumps it after a change made on raw data
-  (`reloadBgg`, an order captured in another tab). Cost getters read `dataVersion.value` so they recompute then.
-- Changes from outside the page (another tab, the capture panel, Sync) keep working as today: app.js re-routes, which
-  remounts the page. Later: call `bumpData()` instead of remounting.
-- `state.models`, `state.games` (games.json names via `setGameName`) are not reactive yet: after `setGameName`,
-  bump a field or `dataVersion`. Don't make them reactive in state.js as part of this work.
-- **Saving**: keep `persist()` (debounced `saveBgg()`), called from handlers after a change. Optional later: a deep
-  `watch` that saves on any change (replaces the manual calls).
+- A component's text is in `<name>.labels.json` next to it: `{ "en": { "importCsv": "Import CSV…" }, "pl": {
+"importCsv": "Importuj CSV…" } }`. English is complete; another language may leave keys out (English shows).
+- The template reads `{labels.importCsv}`, the class `this.labels.importCsv`. The engine loads the file when either
+  does – nothing to declare. Text with values: `format(this.labels.info, { shown, total })` for
+  `"{shown} of {total} games"` (a getter); text around elements is a label per piece.
+- The language is Settings › App language (`settings.uiLanguage`, `setLanguage()` in core/ui/component/labels.js,
+  `UI_LANGUAGES` lists the offered ones); changing it re-renders every component showing labels.
+- Labels belong to their component (no global keys): two components showing the same words each have them.
+- Pure modules return data, not words (`notes.rates = 'fetched'`, `kindKey()`, `converted().exact`); the component
+  words it. Still English: BGG's status names (bgg.js), the ⚠ Problems texts (problems.js), the activity log.
+- structure.test.js: templates hold no words of their own (titles, placeholders and text are labels), every label
+  used exists in English, a translation has no key English lacks.
 
-### 5. Converting the Games page
+## Shared data
 
-Replace `games-page.js` + `page/{names,materials,prices,rows,table,detail}.js` with components; keep the pure
-modules (`bgg.js`, `costs.js`, `problems.js`, `rates.js`, `validate.js`, `lookup.js`, `collection.js`, `badges.js`
-logic) and `page/view.js`'s constants (TABS, COLUMNS, FILTERS, INNER, GAME_SORTS, helpers). Read the current files
-first – they changed recently with the new design. Suggested split:
-
-| Component                        | From                        | What                                                                         |
-| -------------------------------- | --------------------------- | ---------------------------------------------------------------------------- |
-| `mg-games-page`                  | games-page.js               | toolbar (View menu, currency, CSV import), tabs, find bar, info; empty state |
-| `mg-games-tiles`                 | prices.js tiles             | cost tiles (normal tabs and Universal)                                       |
-| `mg-games-table`                 | games-page.js fillNow       | header + rows of a tab, orphans section, empty row                           |
-| `mg-games-head`                  | table.js headRow / menu     | column headers, sort, filter menus; `mg-games-chips` for chips               |
-| `mg-game-row`                    | table.js row                | a closed row; renders `mg-game-detail` when open                             |
-| `mg-game-detail`                 | detail.js openArea          | cover, facts, inner tabs                                                     |
-| `mg-game-bought`                 | rows.js boughtTab           | items, bundles (one table), `mg-add-extra`                                   |
-| `mg-game-materials`              | materials.js                | sleeves rows, insert filament                                                |
-| `mg-game-insert`                 | detail.js insertTab         | model picture, filament, cost, other models                                  |
-| `mg-game-names` / `mg-name-cell` | rows.js namesTab / nameCell | names table, inline edit                                                     |
-| `mg-game-total`                  | detail.js totalTab          | breakdown bar and table                                                      |
-| `mg-expansion-link`              | names.js linkLine           | "🔗 game…" (hosts `suggestInput` via `lwc:ref`)                              |
-| `mg-games-problems`              | games-page.js fillProblems  | ⚠ Problems list with fixes                                                  |
-| `mg-add-extra`                   | rows.js addExtra            | add your own expansion / upgrade / bundle / universal upgrade                |
-
-`renderGames($view)` stays as the router's entry: it mounts `<mg-games-page>` into `$view`.
-
-## Order of work
-
-1. Vendor reactivity; `core/ui/component/` (template parser, binder, base class, styles) with **unit tests**
-   (`tests/component.test.js`). The parser / plan / expression parts are pure – test them in Node. Binding needs a DOM:
-   if Node has none, keep DOM-touching code small and cover it in the e2e test.
-2. A tiny demo component to settle the API, then the Games page, part by part, keeping the e2e test green.
-3. Move the games CSS out of app.css; update `features/games/README.md`, `core/README.md` (ui/component), CLAUDE.md
-   (layout + "how code is organised": new UI uses components), structure.test.js.
-4. `npm run verify` + `npm run test:e2e` (set `PYTHONIOENCODING=utf-8` when redirecting its output to a file).
+- `app/reactive-state.js`: `rs.bgg` / `rs.settings` are reactive proxies over the objects state.js holds. Components
+  read and write through them (never `state.bgg`); writes change the same raw objects `JsonFile` saves. `live(x)`
+  gives the proxy of an object, `plain(arr)` an array with raw items (an array built from a reactive one holds proxies:
+  use it before assigning into the data).
+- **Fine-grained**: a component re-renders only when something it read in its last render changes (one effect per
+  component, batched to one render per microtask, parents before children).
+- **Derived values** (costs, stats, problems, sorting) run on **raw** data (pure modules) and track nothing, so they
+  read `dataVersion`: a deep `watch` over bgg + settings bumps it after any change made through the proxies;
+  `bumpData()` after a change on raw data (a save's merge, `reloadBgg`, new rates, `setGameName` – games.json and
+  `state.models` aren't reactive). games-data.js `raw()` reads it for you.
+- One lookup index per batch of renders: `renderAround(run => indexed(state.bgg, run))` (features/games/lookup.js).
+- Changes from outside the page (another tab, the capture panel, Sync) still remount the page (app.js re-routes).
+- **Saving**: handlers call `persist()` (games-data.js: debounced `saveBgg()`, then `bumpData()`).
 
 ## Open questions (ask the user when they come up)
 
-- Light DOM opt-in (`static renderMode = "light"`, like LWC) for components that must sit inside tables / use page
-  styles? Default stays shadow.
-- After the Games page: convert the other pages (Orders, editor…) or only new UI?
+- Light DOM opt-in (`static renderMode = "light"`) for components that must sit inside tables / use page styles?
+  Not needed for the Games page.
+- After the Games page: convert the other pages (Orders, editor…) or only new UI? The shared `extension/components/`
+  folder gets its first component when one is needed.

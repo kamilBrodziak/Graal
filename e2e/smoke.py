@@ -179,6 +179,38 @@ def bgg_db(game):
 
 ERRORS = []
 
+# the text of an element as shown, inside components too (the Games page is built from components with shadow
+# roots: Playwright's locators reach into them, but innerText stops at them)
+DEEP_TEXT = r"""el => {
+    const out = [];
+    const walk = (n) => {
+        if (n.nodeType === 3) return out.push(n.data);
+        if (n.nodeType !== 1 || n.hidden || ['STYLE', 'SCRIPT'].includes(n.tagName)) return;
+        const d = getComputedStyle(n).display;
+        if (d === 'none') return;
+        const block = !d.startsWith('inline') && d !== 'contents';
+        if (block) out.push('\n');
+        if (n.tagName === 'TD' || n.tagName === 'TH') out.push('\t');
+        for (const k of (n.shadowRoot || n).childNodes) walk(k);
+        if (block) out.push('\n');
+    };
+    walk(el);
+    return out.join('').replace(/[ \t]*\n\s*/g, '\n').replace(/[ ]+/g, ' ').trim();
+}"""
+
+
+def deep_text(locator):
+    return locator.evaluate(DEEP_TEXT)
+
+
+def deep_texts(locator):
+    return [deep_text(x) for x in locator.all()]
+
+
+def first_line(text):
+    """A row's first line of text, past the drag grip (⠿)."""
+    return next((l for l in text.splitlines() if l.strip() and l.strip() != "⠿"), "")
+
 
 def main():
     out = Path(sys.argv[1]).resolve()
@@ -556,7 +588,7 @@ def main():
         def open_game(i=0):
             """Open the i-th game's row (the table's rows open to inner tabs) unless a game is open already."""
             if page.locator(".gopen").count() == 0:
-                page.locator(".gtable .grow-row:not(.ghead)").nth(i).locator(".gcell").click()
+                page.locator(".gtable .grow-row:not(.ghead)").nth(i).locator(".tog").click()
                 page.wait_for_timeout(400)
 
         def inner(tab):
@@ -599,7 +631,7 @@ def main():
         # 10 EUR with a 1 EUR discount = 9 EUR (shipping is the order's, on the Orders page)
         order_for(1, 10, currency="EUR", date="2024-05-04", url="https://shop.example/order/123", discount=1)
         page.wait_for_timeout(1500)
-        converted_line = bought_rows().nth(1).locator(".conv").inner_text()
+        converted_line = deep_text(bought_rows().nth(1).locator(".conv"))
         # sleeves for the game: 120 Standard CCG (8,95 zł / 100) = 10,74 zł; the insert from the model
         open_game()
         inner("Materials")
@@ -613,14 +645,14 @@ def main():
         page.wait_for_timeout(600)
         # the Bought column's filter (the old Missing one): no purchase date -> Puerto Rico (199 zł, no date)
         page.locator(".ghead .th", has_text="Bought").locator("button.fn").click()
-        page.locator(".colmenu label", has_text="without a purchase date").click()
+        page.locator(".colmenu label", has_text="Without date").click()
         page.wait_for_timeout(400)
-        missing_rows = [t.splitlines()[0] for t in page.locator(".gtable .grow-row:not(.ghead)").all_inner_texts()]
+        missing_rows = [deep_text(r.locator(".gname")) for r in page.locator(".gtable .grow-row:not(.ghead)").all()]
         missing_badges = page.locator(".gtable .badge.warn").all_inner_texts()
         page.locator(".fchip").first.click()
         page.wait_for_timeout(400)
         row_total = lambda: page.locator(".gtable .grow-row:not(.ghead) .gtotal").first.inner_text()
-        materials_line = page.locator(".gopen .materials").inner_text()
+        materials_line = deep_text(page.locator(".gopen .materials"))
         materials_total = row_total()
         page.locator(".viewbtn").click()
         page.locator(".viewmenu label.switch", has_text="Sleeves").click()
@@ -635,14 +667,14 @@ def main():
         page.locator(".gnames input").fill("Puerto Rico (edycja PL)")
         page.locator(".gnames input").press("Enter")
         page.wait_for_timeout(800)
-        game_names = page.locator(".gnames").first.inner_text()
+        game_names = deep_text(page.locator(".gnames").first)
         # an upgrade with its Polish name
         inner("Bought")
         page.locator(".addextra input[placeholder^='Name, e.g.']").first.fill("Metal coins")
         page.locator(".addextra input.lname").first.fill("Metalowe monety")
         page.locator(".addextra button", has_text="Add").first.click()
         page.wait_for_timeout(1000)
-        extra_row = page.locator(".gopen .ptable tr", has_text="Metal coins").first.inner_text()
+        extra_row = deep_text(page.locator(".gopen .ptable tr", has_text="Metal coins").first)
         extras_saved = page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
             const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
@@ -659,7 +691,7 @@ def main():
         page.locator(".ftabs button", has_text="Preordered").click()
         page.wait_for_timeout(400)
         # link the loose expansion to a game by hand (search): open its row, its Bought tab has the link
-        page.locator(".gtable .grow-row[data-key^='l:'] .gcell").first.click()
+        page.locator(".gtable .grow-row[data-key^='l:'] .tog").first.click()
         page.wait_for_timeout(400)
         page.locator(".linkline button", has_text="game").first.click()
         page.locator(".linkline .suggest-wrap input").type("Puerto")
@@ -672,13 +704,13 @@ def main():
             const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
             return JSON.parse(await (await f.getFile()).text()).items['6'].myBaseId;
         }""")
-        preordered_tab = {"tiles": " | ".join(page.locator(".stat-tiles").inner_text().splitlines()), "list": page.locator(".glist").inner_text()[:240]}
+        preordered_tab = {"tiles": " | ".join(page.locator(".stat-tiles").inner_text().splitlines()), "list": deep_text(page.locator(".glist"))[:240]}
         page.locator(".ftabs button", has_text="Wishlist").click()
         page.wait_for_timeout(400)
-        wishlist_tab = {"rows": page.locator(".glist").inner_text()[:200], "priceInputs": page.locator(".glist .price input").count(), "tilesShown": page.locator(".stat-tiles").is_visible()}
+        wishlist_tab = {"rows": deep_text(page.locator(".glist"))[:200], "priceInputs": page.locator(".glist .price input").count(), "tilesShown": page.locator(".stat-tiles").is_visible()}
         page.locator(".ftabs button", has_text="Want to sell").click()
         page.wait_for_timeout(400)
-        sell_tab = {"rows": page.locator(".glist").inner_text()[:300], "priceInputs": page.locator(".glist .price input").count(), "tiles": page.locator(".stat-tiles").inner_text()}
+        sell_tab = {"rows": deep_text(page.locator(".glist"))[:300], "priceInputs": page.locator(".glist .price input").count(), "tiles": page.locator(".stat-tiles").inner_text()}
         page.locator(".ftabs button", has_text="Owned").first.click()
         page.wait_for_timeout(400)
         page.screenshot(path=str(out / "09-games.png"), full_page=True)
@@ -854,9 +886,9 @@ def main():
         bought_rows()
         box = page.locator(".gopen .ptable")
         bundle["block"] = {
-            "bundle": [t.splitlines()[0] for t in box.locator("tr.bundle").all_inner_texts()],
-            "rows": [t.splitlines()[0] for t in box.locator("tr.inb").all_inner_texts()],
-            "table": box.inner_text()[:400],
+            "bundle": [first_line(t) for t in deep_texts(box.locator("tr.bundle"))],
+            "rows": [first_line(t) for t in deep_texts(box.locator("tr.inb"))],
+            "table": deep_text(box)[:400],
         }
         page.locator(".gopen").screenshot(path=str(out / "09c-bundle-block.png"))
         page.goto(base + "#/orders")
@@ -983,10 +1015,10 @@ def main():
         page.screenshot(path=str(out / "08b-template-forum.png"), full_page=True)
         page.goto(base + "#/games")
         page.wait_for_timeout(800)
-        games_text = page.inner_text(".glist")
+        games_text = deep_text(page.locator(".glist"))
         page.locator(".ftabs button", has_text="Universal").click()
         page.wait_for_timeout(600)
-        universal_tab = page.inner_text(".glist")[:300]
+        universal_tab = deep_text(page.locator(".glist"))[:300]
         page.goto(base + "#/settings")
         page.wait_for_timeout(500)
         # a new language from the list: it shows up in the language switches
@@ -1020,6 +1052,62 @@ def main():
         page.wait_for_timeout(400)
         capture["noInsert"] = page.locator(".gtable .grow-row:not(.ghead)").count()
         page.locator(".fchip").first.click()
+        # the bundle's "+" (a shared menu button) lists what can join it; × asks in the app's own dialog (Cancel keeps it)
+        page.goto(base + "#/games")
+        page.wait_for_timeout(800)
+        page.locator(".ftabs button", has_text="Owned").first.click()
+        page.wait_for_timeout(400)
+        bought_rows()
+        native_dialogs = []
+        page.on("dialog", lambda d: (native_dialogs.append(d.message), d.dismiss()))
+        box = page.locator(".gopen .ptable")
+        page.locator(".gopen tr.bundle g-menu-button.addto button.add").click()
+        page.wait_for_timeout(300)
+        bundle_menu = page.locator(".gopen tr.bundle .menu button").all_inner_texts()
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        box.locator("tr:has-text('Metal coins') g-menu-button.more button.add").click()
+        page.wait_for_timeout(300)
+        row_menu = box.locator("tr:has-text('Metal coins') .menu button").all_inner_texts()
+        box.locator("tr:has-text('Metal coins') .menu button", has_text="Delete").click()
+        page.wait_for_timeout(300)
+        modal_text = page.locator(".modal").inner_text()
+        page.locator(".modal button", has_text="Cancel").click()
+        page.wait_for_timeout(300)
+        # the variant, typed in the row (⋯ › Set the variant…): shown after the name, saved on the item
+        box.locator("tr:has-text('Metal coins') g-menu-button.more button.add").click()
+        box.locator("tr:has-text('Metal coins') .menu button", has_text="variant").click()
+        page.wait_for_timeout(300)
+        box.locator("input.variant").fill("Polish")
+        box.locator("input.variant").press("Enter")
+        page.wait_for_timeout(900)
+        capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:has-text('Metal coins')").first)), "saved": page.evaluate("""async () => {
+            const root = await navigator.storage.getDirectory();
+            const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+            return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).filter(x => x.name === 'Metal coins').map(x => x.paid && x.paid.variant);
+        }""")}
+        # drag and drop: Metal coins' grip onto the bundle puts it in; dragged onto the table's header it's out again
+        box = page.locator(".gopen .ptable")
+        box.locator("tr:has-text('Metal coins') .grip").drag_to(box.locator("tr.bundle"))
+        page.wait_for_timeout(700)
+        dragged_in = [first_line(t) for t in deep_texts(box.locator("tr.inb"))]
+        box.locator("tr.inb:has-text('Metal coins') .grip").drag_to(box.locator("tr:has(th)"))
+        page.wait_for_timeout(700)
+        capture["dragDrop"] = {"in": dragged_in, "out": [first_line(t) for t in deep_texts(box.locator("tr.inb"))]}
+        capture["bundleMenu"] = {"options": bundle_menu, "closedByEsc": page.locator(".gopen tr.bundle .menu").count() == 0}
+        capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:has-text('Metal coins')").count()}
+        # Settings › App language: the Games page in Polish (components' labels), then back to English
+        page.goto(base + "#/settings")
+        page.wait_for_timeout(500)
+        page.locator(".card:has(h2:text-is('App language')) select").select_option("pl")
+        page.wait_for_timeout(300)
+        page.goto(base + "#/games")
+        page.wait_for_timeout(800)
+        capture["polish"] = {"title": deep_text(page.locator("g-games-page h1").first), "tabs": deep_text(page.locator(".ftabs")), "head": deep_text(page.locator(".ghead"))}
+        page.goto(base + "#/settings")
+        page.wait_for_timeout(500)
+        page.locator(".card:has(h2:text-is('App language')) select").select_option("en")
+        page.wait_for_timeout(300)
         ctx.close()
 
     report = {"bgg": {"suggestions": suggestions, "autoTitle": auto_title, "expSuggestions": exp_suggestions, "autoTitleWithExpansion": auto_title_exp, "autoFolder": auto_folder, "find": {"results": find_results[:4], "tab": find_tab, "flashed": find_flash}, "gameAfterPick": game_after_pick, "games": games_text[:500]}, "stats": stats, "panel": panel_text[:600], "panelResults": results, "panelAgain": again, "makerworld": {"results": mw_results, "filled": mw_filled}, "panelPages": {"modelPage": on_model_page, "editPanel": edit_panel, "afterUntick": unticked}, "sync": {"ask": sync_ask[:300], "report": sync_report[:900]}, "languages": {"switch": lang_switch, "gameNames": game_names, "gamesJson": games_json_names, "extraRow": extra_row, "extrasSaved": extras_saved}, "capture": capture, "missing": {"rows": missing_rows, "badges": missing_badges}, "materials": {"line": materials_line, "total": materials_total, "off": materials_off}, "games2": {"tiles": games_tiles, "tabs": games_tabs, "preordered": preordered_tab, "linked": linked, "universal": universal_tab, "wishlist": wishlist_tab, "sell": sell_tab, "converted": converted_line, "total": game_total, "nbpCalls": nbp_calls}, "library": library, "forum": {"check": forum_check, "results": forum_results, "filled": {**forum_filled, "message": forum_filled["message"][:700]}, "plans": plans_saved, "template": tpl_forum}, "filled": filled, "errors": errors, "savedIds": [m["id"] for m in saved]}

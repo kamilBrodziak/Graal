@@ -1,0 +1,18 @@
+{
+    "en": {
+        "plays": "{n} plays",
+        "tab_bought": "Bought",
+        "tab_materials": "Materials",
+        "tab_insert": "Insert",
+        "tab_names": "Names",
+        "tab_total": "Total"
+    },
+    "pl": {
+        "plays": "rozgrywki: {n}",
+        "tab_bought": "Kupione",
+        "tab_materials": "Materiały",
+        "tab_insert": "Insert",
+        "tab_names": "Nazwy",
+        "tab_total": "Suma"
+    }
+}

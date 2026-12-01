@@ -8,7 +8,7 @@
 //   editor/features.js  features and updates
 //   editor/tags.js      tags and notes
 //   editor/helpers.js   copying, publishing, photo thumbnails
-import { h, clear, toast, debounce, langSwitch } from "../../core/ui/dom.js";
+import { h, clear, toast, debounce, langSwitch, confirmModal } from "../../core/ui/dom.js";
 import { tabbed, settingSearch, revealKey, keyEls } from "../../core/ui/tabs.js";
 import {
   state,
@@ -458,9 +458,10 @@ function open($view, model, isNew) {
         {
           onclick: async () => {
             if (
-              !confirm(
+              !(await confirmModal(
                 `Move "${model.title}" to the trash folder? (You can restore it by moving its file back from trash/ to models/.)`,
-              )
+                { title: "Move to trash?", ok: "Move to trash" },
+              ))
             )
               return;
             persist.cancel();

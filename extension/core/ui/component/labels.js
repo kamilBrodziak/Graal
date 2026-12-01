@@ -1,0 +1,47 @@
+// @ts-check
+// Components' labels: the UI text of a component in every language, in <name>.labels.json next to it –
+// { "en": { "importCsv": "Import CSV…" }, "pl": { "importCsv": "Importuj CSV…" } }. English is complete; another
+// language may miss keys (English shows). The template reads {labels.importCsv}, the class this.labels.importCsv;
+// the engine loads the file when either does (component.js). The language is the app's (Settings › App language):
+// setLanguage() changes it and every component showing labels re-renders.
+import { ref } from '../../vendor/reactivity.js';
+
+/** The languages the UI is translated into (Settings › App language). */
+export const UI_LANGUAGES = [
+    { id: 'en', label: 'English' },
+    { id: 'pl', label: 'Polski' },
+];
+
+const language = ref('en');
+/** Show the UI in this language (an id of UI_LANGUAGES; anything else: English). */
+export const setLanguage = id => (language.value = UI_LANGUAGES.some(l => l.id === id) ? id : 'en');
+export const currentLanguage = () => language.value;
+
+/**
+ * A component's labels as one object: labels.key is the text in the current language (English when it's missing
+ * there; "[key]" when English has none either – structure.test.js keeps that from happening).
+ * @param {Record<string, Record<string, string>>} data the labels file
+ * @param {string} file named in a warning about a missing label
+ */
+export function labelsOf(data, file) {
+    return new Proxy(
+        {},
+        {
+            get(_, key) {
+                // (symbols, and the framework's own checks such as the templates' "__v_isRef": not labels)
+                if (typeof key !== 'string' || key.startsWith('__')) return undefined;
+                const text = data[language.value]?.[key] ?? data.en?.[key];
+                if (text !== undefined) return text;
+                console.warn(`${file}: no label "${key}"`);
+                return `[${key}]`;
+            },
+        }
+    );
+}
+
+/**
+ * A label with values: format("{n} of {total} games", { n: 3, total: 10 }) -> "3 of 10 games". A name without a
+ * value stays as it is.
+ * @param {string} text @param {Record<string, any>} values
+ */
+export const format = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));

@@ -1,0 +1,35 @@
+.gthumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--soft);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+.gcell {
+    display: grid;
+    gap: 1px;
+}
+.gname {
+    font-weight: 600;
+    font-size: 15px;
+}
+.gstatus {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+.gbought {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.gins {
+    text-align: center;
+}
+.gtotal {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

@@ -1,7 +1,7 @@
 // Model editor · Features and updates.
 // A part of the editor (../editor.js open()): the editor's shared state and functions come in `page`;
 // what changes while it's open (page.lang, page.dirty…) is read from there each time.
-import { h, clear, toast, toggle, autoGrow } from "../../../core/ui/dom.js";
+import { h, clear, toast, toggle, autoGrow, confirmModal } from "../../../core/ui/dom.js";
 import { BASE, LANGS, ownTr, setTr } from "../../../core/lang.js";
 import { trField } from "../../../core/ui/i18n.js";
 import { groupParts, prettyPartName, nextVersion, todayIso, currentVersion } from "../../../core/text.js";
@@ -240,7 +240,10 @@ export function featuresPart(page) {
               toggle(u.on !== false, (v) => ((u.on = v), changed()), "show"),
               h(
                 "button.icon.danger",
-                { onclick: () => confirm("Remove this update?") && (model.updates.splice(i, 1), draw(), changed()) },
+                {
+                  onclick: async () =>
+                    (await confirmModal("Remove this update?")) && (model.updates.splice(i, 1), draw(), changed()),
+                },
                 "×",
               ),
             ),

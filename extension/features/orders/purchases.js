@@ -73,6 +73,18 @@ export function gamesIndex(db, settings, langs) {
 
 const withNames = (names) => (names && Object.keys(names).length ? { names } : {});
 
+/**
+ * A bundle member as saved: { kind, id }. Its variant (a captured bundle's product: "Polish") goes onto its item –
+ * `paid.variant` is the one place a variant lives (the Games page shows and edits it there); the line's wins.
+ */
+function memberOf(db, m) {
+  const { variant, ...member } = m;
+  const it = itemOf(db, m.kind, m.id);
+  if (it && variant) it.paid = { ...(it.paid || {}), variant };
+  return member;
+}
+const variantPaid = (m) => (m.variant ? { paid: { variant: m.variant } } : {});
+
 /** The item a line saves to: an existing one, or a new own entry / bundle made for it. -> { it, kind } or null */
 function targetOf(db, t) {
   if (t.kind === "bgg") return db.items[t.id] ? { it: db.items[t.id], kind: "bgg" } : null;
@@ -84,7 +96,7 @@ function targetOf(db, t) {
     db.bundles = db.bundles || {};
     // new upgrades / expansions listed in the bundle are created for its game
     const items = (t.items || [{ kind: "bgg", id: t.baseId }]).map((m, k) => {
-      if (m.kind !== "new") return m;
+      if (m.kind !== "new") return memberOf(db, m);
       const xid = newId("x");
       db.extras[xid] = {
         id: xid,
@@ -92,8 +104,9 @@ function targetOf(db, t) {
         name: m.name,
         kind: m.type === "expansion" ? "expansion" : "upgrade",
         ...withNames(m.names),
+        ...variantPaid(m),
       };
-      return { kind: "extra", id: xid, ...(m.variant ? { variant: m.variant } : {}) };
+      return { kind: "extra", id: xid };
     });
     db.bundles[id] = { id, baseId: t.baseId, name: t.name, items, ...withNames(t.names) };
     return { it: db.bundles[id], kind: "bundle" };
@@ -180,11 +193,33 @@ export function resolveBundleNewItems(db) {
         if (!String(m.name || "").trim()) return null;
         const id = newId("x");
         const kind = m.type === "expansion" ? "expansion" : "upgrade";
-        db.extras[id] = { id, baseId: b.baseId || null, name: m.name, kind, ...withNames(m.names) };
+        db.extras[id] = { id, baseId: b.baseId || null, name: m.name, kind, ...withNames(m.names), ...variantPaid(m) };
         made.push(`${b.name}: ${m.name} (${kind})`);
-        return { kind: "extra", id, ...(m.variant ? { variant: m.variant } : {}) };
+        return { kind: "extra", id };
       })
       .filter(Boolean);
   }
   return made;
+}
+
+/**
+ * Variants saved on bundle members (`bundle.items[].variant`, before they went onto the items): onto their items'
+ * `paid.variant` unless the item has its own (yours wins), then off the member. -> what moved, or false
+ */
+export function bundleVariantsToItems(db) {
+  const moved = [];
+  let changed = false;
+  for (const b of Object.values(db.bundles || {}))
+    for (const m of b.items || []) {
+      // ("new" members are made into items by resolveBundleNewItems, which takes their variant along)
+      if (!("variant" in m) || m.kind === "new") continue;
+      const it = itemOf(db, m.kind, m.id);
+      if (it && m.variant && !it.paid?.variant) {
+        it.paid = { ...(it.paid || {}), variant: m.variant };
+        moved.push(`${it.name}: ${m.variant}`);
+      }
+      delete m.variant;
+      changed = true;
+    }
+  return changed ? moved : false;
 }

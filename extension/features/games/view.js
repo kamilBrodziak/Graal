@@ -1,50 +1,48 @@
-// Games page · its tables: the tabs (by BGG status), the view state kept while the app is open, the table's columns
-// (sorting, filters) and the open game's inner tabs; small helpers shared by the page's parts.
-import { state } from "../../../app/state.js";
-import { norm } from "../bgg.js";
+// Games page · its tables: the tabs (by BGG status), the view state kept while the app is open (reactive: the page's
+// components re-render when it changes), the table's columns (sorting, filters) and the open game's inner tabs; small
+// helpers shared by the page's components.
+import { state } from "../../app/state.js";
+import { reactive } from "../../core/vendor/reactivity.js";
+import { norm, statusList } from "./bgg.js";
 
 // tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to sell (BGG's "for trade")
 // also shows games that are in Owned. edit: prices and order links can be changed; tiles: cost tiles.
 export const st = (it, k) => !!it.status?.[k];
 export const had = (it) => st(it, "own") || st(it, "preordered") || st(it, "prevowned");
 export const TABS = [
-  { id: "own", label: "Owned", test: (it) => st(it, "own"), edit: true, tiles: true },
+  { id: "own", test: (it) => st(it, "own"), edit: true, tiles: true },
   {
     id: "preordered",
-    label: "Preordered",
     test: (it) => !st(it, "own") && st(it, "preordered"),
     edit: true,
     tiles: true,
   },
   {
     id: "prevowned",
-    label: "Previously owned",
     test: (it) => !st(it, "own") && !st(it, "preordered") && st(it, "prevowned"),
     edit: true,
     tiles: true,
   },
   {
     id: "wishlist",
-    label: "Wishlist",
     test: (it) => !had(it) && (st(it, "wishlist") || st(it, "wanttobuy")),
     edit: false,
     tiles: false,
   },
-  { id: "fortrade", label: "Want to sell", test: (it) => st(it, "fortrade"), edit: false, tiles: true },
+  { id: "fortrade", test: (it) => st(it, "fortrade"), edit: false, tiles: true },
   {
     id: "other",
-    label: "Other",
     test: (it) => !!it.inCollection && !had(it) && !["wishlist", "wanttobuy", "fortrade"].some((k) => st(it, k)),
     edit: false,
     tiles: false,
   },
   // your upgrades for no game in particular (sleeves, card holders, organizers…)
-  { id: "universal", label: "Universal upgrades", test: () => false, edit: true, tiles: true, universal: true },
+  { id: "universal", test: () => false, edit: true, tiles: true, universal: true },
 ];
 export const tabOf = () => TABS.find((t) => t.id === view.tab) || TABS[0];
 
 // kept while the app is open, so coming back to the page looks the same
-export const view = {
+export const view = reactive({
   tab: "own",
   q: "",
   sort: "name", // a column's id; the Game column sorts by `gameSort`
@@ -59,55 +57,35 @@ export const view = {
   open: new Set(),
   inner: new Map(),
   currency: null,
-};
+});
 
 /** The table's columns. sort: what clicking its name sorts by; filter: its funnel's choices. */
 export const COLUMNS = [
-  { id: "name", label: "Game" },
-  { id: "status", label: "Status" },
-  { id: "bought", label: "Bought" },
-  { id: "insert", label: "Insert", align: "c" },
-  { id: "total", label: "Total", align: "r" },
+  { id: "name" },
+  { id: "status" },
+  { id: "bought" },
+  { id: "insert", align: "c" },
+  { id: "total", align: "r" },
 ];
 /** The Game column sorts by one of these (chosen in its menu). */
-export const GAME_SORTS = [
-  ["name", "Name"],
-  ["year", "Year"],
-  ["plays", "Plays"],
-  ["designer", "Designer"],
-];
+export const GAME_SORTS = ["name", "year", "plays", "designer"];
 /**
  * Column filters. multi: several choices (any of them matches). editOnly: only on tabs with prices.
- * The Bought filter is the old "Missing" one: it looks at the game and its expansions, upgrades and bundles.
+ * Bought: Without / With date, Total: Without / With price (or over / under the tab's average) – Without / With look
+ * at the game and its expansions, upgrades and bundles.
  */
 export const FILTERS = {
-  status: { label: "Status", multi: true },
+  status: { multi: true },
   bought: {
-    label: "Bought",
     editOnly: true,
-    opts: [
-      ["price", "Something without a price"],
-      ["date", "Something without a purchase date"],
-      ["either", "Without a price or a date"],
-      ["complete", "Everything priced and dated"],
-    ],
+    opts: ["without", "with"],
   },
   insert: {
-    label: "Insert",
-    opts: [
-      ["yes", "Has an insert"],
-      ["no", "No insert yet"],
-    ],
+    opts: ["yes", "no"],
   },
   total: {
-    label: "Total",
     editOnly: true,
-    opts: [
-      ["priced", "With a price"],
-      ["none", "No prices yet"],
-      ["over", "Over the tab's average"],
-      ["under", "Under the tab's average"],
-    ],
+    opts: ["without", "with", "over", "under"],
   },
 };
 export const filterOn = (id) => {
@@ -115,15 +93,19 @@ export const filterOn = (id) => {
   return Array.isArray(v) ? v.length > 0 : !!v;
 };
 export const clearFilter = (id) => (view.filters[id] = FILTERS[id].multi ? [] : "");
+/**
+ * A filter's choices: fixed, or (Status) the statuses the tab's games have. -> [[value, label]]: the label is BGG's
+ * status name, or null for a fixed choice (its text is the component's label opt_<filter>_<value>).
+ */
+export const optsOf = (id, games) =>
+  id === "status"
+    ? [...new Map(games.flatMap((g) => statusList(g)).map((s) => [s.key, s.label]))]
+    : FILTERS[id].opts.map((v) => [v, null]);
+/** The filter exists on this tab (some only where there are prices). */
+export const usable = (id) => !!FILTERS[id] && (!FILTERS[id].editOnly || tabOf().tiles);
 
 /** The open game's inner tabs. */
-export const INNER = [
-  ["bought", "Bought"],
-  ["materials", "Materials"],
-  ["insert", "Insert"],
-  ["names", "Names"],
-  ["total", "Total"],
-];
+export const INNER = ["bought", "materials", "insert", "names", "total"];
 
 export const lacks = (it, what) => {
   const noPrice = !(it.paid && it.paid.price !== null && it.paid.price !== undefined && it.paid.price !== "");

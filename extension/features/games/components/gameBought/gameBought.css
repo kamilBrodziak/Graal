@@ -1,0 +1,56 @@
+.ptable tr.bundle td {
+    background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+}
+.bhead {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+/* the grip (⠿) left of a row's name: drag it onto a bundle to add the item, out of one to take it out */
+.ptable td.name {
+    position: relative;
+    padding-left: 30px;
+}
+.ptable tr.inb td.name {
+    padding-left: 48px;
+}
+.grip {
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 4px 3px;
+    font-size: 17px;
+    line-height: 1;
+    color: var(--muted);
+    opacity: 0.4;
+    cursor: grab;
+    user-select: none;
+}
+.ptable tr.inb .grip {
+    left: 22px;
+}
+.ptable tr:hover .grip {
+    opacity: 1;
+}
+/* where the dragged row would go: a bundle's rows, or the table (out of a bundle) */
+.ptable tr.dropon td {
+    background: color-mix(in srgb, var(--accent-soft) 90%, transparent);
+}
+table.ptable.dropon {
+    outline: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+    outline-offset: 2px;
+}
+.icon.out {
+    font-size: 12px;
+}
+/* the variant, typed in the row (⋯ › Set the variant…) */
+input.variant {
+    width: 180px;
+    margin-left: 6px;
+    padding: 1px 6px;
+    font-size: 12.5px;
+}
+.move {
+    margin-top: 4px;
+}

@@ -1,5 +1,5 @@
 // Settings: folders, sites, languages, materials, currencies, BGG token.
-import { h, clear, toast, select, toggle, checkbox } from "../core/ui/dom.js";
+import { h, clear, toast, select, toggle, checkbox, confirmModal } from "../core/ui/dom.js";
 import { ALL_CURRENCIES } from "../features/games/rates.js";
 import { sleeveLabel } from "../features/games/costs.js";
 import {
@@ -17,6 +17,7 @@ import {
 import { LANGS, BASE, KNOWN_LANGS } from "../core/lang.js";
 import { PUBLISH_SITES } from "../features/models/template.js";
 import { $view } from "./app.js";
+import { UI_LANGUAGES, setLanguage } from "../core/ui/component/labels.js";
 import { newId } from "../core/id.js";
 
 /* ---------- settings ---------- */
@@ -148,6 +149,7 @@ export function renderSettings() {
         ),
       ),
     ),
+    appLanguageCard(s, save),
     languageCard(s, save),
     currencyCard(s, save),
     materialsCard(s, save),
@@ -155,6 +157,28 @@ export function renderSettings() {
 }
 
 /** Settings card: the languages besides English (add / rename / remove) and the language of each site. */
+/** The app's own language (pages built from components: their labels), not the languages your texts are written in. */
+function appLanguageCard(s, save) {
+  return h(
+    "div.card",
+    h("h2", "App language"),
+    h(
+      "p.hint",
+      "The language MyGrail itself is shown in (the Games page so far). Your models' texts have their own languages (Languages, below).",
+    ),
+    select(
+      UI_LANGUAGES.map((l) => ({ value: l.id, label: l.label })),
+      s.uiLanguage || "en",
+      (v) => {
+        s.uiLanguage = v;
+        setLanguage(v);
+        save();
+      },
+      { style: { width: "auto" } },
+    ),
+  );
+}
+
 function languageCard(s, save) {
   const box = h("div");
   const draw = () => {
@@ -206,11 +230,11 @@ function languageCard(s, save) {
               "button.icon.danger",
               {
                 title: `Remove ${l.label} (its translations are kept in your files)`,
-                onclick: () => {
+                onclick: async () => {
                   if (
-                    !confirm(
+                    !(await confirmModal(
                       `Remove ${l.label}? Its translations stay in your files and come back if you add ${l.id.toUpperCase()} again.`,
-                    )
+                    ))
                   )
                     return;
                   s.languages.splice(i, 1);
@@ -304,7 +328,8 @@ function materialsCard(s, save) {
                 "button.icon.danger",
                 {
                   title: "Remove (games using it lose that sleeve row's cost)",
-                  onclick: () => confirm(`Remove ${sleeveLabel(p)}?`) && (s.sleeves.splice(i, 1), save(), draw()),
+                  onclick: async () =>
+                    (await confirmModal(`Remove ${sleeveLabel(p)}?`)) && (s.sleeves.splice(i, 1), save(), draw()),
                 },
                 "×",
               ),

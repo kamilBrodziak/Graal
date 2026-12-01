@@ -1,0 +1,18 @@
+{
+    "en": {
+        "orphans": "Expansions whose game is in another tab (counted in this tab's total)",
+        "nothing": "Nothing here.",
+        "noneYet": "None yet.",
+        "universalInfo": "Things you buy for any game: sleeves, card holders, organizers… Every model can pick them as upgrades.",
+        "info": "{shown} of {total} games · last BGG API sync: {api} · last CSV import: {csv}",
+        "never": "never"
+    },
+    "pl": {
+        "orphans": "Dodatki, których gra jest w innej zakładce (liczone w sumie tej zakładki)",
+        "nothing": "Nic tu nie ma.",
+        "noneYet": "Jeszcze nic.",
+        "universalInfo": "Rzeczy kupowane do dowolnej gry: koszulki, podstawki na karty, organizery… Każdy model może je wybrać jako ulepszenia.",
+        "info": "{shown} z {total} gier · ostatnia synchronizacja z API BGG: {api} · ostatni import CSV: {csv}",
+        "never": "nigdy"
+    }
+}

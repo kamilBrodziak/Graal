@@ -62,7 +62,8 @@ test("every imported name is exported by its module", () => {
     const names = new Set();
     for (const m of s.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|var|class)\s+([\w$]+)/gm))
       names.add(m[1]);
-    for (const m of s.matchAll(/^export\s*\{([^}]*)\}/gm))
+    // (also a minified "…}export{a as b}" on one line: core/vendor)
+    for (const m of s.matchAll(/(?:^|[;}])\s*export\s*\{([^}]*)\}/gm))
       for (const n of m[1].split(","))
         if (n.trim())
           names.add(
@@ -127,11 +128,10 @@ test("every listed message is handled where it goes", async () => {
   assert.deepEqual(missing, []);
 });
 
-// big pages are a shell plus parts sharing a `page` object (games-page.js, editor.js, template-editor.js): a name
-// read from `page` that nothing puts there only fails when that click happens, so check it here
+// big pages are a shell plus parts sharing a `page` object (editor.js, template-editor.js): a name read from
+// `page` that nothing puts there only fails when that click happens, so check it here
 test("every name a page part reads from `page` is put there", () => {
   const groups = [
-    ["features/games/games-page.js", "features/games/page"],
     ["features/models/editor.js", "features/models/editor"],
     ["features/models/template-editor.js", "features/models/template-editor"],
   ];
@@ -154,7 +154,6 @@ test("every name a page part reads from `page` is put there", () => {
       for (const m of s.matchAll(/const page = \{([^}]*)\}/g)) names(m[1]).forEach((n) => put.add(n));
     }
     for (const [p, s] of srcs) {
-      // (not "games-page.js" in a comment)
       const read = new Set([...s.matchAll(/(?<![\w$.\-/])page\.([\w$]+)/g)].map((m) => m[1]));
       for (const m of s.matchAll(/const \{([^}]*)\} = page;/g)) names(m[1]).forEach((n) => read.add(n));
       for (const n of read) if (!put.has(n)) missing.push(`${p}: page.${n}`);
@@ -217,7 +216,7 @@ test("web_accessible_resources are exactly what the page scripts load", () => {
   assert.deepEqual([...listed].sort(), [...needed].sort());
 });
 
-// Invisible characters (non-breaking spaces, combining marks…) belong in regexes as \u00a0-style escapes: written
+// Invisible characters (non-breaking spaces, combining marks, a backspace from a Python edit…) belong in regexes as \u00a0-style escapes: written
 // raw they can't be seen in a review, and some editing tools turn escapes into them (CLAUDE.md, Gotchas)
 test("no raw invisible characters in the extension's code", () => {
   const bad = [];
@@ -225,7 +224,7 @@ test("no raw invisible characters in the extension's code", () => {
     fs.readFileSync(f, "utf8")
       .split("\n")
       .forEach(
-        (line, i) => /[\u0300-\u036f\u00a0\u200b\u2007\u202f\ufeff]/.test(line) && bad.push(`${rel(f)}:${i + 1}`),
+        (line, i) => /[\u0300-\u036f\u00a0\u200b\u2007\u202f\ufeff\b]/.test(line) && bad.push(`${rel(f)}:${i + 1}`),
       );
   assert.deepEqual(bad, []);
 });
@@ -274,4 +273,108 @@ test("the publish page scripts never press the site's final button", () => {
   const press = choose.slice(choose.indexOf("function press("), choose.indexOf(".click()"));
   assert.match(press, /if \(MG\.finalButton\(el\)\)\s*throw/);
   assert.match(src("features/publish/page/dom.js"), /FINAL_BUTTON =\s*\/\^\(publish\|/);
+});
+
+// a component (core/ui/component) is a folder: name/name.js exporting class Name extends Component, name.html next
+// to it (and name.css unless `static css = false`); a tag its template uses is a sibling folder or a shared
+// component (extension/components/, listed in its index.js – the loader finds them by that rule)
+const componentFiles = (ext) =>
+  files.map(rel).filter((f) => new RegExp(String.raw`(^|/)components/([^/]+)/\2\.${ext}$`).test(f));
+test("every component has its files, and every tag it uses is found", async () => {
+  const comps = componentFiles("js");
+  assert.ok(comps.length > 10, "the scan finds the components");
+  const { SHARED } = await import("../extension/components/index.js");
+  const sharedDirs = fs
+    .readdirSync(path.join(EXT, "components"), { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name);
+  assert.deepEqual([...SHARED].sort(), sharedDirs.sort(), "components/index.js lists the shared components");
+  const nameOf = (tag) => tag.slice(2).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  const bad = [];
+  for (const f of comps) {
+    const base = f.slice(0, -3);
+    const name = path.basename(f, ".js");
+    const js = fs.readFileSync(path.join(EXT, f), "utf8");
+    const cls = name[0].toUpperCase() + name.slice(1);
+    if (!new RegExp(String.raw`^export class ${cls} extends Component \{`, "m").test(js))
+      bad.push(`${f}: no "export class ${cls} extends Component"`);
+    if (!/static css = false/.test(js) && !exists(path.join(EXT, `${base}.css`))) bad.push(`${base}.css missing`);
+    if (!exists(path.join(EXT, `${base}.html`))) {
+      bad.push(`${base}.html missing`);
+      continue;
+    }
+    for (const m of fs.readFileSync(path.join(EXT, `${base}.html`), "utf8").matchAll(/<(g-[a-z-]+)/g)) {
+      const n = nameOf(m[1]);
+      const at = SHARED.includes(n)
+        ? path.join(EXT, "components", n, `${n}.js`)
+        : path.join(EXT, path.dirname(f), "..", n, `${n}.js`);
+      if (!exists(at)) bad.push(`${base}.html: <${m[1]}> isn't a sibling or shared component`);
+    }
+    for (const m of js.matchAll(/static sheets = \[([^\]]*)\]/g))
+      for (const p of m[1].matchAll(/["']([^"']+)["']/g))
+        if (!exists(path.join(EXT, path.dirname(f), p[1]))) bad.push(`${f}: sheet ${p[1]} missing`);
+  }
+  assert.deepEqual(bad, []);
+});
+
+// a template that doesn't parse (an g:else without an g:if, a g:for without a key…) fails when the page
+// opens, not before: parse them all here
+test("every component template parses", async () => {
+  const { planOf } = await import("../extension/core/ui/component/template.js");
+  const bad = [];
+  for (const f of componentFiles("html"))
+    try {
+      planOf(fs.readFileSync(path.join(EXT, f), "utf8"), f);
+    } catch (e) {
+      bad.push(e.message);
+    }
+  assert.deepEqual(bad, []);
+});
+
+// UI text lives in the components' labels files (core/ui/component/labels.js), so it can be translated: templates
+// hold no words of their own, every label used exists in English, and translations only translate English's keys
+test("component templates have no text of their own; every label used exists", async () => {
+  const { planOf } = await import("../extension/core/ui/component/template.js");
+  const words = /[A-Za-z]{2,}/;
+  const bad = [];
+  for (const f of componentFiles("html")) {
+    const src = fs.readFileSync(path.join(EXT, f), "utf8");
+    const base = f.slice(0, -5);
+    const visit = (nodes) => {
+      for (const n of nodes) {
+        if (n.k === "text" && words.test(n.value)) bad.push(`${f}: text "${n.value.trim()}" (a label)`);
+        if (n.k === "tpl")
+          for (const p of n.parts)
+            if (typeof p === "string" && words.test(p)) bad.push(`${f}: text "${p.trim()}" (a label)`);
+        for (const [a, v] of n.attrs || [])
+          if (/^(title|placeholder|alt|aria-label)$/.test(a) && words.test(v)) bad.push(`${f}: ${a}="${v}" (a label)`);
+        for (const b of n.binds || [])
+          if (/^(title|placeholder)$/.test(b.name) && b.parts.some((p) => typeof p === "string" && words.test(p)))
+            bad.push(`${f}: ${b.name} with text (a getter with a label)`);
+        if (n.kids) visit(n.kids);
+        if (n.branches) visit(n.branches.map((b) => b.node));
+        if (n.node) visit([n.node]);
+      }
+    };
+    visit(planOf(src, f));
+    // one expression as an attribute's whole value is written without quotes: attr={x}
+    for (const m of src.matchAll(/\s([\w:-]+)="(\{!?[\w$.]+\})"/g))
+      bad.push(`${f}: ${m[1]}="${m[2]}" (write ${m[1]}=${m[2]})`);
+    const js = fs.readFileSync(path.join(EXT, `${base}.js`), "utf8");
+    const used = new Set(
+      [...src.matchAll(/\{!?labels\.(\w+)/g), ...js.matchAll(/this\.labels\.(\w+)/g)].map((m) => m[1]),
+    );
+    const file = path.join(EXT, `${base}.labels.json`);
+    if (!used.size && !/this\.labels\b/.test(js)) continue;
+    if (!fs.existsSync(file)) {
+      bad.push(`${base}.labels.json missing (the component uses labels)`);
+      continue;
+    }
+    const labels = JSON.parse(fs.readFileSync(file, "utf8"));
+    for (const k of used) if (!(k in (labels.en || {}))) bad.push(`${base}.labels.json: no English "${k}"`);
+    for (const [lang, set] of Object.entries(labels))
+      for (const k of Object.keys(set))
+        if (!(k in labels.en)) bad.push(`${base}.labels.json: ${lang} "${k}" isn't in English`);
+  }
+  assert.deepEqual(bad, []);
 });

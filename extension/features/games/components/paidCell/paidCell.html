@@ -1,0 +1,19 @@
+<template g:if={is.price}>
+    <a g:if={addHref} class="small" href={addHref} title={labels.addToOrderTitle}>{labels.addToOrder}</a>
+    <template g:elseif={isPriced}>
+        <strong class="num">{amount}</strong>
+        <div class="small muted conv" g:if={conv}>{conv.amount}<span class="muted"> ({conv.note})</span></div>
+    </template>
+    <span g:else class="muted">–</span>
+</template>
+<template g:elseif={is.date}>
+    <span class="num" g:if={date}>{date}</span>
+    <span class="badge warn" g:elseif={isPriced}>{labels.noDate}</span>
+</template>
+<template g:else>
+    <a g:if={order} href={order.href} title={labels.orderTitle}>{order.name}</a>
+    <template g:if={paid.url}>
+        <template g:if={order}> · </template>
+        <a href={paid.url} target="_blank" rel="noopener" title={paid.url}>{labels.shop}</a>
+    </template>
+</template>

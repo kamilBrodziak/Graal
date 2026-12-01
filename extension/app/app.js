@@ -17,10 +17,17 @@ import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
 import { renderLibrary } from "../features/models/library-page.js";
 import { renderSettings } from "./settings-page.js";
+import { setLanguage } from "../core/ui/component/labels.js";
 
 export const $view = document.getElementById("view");
+/** The focused element, inside components too (document.activeElement is the component then). */
+const focused = () => {
+  let a = document.activeElement;
+  while (a?.shadowRoot?.activeElement) a = a.shadowRoot.activeElement;
+  return a;
+};
 /** You're in a field: a redraw now would take your cursor away. */
-const typing = () => !!document.activeElement?.matches?.("input, textarea, select, [contenteditable]");
+const typing = () => !!focused()?.matches?.("input, textarea, select, [contenteditable]");
 let ready = false;
 /** The folders are set up (setup.js): Sync and storage changes may run. */
 export const markReady = () => (ready = true);
@@ -45,6 +52,7 @@ export async function route() {
     if (s === "setup") return renderSetup();
     if (s === "reconnect") return renderReconnect();
     ready = true;
+    setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
     showLastSync();
     // Settings › Sync: by itself when it's due (no dialog; a toast says what it did)

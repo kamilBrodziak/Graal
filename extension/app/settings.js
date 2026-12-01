@@ -9,6 +9,8 @@ export const DEFAULT_SETTINGS = {
   printablesUserId: "",
   makerworldHandle: "",
   publishUrls: { printables: SITES.printables.newUrl, makerworld: SITES.makerworld.newUrl, forum: SITES.forum.newUrl },
+  // the language of the app itself (Settings › App language): the components' labels (core/ui/component/labels.js)
+  uiLanguage: "en",
   // the languages besides English (Settings › Languages), and the one each site gets (preview, publish)
   languages: DEFAULT_LANGUAGES,
   langs: { printables: "en", makerworld: "en", forum: "pl" },
