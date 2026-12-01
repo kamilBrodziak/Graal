@@ -1,0 +1,48 @@
+<div class="mhd">
+    <h1>{heading}</h1>
+    <div class="acts">
+        <span class="small muted">{langHint}</span>
+        <g-tab-bar class="langs" look="pills" tabs={langTabs} active={mp.lang} onpick={pickLang}></g-tab-bar>
+        <g-menu-button class="publish" look="primary" label={labels.publish} items={publishItems} heading={labels.publishHeading}
+                       align="right" onpick={publish}></g-menu-button>
+        <g-menu-button class="more" look="icon" label="⋯" hint={labels.moreHint} items={moreItems} align="right" onpick={more}>
+        </g-menu-button>
+    </div>
+</div>
+<div class="msub">
+    <span g:for={facts} g:item="f" key={f}>{f}</span>
+    <span g:if={changed} class="badge warn">✎ {labels.changed}</span>
+</div>
+<div class="lay">
+    <g-model-rail></g-model-rail>
+    <div class="content">
+        <div class="warnbox" g:if={outdated}>{upgradeNote} <button onclick={upgrade}>{labels.upgrade}</button></div>
+        <div class="langbar" g:if={translating}><strong>{langNote}</strong> {labels.langBar}</div>
+        <g-model-stats g:if={isStats}></g-model-stats>
+        <div class="main" hidden={isStats}>
+            <g-model-strip></g-model-strip>
+            <div class="fp">
+                <div class="form">
+                    <div class="fpanel" data-tab="basics" hidden={!on.basics}>
+                        <g-model-basics></g-model-basics>
+                    </div>
+                    <div class="fpanel" data-tab="files" hidden={!on.files}>
+                        <g-model-files></g-model-files>
+                        <g-model-photos></g-model-photos>
+                        <g-model-site-files></g-model-site-files>
+                    </div>
+                    <div class="fpanel" data-tab="numbers" hidden={!on.numbers}>
+                        <g-model-numbers></g-model-numbers>
+                    </div>
+                    <div class="fpanel" data-tab="description" hidden={!on.description}>
+                        <g-model-section g:for={sections} g:item="s" key={s.id} sec={s}></g-model-section>
+                    </div>
+                    <div class="fpanel" data-tab="tags" hidden={!on.tags}>
+                        <g-model-tags></g-model-tags>
+                    </div>
+                </div>
+                <g-model-preview></g-model-preview>
+            </div>
+        </div>
+    </div>
+</div>

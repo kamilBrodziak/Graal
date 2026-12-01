@@ -1,0 +1,13 @@
+<div class="sec">
+    <h3>{labels.photos}<span class="r">{labels.hint}</span></h3>
+    <p class="muted" g:if={noFolder}>{labels.chooseFolder}</p>
+    <p class="muted" g:elseif={error}>{error}</p>
+    <p class="muted" g:elseif={!list.length}>{labels.none}</p>
+    <div class="photos" g:else>
+        <div g:for={tiles} g:item="t" key={t.key} class={t.cls} style={t.style} title={t.key} draggable="true" ondragstart={dragStart}
+             ondragover={dragOver} ondragleave={dragLeave} ondrop={drop}>
+            <span class="n" g:if={t.n}>{t.n}</span><span class="mw" g:if={t.mw}>{labels.mw}</span><button type="button"
+                    onclick={toggleOut}>{t.btn}</button>
+        </div>
+    </div>
+</div>

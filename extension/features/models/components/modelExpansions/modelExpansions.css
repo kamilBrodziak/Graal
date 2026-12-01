@@ -1,0 +1,68 @@
+.addm {
+    position: relative;
+}
+.menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    z-index: 9;
+    width: 360px;
+    padding: 6px;
+    display: grid;
+    gap: 2px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+}
+.menu input {
+    margin-bottom: 4px;
+}
+.it {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 13.5px;
+}
+.it:hover {
+    background: var(--soft);
+}
+.it.all {
+    display: grid;
+    color: var(--accent);
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+    border-radius: 7px 7px 0 0;
+}
+.it small {
+    font-weight: 400;
+    color: var(--muted);
+    font-size: 12px;
+}
+.foot {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px 4px;
+    border-top: 1px solid var(--line);
+}
+.exl .ex {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+}
+.exl .ex.off .txt {
+    color: var(--muted);
+}
+.exl input[type='checkbox'] {
+    margin: 0;
+}

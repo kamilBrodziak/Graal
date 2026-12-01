@@ -10,11 +10,7 @@
         </div>
     </div>
     <div class="gmain">
-        <div class="itabs">
-            <button g:for={tabs} g:item="t" key={t.id} class={t.cls} onclick={pick}>
-                {t.label}<i g:if={t.hasCount}>{t.count}</i>
-            </button>
-        </div>
+        <g-tab-bar class="itabs-bar" look="underline" tabs={tabs} active={cur} onpick={pick}></g-tab-bar>
         <div class="ipane">
             <g-game-bought g:if={is.bought} item={item} kind={kind}></g-game-bought>
             <g-game-materials g:elseif={is.materials} item={item} kind={kind}></g-game-materials>

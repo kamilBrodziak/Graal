@@ -1,0 +1,4 @@
+<textarea g:if={isMulti} g:ref="box" rows={rows} class={cls} value={value} placeholder={shownPlaceholder} title={tip} data-fkey={fieldKey}
+          readonly={readonly} oninput={edit}></textarea>
+<input g:else g:ref="box" type="text" class={cls} value={value} placeholder={shownPlaceholder} title={tip} data-fkey={fieldKey}
+       readonly={readonly} oninput={edit} />

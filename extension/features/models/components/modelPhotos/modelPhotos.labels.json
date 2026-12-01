@@ -1,0 +1,16 @@
+{
+    "en": {
+        "photos": "Photos",
+        "hint": "Drag to reorder · the first is the cover · ✕ leaves one out · MakerWorld takes the first 16",
+        "chooseFolder": "Choose a photos folder above.",
+        "none": "No photos in this folder.",
+        "mw": "MW"
+    },
+    "pl": {
+        "photos": "Zdjęcia",
+        "hint": "Przeciągnij, by zmienić kolejność · pierwsze to okładka · ✕ pomija zdjęcie · MakerWorld bierze pierwsze 16",
+        "chooseFolder": "Wybierz wyżej folder ze zdjęciami.",
+        "none": "Brak zdjęć w tym folderze.",
+        "mw": "MW"
+    }
+}

@@ -5,6 +5,18 @@
 import { fetchTimeout } from "../../core/net.js";
 import { norm } from "../../core/search.js";
 
+// the counts on a Printables model (likes, downloads, makes, views): asked for with the dates, left out when the
+// API refuses them (the field names were read off the site, not from a schema: introspection is off)
+const PRINTABLES_COUNTS = "likesCount downloadCount makesCount displayCount";
+
+/** A listing's counts from a site's API fields: numbers only (features/models/stats.js keeps them). @param {Record<string, any>} fields */
+export function countsFrom(fields) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  for (const [k, v] of Object.entries(fields)) if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+  return Object.keys(out).length ? out : null;
+}
+
 const PRINTABLES_API = "https://api.printables.com/graphql/";
 const MW_API = "https://makerworld.com/api/v1";
 
@@ -83,16 +95,25 @@ export async function printablesModels(userId, report = () => {}) {
 }
 
 /**
- * Your Printables models with their dates only (for Sync): one request when the listing has the dates,
- * otherwise one small request per model.
+ * Your Printables models with their dates and counts (for Sync): one request when the listing has them,
+ * otherwise one small request per model (dates only).
  */
 /** @param {string} userId @param {(text: string) => void} [report] */
 export async function printablesDates(userId, report = () => {}) {
   report("Listing Printables models…");
   let items;
   try {
-    items = await userModels(userId, "id slug name firstPublish datePublished", report);
+    items = await userModels(userId, `id slug name firstPublish datePublished ${PRINTABLES_COUNTS}`, report);
   } catch {
+    items = null;
+  }
+  if (!items)
+    try {
+      items = await userModels(userId, "id slug name firstPublish datePublished", report);
+    } catch {
+      items = null;
+    }
+  if (!items) {
     const list = await userModels(userId, "id slug name", report);
     items = [];
     for (const [i, it] of list.entries()) {
@@ -110,6 +131,7 @@ export async function printablesDates(userId, report = () => {}) {
     url: `https://www.printables.com/model/${p.id}-${p.slug}`,
     firstPublish: p.firstPublish || "",
     datePublished: p.datePublished || p.firstPublish || "",
+    stats: countsFrom({ downloads: p.downloadCount, likes: p.likesCount, makes: p.makesCount, views: p.displayCount }),
   }));
 }
 
@@ -175,6 +197,16 @@ export async function makerworldModels(handle, report = () => {}) {
     // the 3MF print profile (its own edit page /my/profiles/<id>/edit; the #profileId- in links)
     profileId: authorProfileId(d, user.uid),
     imageUrl: d.coverUrl || "",
+    // the listing has the counts (prints are MakerWorld's makes); views come back as 0 there, so only when given
+    stats: countsFrom({
+      downloads: d.downloadCount,
+      likes: d.likeCount,
+      makes: d.printCount,
+      collections: d.collectionCount,
+      boosts: d.boostCnt,
+      comments: d.commentCount,
+      ...(d.readCount ? { views: d.readCount } : {}),
+    }),
   }));
 }
 

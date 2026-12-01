@@ -1,7 +1,11 @@
 # The component framework (and the Games page on it)
 
-Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`, the Games page is converted
-(`extension/features/games/components/`). The other pages still use `h()` (core/ui/dom.js) and page parts. Read this,
+Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`; the Games page
+(`extension/features/games/components/`), the Models page and the model page (`extension/features/models/components/`,
+2026-12-01) are components. The other pages still use `h()` (core/ui/dom.js) and page parts. Shared components
+(`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail), `statTiles`, `switchToggle`, `menuButton`
+(looks: add, button, primary, icon), `trField` (a text with translations; field keys and core/ui/marks.js outlines),
+`richText` (HTML the app made). Read this,
 CLAUDE.md and `extension/features/games/README.md` before working on components.
 
 ## Why
@@ -168,5 +172,4 @@ export class GameRow extends Component {
 
 - Light DOM opt-in (`static renderMode = "light"`) for components that must sit inside tables / use page styles?
   Not needed for the Games page.
-- After the Games page: convert the other pages (Orders, editor…) or only new UI? The shared `extension/components/`
-  folder gets its first component when one is needed.
+- Next pages to convert: Orders, the template editor, Plans, Settings (the Models page and the model page are done).

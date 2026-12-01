@@ -25,12 +25,11 @@ export class GamesPage extends Component {
         const label = (id, n) => format(this.labels.tabWithCount, { label: this.labels[`tab_${id}`], n });
         const tabs = TABS.map(({ id, test, universal }) => ({
             id,
-            cls: view.tab === id ? 'on' : '',
             label: label(id, universal ? extrasOf(raw(), null).length : all.filter(it => it.type !== 'expansion' && test(it)).length),
         }));
         // only when something needs fixing: data the other tabs can't show (problems.js)
         const n = problems().length;
-        if (n || view.tab === 'problems') tabs.push({ id: 'problems', cls: `warn${view.tab === 'problems' ? ' on' : ''}`, label: label('problems', n) });
+        if (n || view.tab === 'problems') tabs.push({ id: 'problems', warn: true, label: label('problems', n) });
         return tabs;
     }
 
@@ -85,8 +84,8 @@ export class GamesPage extends Component {
         loadRates();
     }
 
-    pickTab(e, { t }) {
-        view.tab = t.id;
+    pickTab(e) {
+        view.tab = e.detail;
         view.menu = null;
     }
 
@@ -96,7 +95,7 @@ export class GamesPage extends Component {
     }
 
     setSwitch(e) {
-        rs.settings[e.currentTarget.dataset.setting] = e.currentTarget.checked;
+        rs.settings[e.currentTarget.dataset.setting] = e.detail;
         saveSettings();
     }
 

@@ -1,0 +1,14 @@
+<div class="sec">
+    <h3>{labels.tags}<span class="r">{labels.automatic}</span></h3>
+    <div class="chips"><span g:for={chips} g:item="c" key={c.key} class={c.cls} title={c.hint}>{c.name}<button type="button"
+                    title={labels.remove} onclick={dropTag}>×</button></span></div>
+    <div class="row add-row"><input type="text" class="tagin" placeholder={labels.add} onkeydown={addTag} /><span
+              class={counterCls}>{counter}</span></div>
+    <div class="chips removed" g:if={removed.length}><span class="small muted">{labels.removed}</span><span g:for={removed} g:item="r"
+              key={r.key} class="chip off">{r.name}<button type="button" title={labels.restore} onclick={restore}>↺</button></span></div>
+    <p class="hint">{labels.how}</p>
+</div>
+<div class="sec">
+    <h3>{labels.notes}<span class="r">{labels.never}</span></h3>
+    <textarea rows="4" value={mp.model.privateNotes} oninput={setNotes}></textarea>
+</div>

@@ -309,7 +309,7 @@ def main():
         page.goto(base + "#/model/new")
         page.wait_for_timeout(500)
         # game first: typing a later word suggests the BGG game, Enter picks it, the title is generated
-        game = page.locator(".card:has(h2:text-is('Basics'))").locator(".suggest-wrap input").first
+        game = page.locator("g-model-basics .gamebox input").first
         game.fill(folder.name.split()[-1])
         page.wait_for_timeout(300)
         suggestions = page.locator(".suggest .sg").all_inner_texts()
@@ -319,44 +319,45 @@ def main():
         page.locator(".suggest .sg").first.hover()
         page.locator(".suggest .sg").first.click()
         page.wait_for_timeout(500)
-        game_after_pick = page.locator(".card:has(h2:text-is('Basics'))").locator(".suggest-wrap input").first.input_value()
-        auto_title = page.locator(".card:has(h2:text-is('Basics'))").locator("input[readonly]").input_value()
+        game_after_pick = page.locator("g-model-basics .gamebox input").first.input_value()
+        auto_title = page.locator("g-model-basics input.gen").input_value()
         def tab(name):
-            page.locator(".ftabs button", has_text=name).first.click()
+            page.locator("g-model-rail .vtabs button", has_text=name).first.click()
             page.wait_for_timeout(250)
 
-        # expansions: suggestions for the picked game
-        tab("Description")
-        exp = page.locator(".card:has(h2:text-is('Supports'))").locator(".suggest-wrap input").first
-        exp.fill("exp")
+        def publish_to(site):
+            """The model page's Publish menu: the site's entry (Publish to / Update on)."""
+            page.locator("g-model-page .publish button.primary").click()
+            page.locator("g-model-page .publish .menu button", has_text=site).first.click()
+
+        # expansions (Basics): "+ Add" searches the picked game's expansions; picking one ticks it, then a description
+        exps = page.locator("g-model-basics g-model-expansions").first
+        exps.locator(".addm button.add").click()
+        exps.locator(".menu input[type=text]").fill("exp")
         page.wait_for_timeout(300)
-        exp_suggestions = page.locator(".suggest .sg").all_inner_texts()
-        exp.press("Enter")
-        page.wait_for_timeout(300)
-        expbox = page.locator(".card:has(h2:text-is('Supports')) .item:has(input[placeholder^='Add expansion'])")
-        expbox.locator("input[placeholder='Description (optional)']").last.fill("holders for the new buildings")
-        expbox.get_by_role("button", name="Add", exact=True).click()
+        exp_suggestions = exps.locator(".menu .it:not(.all)").all_inner_texts()
+        exps.locator(".menu .it:not(.all)").first.click()
         page.wait_for_timeout(400)
-        tab("Basics")
-        auto_title_exp = page.locator(".card:has(h2:text-is('Basics'))").locator("input[readonly]").input_value()
+        exps.locator(".ex g-tr-field input").last.fill("holders for the new buildings")
+        page.wait_for_timeout(400)
+        auto_title_exp = page.locator("g-model-basics input.gen").input_value()
         page.locator("label.switch", has_text="Custom title").click()
         page.wait_for_timeout(300)
-        page.locator(".card:has(h2:text-is('Basics'))").locator("input[placeholder^='e.g. Puerto Rico Special Edition Insert']").fill(f"{folder.name} Special Edition Insert / Organizer With A Rather Long Title")
+        page.locator("g-model-basics input[placeholder^='e.g. Puerto Rico Special Edition Insert']").fill(f"{folder.name} Special Edition Insert / Organizer With A Rather Long Title")
         page.wait_for_timeout(400)
         # the folder matching the game is picked automatically (the sandbox models folder has it)
         tab("Files")
         page.wait_for_timeout(6000)  # scan + analysis
-        auto_folder = page.locator("xpath=//span[text()='Model folder']/following-sibling::div//select").input_value()
+        auto_folder = page.locator("g-model-files select").first.input_value()
         if auto_folder != folder.name:
-            page.select_option("xpath=//span[text()='Model folder']/following-sibling::div//select", folder.name)
+            page.locator("g-model-files select").first.select_option(folder.name)
             page.wait_for_timeout(6000)
         tab("Numbers")
         page.fill("input[placeholder='e.g. 663']", "663")
         page.wait_for_timeout(1500)
         page.screenshot(path=str(out / "03-editor.png"), full_page=True)
         preview = page.inner_text(".pv")
-        stats = page.evaluate("""() => [...document.querySelectorAll('.card')].find(c => c.textContent.includes('Numbers & variables'))?.querySelectorAll('input')
-            ? [...[...document.querySelectorAll('.card')].find(c => c.textContent.includes('Numbers & variables')).querySelectorAll('input')].map(i => i.value) : []""")
+        stats = page.locator("g-model-numbers input").evaluate_all("els => els.map(e => e.value)")
         (out / "preview.txt").write_text(preview, encoding="utf-8")
 
         # features + update + tags interactions
@@ -367,12 +368,12 @@ def main():
         find_results = page.locator(".suggest .sg").all_inner_texts()
         find.press("Enter")
         page.wait_for_timeout(150)
-        find_tab = page.locator(".ftabs button.on").inner_text()
+        find_tab = page.locator("g-model-rail .vtabs button.on").inner_text()
         find_flash = page.locator(".flash").count()
         tab("Description")
         page.click("text=Minor update (1.1)")
         page.wait_for_timeout(300)
-        page.locator(".tabs button[data-t=makerworld]").click()
+        page.locator("g-model-preview .itabs button", has_text="MakerWorld").click()
         page.wait_for_timeout(400)
         page.screenshot(path=str(out / "04-preview-mw.png"))
         page.wait_for_timeout(1500)  # autosave
@@ -388,7 +389,7 @@ def main():
         # publish job: the extension opens about:blank (see settings above); the "site" is a stub page
         # served by Playwright in a tab the test opens itself (tabs opened by the extension aren't routed)
         with ctx.expect_page() as newp:
-            page.click("button:has-text('Publish to Printables')")
+            publish_to("Printables")
         newp.value.close()
         site = ctx.new_page()
         site.route("**/*", lambda r: r.fulfill(status=200, body=STUB_SITE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
@@ -415,7 +416,7 @@ def main():
 
         # MakerWorld: STL to the STL field, covers + photos to their own fields, quick-search category
         with ctx.expect_page() as newp:
-            page.click("button:has-text('Publish to MakerWorld')")
+            publish_to("MakerWorld")
         newp.value.close()
         mw = ctx.new_page()
         mw.route("**/*", lambda r: r.fulfill(status=200, body=STUB_MW, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://makerworld.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
@@ -463,24 +464,23 @@ def main():
         page.keyboard.press("Tab")
         page.wait_for_timeout(300)
         pages_before = len(ctx.pages)
-        page.click("button:has-text('Publish to Forum')")
+        publish_to("Forum")
         page.wait_for_timeout(800)
         forum_check = {
             "opened": len(ctx.pages) > pages_before,
-            "lang": page.locator(".ebar .seg button.on").inner_text(),
+            "lang": page.locator("g-model-page .langs .seg button.on").inner_text(),
             "langbar": page.locator(".langbar").count(),
             "issues": page.locator(".warnbox.error li").all_inner_texts()[:8],
             "issueCount": page.locator(".warnbox.error li").count(),
             "invalid": page.locator(".invalid").count(),
-            "tab": page.locator(".ftabs button.on").inner_text(),
+            "tab": page.locator("g-model-rail .vtabs button.on").inner_text(),
             "toast": page.locator("#toast").inner_text(),
         }
         page.screenshot(path=str(out / "06c-forum-check.png"), full_page=True)
         # translate the Supports heading for the template, right from the model
         tab("Description")
-        forum_check["previewTab"] = page.locator(".tabs button.on").inner_text()
-        sup = page.locator(".card", has=page.locator("[data-key='heading:supports']")).first
-        sup.locator(".ttr input[data-key='heading:supports']").fill("Wspiera:")
+        forum_check["previewTab"] = page.locator("g-model-preview .itabs button.on").inner_text()
+        page.locator(".ttr input[data-fkey='heading:supports']").fill("Wspiera:")
         page.wait_for_timeout(1500)
         forum_check["templateHeadingPl"] = page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
@@ -521,7 +521,7 @@ def main():
         page.goto(model_url)
         page.wait_for_timeout(1500)
         with ctx.expect_page() as newp:
-            page.click("button:has-text('Publish to Forum')")
+            publish_to("Forum")
         newp.value.close()
         fo = ctx.new_page()
         fo.route("**/*", lambda r: r.fulfill(status=200, body=STUB_FORUM, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.gry-planszowe.pl/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
@@ -1004,7 +1004,7 @@ def main():
         page.wait_for_timeout(1200)
         page.locator("select").nth(0).select_option("published")
         page.wait_for_timeout(300)
-        library = page.locator(".tiles").inner_text()[:500]
+        library = deep_text(page.locator(".mgrid"))[:500]
         page.screenshot(path=str(out / "07-library.png"))
         page.goto(base + "#/template")
         page.wait_for_timeout(800)

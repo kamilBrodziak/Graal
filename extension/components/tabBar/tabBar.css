@@ -1,0 +1,61 @@
+/* .ftabs (boxed) and .seg (pills) are app.css's (the older pages use them too); these are the other looks */
+:host {
+    display: block;
+}
+.ftabs i,
+.itabs i,
+.vtabs i {
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-left: 5px;
+    font-variant-numeric: tabular-nums;
+}
+.ftabs button.warn {
+    color: var(--warn);
+}
+.itabs {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--gTabBarGap, 14px);
+}
+.itabs button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    padding: 9px 0;
+    color: var(--muted);
+}
+.itabs button.on {
+    color: var(--text);
+    border-bottom-color: var(--gTabBarLine, var(--accent));
+    font-weight: 600;
+}
+.vtabs {
+    display: grid;
+    gap: 1px;
+}
+.vtabs button {
+    display: flex;
+    justify-content: space-between;
+    text-align: left;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    padding: 7px 12px;
+    color: var(--muted);
+}
+.vtabs button:hover {
+    color: var(--text);
+}
+.vtabs button.on {
+    border-left-color: var(--gTabBarLine, var(--accent));
+    color: var(--text);
+    font-weight: 600;
+}
+.seg button.warn {
+    color: var(--warn);
+}

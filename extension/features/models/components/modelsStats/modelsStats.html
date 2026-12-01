@@ -1,0 +1,69 @@
+<div class="rbar">
+    <span class="k2">{labels.published}</span>
+    <g-tab-bar look="pills" tabs={yearTabs} active={lib.year} onpick={pickYear}></g-tab-bar>
+    <span class="k2">{labels.sites}</span>
+    <g-tab-bar look="pills" tabs={siteTabs} active={lib.sites} onpick={pickSites}></g-tab-bar>
+    <span class="grow"></span>
+    <span class="small muted">{asOf}</span>
+</div>
+<div class="card" g:if={empty}>{labels.empty}</div>
+<template g:else>
+    <g-stat-tiles cols="6" tiles={tiles}></g-stat-tiles>
+    <div class="two">
+        <div class="pnl ranked">
+            <div class="ph">
+                <div class="grow">
+                    <h3>{labels.ranked}</h3>
+                    <p class="sub">{labels.rankedHint}</p>
+                </div>
+                <select value={lib.rank} onchange={setRank}>
+                    <option g:for={ranks} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                </select>
+            </div>
+            <g-stats-bars rows={rankRows} name-head={labels.model} bar-head={rankHead} accent={rateRank} onpick={open}></g-stats-bars>
+            <button class="link small" g:if={more} onclick={expand}>{moreLabel}</button>
+            <div class="lg" g:if={!rateRank}><span><span class="sdot printables"></span>{labels.sites_printables}</span><span><span
+                          class="sdot makerworld"></span>{labels.sites_makerworld}</span></div>
+        </div>
+        <div class="pnl">
+            <h3>{labels.versus}</h3>
+            <p class="sub">{versusNote}</p>
+            <g-stats-bars rows={versusRows} scale="share" onpick={open}></g-stats-bars>
+            <div class="lg"><span><span class="sdot printables"></span>{labels.sites_printables}</span><span><span
+                          class="sdot makerworld"></span>{labels.sites_makerworld}</span></div>
+        </div>
+    </div>
+    <div class="three">
+        <div class="pnl">
+            <h3>{labels.byGame}</h3>
+            <p class="sub">{labels.byGameHint}</p>
+            <g-stats-bars rows={gameRows}></g-stats-bars>
+        </div>
+        <div class="pnl">
+            <h3>{labels.byYear}</h3>
+            <p class="sub">{labels.byYearHint}</p>
+            <g-stats-bars rows={yearRows}></g-stats-bars>
+        </div>
+        <div class="pnl">
+            <h3>{labels.compare}</h3>
+            <p class="sub">{labels.compareHint}</p>
+            <table class="cmp">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th><span class="sdot printables"></span> {labels.sites_printables}</th>
+                        <th><span class="sdot makerworld"></span> {labels.sites_makerworld}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr g:for={compareRows} g:item="r" key={r.id}>
+                        <td>{r.label}</td>
+                        <td>{r.p}</td>
+                        <td>{r.w}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <p class="note">{labels.note}</p>
+</template>

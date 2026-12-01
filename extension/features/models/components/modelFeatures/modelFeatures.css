@@ -1,0 +1,25 @@
+.bar {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+.add:disabled {
+    color: var(--muted);
+    cursor: default;
+    text-decoration: none;
+}
+.feat {
+    display: grid;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+.feat.off g-tr-field {
+    opacity: 0.55;
+}
+.feat input[type='checkbox'] {
+    width: auto;
+    margin: 0;
+}

@@ -1,0 +1,4 @@
+<div class={barCls} role="tablist">
+    <button g:for={rows} g:item="t" key={t.id} type="button" role="tab" class={t.cls} title={t.title} aria-selected={t.selected}
+            onclick={pick}>{t.label}<i g:if={t.hasCount}>{t.count}</i></button>
+</div>

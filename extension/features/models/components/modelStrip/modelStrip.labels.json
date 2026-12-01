@@ -1,0 +1,26 @@
+{
+    "en": {
+        "site_printables": "Printables",
+        "site_makerworld": "MakerWorld",
+        "open": "Open ↗",
+        "waiting": "Downloads and likes come with the next ↻ Sync.",
+        "notOn": "Not on {site} yet.",
+        "downloads": "Downloads",
+        "likes": "Likes",
+        "makes": "Makes",
+        "prints": "Prints",
+        "views": "Views",
+        "collections": "Collections"
+    },
+    "pl": {
+        "open": "Otwórz ↗",
+        "waiting": "Pobrania i polubienia przyjdą z następną ↻ synchronizacją.",
+        "notOn": "Jeszcze nie na {site}.",
+        "downloads": "Pobrania",
+        "likes": "Polubienia",
+        "makes": "Wydruki",
+        "prints": "Wydruki",
+        "views": "Wyświetlenia",
+        "collections": "Kolekcje"
+    }
+}

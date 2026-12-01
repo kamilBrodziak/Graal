@@ -1,6 +1,9 @@
 <span class="mb" g:if={!none}>
-    <button type="button" class="add" title={hint} aria-haspopup="listbox" aria-expanded={open} onclick={toggle}>{label}</button>
+    <button type="button" class={btnCls} title={hint} aria-haspopup="listbox" aria-expanded={open} onclick={toggle}>{label}</button>
     <div class={menuCls} role="listbox" g:if={open}>
-        <button type="button" role="option" g:for={items} g:item="it" key={it.key} onclick={pick}>{it.name}</button>
+        <div class="mhead" g:if={heading}>{heading}</div>
+        <button type="button" role="option" g:for={rows} g:item="it" key={it.key} class={it.cls} onclick={pick}><span class="dot"
+                  g:if={it.dotStyle} style={it.dotStyle}></span><span class="nm">{it.name}<small
+                       g:if={it.sub}>{it.sub}</small></span></button>
     </div>
 </span>

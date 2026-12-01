@@ -1,29 +1,4 @@
-/* the tab's cost tiles; the space above them is the tab bar's (gamesPage.css), so it's there without tiles too */
-.stat-tiles {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 0 0 14px;
-}
-.stat {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 14px;
-}
-.stat .k {
-    font-size: 12px;
-    color: var(--muted);
-}
-.stat .v {
-    font-size: 22px;
-    font-weight: 700;
-    margin: 2px 0;
-}
-.stat .s {
-    font-size: 12px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* the tiles themselves are the shared <g-stat-tiles>; the space above them is the tab bar's (gamesPage.css) */
+:host {
+    display: block;
 }

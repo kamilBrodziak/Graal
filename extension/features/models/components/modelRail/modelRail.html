@@ -1,0 +1,18 @@
+<div class="cover"><img g:if={thumb} src={thumb} alt="" /></div>
+<g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+<div class="findbox" g:ref="find"></div>
+<div class="sites">
+    <span class="k2">{labels.sites}</span>
+    <div class="rs" g:for={sites} g:item="s" key={s.id}>
+        <span class={s.dot}></span>
+        <span class="nm">{s.name}</span>
+        <a g:if={s.url} href={s.url} target="_blank" rel="noopener" title={s.openHint}>{labels.open}</a>
+        <span class={s.cls}>{s.text}</span>
+    </div>
+    <div class="rs last">
+        <span></span>
+        <span class="nm">{templateLine}</span>
+        <button g:if={outdated} class="link small" onclick={upgrade}>{labels.upgrade}</button>
+        <span class={templateCls}>{templateNote}</span>
+    </div>
+</div>

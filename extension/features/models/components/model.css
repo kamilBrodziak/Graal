@@ -1,0 +1,106 @@
+/* What the model page's form parts share (static sheets = ['../model.css']): ruled sections with a heading row,
+   fields with a label row (switches and actions at its right end), two / three columns, item rows. */
+.sec {
+    border-top: 2px solid var(--text);
+    padding: 12px 0 18px;
+    margin-bottom: 6px;
+}
+.sec > h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--text);
+    margin: 0 0 14px;
+}
+.sec > h3 .r {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+}
+.fld {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 14px;
+    font-size: 13.5px;
+}
+.lab {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    color: var(--muted);
+    font-weight: 500;
+}
+.lab .r {
+    margin-left: auto;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+.f2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+}
+.f3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 18px;
+}
+.f2 > .fld,
+.f3 > .fld {
+    align-content: end;
+}
+.f3 .lab {
+    white-space: nowrap;
+    gap: 8px;
+}
+.hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 4px 0 0;
+}
+.add {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--accent);
+    font-weight: 500;
+    cursor: pointer;
+}
+.add:hover {
+    text-decoration: underline;
+}
+.row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.row .grow,
+.grow {
+    flex: 1;
+}
+.rows > * {
+    border-bottom: 1px solid var(--line);
+}
+.x {
+    border: 0;
+    background: none;
+    padding: 0 4px;
+    color: var(--muted);
+    cursor: pointer;
+}
+.x:hover {
+    color: var(--bad);
+}
+.k2 {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+}

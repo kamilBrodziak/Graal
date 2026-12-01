@@ -25,9 +25,12 @@ under it as decisions are made.
 
 ### Listing performance (Printables / MakerWorld)
 
-- Downloads / likes / makes over time per model, via Sync (the Printables GraphQL and MakerWorld API it already
-  uses; store a snapshot per Sync to draw trends).
-- A view of the latest comments on your models (check whether the APIs expose them first).
+- Done (2026-12-01): Sync keeps each model's totals per site (and the previous Sync's): the Models page's cards and
+  Statistics tab, the model page's strip and Statistics tab. The sites give no history, so there's no chart over time
+  (the user chose not to Sync daily). Printables' count field names were read off the site, not confirmed against the
+  live API: if Sync reports no numbers for Printables, check them (sources.js PRINTABLES_COUNTS).
+- A view of the latest comments on your models (check whether the APIs expose them first; MakerWorld's listing has
+  commentCount).
 
 ## Later / maybe
 

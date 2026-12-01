@@ -1,0 +1,46 @@
+.sec > h3 g-switch-toggle {
+    margin-right: 2px;
+}
+.it2 {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+}
+.it2 input[type='checkbox'] {
+    width: auto;
+    margin: 3px 0 0;
+}
+.it2.off g-rich-text {
+    color: var(--muted);
+}
+.acts {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12.5px;
+}
+.slot ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+.own {
+    margin-top: 12px;
+}
+.own .add {
+    margin-top: 6px;
+}
+.tpl {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    padding: 2px 12px;
+    border-left: 2px solid var(--line);
+}
+.row {
+    margin-top: 8px;
+    flex-wrap: wrap;
+}

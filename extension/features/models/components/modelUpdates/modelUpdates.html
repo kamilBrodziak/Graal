@@ -1,0 +1,14 @@
+<div class="row bar"><span class="small muted grow">{current}</span><button type="button" onclick={addMinor}>{minorLabel}</button><button
+            type="button" onclick={addMajor}>{majorLabel}</button></div>
+<div class="upd" g:for={rows} g:item="r" key={r.key}>
+    <div class="row">
+        <input type="text" class="ver" value={r.u.version} placeholder={labels.version} oninput={setVersion} />
+        <input type="date" class="date" value={r.u.date} oninput={setDate} />
+        <span class="grow"></span>
+        <g-switch-toggle checked={r.on} label={labels.show} onchange={showIt}></g-switch-toggle>
+        <button type="button" class="x" title={labels.remove} onclick={dropUpdate}>×</button>
+    </div>
+    <textarea rows={r.lines} value={r.text} placeholder={r.placeholder} data-fkey={r.fieldKey} oninput={editText}></textarea>
+</div>
+<p class="hint" g:if={none}>{labels.none}</p>
+<p class="hint" g:else>{labels.how}</p>

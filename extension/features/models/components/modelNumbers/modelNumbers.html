@@ -1,0 +1,30 @@
+<div class="sec">
+    <h3>{labels.printSettings}<span class="r">{labels.usedAs}</span></h3>
+    <div class="f3">
+        <div class="fld">
+            <span class="lab"><span>{labels.filament}</span><span class="badge" title={filamentHint}>{labels.from3mf}</span></span>
+            <input type="text" inputmode="numeric" value={stats.filament} placeholder={labels.filamentPlaceholder} oninput={setFilament} />
+        </div>
+        <div class="fld" g:for={autos} g:item="a" key={a.id}>
+            <span class="lab"><span>{a.label}</span><span class="badge" title={labels.autoHint}>{labels.auto}</span></span>
+            <input type="text" value={a.value} oninput={setStat} />
+        </div>
+    </div>
+    <div class="fld">
+        <span class="lab"><span>{labels.printSettingsField}</span><span class="badge"
+                  title={labels.from3mfHint}>{labels.from3mf}</span></span>
+        <g-tr-field obj={stats} field="printSettings" text-lang={mp.lang} field-key="var:printSettings"
+                    placeholder={labels.printSettingsPlaceholder}></g-tr-field>
+    </div>
+    <p class="hint">{labels.rereadHint}</p>
+</div>
+<div class="sec" g:if={vars.length}>
+    <h3>{labels.variables}<span class="r">{labels.variablesHint}</span></h3>
+    <div class="f2">
+        <div class="fld" g:for={vars} g:item="v" key={v.key} data-fkey={v.fieldKey}>
+            <span class="lab"><span>{v.label}</span></span>
+            <g-tr-field obj={mp.model} map="vars" sub={v.id} text-lang={mp.lang} base={v.base} field-key={v.fieldKey}
+                        placeholder={v.placeholder}></g-tr-field>
+        </div>
+    </div>
+</div>

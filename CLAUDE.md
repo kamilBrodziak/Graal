@@ -45,13 +45,14 @@ extension/
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
               data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n, component/: the component
               framework), vendor/ (@vue/reactivity)
-  components/ shared components (buttons, inputs…; none yet): knows no feature
+  components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
     games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page
               (components/, games-data, view), lookup (the draw-time index)
-    models/   library, editor (editor/ parts), templates (template/ parts), template editor, imports, plans, files
+    models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
+              stats (the sites' counts), templates (template/ parts), template editor, imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
               games-json (games.json edits)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
@@ -78,7 +79,7 @@ e2e/smoke.py  the browser test
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **Big pages are a shell plus parts** (the older pages): `xxxPart(page)` factories get the page's shared state in a
-  `page` object (editor.js, template-editor.js). Shared values that change live on `page` (`page.lang`); functions
+  `page` object (template-editor.js). Shared values that change live on `page` (`page.lang`); functions
   of other parts are called through `page`; parts are added in order. structure.test.js checks every `page.x` read is
   put there. Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

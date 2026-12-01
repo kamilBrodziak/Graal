@@ -1,0 +1,28 @@
+{
+    "en": {
+        "tags": "Tags",
+        "automatic": "Automatic: the game's names + common insert tags",
+        "remove": "Remove",
+        "overLimit": "Beyond MakerWorld's 50-tag limit",
+        "add": "Add tag (Enter)",
+        "counter": "{n}/50 on MakerWorld · {p} on Printables (spaces become _)",
+        "removed": "Removed:",
+        "restore": "Restore",
+        "how": "Filled tags are made by themselves and outlined ones are yours. Remove either kind.",
+        "notes": "Private notes",
+        "never": "Never published"
+    },
+    "pl": {
+        "tags": "Tagi",
+        "automatic": "Automatyczne: nazwy gry + popularne tagi insertów",
+        "remove": "Usuń",
+        "overLimit": "Ponad limit 50 tagów na MakerWorld",
+        "add": "Dodaj tag (Enter)",
+        "counter": "{n}/50 na MakerWorld · {p} na Printables (spacje jako _)",
+        "removed": "Usunięte:",
+        "restore": "Przywróć",
+        "how": "Wypełnione tagi powstają same, a obrysowane są Twoje. Możesz usunąć każdy.",
+        "notes": "Prywatne notatki",
+        "never": "Nigdy nie są publikowane"
+    }
+}

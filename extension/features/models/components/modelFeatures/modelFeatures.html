@@ -1,0 +1,21 @@
+<div class="bar">
+    <button type="button" class="add" disabled={noStl} title={generateHint} onclick={generate}>{labels.generate}</button>
+    <button type="button" class="add" onclick={addFeature}>{labels.addFeature}</button>
+    <button type="button" class="add" disabled={noMerge} title={labels.mergeHint} onclick={merge}>{mergeLabel}</button>
+    <span class="grow"></span>
+    <span class="small muted" g:if={unassigned} title={unassigned.files}>{unassigned.text}</span>
+</div>
+<div g:for={rows} g:item="r" key={r.key} class={r.cls}>
+    <div class="row">
+        <input type="checkbox" title={labels.select} checked={r.picked} onchange={pick} />
+        <g-tr-field class="grow" obj={r.f} field="title" text-lang={mp.lang} field-key={r.titleKey} placeholder={labels.name}></g-tr-field>
+        <g-switch-toggle checked={r.on} label={labels.show} onchange={showIt}></g-switch-toggle>
+        <button type="button" class="x" title={labels.up} disabled={r.first} onclick={moveUp}>↑</button>
+        <button type="button" class="x" title={labels.down} disabled={r.last} onclick={moveDown}>↓</button>
+        <button type="button" class="x" title={labels.remove} onclick={dropFeature}>×</button>
+    </div>
+    <g-tr-field obj={r.f} field="text" text-lang={mp.lang} multiline field-key={r.textKey} placeholder={labels.text}></g-tr-field>
+    <div class="chips" g:if={r.parts.length}><span class="chip" g:for={r.parts} g:item="p" key={p.key} title={p.file}>{p.name}<button
+                    type="button" title={labels.detach} onclick={detach}>×</button></span></div>
+</div>
+<p class="hint">{labels.how}</p>
