@@ -1,0 +1,13 @@
+<div class="addextra">
+    <input g:ref="name" placeholder={placeholder} onkeydown={enter} />
+    <span class="lfield" g:for={langs} g:item="l" key={l.id}>
+        <span class="badge lang">{l.short}</span>
+        <input class="lname" data-lang={l.id} placeholder={l.placeholder} title={l.title} onkeydown={enter} />
+    </span>
+    <select g:if={game} g:ref="kind" class="kind">
+        <option value="upgrade">{labels.upgrade}</option>
+        <option value="expansion">{labels.expansion}</option>
+        <option value="bundle">{labels.bundle}</option>
+    </select>
+    <button onclick={add}>{addLabel}</button>
+</div>

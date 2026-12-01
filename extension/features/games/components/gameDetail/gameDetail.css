@@ -1,0 +1,55 @@
+/* an open row: big cover and people on the left, inner tabs on the right */
+.gopen {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 20px 20px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    cursor: default;
+}
+.gcover {
+    width: 200px;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--soft);
+}
+.gcover.noimg {
+    display: grid;
+    place-items: center;
+    padding: 12px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 600;
+}
+.gfacts {
+    display: grid;
+    gap: 3px;
+    margin-top: 10px;
+}
+.itabs {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 14px;
+}
+.itabs button {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: none;
+    padding: 9px 0;
+    color: var(--muted);
+}
+.itabs button.on {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+}
+.itabs i {
+    font-style: normal;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-left: 5px;
+}

@@ -176,8 +176,8 @@ test("a captured purchase: a new price is set and joins its order; an existing p
           name: "Big box",
           baseId: "g",
           items: [
-            { kind: "bgg", id: "g" },
-            { kind: "new", name: "Coins", type: "upgrade" },
+            { kind: "bgg", id: "g", variant: "Polish" },
+            { kind: "new", name: "Coins", type: "upgrade", variant: "Metal" },
           ],
         },
         paid: { price: 300, currency: "PLN" },
@@ -190,6 +190,12 @@ test("a captured purchase: a new price is set and joins its order; an existing p
   assert.deepEqual([db.items.h.paid.price, db.items.h.paid.date], [50, "2025-02-01"]);
   const b = Object.values(db.bundles)[0];
   assert.equal(db.extras[b.items[1].id].name, "Coins");
+  // a bundle's products keep their variant on the item (paid.variant), the bundle lists just { kind, id }
+  assert.deepEqual(b.items, [
+    { kind: "bgg", id: "g" },
+    { kind: "extra", id: b.items[1].id },
+  ]);
+  assert.deepEqual([db.items.g.paid.variant, db.extras[b.items[1].id].paid.variant], ["Polish", "Metal"]);
   const idx = gamesIndex(db, { currencies: ["PLN"], currency: "PLN" }, []);
   // everything in the order has its link (the bundle too: the order's link is copied to its items)
   assert.deepEqual(idx.bought.map((x) => x.id).sort(), [b.id, "g", "h"].sort());
@@ -251,4 +257,35 @@ test("orders are the one place for a purchase's link, date and currency: items' 
   );
   assert.equal(syncPaid(db), 1);
   assert.equal(db.items.b.paid.orderId, undefined);
+});
+
+test("variants saved on bundle members move onto their items (yours wins); the members keep { kind, id }", async () => {
+  const { bundleVariantsToItems, resolveBundleNewItems } = await import("../extension/features/orders/purchases.js");
+  const db = {
+    items: { g: { id: "g", name: "Game" }, e: { id: "e", name: "Exp", paid: { variant: "Mine" } } },
+    extras: {},
+    bundles: {
+      b: {
+        id: "b",
+        baseId: "g",
+        name: "Box",
+        items: [
+          { kind: "bgg", id: "g", variant: "Polish" },
+          { kind: "bgg", id: "e", variant: "German" },
+          { kind: "new", name: "Coins", type: "upgrade", variant: "Metal" },
+        ],
+      },
+    },
+  };
+  assert.deepEqual(bundleVariantsToItems(db), ["Game: Polish"]);
+  assert.deepEqual([db.items.g.paid, db.items.e.paid], [{ variant: "Polish" }, { variant: "Mine" }]);
+  resolveBundleNewItems(db);
+  const coins = Object.values(db.extras)[0];
+  assert.deepEqual(db.bundles.b.items, [
+    { kind: "bgg", id: "g" },
+    { kind: "bgg", id: "e" },
+    { kind: "extra", id: coins.id },
+  ]);
+  assert.equal(coins.paid.variant, "Metal");
+  assert.equal(bundleVariantsToItems(db), false, "nothing left: safe to run again");
 });

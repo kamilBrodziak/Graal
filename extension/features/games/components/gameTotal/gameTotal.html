@@ -1,0 +1,41 @@
+<p class="muted" g:if={!b.count}>{labels.noPrices}</p>
+<div class="totaltab" g:else>
+    <div>
+        <span class="k">{labels.total}</span>
+        <div class="bigt">{total}</div>
+        <div class="kpis">
+            <div g:if={perPlay}><strong>{perPlay}</strong><span class="muted">{perPlayNote}</span></div>
+            <div g:if={avg}><strong>{avg}%</strong><span class="muted">{avgNote}</span></div>
+            <div g:if={b.rank}><strong>{rank}</strong><span class="muted">{labels.byTotal}</span></div>
+        </div>
+    </div>
+    <div>
+        <div class="stack"><span g:for={parts} g:item="x" key={x.k} title={x.title} style={x.bar}></span></div>
+        <table class="ptable">
+            <tr>
+                <th>{labels.part}</th>
+                <th class="r">{labels.items}</th>
+                <th class="r">{labels.amount}</th>
+                <th class="r">{labels.share}</th>
+            </tr>
+            <tr g:for={parts} g:item="x" key={x.k}>
+                <td><span class="sq" style={x.sq}></span>{x.label}</td>
+                <td class="r muted">{x.n}</td>
+                <td class="r num">{x.money}</td>
+                <td class="r num">{x.share}</td>
+            </tr>
+            <tr class="sub">
+                <td>{labels.discounts}</td>
+                <td></td>
+                <td class="r num">{discount}</td>
+                <td class="r small muted">{labels.discountsNote}</td>
+            </tr>
+            <tr class="sub">
+                <td>{labels.shipping}</td>
+                <td></td>
+                <td class="r num">{shipping}</td>
+                <td class="r small muted">{shippingNote}</td>
+            </tr>
+        </table>
+    </div>
+</div>

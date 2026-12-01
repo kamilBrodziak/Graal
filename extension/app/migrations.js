@@ -6,7 +6,7 @@
 import { foldVat } from "../features/games/costs.js";
 import { linkByName } from "../features/games/bgg.js";
 import { migrateOrders, splitOrders, ownOrders } from "../features/orders/data.js";
-import { resolveBundleNewItems } from "../features/orders/purchases.js";
+import { resolveBundleNewItems, bundleVariantsToItems } from "../features/orders/purchases.js";
 
 /** @type {{ id: string, file: "bgg", why: string, always?: boolean, run: (bgg: any) => any }[]} run -> false, or true / what it changed */
 export const MIGRATIONS = [
@@ -57,6 +57,15 @@ export const MIGRATIONS = [
     run: (bgg) => {
       const out = ownOrders(bgg);
       return out.length ? out : false;
+    },
+  },
+  {
+    id: "2026-12-01-bundle-variants",
+    file: "bgg",
+    why: "A captured bundle's products kept their variant on the bundle; it's on each item now (paid.variant), where the Games page shows and edits it.",
+    run: (bgg) => {
+      const moved = bundleVariantsToItems(bgg);
+      return moved && (moved.length ? moved : true);
     },
   },
 ];

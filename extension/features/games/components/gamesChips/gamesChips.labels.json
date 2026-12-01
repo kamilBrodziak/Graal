@@ -1,0 +1,34 @@
+{
+    "en": {
+        "filter_status": "Status",
+        "filter_bought": "Bought",
+        "filter_insert": "Insert",
+        "filter_total": "Total",
+        "opt_insert_yes": "Has an insert",
+        "opt_insert_no": "No insert yet",
+        "opt_total_over": "Over the tab's average",
+        "opt_total_under": "Under the tab's average",
+        "removeFilter": "Remove this filter",
+        "clearAll": "Clear all",
+        "opt_bought_without": "Without date",
+        "opt_bought_with": "With date",
+        "opt_total_without": "Without price",
+        "opt_total_with": "With price"
+    },
+    "pl": {
+        "filter_status": "Status",
+        "filter_bought": "Kupione",
+        "filter_insert": "Insert",
+        "filter_total": "Suma",
+        "opt_insert_yes": "Ma insert",
+        "opt_insert_no": "Jeszcze bez insertu",
+        "opt_total_over": "Powyżej średniej zakładki",
+        "opt_total_under": "Poniżej średniej zakładki",
+        "removeFilter": "Usuń ten filtr",
+        "clearAll": "Wyczyść wszystkie",
+        "opt_bought_without": "Bez daty",
+        "opt_bought_with": "Z datą",
+        "opt_total_without": "Bez ceny",
+        "opt_total_with": "Z ceną"
+    }
+}

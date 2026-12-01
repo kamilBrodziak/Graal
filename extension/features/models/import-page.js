@@ -1,5 +1,5 @@
 // One-off import of already published models (Printables descriptions + MakerWorld links/dates).
-import { h, clear, toast, checkbox, select, fmtDate } from "../../core/ui/dom.js";
+import { h, clear, toast, checkbox, select, fmtDate, confirmModal } from "../../core/ui/dom.js";
 import { state, latestTemplate, saveModel, saveSettings, setThumb, addExpansion, newModelId } from "../../app/state.js";
 import { printablesModels, makerworldModels, bestMatch, similarity } from "../sync/sources.js";
 import { modelFromListing } from "./importer.js";
@@ -141,7 +141,11 @@ export function renderImport($view) {
   async function runImport() {
     const sel = rows.filter((r) => r.selected);
     if (!sel.length) return toast("Nothing selected");
-    if (sel.some((r) => r.existing) && !confirm("Some selected models were imported before. Overwrite them?")) return;
+    if (
+      sel.some((r) => r.existing) &&
+      !(await confirmModal("Some selected models were imported before. Overwrite them?", { ok: "Overwrite" }))
+    )
+      return;
     importBtn.disabled = true;
     const t = latestTemplate();
     let n = 0;

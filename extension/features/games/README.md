@@ -9,25 +9,30 @@ badges.js          status badges
 validate.js        checkBgg: bgg.json's shape, checked before every save (errors stop it)
 problems.js        dataProblems (the ⚠ Problems tab: entries the other tabs can't show, each with a fix) and
                    orderProblems (the Orders page)
-games-page.js      #/games: the table and its tabs; its parts in page/ (view, names, materials, prices, rows, table,
-                   detail)
+games-page.js      #/games: mounts <g-games-page> (the page is built from components: components/, below)
+view.js            tabs, columns, filters, inner tabs, the view state (reactive, kept while the app is open)
+games-data.js      what the components share: which tab an item counts in, paid, materials, costs, tab figures, saving
+components/        the page's components (docs/component-framework.md); games.css: styles several of them share
 ```
 
-The page's parts are factories (`pricesPart(page)` …) that get the page's shared state and functions in `page`;
-they're added in order (the table uses prices' totals). A part reads a value of another part only if it was made before.
+The page is components (docs/component-framework.md): `gamesPage` (toolbar, tabs, find bar) holds `gamesTiles`,
+`gamesChips`, `gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
+the inner tabs `gameBought` (`paidCell`, `expansionLink`, `addExtra`), `gameMaterials`, `gameInsert`, `gameNames`
+(`nameCell`) and `gameTotal`. They read the data through `rs` (app/reactive-state.js) and games-data.js, and re-render
+when what they read changes: a handler changes the data (through the proxies) and calls `persist()`, nothing else.
 
 ## The table
 
-- One row per game (`table.js row`): cover, game (your names, designer, publisher, how many items lack a price),
+- One row per game (`gameRow`): cover, game (your names, designer, publisher, how many items lack a price),
   status, the game's purchase date (its bundle's when it's in one), ✓ insert (`modelsFor`), total. A loose expansion
   (`l:` key) and a universal upgrade (`u:` key) use the same row.
-- Columns, sorting and filters are in `page/view.js` (`COLUMNS`, `GAME_SORTS`, `FILTERS`): click a name to sort,
+- Columns, sorting and filters are in `view.js` (`COLUMNS`, `GAME_SORTS`, `FILTERS`): click a name to sort,
   the funnel to filter; filters combine (`view.filters`) and show as chips. A new column: add it to `COLUMNS`, give
-  `.grow-row` a track (app.css), a sort key and a cell in `row()`; a filter: an entry in `FILTERS` and its test in
-  `fillNow()`.
-- An open row (`detail.js openArea`) has the inner tabs of `INNER`: Bought (rows.js), Materials (materials.js),
-  Insert and Total (detail.js), Names (rows.js). A row passes only the tabs it has, each `[count, draw]`; a new tab
-  is an `INNER` entry plus a draw function. Open rows and their tabs are kept in `view` while the app is open.
+  `.grow-row` a track (components/games.css), a sort key (gamesTable.js) and a cell in gameRow.html; a filter: an
+  entry in `FILTERS` and its test in gamesTable.js `tableOf()`.
+- An open row (`gameDetail`) has the inner tabs of `INNER`: Bought, Materials, Insert, Names, Total, each a component.
+  `gameDetail.counts` lists the tabs a row has (with their counts); a new tab is an `INNER` entry, a count there and
+  its component in gameDetail.html. Open rows and their tabs are kept in `view` while the app is open.
 - The View menu holds the Sleeves / Inserts / Shipping switches (what the totals count).
 
 ## Problems tab and the no-insert filter
@@ -60,11 +65,20 @@ they're added in order (the table uses prices' totals). A part reads a value of 
   `db.extras[id] = { id, baseId, name, kind: expansion | upgrade, paid }` and bundles
   `db.bundles[id] = { id, baseId, name, names, items: [{ kind, id }], paid }`. Prices are tax included.
   `effectivePrice(paid)` = price − discount. Shipping is the order's (features/orders/README.md).
-- Tabs (`page/view.js TABS`): Owned / Preordered / Previously owned (exclusive; prices editable, tiles), Wishlist,
+- Tabs (`view.js TABS`): Owned / Preordered / Previously owned (exclusive; prices editable, tiles), Wishlist,
   Want to sell (overlaps Owned), Other, Universal upgrades (`extras` with `baseId: null`). Every item counts once, in
   its own status's tab; an expansion whose game is in another tab is "loose" (in the total, not the average).
-- The Bought column's filter (the old Missing filter): a game shows when it or one of its items lacks its own price / date; bundle members count as
-  priced (their price is the bundle's).
+- The Bought column shows the purchase date ("no date" without one); the Total column the total ("no prices yet").
+  Their filters match: Bought – Without date / With date, Total – Without price / With price (and over / under the
+  tab's average). Without / With look at the game and everything bought for it (expansions, your entries, bundles);
+  bundle members count as priced and dated (the bundle's). Both filters together find what lacks both.
+- Bought tab rows: the name opens the item's BGG page (your own entries have none). The ⋯ menu: Move to another game…
+  (an expansion under its game; "🔗 game…" shows only on an expansion without its game here), Back to BGG's game
+  (after a move: "your link"), Set / Change the variant… (`paid.variant`, also set in the order editor / capture panel;
+  empty removes it), Delete (your own entries; BGG items are never deleted – BGG decides) and Delete the bundle. Deleting
+  asks in the app's dialog (`confirmModal`).
+- Bundles: drag an item's grip (⠿) onto a bundle to put it in, out of one (onto another row or the header) to take it
+  out; ↥ takes it out too, the bundle's + adds items not shown in this tab (shared `<g-menu-button>`).
 - Materials (Settings › Materials, default currency): sleeve products (`DEFAULT_SLEEVES`: the user's Sloyca prices,
   26 Nov 2026) and filament per kg; `item.sleeves = [{ productId, count }]`; a game's insert = its model's filament
   grams × price per kg. No API has sleeve sizes / counts per game: entered by hand.

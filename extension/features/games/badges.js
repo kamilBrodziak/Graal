@@ -2,12 +2,18 @@
 import { h } from "../../core/ui/dom.js";
 import { mainStatus, statusList } from "./bgg.js";
 
+/** The badges as data ({ key, cls, label }) – for component templates. all=true: every flag (Owned + For trade). */
+export function statusBadgeList(it, all = false) {
+  const list = all ? statusList(it) : [];
+  return (list.length ? list : [mainStatus(it)]).map((s) => ({
+    key: s.key || s.cls,
+    cls: `badge st-${s.cls}`,
+    label: s.label,
+  }));
+}
+
 /** Coloured BGG status badge(s). all=true shows every flag (e.g. Owned + For trade). */
 export function statusBadges(it, all = false) {
-  const list = all ? statusList(it) : [];
-  if (!list.length) {
-    const s = mainStatus(it);
-    return h(`span.badge.st-${s.cls}`, s.label);
-  }
-  return list.map((s) => h(`span.badge.st-${s.cls}`, s.label));
+  const list = statusBadgeList(it, all).map((b) => h("span", { class: b.cls }, b.label));
+  return all && statusList(it).length ? list : list[0];
 }

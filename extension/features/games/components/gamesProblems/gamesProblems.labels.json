@@ -1,0 +1,12 @@
+{
+    "en": {
+        "info": "These entries don't show anywhere else (what they point at is gone), or count twice. Each fix is saved at once; the file before it is in backups/.",
+        "nothingToFix": "Nothing to fix.",
+        "byHand": "fix it by hand (Games page / Orders page)"
+    },
+    "pl": {
+        "info": "Tych wpisów nie widać nigdzie indziej (to, na co wskazują, zniknęło) albo liczą się podwójnie. Każda poprawka zapisuje się od razu; plik sprzed niej jest w backups/.",
+        "nothingToFix": "Nie ma czego poprawiać.",
+        "byHand": "popraw ręcznie (strona Gry / Orders)"
+    }
+}

@@ -1,0 +1,26 @@
+{
+    "en": {
+        "noLanguages": "Add a language in Settings › Languages to give games their names in it.",
+        "english": "English (BGG)",
+        "baseGame": "{name} (base game)",
+        "bundle": "Bundle: {name}",
+        "kind_universal": "Universal upgrade",
+        "kind_yourUpgrade": "Your upgrade",
+        "kind_yourExpansion": "Your expansion (not from BGG)",
+        "kind_expansion": "Expansion",
+        "kind_baseGame": "Base game",
+        "kind_bundle": "Bundle"
+    },
+    "pl": {
+        "noLanguages": "Dodaj język w Ustawienia › Languages, żeby nadawać w nim grom nazwy.",
+        "english": "Angielski (BGG)",
+        "baseGame": "{name} (gra podstawowa)",
+        "bundle": "Pakiet: {name}",
+        "kind_universal": "Uniwersalne ulepszenie",
+        "kind_yourUpgrade": "Twoje ulepszenie",
+        "kind_yourExpansion": "Twój dodatek (spoza BGG)",
+        "kind_expansion": "Dodatek",
+        "kind_baseGame": "Gra podstawowa",
+        "kind_bundle": "Pakiet"
+    }
+}

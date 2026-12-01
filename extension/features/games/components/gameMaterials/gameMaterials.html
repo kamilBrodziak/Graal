@@ -1,0 +1,30 @@
+<div class="materials">
+    <template g:if={sleeves}>
+        <div class="mhead"><span>{labels.for}</span><span>{labels.sleevesHead}</span></div>
+        <div class="mitem" g:for={blocks} g:item="b" key={b.key}>
+            <div class="mname">{b.name}</div>
+            <div class="mrows">
+                <div class="slrow" g:for={b.rows} g:item="s" key={s.i}>
+                    <select title={labels.productTitle} value={s.r.productId} onchange={setProduct}>
+                        <option value="">{labels.noProduct}</option>
+                        <option g:for={products} g:item="p" key={p.id} value={p.id}>{p.label}</option>
+                    </select>
+                    <input class="cnt" type="number" min="0" step="1" value={s.r.count} placeholder={labels.cards} title={labels.cardsTitle}
+                           onchange={setCount} />
+                    <span class="num mcost">{s.cost}</span>
+                    <button class="link small" title={labels.removeRow} onclick={removeRow}>×</button>
+                </div>
+                <button class="link small" title={labels.addRowTitle} onclick={addRow}>{labels.addRow}</button>
+            </div>
+        </div>
+    </template>
+    <p g:else class="small muted">{labels.sleevesOff}</p>
+    <div class="mitem mins" g:if={isGame}>
+        <div class="mname">{labels.insertFilament}</div>
+        <span g:if={!inserts} class="small muted">{labels.insertsOff}</span>
+        <span g:elseif={insert}>{insert.grams}<template g:if={insert.cost}> = <strong class="num">{insert.cost}</strong></template><span
+                  class="muted" g:else> {labels.setPrice}</span><span class="muted"> · {labels.from} </span><a
+               href={insert.href}>{insert.title}</a></span>
+        <span g:else class="small muted">{labels.noModel}</span>
+    </div>
+</div>

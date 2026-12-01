@@ -1,0 +1,26 @@
+<div class="gopen">
+    <div class="gside">
+        <img g:if={img} class="gcover" src={img} alt="" />
+        <div g:else class="gcover noimg">{item.name}</div>
+        <div class="small gfacts">
+            <div g:for={names} g:item="n" key={n.lang}><span class="badge lang">{n.short}</span> {n.name}</div>
+            <div class="muted" g:if={designers}>{designers}</div>
+            <div class="muted" g:if={publishers}>{publishers}</div>
+            <div class="muted" g:if={item.numplays}>{plays}</div>
+        </div>
+    </div>
+    <div class="gmain">
+        <div class="itabs">
+            <button g:for={tabs} g:item="t" key={t.id} class={t.cls} onclick={pick}>
+                {t.label}<i g:if={t.hasCount}>{t.count}</i>
+            </button>
+        </div>
+        <div class="ipane">
+            <g-game-bought g:if={is.bought} item={item} kind={kind}></g-game-bought>
+            <g-game-materials g:elseif={is.materials} item={item} kind={kind}></g-game-materials>
+            <g-game-insert g:elseif={is.insert} game={item}></g-game-insert>
+            <g-game-names g:elseif={is.names} item={item} kind={kind}></g-game-names>
+            <g-game-total g:elseif={is.total} game={item}></g-game-total>
+        </div>
+    </div>
+</div>

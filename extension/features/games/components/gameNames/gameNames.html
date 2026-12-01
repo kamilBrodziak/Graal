@@ -1,0 +1,16 @@
+<p class="small muted" g:if={!langs.length}>{labels.noLanguages}</p>
+<table class="ptable gnames" g:else>
+    <tr>
+        <th>{labels.english}</th>
+        <th g:for={langs} g:item="l" key={l.id}>{l.label}</th>
+    </tr>
+    <tr g:for={rows} g:item="r" key={r.key}>
+        <td>
+            {r.label}
+            <div class="small muted">{r.kindText}</div>
+        </td>
+        <td g:for={langs} g:item="l" key={l.id}>
+            <g-name-cell item={r.it} language={l} kind={r.nameKind} base={r.base}></g-name-cell>
+        </td>
+    </tr>
+</table>

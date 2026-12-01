@@ -1,0 +1,213 @@
+// Games page · what its components share (it was the `page` object of the old page parts): which tab an item counts
+// in, what it was paid, the View switches, materials, costs and the tab's figures, saving. Costs and figures run on
+// the raw data and read `dataVersion` (app/reactive-state.js), so components showing them re-render after any change.
+import { state, saveBgg, priceConverter, ensureRates } from '../../app/state.js';
+import { rs, dataVersion, bumpData, toRaw, live } from '../../app/reactive-state.js';
+import { toast, debounce } from '../../core/ui/dom.js';
+import { basesOf, expansionsOf, extrasOf } from './bgg.js';
+import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
+import { shippingShare } from '../orders/data.js';
+import { dataProblems } from './problems.js';
+import { tabOf, view, lacks, modelsFor } from './view.js';
+import { reactive } from '../../core/vendor/reactivity.js';
+
+/** bgg.json's data, raw (for pure modules and lookups); a render that reads it re-renders after any change (dataVersion). */
+export const raw = () => (dataVersion.value, state.bgg);
+
+/** Values worked out from the raw data: recomputed once per data version (and per currency / tab). */
+const memo = new Map();
+let memoAt = '';
+function cached(key, fn) {
+    const at = `${dataVersion.value}|${view.currency}|${view.tab}`;
+    if (at !== memoAt) {
+        memo.clear();
+        memoAt = at;
+    }
+    if (!memo.has(key)) memo.set(key, fn());
+    return memo.get(key);
+}
+
+/* ---------- items ---------- */
+
+/** An item's kind in orders and bundles: your own entry ("extra") or a BGG one. */
+export const kindOf = it => (toRaw(raw().extras?.[it.id]) === toRaw(it) ? 'extra' : 'bgg');
+/** An item's kind in orders, bundles included. */
+export const orderKind = it => (toRaw(raw().bundles?.[it.id]) === toRaw(it) ? 'bundle' : kindOf(it));
+export const isExtra = it => kindOf(it) === 'extra';
+export const isBundle = it => orderKind(it) === 'bundle';
+/** What dates / prices an item: its bundle's paid when it's in one. */
+export const paidOf = it => bundleOfItem(raw(), kindOf(it), it.id)?.paid || it.paid;
+export const lacksHere = (it, what) => lacks({ paid: paidOf(it) }, what);
+/** A game's / expansion's name in a language: yours (games.json for a game, myNames for an expansion) or BGG's. */
+export const localName = (it, lang) => (it.type === 'expansion' ? it.myNames?.[lang] : state.games[it.name]?.names?.[lang]) || it.names?.[lang] || '';
+/** The bundles bought for a game (one price for several of its items), reactive. */
+export const bundlesOfGame = g => bundlesOf(raw(), g.id).map(live);
+
+/** What an item is, as a label key (kind_<key> in a component's labels): universal / yourUpgrade / yourExpansion /
+ * expansion / baseGame. extra: it's your own entry. */
+export const kindKey = (it, extra) => (extra ? (it.baseId === null ? 'universal' : it.kind === 'upgrade' ? 'yourUpgrade' : 'yourExpansion') : it.type === 'expansion' ? 'expansion' : 'baseGame');
+
+/** Every BGG item, reactive (the list re-reads when one is added or removed). */
+export const allItems = () => Object.values(rs.bgg.items);
+/** The games (not expansions) of the open tab. */
+export const tabGames = () => allItems().filter(it => it.type !== 'expansion' && tabOf().test(it));
+
+/* ---------- which tab an item counts in ---------- */
+// every item counts in exactly one tab, its own status's: an expansion with its game when both are in the
+// tab, else on its own ("expansions whose game is in another tab"); your own upgrades go with their game
+export const expInTab = e => tabOf().test(e);
+export const looseIn = gameIds => allItems().filter(it => it.type === 'expansion' && it.inCollection && expInTab(it) && !basesOf(it).some(id => gameIds.has(id)));
+/** A game's expansions in this tab (oldest first) and your own entries for it. */
+export const expsOf = g =>
+    expansionsOf(raw(), g.id)
+        .filter(e => e.inCollection && expInTab(e))
+        .sort((a, b) => (a.year || 0) - (b.year || 0) || a.name.localeCompare(b.name))
+        .map(live);
+export const kidsOf = g => [...expsOf(g), ...extrasOf(raw(), g.id).map(live)];
+
+/* ---------- View switches, materials ---------- */
+// Settings › Materials, in the default currency; converted to the page currency with today's rate.
+// the Sleeves / Inserts switches (View menu) leave them out of the open game and every total
+export const showSleeves = () => rs.settings.gamesSleeves !== false;
+export const showInserts = () => rs.settings.gamesInserts !== false;
+// shipping is the order's: off by default (prices without it); on: each item's equal share, read-only
+export const showShipping = () => rs.settings.gamesShipping === true;
+export const materials = () => ({
+    currency: state.settings.currency || 'PLN',
+    sleeves: showSleeves() ? state.settings.sleeves || [] : [],
+    filamentPerKg: showInserts() ? state.settings.filamentPerKg : 0,
+    insertGrams: g => Number(insertModelOf(g)?.stats?.filament) || 0,
+});
+/** Models of a game with a filament amount (the ones an insert's cost can come from). */
+export const withFilament = g => modelsFor(g).filter(m => Number(m.stats?.filament) > 0);
+/** The model whose insert you use for a game: the one you picked, else the most recently changed. */
+export function insertModelOf(g) {
+    const ms = withFilament(g);
+    return ms.find(m => m.id === g.insertModel) || ms.sort((a, b) => (b.updatedLocal || '').localeCompare(a.updatedLocal || ''))[0] || null;
+}
+
+/* ---------- costs ---------- */
+// each price is converted with the NBP rate of its purchase date (fetched once per date, rates.json);
+// until a rate is known the Settings rate is used and the amount is marked "≈"
+export const currencies = () => [...new Set([...(rs.settings.currencies || ['PLN']), view.currency])];
+export const approx = exact => (exact ? '' : '≈ ');
+
+/** A game with its expansions, upgrades, bundles, sleeves and insert in the page currency. */
+export const costOf = g => cached(`g:${g.id}`, () => gameCost(raw(), toRaw(g), view.currency, priceConverter(), materials(), expInTab, { shipping: showShipping() }));
+
+/** One item on its own (an expansion whose game is in another tab, a universal upgrade): its price + shipping. */
+export function itemCost(it, kind) {
+    dataVersion.value;
+    const conv = priceConverter();
+    if (!priced(it.paid)) return null;
+    const r = conv(effectivePrice(it.paid).total, it.paid.currency, view.currency, it.paid.date);
+    const sh = showShipping() && shippingShare(raw(), kind, it.id);
+    const s = sh ? conv(sh.amount, sh.currency, view.currency, sh.date) : { value: 0, exact: true };
+    return { total: r.value + s.value, exact: r.exact && s.exact };
+}
+
+/** The tab's cost figures (the tiles, the Total filter's average, the open game's rank). */
+export const tabStats = () =>
+    cached('stats', () => {
+        const games = tabGames().map(toRaw);
+        const st = costStats(raw(), games, view.currency, priceConverter(), materials(), {
+            expansionFilter: expInTab,
+            loose: looseIn(new Set(games.map(g => g.id))).map(toRaw),
+            shipping: showShipping(),
+        });
+        return { ...st, games: games.length };
+    });
+
+/**
+ * An item's price in the page currency when it was paid in another: { amount: "≈ 41,20 zł", exact: an NBP rate (else
+ * the Settings rate), rateDate: the NBP rate's date ("" for today's) }, else null.
+ */
+export function converted(it) {
+    dataVersion.value;
+    const p = it.paid;
+    const cur = (p?.currency || 'PLN').toUpperCase();
+    if (!priced(p) || cur === view.currency) return null;
+    const r = priceConverter()(effectivePrice(p).total, p.currency, view.currency, p.date);
+    const eff = p.date ? state.rates?.asked?.[p.date] : '';
+    return {
+        amount: `${approx(r.exact)}${formatMoney(r.value, view.currency)}`,
+        exact: r.exact,
+        rateDate: eff || p.date || '',
+    };
+}
+
+/**
+ * What a game's total is made of (its Total tab): the parts by kind, the discounts already taken off the prices,
+ * the shipping counted, and how it compares with the tab.
+ */
+export function breakdown(g) {
+    return cached(`b:${g.id}`, () => {
+        const c = costOf(g);
+        const conv = priceConverter();
+        const db = raw();
+        const exps = expansionsOf(db, g.id).filter(e => e.inCollection && expInTab(e));
+        const bought = [[toRaw(g), 'bgg'], ...exps.map(e => [e, 'bgg']), ...extrasOf(db, g.id).map(x => [x, 'extra']), ...bundlesOf(db, g.id).map(b => [b, 'bundle'])].filter(([it]) =>
+            priced(it.paid)
+        );
+        const sum = f => bought.reduce((a, x) => a + f(...x), 0);
+        const inCur = (amount, it) => conv(amount, it.paid.currency, view.currency, it.paid.date).value;
+        const discount = sum(it => inCur(effectivePrice(it.paid).discount, it));
+        const shipping = showShipping()
+            ? sum((it, kind) => {
+                  const sh = shippingShare(db, kind, it.id);
+                  return sh ? conv(sh.amount, sh.currency, view.currency, sh.date).value : 0;
+              })
+            : 0;
+        const st = tabStats();
+        const ranked = tabGames()
+            .map(x => costOf(x).total)
+            .filter(t => t > 0)
+            .sort((a, b) => b - a);
+        return {
+            ...c,
+            discount,
+            shipping,
+            average: st.priced ? st.average : 0,
+            rank: c.total > 0 ? ranked.indexOf(c.total) + 1 : 0,
+            ranked: ranked.length,
+        };
+    });
+}
+
+/** What the ⚠ Problems tab lists (problems.js). */
+export const problems = () => cached('problems', () => dataProblems(raw()));
+
+/* ---------- saving, rates ---------- */
+
+/** Save bgg.json soon (edits come in bursts); a save's merge changes the raw data, so derived values update. */
+export const persist = debounce(async () => {
+    try {
+        await saveBgg();
+        bumpData();
+        document.getElementById('status').textContent = `Saved ${new Date().toLocaleTimeString()}`;
+    } catch (e) {
+        toast(`Couldn't save: ${e.message}`, 'error');
+    }
+}, 500);
+
+/** The exchange rates' state for the page's note (reactive): '' | 'checking' | 'fetched' (n requests) | 'error'. */
+export const notes = reactive({ rates: '', n: 0, error: '' });
+
+/** Fetch the NBP rates the shown prices need (purchase dates not in rates.json yet), then show them. */
+export async function loadRates() {
+    const db = raw();
+    const items = [...Object.values(db.items), ...Object.values(db.extras || {}), ...Object.values(db.bundles || {})];
+    const dates = items
+        .filter(it => priced(it.paid) && (it.paid.currency || 'PLN').toUpperCase() !== 'PLN')
+        .map(it => it.paid.date)
+        .filter(Boolean);
+    if (!state.settings.autoRates) return;
+    try {
+        notes.rates = 'checking';
+        const n = await ensureRates(dates);
+        Object.assign(notes, { rates: n ? 'fetched' : '', n });
+        if (n) bumpData();
+    } catch (e) {
+        Object.assign(notes, { rates: 'error', error: e.message });
+    }
+}

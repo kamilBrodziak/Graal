@@ -1,0 +1,22 @@
+{
+    "en": {
+        "yours": "Your name for it",
+        "bggEdition": "Your BGG edition's name",
+        "placeholder": "{name} in {lang}",
+        "emptyExtra": "Empty = the English name",
+        "empty": "Empty = BGG's edition name, or the English one",
+        "sameAsEnglish": "same as English",
+        "edit": "Edit the {lang} name",
+        "bgg": "(BGG)"
+    },
+    "pl": {
+        "yours": "Twoja nazwa",
+        "bggEdition": "Nazwa Twojego wydania z BGG",
+        "placeholder": "{name} – {lang}",
+        "emptyExtra": "Puste = nazwa angielska",
+        "empty": "Puste = nazwa wydania z BGG albo angielska",
+        "sameAsEnglish": "jak po angielsku",
+        "edit": "Zmień nazwę: {lang}",
+        "bgg": "(BGG)"
+    }
+}

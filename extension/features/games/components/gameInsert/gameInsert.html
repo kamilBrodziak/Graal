@@ -1,0 +1,38 @@
+<div class="insert" g:if={!main}>
+    <div class="render empty">{labels.noInsert}</div>
+    <div>
+        <h3>{noInsertFor}</h3>
+        <p class="small muted">{labels.makeOne}</p>
+        <button onclick={newModel}>{labels.newModel}</button>
+    </div>
+</div>
+<div class="insert" g:else>
+    <div class="render" style={main.style}></div>
+    <div>
+        <h3><a href={main.href}>{main.title}</a></h3>
+        <div class="small muted">{countsNote}</div>
+        <div class="ifacts">
+            <div><span class="k">{labels.filament}</span><strong>{main.gramsOrDash}</strong></div>
+            <div><span class="k">{labels.cost}</span><strong>{cost}</strong></div>
+            <div><span class="k">{labels.published}</span><strong>{published}</strong></div>
+        </div>
+        <div class="small sites" g:if={sites.length}>
+            <span class="k">{labels.on} </span>
+            <a g:for={sites} g:item="s" key={s.id} href={s.url} target="_blank" rel="noopener">{s.name}</a>
+        </div>
+        <div class="ialts" g:if={others.length}>
+            <span class="k">{labels.others}</span>
+            <div class="row wrap">
+                <div class="ialt" g:for={others} g:item="m" key={m.id}>
+                    <div class="render" style={m.style}></div>
+                    <div>
+                        <a href={m.href}>{m.title}</a>
+                        <div class="small muted">{m.gramsText}<template g:if={m.grams}> · <button class="link small" title={labels.useTitle}
+                                        onclick={useModel}>{labels.use}</button></template></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="iafter"><button onclick={newModel}>{labels.newModelFor}</button></div>
+    </div>
+</div>

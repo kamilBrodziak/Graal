@@ -1,0 +1,20 @@
+{
+    "en": {
+        "search": "Search the game (any language)…",
+        "cancel": "cancel",
+        "linkedTo": "linked to {name}",
+        "pickTitle": "Choose the game this expansion belongs to",
+        "change": "change",
+        "pick": "🔗 game…",
+        "unlinkTitle": "Remove your link (back to BGG's / the name match)"
+    },
+    "pl": {
+        "search": "Szukaj gry (w dowolnym języku)…",
+        "cancel": "anuluj",
+        "linkedTo": "połączony z {name}",
+        "pickTitle": "Wybierz grę, do której należy ten dodatek",
+        "change": "zmień",
+        "pick": "🔗 gra…",
+        "unlinkTitle": "Usuń swoje połączenie (wraca to z BGG / dopasowanie po nazwie)"
+    }
+}

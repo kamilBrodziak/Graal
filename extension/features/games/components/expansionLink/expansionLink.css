@@ -1,0 +1,14 @@
+:host {
+    display: inline;
+}
+.linkline {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+.linkline .suggest-wrap {
+    min-width: 280px;
+}
+.linkline .suggest {
+    min-width: 380px;
+}

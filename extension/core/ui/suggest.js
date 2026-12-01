@@ -66,7 +66,8 @@ export function suggestInput({
   const open = () => {
     items = find(input.value) || [];
     active = items.length && input.value.trim() ? 0 : -1;
-    list.hidden = !items.length || document.activeElement !== input;
+    // (the input's own root: inside a component, document.activeElement is the component)
+    list.hidden = !items.length || input.getRootNode().activeElement !== input;
     draw();
   };
   const close = () => (list.hidden = true);

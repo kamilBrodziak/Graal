@@ -140,7 +140,7 @@ export function fmtDate(iso) {
 }
 
 /**
- * A dialog over the page. buttons: [{ label, value, primary? }]. Resolves with the clicked button's value
+ * A dialog over the page. buttons: [{ label, value, primary?, danger? }]. Resolves with the clicked button's value
  * (null when closed with Esc / ×). Returns { done: Promise, el, close(value) } so callers can update `body`.
  */
 export function modal({ title, body, buttons = [{ label: "Close", value: null, primary: true }] }) {
@@ -159,7 +159,7 @@ export function modal({ title, body, buttons = [{ label: "Close", value: null, p
       bs.map((b) =>
         h(
           b.primary ? "button.primary" : "button",
-          { onclick: () => (b.onclick ? b.onclick() : close(b.value)) },
+          { class: b.danger ? "danger" : "", onclick: () => (b.onclick ? b.onclick() : close(b.value)) },
           b.label,
         ),
       ),
@@ -176,4 +176,24 @@ export function modal({ title, body, buttons = [{ label: "Close", value: null, p
   document.body.append(back);
   document.addEventListener("keydown", onKey);
   return { done, el: box, close, setButtons };
+}
+
+/**
+ * Asks before something that can't be undone (removing an entry…): the app's own dialog, not the browser's
+ * confirm(). The confirm button has the focus (Enter), Esc / × / Cancel say no. -> true when confirmed
+ */
+export async function confirmModal(
+  text,
+  { title = "Are you sure?", ok = "Remove", cancel = "Cancel", danger = true } = {},
+) {
+  const m = modal({
+    title,
+    body: h("p", text),
+    buttons: [
+      { label: cancel, value: false },
+      { label: ok, value: true, primary: true, danger },
+    ],
+  });
+  m.el.querySelector(".modal-foot button:last-child")?.focus();
+  return (await m.done) === true;
 }

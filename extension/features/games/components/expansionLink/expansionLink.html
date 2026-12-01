@@ -1,0 +1,14 @@
+<span class="small linkline">
+    <template g:if={picking}>
+        <span g:ref="picker"></span>
+        <button class="link small" onclick={cancel}>{labels.cancel}</button>
+    </template>
+    <template g:else>
+        <span class="muted" g:if={mine}>{linkedTo} </span>
+        <button class="link small" title={labels.pickTitle} onclick={pick}>
+            <template g:if={mine}>{labels.change}</template>
+            <template g:else>{labels.pick}</template>
+        </button>
+        <button g:if={mine} class="link small" title={labels.unlinkTitle} onclick={unlink}>↺</button>
+    </template>
+</span>

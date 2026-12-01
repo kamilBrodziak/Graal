@@ -1,0 +1,6 @@
+<span class="mb" g:if={!none}>
+    <button type="button" class="add" title={hint} aria-haspopup="listbox" aria-expanded={open} onclick={toggle}>{label}</button>
+    <div class={menuCls} role="listbox" g:if={open}>
+        <button type="button" role="option" g:for={items} g:item="it" key={it.key} onclick={pick}>{it.name}</button>
+    </div>
+</span>

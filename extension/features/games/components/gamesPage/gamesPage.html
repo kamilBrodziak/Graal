@@ -1,0 +1,55 @@
+<input type="file" accept=".csv,text/csv" hidden g:ref="file" onchange={importCsv} />
+<template g:if={empty}>
+    <div class="toolbar">
+        <h1 class="grow">{labels.games}</h1>
+        <button title={labels.importCsvTitle} onclick={pickCsv}>{labels.importCsv}</button>
+    </div>
+    <div class="card">
+        <h2>{labels.noData}</h2>
+        <p>{labels.noDataClick} <strong>{labels.sync}</strong> {labels.noDataToken} <a href="#/settings">{labels.settings}</a>
+            {labels.noDataRest}</p>
+        <p class="hint">{labels.noDataHint}</p>
+    </div>
+</template>
+<template g:else>
+    <div class="toolbar">
+        <h1 class="grow">{labels.games}</h1>
+        <span class="small muted">{rateNote}</span>
+        <span class="viewwrap">
+            <button class="viewbtn" title={labels.viewTitle} onclick={toggleViewMenu}>{labels.view}</button>
+            <div class="viewmenu" hidden={!view.viewMenu}>
+                <label class="switch" title={labels.sleevesTitle}>
+                    <input type="checkbox" role="switch" data-setting="gamesSleeves" checked={sleeves} onchange={setSwitch} />
+                    <span class="track"></span><span>{labels.sleeves}</span>
+                </label>
+                <label class="switch" title={labels.insertsTitle}>
+                    <input type="checkbox" role="switch" data-setting="gamesInserts" checked={inserts} onchange={setSwitch} />
+                    <span class="track"></span><span>{labels.inserts}</span>
+                </label>
+                <label class="switch" title={labels.shippingTitle}>
+                    <input type="checkbox" role="switch" data-setting="gamesShipping" checked={shipping} onchange={setSwitch} />
+                    <span class="track"></span><span>{labels.shipping}</span>
+                </label>
+            </div>
+        </span>
+        <span class="small muted">{labels.totalsIn}</span>
+        <select class="cur" title={labels.totalsInTitle} value={view.currency} onchange={setCurrency}>
+            <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
+        </select>
+        <button title={labels.importCsvTitle} onclick={pickCsv}>{labels.importCsv}</button>
+    </div>
+    <div class="ftabs">
+        <button g:for={tabs} g:item="t" key={t.id} class={t.cls} onclick={pickTab}>{t.label}</button>
+    </div>
+    <g-games-problems g:if={isProblems}></g-games-problems>
+    <template g:else>
+        <g-games-tiles></g-games-tiles>
+        <div class="toolbar gfind">
+            <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
+            <g-games-chips></g-games-chips>
+            <span class="grow"></span>
+            <button hidden={!anyOpen} onclick={collapse}>{labels.collapseAll}</button>
+        </div>
+        <g-games-table></g-games-table>
+    </template>
+</template>

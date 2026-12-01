@@ -1,0 +1,38 @@
+{
+    "en": {
+        "baseGame": "{name} (base game)",
+        "for": "For",
+        "sleevesHead": "Sleeves · cards · cost",
+        "productTitle": "Which sleeves (Settings › Materials)",
+        "noProduct": "— sleeves —",
+        "cards": "cards",
+        "cardsTitle": "How many sleeves this game / expansion needs",
+        "removeRow": "Remove this sleeve row",
+        "addRow": "+ sleeves",
+        "addRowTitle": "Sleeves this game / expansion needs (several rows for different card sizes)",
+        "sleevesOff": "Sleeves are off (View menu): not shown and not counted.",
+        "insertFilament": "Insert filament",
+        "insertsOff": "Inserts are off (View menu): not counted.",
+        "setPrice": "(set the filament price in Settings › Materials)",
+        "from": "from",
+        "noModel": "No model with a filament amount (Insert tab)."
+    },
+    "pl": {
+        "baseGame": "{name} (gra podstawowa)",
+        "for": "Do",
+        "sleevesHead": "Koszulki · karty · koszt",
+        "productTitle": "Które koszulki (Ustawienia › Materials)",
+        "noProduct": "— koszulki —",
+        "cards": "karty",
+        "cardsTitle": "Ile koszulek potrzebuje ta gra / ten dodatek",
+        "removeRow": "Usuń ten wiersz koszulek",
+        "addRow": "+ koszulki",
+        "addRowTitle": "Koszulki potrzebne tej grze / temu dodatkowi (kilka wierszy dla różnych rozmiarów kart)",
+        "sleevesOff": "Koszulki są wyłączone (menu Widok): nie pokazane i nie liczone.",
+        "insertFilament": "Filament insertu",
+        "insertsOff": "Inserty są wyłączone (menu Widok): nie liczone.",
+        "setPrice": "(ustaw cenę filamentu w Ustawienia › Materials)",
+        "from": "z",
+        "noModel": "Brak modelu z ilością filamentu (zakładka Insert)."
+    }
+}

@@ -79,7 +79,7 @@ test("bundles saved with 'new' items: they become your upgrades / expansions of 
       ["Sleeves", "upgrade", "g"],
     ],
   );
-  assert.equal(db.bundles.b.items[2].variant, "PL");
+  assert.equal(made[1].paid.variant, "PL"); // the variant is on the item, the bundle lists { kind, id }
   assert.deepEqual(checkBgg(db).warnings, []);
   assert.deepEqual(resolveBundleNewItems(db), [], "running it again changes nothing");
 });

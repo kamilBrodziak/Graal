@@ -1,0 +1,26 @@
+<div class="grow-row ghead">
+    <span></span>
+    <span></span>
+    <div g:for={cols} g:item="c" key={c.id} class={c.cls}>
+        <button class={c.sortCls} title={labels.sortTitle} onclick={sort}>
+            {c.label}<span class="arr">{c.arrow}</span>
+        </button>
+        <button g:if={c.fn} class={c.fnCls} title={c.fnTitle} onclick={toggleMenu}>
+            <template g:if={c.isName}>⋯</template>
+            <svg g:else viewBox="0 0 16 16">
+                <path d="M2 3h12l-4.6 5.4V13l-2.8-1.4V8.4z" fill="currentColor"></path>
+            </svg>
+        </button>
+        <div class="colmenu" g:if={c.menu}>
+            <div class="small muted">{c.menuTitle}</div>
+            <label g:for={c.opts} g:item="o" key={o.value}>
+                <input type={c.inputType} name={c.inputName} checked={o.on} onchange={pick} />
+                {o.label}
+            </label>
+            <div class="mfoot" g:if={!c.isName}>
+                <button class="link small" onclick={clear}>{labels.clear}</button>
+                <button class="link small" onclick={done}>{labels.done}</button>
+            </div>
+        </div>
+    </div>
+</div>

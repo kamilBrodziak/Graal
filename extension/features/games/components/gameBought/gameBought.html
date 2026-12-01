@@ -1,0 +1,76 @@
+<table class="ptable">
+    <tr data-drop={headDrop} ondragover={dragOver} ondrop={drop}>
+        <th>{labels.item}</th>
+        <th class="r">{labels.paid}</th>
+        <th>{labels.bought}</th>
+        <th>{labels.order}</th>
+        <th></th>
+    </tr>
+    <template g:for={rows} g:item="r" key={r.key}>
+        <tr g:if={r.type.item} class={r.cls} data-drop={r.dropTo} ondragover={dragOver} ondrop={drop}>
+            <td class="name">
+                <span g:if={r.drag} class="grip" draggable="true" title={labels.dragTitle} ondragstart={dragStart}
+                      ondragend={dragEnd}>⠿</span>
+                <div>
+                    <a g:if={r.url} class="plain" href={r.url} target="_blank" rel="noopener" title={labels.openOnBgg}>{r.name}</a><template
+                              g:else>{r.name}</template><span class="muted" g:if={r.year}> ({r.year})</span><span class="muted"
+                          g:if={r.showVariant} title={labels.variant}> · {r.variant}</span>
+                    <input g:if={r.editVariant} g:ref="variant" class="variant" value={r.variant} placeholder={labels.variantPlaceholder}
+                           title={labels.variantTitle} onkeydown={variantKeydown} onblur={variantDone} />
+                    <span g:for={r.badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
+                </div>
+                <div class="small muted">{r.sub}<template g:if={r.yourLink}> · {labels.yourLink}</template><template g:if={r.link}> ·
+                        <g-expansion-link item={r.it}></g-expansion-link>
+                    </template></div>
+                <div g:if={r.moving} class="small move">
+                    <g-expansion-link item={r.it} start="1" ondone={moveDone}></g-expansion-link>
+                </div>
+            </td>
+            <td class="r">
+                <button g:if={r.inBundle} class="icon out" title={labels.outOfBundleTitle} onclick={takeOut}>↥</button>
+                <span g:elseif={r.inOther} class="small muted">{r.inOther}</span>
+                <g-paid-cell g:else item={r.it} what="price"></g-paid-cell>
+            </td>
+            <td>
+                <g-paid-cell g:if={r.own} item={r.it} what="date"></g-paid-cell>
+            </td>
+            <td>
+                <g-paid-cell g:if={r.own} item={r.it} what="order"></g-paid-cell>
+            </td>
+            <td class="r">
+                <g-menu-button class="more" items={r.actions} label="⋯" align="right" hint={labels.more} onpick={act}></g-menu-button>
+            </td>
+        </tr>
+        <tr g:elseif={r.type.bundle} class="bundle" data-bundle={r.it.id} data-drop={r.dropTo} ondragover={dragOver} ondrop={drop}>
+            <td class="name">
+                <div class="bhead"><strong>{r.title}</strong><span class="muted"> · {r.count}</span>
+                    <g-menu-button class="addto" items={r.cands} hint={labels.addToBundle} onpick={addToBundle}></g-menu-button>
+                </div>
+            </td>
+            <td class="r">
+                <g-paid-cell item={r.it} what="price"></g-paid-cell>
+            </td>
+            <td>
+                <g-paid-cell item={r.it} what="date"></g-paid-cell>
+            </td>
+            <td>
+                <g-paid-cell item={r.it} what="order"></g-paid-cell>
+            </td>
+            <td class="r">
+                <g-menu-button class="more" items={r.actions} label="⋯" align="right" hint={labels.more} onpick={act}></g-menu-button>
+            </td>
+        </tr>
+        <tr g:else class="inb" data-drop={r.dropTo} ondragover={dragOver} ondrop={drop}>
+            <td class="name">
+                <span class="grip" draggable="true" title={labels.dragTitle} ondragstart={dragStart} ondragend={dragEnd}>⠿</span>
+                {r.name}
+                <div class="small muted">{labels.notInTab}</div>
+            </td>
+            <td class="r"><button class="icon out" title={labels.outOfBundleTitle} onclick={takeOut}>↥</button></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+    </template>
+</table>
+<g-add-extra g:if={addable} game={item}></g-add-extra>

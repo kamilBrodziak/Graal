@@ -35,6 +35,26 @@ under it as decisions are made.
 - Preorder tracker – only with an API (pledge managers change installments, items and delivery dates).
 - Print queue, filament spool stock – not now (too much tracking for the benefit).
 
+### Games page: range filters
+
+The Bought and Total filters are Without / With (date, price) today. Next: a date picker and a price picker in those
+column menus, to find games bought before / after / between dates, and with a total over / under / between amounts
+(in the page currency), e.g. "price > 200 zł, bought before 2024". The average-based choices become a preset of that.
+
+### IntelliJ plugin for components (a separate project)
+
+Component templates (docs/component-framework.md) are plain .html to the IDE. A small IntelliJ plugin (Kotlin) would:
+
+- complete and document the `g:` directives (`g:if`, `g:elseif`, `g:else`, `g:for` / `g:item` / `g:index`, `g:ref`,
+  `key`) and the `<g-…>` tags with their props (`item = prop()` fields);
+- resolve `{path}` in templates to the component's getters, fields and methods (Ctrl+click, find usages, rename),
+  `g:item` names to their `g:for`, `{labels.x}` to the component's labels file;
+- flag what the engine rejects when the page opens: an unknown tag or prop, a `g:else` without a `g:if`, a `g:for`
+  without a `key`, a member using an element's own name.
+
+A first step without a plugin: a generated Web Types file (`"web-types"` in package.json) gives the directive and tag
+completion and Ctrl+click from a tag to its class, not `{path}` navigation.
+
 ## Waiting on something
 
 - Sleeve sizes / counts per game: an API is coming soon; until then sleeves are entered by hand (Games page).

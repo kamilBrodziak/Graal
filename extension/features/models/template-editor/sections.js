@@ -1,6 +1,6 @@
 // Template editor · the description's sections: their text / items, sites, order, kinds, and adding one.
 // A part of ../template-editor.js: its shared state and functions come in `page` (page.lang, page.touch…).
-import { h, toast, autoGrow, toggle, select } from "../../../core/ui/dom.js";
+import { h, toast, autoGrow, toggle, select, confirmModal } from "../../../core/ui/dom.js";
 import { SECTION_KINDS, PUBLISH_SITES, forumSections, DEFAULT_FORUM_TITLE } from "../template.js";
 import { langLabel } from "../../../core/lang.js";
 
@@ -254,8 +254,8 @@ export function sectionsPart(page) {
           h(
             "button.icon.danger",
             {
-              onclick: () =>
-                confirm(`Remove section "${sec.heading || sec.id}"?`) &&
+              onclick: async () =>
+                (await confirmModal(`Remove section "${sec.heading || sec.id}"?`)) &&
                 (t.sections.splice(i, 1), page.touch(), draw()),
             },
             "×",

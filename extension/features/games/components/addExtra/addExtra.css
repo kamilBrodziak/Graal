@@ -1,0 +1,21 @@
+.addextra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 12px;
+}
+.addextra > input {
+    max-width: 340px;
+}
+.addextra .lfield {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.addextra input.lname {
+    width: 190px;
+}
+.kind {
+    width: auto;
+}

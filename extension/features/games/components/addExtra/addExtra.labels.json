@@ -1,0 +1,24 @@
+{
+    "en": {
+        "namePlaceholder": "Name, e.g. Metal coins or a promo not on BGG",
+        "namePlaceholderUniversal": "Name, e.g. Sleeves 63.5×88 or a card holder",
+        "add": "Add",
+        "addUniversal": "Add a universal upgrade",
+        "optional": "{lang} (optional)",
+        "nameIn": "Its name in {lang}",
+        "upgrade": "Upgrade",
+        "expansion": "Expansion",
+        "bundle": "Bundle (one price for several)"
+    },
+    "pl": {
+        "namePlaceholder": "Nazwa, np. Metalowe monety albo promka spoza BGG",
+        "namePlaceholderUniversal": "Nazwa, np. Koszulki 63.5×88 albo podstawka na karty",
+        "add": "Dodaj",
+        "addUniversal": "Dodaj uniwersalne ulepszenie",
+        "optional": "{lang} (opcjonalnie)",
+        "nameIn": "Nazwa po: {lang}",
+        "upgrade": "Ulepszenie",
+        "expansion": "Dodatek",
+        "bundle": "Pakiet (jedna cena za kilka)"
+    }
+}

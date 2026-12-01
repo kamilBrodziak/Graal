@@ -1,0 +1,43 @@
+:host {
+    display: inline-block;
+}
+.mb {
+    position: relative;
+    display: inline-block;
+}
+.add {
+    padding: 0 7px;
+    min-width: 24px;
+    line-height: 20px;
+    font-weight: 600;
+}
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 15;
+    display: grid;
+    min-width: 220px;
+    max-height: 320px;
+    overflow: auto;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+.menu.right {
+    left: auto;
+    right: 0;
+}
+.menu button {
+    border: 0;
+    background: none;
+    text-align: left;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+.menu button:hover {
+    background: var(--soft);
+}

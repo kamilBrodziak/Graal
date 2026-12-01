@@ -1,0 +1,40 @@
+{
+    "en": {
+        "noInsert": "No insert yet",
+        "noInsertFor": "No insert for {name} yet",
+        "makeOne": "Make a model for it: it shows here with its picture, filament and cost.",
+        "newModel": "New model",
+        "newModelFor": "+ New model for this game",
+        "filament": "Filament",
+        "cost": "Cost",
+        "published": "Published",
+        "notYet": "not yet",
+        "on": "On",
+        "others": "Other models for this game",
+        "noFilament": "no filament amount",
+        "use": "use for the cost",
+        "useTitle": "Count this model's filament in the game's total",
+        "noAmount": "No filament amount yet: not counted",
+        "counts": "Its filament counts in this game's total",
+        "insertsOff": "Inserts are off (View menu): not counted"
+    },
+    "pl": {
+        "noInsert": "Jeszcze bez insertu",
+        "noInsertFor": "{name}: jeszcze bez insertu",
+        "makeOne": "Zrób do niej model: pokaże się tu z obrazkiem, filamentem i kosztem.",
+        "newModel": "Nowy model",
+        "newModelFor": "+ Nowy model do tej gry",
+        "filament": "Filament",
+        "cost": "Koszt",
+        "published": "Opublikowany",
+        "notYet": "jeszcze nie",
+        "on": "Na",
+        "others": "Inne modele do tej gry",
+        "noFilament": "bez ilości filamentu",
+        "use": "licz w koszcie",
+        "useTitle": "Licz filament tego modelu w sumie gry",
+        "noAmount": "Jeszcze bez ilości filamentu: nie liczony",
+        "counts": "Jego filament liczy się w sumie tej gry",
+        "insertsOff": "Inserty są wyłączone (menu Widok): nie liczony"
+    }
+}
