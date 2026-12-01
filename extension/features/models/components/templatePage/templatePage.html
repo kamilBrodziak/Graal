@@ -1,0 +1,35 @@
+<div class="mhd">
+    <h1>{heading}</h1>
+    <div class="acts">
+        <select class="ver" value={version} title={labels.versionHint} onchange={pickVersion}>
+            <option g:for={versions} g:item="v" key={v.id} value={v.id}>{v.label}</option>
+        </select>
+        <span class="small muted">{labels.textsIn}</span>
+        <g-lang-switch class="langs" active={tp.lang} no-base={onTranslations} onpick={pickLang}></g-lang-switch>
+        <g-menu-button g:if={canEdit} class="addsec" look="primary" label={labels.addSection} heading={labels.addHeading} items={addItems}
+                       align="right" onpick={add}></g-menu-button>
+    </div>
+</div>
+<div class="msub">
+    <span g:for={facts} g:item="f" key={f}>{f}</span>
+    <span g:if={tp.dirty} class="badge warn">{labels.unsaved}</span>
+</div>
+<div class="warnbox" g:if={tp.readOnly}>{readOnlyNote} <button onclick={openLatest}>{labels.openLatest}</button></div>
+<div class="warnbox error" g:if={sameIdNote}>{sameIdNote}</div>
+<div class="lay">
+    <g-template-rail></g-template-rail>
+    <div class="content">
+        <div class="langbar" g:if={showLangBar}><strong>{langNote}</strong> {labels.langBar}</div>
+        <g-template-versions g:if={on.versions}></g-template-versions>
+        <div class="fp" g:else>
+            <div class="form">
+                <g-template-titles g:if={on.titles}></g-template-titles>
+                <g-template-vars g:elseif={on.vars}></g-template-vars>
+                <g-template-translations g:elseif={on.translations}></g-template-translations>
+                <g-template-section g:elseif={section} sec={section}></g-template-section>
+                <p class="hint" g:else>{labels.noSection}</p>
+            </div>
+            <g-template-preview></g-template-preview>
+        </div>
+    </div>
+</div>

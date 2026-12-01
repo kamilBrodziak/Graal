@@ -1,0 +1,16 @@
+<g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+<div class="outline" g:if={onSections}>
+    <template g:for={groups} g:item="g" key={g.id}>
+        <div class="k2 ogrp">{g.title}</div>
+        <button g:for={g.rows} g:item="o" key={o.key} type="button" class={o.cls} draggable={dragOn} title={o.hint} onclick={pick}
+                ondragstart={dragStart} ondragover={dragOver} ondragleave={dragLeave} ondrop={drop} ondragend={dragEnd}><span class="grip"
+                  g:if={canEdit}>⠿</span><span class="nm">{o.name}</span><span class="dots"><span g:for={o.dots} g:item="d" key={d.key}
+                      class={d.cls}></span></span></button>
+    </template>
+</div>
+<g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
+<div class="sites">
+    <span class="k2">{labels.shownOn}</span>
+    <div class="rs" g:for={sites} g:item="s" key={s.id}><span class={s.dot}></span><span class="nm">{s.name}</span><span
+              class="n">{s.n}</span></div>
+</div>

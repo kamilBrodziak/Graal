@@ -1,0 +1,19 @@
+<div class="sec">
+    <h3>{labels.titles}</h3>
+    <p class="hint">{labels.titlesHint}</p>
+    <div class="fld">
+        <span class="lab"><span>{labels.pattern}</span></span>
+        <g-tr-field obj={tp.t} field="titlePattern" text-lang={tp.lang} field-key="pattern" placeholder={defaultPattern}
+                    readonly={tp.readOnly}>
+        </g-tr-field>
+    </div>
+    <div class="fld">
+        <span class="lab"><span>{labels.forumPattern}</span></span>
+        <g-tr-field obj={tp.t} field="forumTitlePattern" text-lang={tp.lang} field-key="forumPattern" placeholder={defaultForum}
+                    readonly={tp.readOnly}></g-tr-field>
+    </div>
+    <div class="legend">
+        <template g:for={legend} g:item="l" key={l.code}><code>{l.code}</code><span class="muted">{l.text}</span></template>
+    </div>
+    <p class="hint">{labels.examples} <strong>{examples}</strong></p>
+</div>

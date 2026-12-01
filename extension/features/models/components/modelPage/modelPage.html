@@ -2,7 +2,7 @@
     <h1>{heading}</h1>
     <div class="acts">
         <span class="small muted">{langHint}</span>
-        <g-tab-bar class="langs" look="pills" tabs={langTabs} active={mp.lang} onpick={pickLang}></g-tab-bar>
+        <g-lang-switch class="langs" active={mp.lang} onpick={pickLang}></g-lang-switch>
         <g-menu-button class="publish" look="primary" label={labels.publish} items={publishItems} heading={labels.publishHeading}
                        align="right" onpick={publish}></g-menu-button>
         <g-menu-button class="more" look="icon" label="⋯" hint={labels.moreHint} items={moreItems} align="right" onpick={more}>

@@ -1,0 +1,14 @@
+<div class="sec">
+    <h3>{labels.versions}</h3>
+    <p class="hint">{labels.hint}</p>
+    <div class="ver" g:for={rows} g:item="v" key={v.id}>
+        <div>
+            <strong>{v.name}</strong> <span class="badge accent" g:if={v.latest}>{labels.latest}</span> <span class="badge"
+                  g:if={v.shown}>{labels.shown}</span>
+            <div class="small muted">{v.facts}</div>
+            <div class="models" g:if={v.open}><a g:for={v.models} g:item="m" key={m.id} href={m.href}>{m.title}</a></div>
+        </div>
+        <button type="button" class="link" g:if={v.hasModels} onclick={toggle}>{v.toggleText}</button>
+        <button type="button" g:if={!v.shown} onclick={openIt}>{v.openText}</button>
+    </div>
+</div>

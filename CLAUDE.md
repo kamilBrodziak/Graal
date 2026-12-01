@@ -52,13 +52,13 @@ extension/
     games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
-              stats (the sites' counts), templates (template/ parts), template editor, imports, plans, files
+              stats (the sites' counts), templates (template/ parts), template page (template-data), imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
               games-json (games.json edits)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
-              (backups, validation, log, problems); structure.test.js (paths, exports, page parts, messages)
+              (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
 e2e/smoke.py  the browser test
 ```
 
@@ -78,10 +78,10 @@ e2e/smoke.py  the browser test
   Settings › App language); data through `rs` (app/reactive-state.js), so a change shows everywhere it's read. Derived values on raw
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
-- **Big pages are a shell plus parts** (the older pages): `xxxPart(page)` factories get the page's shared state in a
-  `page` object (template-editor.js). Shared values that change live on `page` (`page.lang`); functions
-  of other parts are called through `page`; parts are added in order. structure.test.js checks every `page.x` read is
-  put there. Keep files under ~500 lines; split by what the code is about.
+- **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
+  games-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
+  Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through
   `newId` (core/id.js). A page draw that looks up orders / bundles / expansions per row runs inside
   `indexed(db, draw)` (features/games/lookup.js): one index per draw instead of a scan per row.

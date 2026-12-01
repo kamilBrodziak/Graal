@@ -7,19 +7,14 @@ import { langLabel, tr } from '../../../../core/lang.js';
 import { bbcodeToHtml } from '../../../../core/bbcode.js';
 import { escapeText, copyDescription } from '../../model-actions.js';
 import { renderDescription, renderBBCode, titleFor } from '../../template.js';
-import { siteLang } from '../../../../app/state.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
-import { mp, ui, PREVIEWS, pvSiteOf, showPreview, template, ctx, untranslatedNow, lintNow, issuesNow, goTo, siteName } from '../../model-data.js';
+import { mp, ui, pvSiteOf, showPreview, template, ctx, untranslatedNow, lintNow, issuesNow, goTo, siteName } from '../../model-data.js';
 
 /** the checks model-data.js checkFor() adds itself (the others come worded from the template checks) */
 const OWN_CHECKS = ['game', 'title', 'folder', 'links'];
 
 export class ModelPreview extends Component {
     ui = ui;
-
-    get tabs() {
-        return PREVIEWS.map(p => ({ id: p.id, label: this.labels[`pv_${p.id}`], title: format(this.labels.inLang, { lang: langLabel(siteLang(p.site)) }) }));
-    }
 
     get site() {
         return pvSiteOf(ui.pv);
@@ -104,8 +99,8 @@ export class ModelPreview extends Component {
         mp.issues = '';
     }
 
-    jump(e, { it }) {
-        goTo(it);
+    jump(e) {
+        goTo(e.detail);
     }
 
     /** A check's label: the editor's own (game, title…) in words; the template checks' as they come. */

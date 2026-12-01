@@ -1,0 +1,66 @@
+<div class="sec">
+    <h3>
+        <span class="badge">{kindLabel}</span>
+        <span class="grow">{name}</span>
+        <template g:if={canEdit}>
+            <button type="button" class="icon" title={labels.up} onclick={up}>↑</button>
+            <button type="button" class="icon" title={labels.down} onclick={down}>↓</button>
+            <button type="button" class="icon danger" title={labels.removeHint} onclick={removeSec}>×</button>
+        </template>
+    </h3>
+    <div class="f2">
+        <div class="fld">
+            <span class="lab"><span>{headingLabel}</span></span>
+            <g-tr-field obj={sec} field="heading" text-lang={tp.lang} field-key={headKey} placeholder={labels.noHeading}
+                        readonly={tp.readOnly}>
+            </g-tr-field>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.id}</span></span>
+            <input type="text" class={idCls} value={sec.id} title={labels.idHint} readonly={tp.readOnly} oninput={rename} />
+        </div>
+    </div>
+    <div class="fld" g:if={isUpdates}>
+        <span class="lab"><span>{noVersionLabel}</span></span>
+        <g-tr-field obj={sec} field="headingNoVersion" text-lang={tp.lang} field-key={noVersionKey} readonly={tp.readOnly}></g-tr-field>
+    </div>
+    <div class="showon">
+        <span class="small muted">{labels.showOn}</span>
+        <g-switch-toggle g:for={sites} g:item="s" key={s.id} checked={s.on} label={s.name} disabled={tp.readOnly} onchange={setSite}>
+        </g-switch-toggle>
+        <span class="grow"></span>
+        <g-switch-toggle checked={spoiler} label={labels.spoiler} hint={labels.spoilerHint} disabled={tp.readOnly} onchange={setSpoiler}>
+        </g-switch-toggle>
+    </div>
+    <p class="hint warn" g:if={nowhere}>{labels.nowhere}</p>
+    <template g:if={isText}>
+        <div class="fld">
+            <span class="lab"><span>{labels.text}</span></span>
+            <g-tr-field obj={sec} field="text" text-lang={tp.lang} multiline rows="3" field-key={textKey} readonly={tp.readOnly}>
+            </g-tr-field>
+            <p class="hint">{labels.textHint}</p>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{suggestionsLabel}</span></span>
+            <textarea rows="2" value={suggestions} placeholder={suggestionsPlaceholder} readonly={tp.readOnly}
+                      onchange={setSuggestions}></textarea>
+            <p class="hint">{labels.suggestionsHint}</p>
+        </div>
+    </template>
+    <g-template-items g:elseif={isList} sec={sec}></g-template-items>
+    <div class="fld" g:elseif={isPlans}>
+        <span class="lab"><span>{labels.whichPlans}</span></span>
+        <select value={planFilter} disabled={tp.readOnly} onchange={setPlanFilter}>
+            <option value="update">{labels.plansUpdate}</option>
+            <option value="new">{labels.plansNew}</option>
+            <option value="all">{labels.plansAll}</option>
+        </select>
+    </div>
+    <div class="fld" g:if={formatLabel}>
+        <span class="lab"><span>{formatLabel}</span></span>
+        <g-tr-field obj={sec} field="itemFormat" text-lang={tp.lang} field-key={formatKey} placeholder={formatPlaceholder}
+                    readonly={tp.readOnly}>
+        </g-tr-field>
+    </div>
+    <p class="hint" g:if={kindNote}>{kindNote}</p>
+</div>

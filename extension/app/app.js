@@ -1,12 +1,12 @@
 // The MyGrail tab: the router (#/…) and app-wide listeners. Pages:
 //   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · app/settings-page.js (#/settings)
-//   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-editor.js · import-page.js · plans-page.js
+//   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-page.js · import-page.js · plans-page.js
 //   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders)
 import { h, clear, toast } from "../core/ui/dom.js";
 import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { renderModel, newModel } from "../features/models/model-page.js";
-import { renderTemplateEditor } from "../features/models/template-editor.js";
+import { renderTemplatePage } from "../features/models/template-page.js";
 import { renderImport } from "../features/models/import-page.js";
 import { renderGames } from "../features/games/games-page.js";
 import { renderPlans } from "../features/models/plans-page.js";
@@ -65,7 +65,7 @@ export async function route() {
     if (!page) return renderModels($view);
     if (page === "model" && arg === "new") return newModel($view);
     if (page === "model") return renderModel($view, decodeURIComponent(arg));
-    if (page === "template") return renderTemplateEditor($view);
+    if (page === "template") return renderTemplatePage($view);
     if (page === "import") return renderImport($view);
     if (page === "games") return renderGames($view);
     if (page === "plans") return renderPlans($view);

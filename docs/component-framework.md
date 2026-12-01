@@ -1,11 +1,13 @@
 # The component framework (and the Games page on it)
 
 Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`; the Games page
-(`extension/features/games/components/`), the Models page and the model page (`extension/features/models/components/`,
-2026-12-01) are components. The other pages still use `h()` (core/ui/dom.js) and page parts. Shared components
-(`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail), `statTiles`, `switchToggle`, `menuButton`
-(looks: add, button, primary, icon), `trField` (a text with translations; field keys and core/ui/marks.js outlines),
-`richText` (HTML the app made). Read this,
+(`extension/features/games/components/`), the Models page, the model page and the template page
+(`extension/features/models/components/`, 2026-12-01) are components. The other pages still use `h()`
+(core/ui/dom.js). Shared components (`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail),
+`statTiles`, `switchToggle`, `menuButton` (looks: add, button, primary, icon), `trField` (a text with translations;
+field keys and core/ui/marks.js outlines), `richText` (HTML the app made), `langSwitch` (the language pills),
+`findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `checkList` (things to fix
+or translate, each a link). Read this,
 CLAUDE.md and `extension/features/games/README.md` before working on components.
 
 ## Why
@@ -172,4 +174,4 @@ export class GameRow extends Component {
 
 - Light DOM opt-in (`static renderMode = "light"`) for components that must sit inside tables / use page styles?
   Not needed for the Games page.
-- Next pages to convert: Orders, the template editor, Plans, Settings (the Models page and the model page are done).
+- Next pages to convert: Orders, Plans, Settings (the Models page, the model page and the template page are done).

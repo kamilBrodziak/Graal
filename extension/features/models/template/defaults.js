@@ -31,6 +31,61 @@ export const AUTO_VARS = [
 
 export const SECTION_KINDS = ["text", "list", "features", "updates", "links", "plans"];
 
+/** The preview tabs (the model page's and the template page's): which site each shows, so which language. */
+export const PREVIEWS = [
+  { id: "printables", site: "printables" },
+  { id: "makerworld", site: "makerworld" },
+  { id: "forum", site: "forum" },
+  { id: "html", site: "printables" },
+  { id: "bbcode", site: "forum" },
+];
+export const pvSiteOf = (id) => PREVIEWS.find((p) => p.id === id)?.site || "printables";
+
+/** A new section of this kind, as the template page adds it (links and plans: the forum only). */
+export function newSection(kind, id) {
+  const fresh = {
+    list: { id, kind, heading: "New section", items: [{ id: "@custom" }] },
+    text: { id, kind, heading: "New section", text: "" },
+    features: { id, kind, heading: "What's included", itemFormat: "**{{title}}** – {{text}}" },
+    updates: { id, kind, heading: "Update {{date}} – version {{version}}", headingNoVersion: "Update {{date}}" },
+    links: { id, kind, heading: "", itemFormat: "[{{site}}]({{url}})", sites: ["forum"] },
+    plans: {
+      id,
+      kind,
+      heading: "Plans:",
+      filter: "new",
+      itemFormat: "**{{game}}** – {{text}}",
+      spoiler: true,
+      sites: ["forum"],
+    },
+  };
+  return fresh[kind] || { id, kind, heading: "New section" };
+}
+
+/** A section id not used yet in the template ("section5"). */
+export function freeSectionId(template) {
+  const ids = new Set(template.sections.map((s) => s.id));
+  let n = template.sections.length + 1;
+  while (ids.has(`section${n}`)) n++;
+  return `section${n}`;
+}
+
+/** True when the template has the forum's own sections (the links or the plans). */
+export const hasForumSections = (template) => template.sections.some((s) => s.kind === "links" || s.kind === "plans");
+
+/** Adds the forum sections (intro and links at the top, plans and a closing line at the bottom) and the forum title. */
+export function addForumSections(template) {
+  const f = forumSections();
+  const ids = new Set(template.sections.map((s) => s.id));
+  template.sections.unshift(...f.top.filter((s) => !ids.has(s.id)));
+  template.sections.push(...f.bottom.filter((s) => !ids.has(s.id)));
+  if (template.forumTitlePattern) return;
+  template.forumTitlePattern = DEFAULT_FORUM_TITLE;
+  template.i18n = template.i18n || {};
+  for (const [lang, tr] of Object.entries(DEFAULT_FORUM_TITLE_I18N))
+    template.i18n[lang] = { ...(template.i18n[lang] || {}), ...tr };
+}
+
 /** Sections for the forum post (also offered as one button in the template editor). */
 export function forumSections() {
   return {

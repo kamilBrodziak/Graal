@@ -1,0 +1,30 @@
+{
+    "en": {
+        "versions": "Versions",
+        "hint": "The first change to a version that models use makes a new version; models keep rendering with their own version until you click Upgrade in the model. Translations are saved in place, in every version with the same English.",
+        "name": "Version {v}",
+        "latest": "latest",
+        "shown": "open",
+        "savedOn": "Saved {date}",
+        "usedByOne": "used by 1 model",
+        "usedByN": "used by {n} models",
+        "showModels": "Show the models",
+        "hideModels": "Hide the models",
+        "edit": "Edit",
+        "view": "View (read-only)"
+    },
+    "pl": {
+        "versions": "Wersje",
+        "hint": "Pierwsza zmiana wersji, której używają modele, tworzy nową wersję; modele zostają przy swojej, dopóki nie klikniesz w nich Uaktualnij. Tłumaczenia zapisują się w miejscu, w każdej wersji z tym samym angielskim tekstem.",
+        "name": "Wersja {v}",
+        "latest": "najnowsza",
+        "shown": "otwarta",
+        "savedOn": "Zapisana {date}",
+        "usedByOne": "używa jej 1 model",
+        "usedByN": "modele, które jej używają: {n}",
+        "showModels": "Pokaż modele",
+        "hideModels": "Ukryj modele",
+        "edit": "Edytuj",
+        "view": "Podgląd (tylko do odczytu)"
+    }
+}

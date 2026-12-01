@@ -5,7 +5,7 @@
 import { reactive, watch, toRaw } from '../../core/vendor/reactivity.js';
 import { state, saveModel, templateFor, latestTemplate, ctxFor, siteLang, newModelId, translateTemplate } from '../../app/state.js';
 import { bumpData } from '../../app/reactive-state.js';
-import { titleFor, untranslated, lintModel, upgradeModel, enabledExpansions, showsOn } from './template.js';
+import { titleFor, untranslated, lintModel, upgradeModel, enabledExpansions, showsOn, PREVIEWS, pvSiteOf } from './template.js';
 import { autoTitle, groupParts } from '../../core/text.js';
 import { newId } from '../../core/id.js';
 import { BASE, setTr } from '../../core/lang.js';
@@ -14,15 +14,7 @@ import { marks, reveal } from '../../core/ui/marks.js';
 import { SITES } from '../publish/sites.js';
 import { publishModel } from './model-actions.js';
 
-/** The preview tabs: which site each shows (so which language). */
-export const PREVIEWS = [
-    { id: 'printables', site: 'printables' },
-    { id: 'makerworld', site: 'makerworld' },
-    { id: 'forum', site: 'forum' },
-    { id: 'html', site: 'printables' },
-    { id: 'bbcode', site: 'forum' },
-];
-export const pvSiteOf = id => PREVIEWS.find(p => p.id === id)?.site || 'printables';
+export { PREVIEWS, pvSiteOf };
 export const TABS = ['basics', 'files', 'numbers', 'description', 'tags', 'stats'];
 
 // kept while the app is open: the open tab, the preview tab, the suggestion filters

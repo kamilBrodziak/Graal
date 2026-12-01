@@ -1,0 +1,19 @@
+{
+    "en": {
+        "whatHtml": "HTML for Printables and MakerWorld",
+        "whatBbcode": "BBCode for the forum",
+        "whatSite": "{site} · {lang}",
+        "notHere": "The section you picked isn't shown on {site}.",
+        "untranslatedOne": "1 template text isn't in {lang} yet (this sample)",
+        "untranslatedN": "{n} template texts aren't in {lang} yet (this sample)",
+        "sample": "Sample data: a made-up model with every kind of content. Click a section to pick it."
+    },
+    "pl": {
+        "whatHtml": "HTML dla Printables i MakerWorld",
+        "whatBbcode": "BBCode na forum",
+        "notHere": "Wybrana sekcja nie jest pokazywana na {site}.",
+        "untranslatedOne": "1 tekst szablonu nie jest jeszcze po {lang} (ten przykład)",
+        "untranslatedN": "Teksty szablonu jeszcze nie po {lang}: {n} (ten przykład)",
+        "sample": "Przykładowe dane: zmyślony model z każdym rodzajem treści. Kliknij sekcję, by ją wybrać."
+    }
+}

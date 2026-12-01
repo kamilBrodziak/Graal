@@ -1,0 +1,14 @@
+<div class="sec">
+    <h3>{labels.vars}</h3>
+    <p class="hint">{usage}</p>
+    <div class="autos"><span class="small muted">{labels.auto}</span><code g:for={autos} g:item="a" key={a.code}
+              title={a.hint}>{a.code}</code></div>
+    <div class="vrow vhead"><span>{labels.name}</span><span>{labels.label}</span><span>{defaultHead}</span><span></span></div>
+    <div class="vrow" g:for={rows} g:item="r" key={r.key}>
+        <input type="text" class="vid" value={r.v.id} title={labels.nameHint} readonly={tp.readOnly} oninput={rename} />
+        <input type="text" value={r.v.label} readonly={tp.readOnly} oninput={relabel} />
+        <g-tr-field obj={r.v} field="default" text-lang={tp.lang} field-key={r.fieldKey} readonly={tp.readOnly}></g-tr-field>
+        <button g:if={canEdit} type="button" class="x" title={labels.removeHint} onclick={removeVar}>×</button>
+    </div>
+    <button g:if={canEdit} type="button" class="add" onclick={addVar}>{labels.add}</button>
+</div>

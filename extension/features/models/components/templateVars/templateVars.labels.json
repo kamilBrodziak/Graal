@@ -1,0 +1,40 @@
+{
+    "en": {
+        "vars": "Variables",
+        "usage": "Use a variable in any text as {name}. An item whose variable is empty is left out; {optional} is optional and may be empty.",
+        "auto": "Filled from each model's files:",
+        "name": "Name",
+        "label": "Label in the model's Numbers tab",
+        "default": "Default value",
+        "defaultIn": "Default value ({lang})",
+        "nameHint": "Used in texts in double braces; letters and digits only",
+        "removeHint": "Remove the variable",
+        "add": "+ Add variable",
+        "auto_game": "The game",
+        "auto_filament": "Filament (g)",
+        "auto_bedX": "Min. bed X (mm)",
+        "auto_bedY": "Min. bed Y (mm)",
+        "auto_parts": "Printed parts",
+        "auto_plates": "Plates",
+        "auto_printSettings": "Print settings"
+    },
+    "pl": {
+        "vars": "Zmienne",
+        "usage": "Zmiennej użyjesz w dowolnym tekście jako {name}. Pozycja z pustą zmienną jest pomijana; {optional} jest opcjonalna i może być pusta.",
+        "auto": "Wypełniane z plików modelu:",
+        "name": "Nazwa",
+        "label": "Etykieta w karcie Liczby modelu",
+        "default": "Wartość domyślna",
+        "defaultIn": "Wartość domyślna ({lang})",
+        "nameHint": "W tekstach w podwójnych nawiasach; tylko litery i cyfry",
+        "removeHint": "Usuń zmienną",
+        "add": "+ Dodaj zmienną",
+        "auto_game": "Gra",
+        "auto_filament": "Filament (g)",
+        "auto_bedX": "Min. stół X (mm)",
+        "auto_bedY": "Min. stół Y (mm)",
+        "auto_parts": "Drukowane części",
+        "auto_plates": "Płyty",
+        "auto_printSettings": "Ustawienia druku"
+    }
+}
