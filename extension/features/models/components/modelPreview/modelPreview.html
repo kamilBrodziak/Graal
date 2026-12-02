@@ -10,4 +10,5 @@
     </ul>
 </div>
 <g-check-list g:if={untranslated.length} items={untranslated} heading={untranslatedTitle} onpick={jump}></g-check-list>
-<g-preview-box what={what} dot={dot} text={rendered} look={look} code={code} oncopytext={copy}></g-preview-box>
+<g-preview-box what={what} dot={dot} text={rendered} look={look} code={code} current={current} oncopytext={copy} onclick={pickBlock}>
+</g-preview-box>

@@ -2,5 +2,5 @@
     <div class="pvhd"><span class={dot}></span><span class="grow">{what}</span><button type="button" class="cp" title={labels.copyHint}
                 onclick={copy}>{labels.copy}</button></div>
     <pre class="pv code" g:if={code}>{text}</pre>
-    <g-rich-text g:else look={look} html={text}></g-rich-text>
+    <g-rich-text g:else g:ref="body" look={look} html={text}></g-rich-text>
 </div>

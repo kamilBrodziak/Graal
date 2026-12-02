@@ -1,14 +1,15 @@
 // <g-model-preview>: the description as each site gets it (Printables, MakerWorld, the forum; HTML and BBCode as
 // text), in that site's language and in the app's theme (each site's own dark look in the dark theme), with Copy in
 // its header. Above it: what the last Publish found missing (each a link to the field), the template's checks, and
-// what would go out in English. Sticky beside the form.
+// what would go out in English. Sticky beside the form. On Description the section you're on is outlined (and scrolled
+// into view); clicking a section in the preview brings it up in the form.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel, tr } from '../../../../core/lang.js';
 import { bbcodeToHtml } from '../../../../core/bbcode.js';
 import { escapeText, copyDescription } from '../../model-actions.js';
-import { renderDescription, renderBBCode, titleFor } from '../../template.js';
+import { renderDescription, renderBBCode, renderBlocks, blocksToHtml, blocksToBBCode, titleFor } from '../../template.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
-import { mp, ui, pvSiteOf, showPreview, template, ctx, untranslatedNow, lintNow, issuesNow, goTo, siteName } from '../../model-data.js';
+import { mp, ui, pvSiteOf, showPreview, template, ctx, untranslatedNow, lintNow, issuesNow, goTo, siteName, pickSection } from '../../model-data.js';
 
 /** the checks model-data.js checkFor() adds itself (the others come worded from the template checks) */
 const OWN_CHECKS = ['game', 'title', 'folder', 'links'];
@@ -38,6 +39,11 @@ export class ModelPreview extends Component {
         return `pv ${ui.pv}`;
     }
 
+    /** The section outlined and kept in view: the one you're on, on Description. */
+    get current() {
+        return ui.tab === 'description' ? mp.sec : '';
+    }
+
     get rendered() {
         mp.rev;
         const m = toRaw(mp.model);
@@ -46,9 +52,11 @@ export class ModelPreview extends Component {
         const title = titleFor(m, t, ctx(), opts);
         if (ui.pv === 'html') return renderDescription(m, t, ctx(), opts);
         if (ui.pv === 'bbcode') return `${title}\n\n${renderBBCode(m, t, ctx(), opts)}`;
-        if (ui.pv === 'forum') return `<p class="pv-title">${escapeText(title)}</p><div class="bb">${bbcodeToHtml(renderBBCode(m, t, ctx(), opts))}</div>`;
+        const blocks = renderBlocks(m, t, ctx(), opts);
+        const wrap = (b, html) => `<div class="blk${b.sid === this.current ? ' cur' : ''}" data-sid="${escapeText(b.sid)}">${html}</div>`;
+        if (ui.pv === 'forum') return `<p class="pv-title">${escapeText(title)}</p><div class="bb">${blocks.map(b => wrap(b, bbcodeToHtml(blocksToBBCode([b])))).join('')}</div>`;
         const summary = tr(m, 'summary', mp.lang);
-        return `<p class="pv-title">${escapeText(title)}</p>${ui.pv === 'printables' && summary ? `<p class="pv-sum">${escapeText(summary)}</p>` : ''}${renderDescription(m, t, ctx(), opts)}`;
+        return `<p class="pv-title">${escapeText(title)}</p>${ui.pv === 'printables' && summary ? `<p class="pv-sum">${escapeText(summary)}</p>` : ''}${blocks.map(b => wrap(b, blocksToHtml([b]))).join('')}`;
     }
 
     get issues() {
@@ -101,6 +109,13 @@ export class ModelPreview extends Component {
 
     jump(e) {
         goTo(e.detail);
+    }
+
+    /** A click on a section in the preview brings it up in the form. */
+    pickBlock(e) {
+        if (this.code) return;
+        const el = e.composedPath().find(n => n.dataset?.sid);
+        if (el) pickSection(el.dataset.sid, { scroll: true });
     }
 
     /** A check's label: the editor's own (game, title…) in words; the template checks' as they come. */

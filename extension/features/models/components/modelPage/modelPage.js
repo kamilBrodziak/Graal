@@ -1,7 +1,8 @@
-// <g-model-page>: a model (#/model/<id>, #/model/new) – its title with the language it's edited in, the Publish menu
-// (each site in its own language) and ⋯ (Duplicate, Move to trash); the rail on the left (the tabs, Find a setting,
-// where it's published), the site numbers, the form's tabs and the sticky preview. Every tab is drawn (the hidden
-// ones too), so Find a setting sees them all.
+// <g-model-page>: a model (#/model/<id>, #/model/new) – its title with Upgrade (when its template isn't the latest),
+// the language it's edited in, the Publish menu (each site in its own language) and ⋯ (Duplicate, Move to trash); the
+// rail on the left (the tabs, the outline of the Description sections, Find a setting), where it's published with the
+// site numbers, the form's tabs and the sticky preview. Every tab is drawn (the hidden ones too), so Find a setting
+// sees them all.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal, toast } from '../../../../core/ui/dom.js';
 import { newId } from '../../../../core/id.js';
@@ -80,6 +81,10 @@ export class ModelPage extends Component {
 
     get upgradeNote() {
         return format(this.labels.upgradeNote, { v: mp.model.templateVersion, latest: latestTemplate().version });
+    }
+
+    get upgradeLabel() {
+        return format(this.labels.upgradeTo, { v: mp.model.templateVersion, latest: latestTemplate().version });
     }
 
     get translating() {

@@ -48,3 +48,16 @@
         grid-template-columns: 1fr;
     }
 }
+/* the model's Upgrade, next to the language: its template isn't the latest */
+.upg {
+    border: 1px solid var(--warn);
+    background: none;
+    color: var(--warn);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+.upg:hover {
+    background: var(--soft);
+}

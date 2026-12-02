@@ -5,14 +5,15 @@
 import { reactive, watch, toRaw } from '../../core/vendor/reactivity.js';
 import { state, saveModel, templateFor, latestTemplate, ctxFor, siteLang, newModelId, translateTemplate } from '../../app/state.js';
 import { bumpData } from '../../app/reactive-state.js';
-import { titleFor, untranslated, lintModel, upgradeModel, enabledExpansions, showsOn, PREVIEWS, pvSiteOf } from './template.js';
+import { titleFor, untranslated, lintModel, upgradeModel, enabledExpansions, showsOn, buildVars, PREVIEWS, pvSiteOf } from './template.js';
 import { autoTitle, groupParts } from '../../core/text.js';
 import { newId } from '../../core/id.js';
-import { BASE, setTr } from '../../core/lang.js';
+import { BASE, setTr, tr } from '../../core/lang.js';
+import { fillVars, stripMd } from '../../core/md.js';
 import { toast, debounce } from '../../core/ui/dom.js';
-import { marks, reveal } from '../../core/ui/marks.js';
+import { marks, reveal, deepAll } from '../../core/ui/marks.js';
 import { SITES } from '../publish/sites.js';
-import { publishModel } from './model-actions.js';
+import { publishModel, labelFor } from './model-actions.js';
 
 export { PREVIEWS, pvSiteOf };
 export const TABS = ['basics', 'files', 'numbers', 'description', 'tags', 'stats'];
@@ -32,6 +33,8 @@ export const mp = reactive({
     issues: '',
     /** the Files tab read the folder once this visit (files that changed are read again by themselves) */
     filesChecked: false,
+    /** the Description section you're on (picked in the rail or the preview, or the one you're typing in): outlined in the preview */
+    sec: '',
 });
 
 const raw = () => toRaw(mp.model);
@@ -168,6 +171,7 @@ export function openModel(model, isNew) {
     mp.isNew = isNew;
     mp.issues = '';
     mp.filesChecked = false;
+    mp.sec = '';
     mp.dirty = false;
     // the preview tab's site language, unless switched by hand
     mp.lang = siteLang(pvSite());
@@ -216,6 +220,22 @@ export function generateFeatures() {
         }
     }
     return added;
+}
+
+/* ---------- the Description sections ---------- */
+
+/** A section's heading as the form shows it (variables filled in, in the language edited); its id's name when it has none. */
+export function sectionHeading(sec) {
+    mp.rev;
+    return stripMd(fillVars(tr(sec, 'heading', mp.lang), buildVars(raw(), template())) || '') || labelFor(sec);
+}
+
+/** Picks a Description section: the preview outlines it; `scroll` also brings it into view in the form. */
+export function pickSection(id, { scroll = false } = {}) {
+    mp.sec = id;
+    if (ui.tab !== 'description') ui.tab = 'description';
+    if (!scroll) return;
+    requestAnimationFrame(() => deepAll(document, `g-model-section[data-sid="${CSS.escape(id)}"]`)[0]?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
 }
 
 /* ---------- jumping to a field ---------- */

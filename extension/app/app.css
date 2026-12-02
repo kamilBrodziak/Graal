@@ -548,7 +548,7 @@ label.check {
   white-space: pre-wrap;
   font-size: 12px;
 }
-/* the template page's preview: the section picked is outlined, the others dimmed; a click picks one */
+/* the template and model pages' previews: the section picked is outlined (the template page dims the others); a click picks one */
 .pv .blk[data-sid] {
   cursor: pointer;
   border-radius: 4px;
