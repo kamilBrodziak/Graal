@@ -1,0 +1,31 @@
+<div class="sec">
+    <h3>{labels.currencies}</h3>
+    <div class="fld">
+        <span class="lab"><span>{labels.yours}</span></span>
+        <div class="chips">
+            <label g:for={all} g:item="c" key={c.code} class="check" title={c.hint}><input type="checkbox" checked={c.on} disabled={c.fixed}
+                       onchange={toggleCurrency} />{c.code}</label>
+        </div>
+    </div>
+    <div class="f3">
+        <label class="fld"><span class="lab"><span>{labels.default}</span></span><select class="default" value={s.currency}
+                    onchange={setDefault}>
+                <option g:for={mine} g:item="c" key={c} value={c}>{c}</option>
+            </select></label>
+        <label class="fld" title={labels.taxHint}><span class="lab"><span>{labels.tax}</span></span><input type="number" class="tax" min="0"
+                   max="100" step="0.1" value={s.shippingTax} onchange={setTax} /></label>
+    </div>
+    <p class="hint">{labels.taxHint}</p>
+</div>
+<div class="sec">
+    <h3>{labels.rates}</h3>
+    <div class="fld">
+        <g-switch-toggle checked={autoRates} label={labels.nbp} hint={labels.nbpHint} onchange={setAutoRates}></g-switch-toggle>
+        <span class="small muted">{stored}</span>
+    </div>
+    <p class="hint">{labels.ratesHint}</p>
+    <div class="f3">
+        <label class="fld" g:for={rates} g:item="r" key={r.code}><span class="lab"><span>{r.label}</span></span><input type="number"
+                   step="0.0001" min="0" value={r.value} onchange={setRate} /></label>
+    </div>
+</div>

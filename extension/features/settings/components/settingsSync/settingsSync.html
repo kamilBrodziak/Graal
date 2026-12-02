@@ -1,0 +1,10 @@
+<div class="sec">
+    <h3>{labels.sync}</h3>
+    <div class="f2">
+        <label class="fld"><span class="lab"><span>{labels.runBy}</span></span><select class="every" value={every} onchange={setEvery}>
+                <option g:for={options} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select></label>
+    </div>
+    <p class="hint">{labels.syncHint}</p>
+    <p class="hint">{lastSync}</p>
+</div>

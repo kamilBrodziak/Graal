@@ -1115,15 +1115,6 @@ section.plans > .head {
 .steps .det a.strong:hover {
   text-decoration: underline;
 }
-.langlist {
-  display: grid;
-  gap: 6px;
-  max-width: 520px;
-  margin-bottom: 8px;
-}
-.langlist .row {
-  align-items: center;
-}
 .price.extras {
   font-size: 12px;
   flex-wrap: wrap;
@@ -1148,13 +1139,6 @@ section.plans > .head {
 }
 .price.extras label.switch {
   font-size: 12px;
-}
-table.sleeves input {
-  padding: 4px 6px;
-}
-table.sleeves td:nth-child(4) input,
-table.sleeves td:nth-child(5) input {
-  width: 110px;
 }
 
 /* suggestion rows: the name takes the room, badges stay on one line; a second line for the translated name */
@@ -1231,4 +1215,106 @@ table.sleeves td:nth-child(5) input {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
+}
+
+/* the pages built from components (the model, template and settings pages): the title with its actions, the facts
+   under it, the rail beside the content; ruled sections with a heading row, fields with a label row (switches and
+   actions at its right end), two / three columns */
+/* The model page's and the template page's shell (static sheets = ['../page.css']): the title with its actions, the
+   facts under it, the rail beside the content, the form beside the sticky preview. */
+.mhd {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.mhd h1 {
+  flex: 1;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.msub {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.lay {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+/* What the model page's form parts share (static sheets = ['../model.css']): ruled sections with a heading row,
+   fields with a label row (switches and actions at its right end), two / three columns, item rows. */
+.sec {
+  border-top: 2px solid var(--text);
+  padding: 12px 0 18px;
+  margin-bottom: 6px;
+}
+.sec > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text);
+  margin: 0 0 14px;
+}
+.sec > h3 .r {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.fld {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+}
+.lab {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 500;
+}
+.lab .r {
+  margin-left: auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.f2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.f3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+}
+.f2 > .fld,
+.f3 > .fld {
+  align-content: end;
+}
+.f3 .lab {
+  white-space: nowrap;
+  gap: 8px;
+}
+.k2 {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
 }

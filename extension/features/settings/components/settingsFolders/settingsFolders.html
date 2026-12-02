@@ -1,0 +1,14 @@
+<div class="sec">
+    <h3>{labels.config}</h3>
+    <div class="folder"><span class="ico">📁</span><strong class="grow">{ui.configName}</strong><button
+                onclick={changeConfig}>{labels.changeConfig}</button><button onclick={reload}>{labels.reload}</button></div>
+    <p class="hint">{labels.configHint}</p>
+</div>
+<div class="sec">
+    <h3>{labels.models}</h3>
+    <div class="warnbox" g:if={ui.modelsInConfig}>{labels.modelsInConfig}</div>
+    <div class="folder"><span class="ico">📁</span><strong class="grow">{modelsName}</strong><button
+                onclick={changeModels}>{labels.changeModels}</button></div>
+    <p class="hint">{labels.modelsHint}</p>
+    <p class="hint">{labels.whereHint}</p>
+</div>

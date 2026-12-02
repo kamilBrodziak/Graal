@@ -1,0 +1,25 @@
+<div class="sec">
+    <h3>{labels.sites}</h3>
+    <p class="hint">{labels.sitesHint}</p>
+    <div class="f2">
+        <label class="fld" g:for={sites} g:item="f" key={f.key}><span class="lab"><span>{f.label}</span></span><input type="text"
+                   value={f.value} placeholder={f.placeholder} onchange={setSite} /></label>
+    </div>
+    <div class="row"><a class="btn" href="#/import">{labels.import}</a><span class="hint">{labels.importHint}</span></div>
+</div>
+<div class="sec">
+    <h3>{labels.bgg}</h3>
+    <p class="hint">{labels.bggHint} <a href="https://boardgamegeek.com/using_the_xml_api" target="_blank"
+           rel="noopener">{labels.bggApi}</a> {labels.bggHint2} <a href="#/games">{labels.games}</a>{labels.bggHint3}</p>
+    <div class="f2">
+        <label class="fld"><span class="lab"><span>{labels.bggUser}</span></span><input type="text" class="bgguser" value={s.bggUsername}
+                   placeholder={labels.bggUserPlaceholder} onchange={setBggUser} /></label>
+        <div class="fld">
+            <span class="lab"><span>{labels.token}</span><span class="r small">{labels.tokenWhere}</span></span>
+            <div class="row"><input class="token grow" type={tokenType} value={token} placeholder={labels.tokenPlaceholder}
+                       autocomplete="off" onchange={saveToken} /><button class="icon" title={labels.showHide}
+                        onclick={showToken}>👁</button></div>
+            <span class="small muted">{tokenNote}</span>
+        </div>
+    </div>
+</div>

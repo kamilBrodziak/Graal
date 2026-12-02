@@ -514,9 +514,9 @@ def main():
         }""")
 
         # forum in English (Settings), so this model is complete: publish fills the stub reply form
-        page.goto(base + "#/settings")
+        page.goto(base + "#/settings/languages")
         page.wait_for_timeout(400)
-        page.locator(".card:has(h2:text-is('Languages')) label.field", has_text="Forum").locator("select").select_option("en")
+        page.locator("g-settings-languages label.fld[data-site='forum'] select").select_option("en")
         page.wait_for_timeout(500)
         page.goto(model_url)
         page.wait_for_timeout(1500)
@@ -1067,9 +1067,22 @@ def main():
         universal_tab = deep_text(page.locator(".glist"))[:300]
         page.goto(base + "#/settings")
         page.wait_for_timeout(500)
+        # Settings: a tab each (the address follows), Find a setting reaches a field on another tab
+        settings_tabs = deep_text(page.locator("g-settings-page .vtabs"))
+        settings_find = page.locator("g-settings-page .find input")
+        settings_find.fill("filament")
+        page.wait_for_timeout(300)
+        settings_found = page.locator(".suggest .sg").all_inner_texts()
+        settings_find.press("Enter")
+        page.wait_for_timeout(300)
+        settings_report = {"tabs": settings_tabs, "found": settings_found[:3], "tab": page.locator("g-settings-page .vtabs button.on").inner_text(), "hash": page.evaluate("location.hash"), "sleeveRows": page.locator("g-settings-materials table.sleeves tr").count()}
+        page.locator("g-settings-page .vtabs button", has_text="Languages").click()
+        page.wait_for_timeout(300)
         # a new language from the list: it shows up in the language switches
-        page.locator(".card:has(h2:text-is('Languages')) select").first.select_option("de")
+        page.locator("g-settings-languages select.addlang").select_option("de")
         page.wait_for_timeout(500)
+        settings_report["languages"] = deep_texts(page.locator("g-settings-languages .lrow .badge"))
+        settings_report["hashAfter"] = page.evaluate("location.hash")
         page.screenshot(path=str(out / "09-settings.png"), full_page=True)
         page.goto(base + "#/template")
         page.wait_for_timeout(700)
@@ -1143,20 +1156,22 @@ def main():
         capture["bundleMenu"] = {"options": bundle_menu, "closedByEsc": page.locator(".gopen tr.bundle .menu").count() == 0}
         capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:has-text('Metal coins')").count()}
         # Settings › App language: the Games page in Polish (components' labels), then back to English
-        page.goto(base + "#/settings")
+        page.goto(base + "#/settings/languages")
         page.wait_for_timeout(500)
-        page.locator(".card:has(h2:text-is('App language')) select").select_option("pl")
+        page.locator("g-settings-languages select.applang").select_option("pl")
+        page.wait_for_timeout(300)
+        capture["polishSettings"] = deep_text(page.locator("g-settings-page .vtabs"))
         page.wait_for_timeout(300)
         page.goto(base + "#/games")
         page.wait_for_timeout(800)
         capture["polish"] = {"title": deep_text(page.locator("g-games-page h1").first), "tabs": deep_text(page.locator(".ftabs")), "head": deep_text(page.locator(".ghead"))}
         page.goto(base + "#/settings")
         page.wait_for_timeout(500)
-        page.locator(".card:has(h2:text-is('App language')) select").select_option("en")
+        page.locator("g-settings-languages select.applang").select_option("en")
         page.wait_for_timeout(300)
         ctx.close()
 
-    report = {"bgg": {"suggestions": suggestions, "autoTitle": auto_title, "expSuggestions": exp_suggestions, "autoTitleWithExpansion": auto_title_exp, "autoFolder": auto_folder, "find": {"results": find_results[:4], "tab": find_tab, "flashed": find_flash}, "gameAfterPick": game_after_pick, "games": games_text[:500]}, "stats": stats, "panel": panel_text[:600], "panelResults": results, "panelAgain": again, "makerworld": {"results": mw_results, "filled": mw_filled}, "panelPages": {"modelPage": on_model_page, "editPanel": edit_panel, "afterUntick": unticked}, "sync": {"ask": sync_ask[:300], "report": sync_report[:900]}, "languages": {"switch": lang_switch, "gameNames": game_names, "gamesJson": games_json_names, "extraRow": extra_row, "extrasSaved": extras_saved}, "capture": capture, "missing": {"rows": missing_rows, "badges": missing_badges}, "materials": {"line": materials_line, "total": materials_total, "off": materials_off}, "games2": {"tiles": games_tiles, "tabs": games_tabs, "preordered": preordered_tab, "linked": linked, "universal": universal_tab, "wishlist": wishlist_tab, "sell": sell_tab, "converted": converted_line, "total": game_total, "nbpCalls": nbp_calls}, "library": library, "forum": {"check": forum_check, "results": forum_results, "filled": {**forum_filled, "message": forum_filled["message"][:700]}, "plans": plans_saved, "template": tpl_forum}, "filled": filled, "errors": errors, "savedIds": [m["id"] for m in saved]}
+    report = {"bgg": {"suggestions": suggestions, "autoTitle": auto_title, "expSuggestions": exp_suggestions, "autoTitleWithExpansion": auto_title_exp, "autoFolder": auto_folder, "find": {"results": find_results[:4], "tab": find_tab, "flashed": find_flash}, "gameAfterPick": game_after_pick, "games": games_text[:500]}, "stats": stats, "panel": panel_text[:600], "panelResults": results, "panelAgain": again, "makerworld": {"results": mw_results, "filled": mw_filled}, "panelPages": {"modelPage": on_model_page, "editPanel": edit_panel, "afterUntick": unticked}, "sync": {"ask": sync_ask[:300], "report": sync_report[:900]}, "languages": {"switch": lang_switch, "gameNames": game_names, "gamesJson": games_json_names, "extraRow": extra_row, "extrasSaved": extras_saved}, "capture": capture, "missing": {"rows": missing_rows, "badges": missing_badges}, "materials": {"line": materials_line, "total": materials_total, "off": materials_off}, "games2": {"tiles": games_tiles, "tabs": games_tabs, "preordered": preordered_tab, "linked": linked, "universal": universal_tab, "wishlist": wishlist_tab, "sell": sell_tab, "converted": converted_line, "total": game_total, "nbpCalls": nbp_calls}, "library": library, "settings": settings_report, "forum": {"check": forum_check, "results": forum_results, "filled": {**forum_filled, "message": forum_filled["message"][:700]}, "plans": plans_saved, "template": tpl_forum}, "filled": filled, "errors": errors, "savedIds": [m["id"] for m in saved]}
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

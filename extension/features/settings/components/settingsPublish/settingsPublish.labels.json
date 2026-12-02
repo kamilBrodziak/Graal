@@ -1,0 +1,30 @@
+{
+    "en": {
+        "pages": "Publish pages",
+        "pagesHint": "The page that opens when you click Publish. If a site changes its upload address, paste the new one here. The helper panel appears on any page of the site while a publish job is open.",
+        "page_printables": "Printables – new model",
+        "page_makerworld": "MakerWorld – upload",
+        "page_forum": "Forum – reply in your topic",
+        "forumPageHint": "posting.php?mode=reply&t=… – t is your topic's number.",
+        "reset": "↺ Default",
+        "resetHint": "Back to the address MyGrail knows",
+        "forum": "Forum",
+        "forumUser": "Your forum user name",
+        "forumUserPlaceholder": "optional",
+        "forumUserHint": "Find my posts then only takes your posts."
+    },
+    "pl": {
+        "pages": "Strony publikowania",
+        "pagesHint": "Strona, która otwiera się po kliknięciu Publikuj. Jeśli strona zmieni adres wysyłania, wklej tu nowy. Panel pomocnika pojawia się na każdej stronie serwisu, gdy zadanie publikowania jest otwarte.",
+        "page_printables": "Printables – nowy model",
+        "page_makerworld": "MakerWorld – wysyłanie",
+        "page_forum": "Forum – odpowiedź w Twoim temacie",
+        "forumPageHint": "posting.php?mode=reply&t=… – t to numer Twojego tematu.",
+        "reset": "↺ Domyślny",
+        "resetHint": "Wróć do adresu, który zna MyGrail",
+        "forum": "Forum",
+        "forumUser": "Twoja nazwa na forum",
+        "forumUserPlaceholder": "opcjonalnie",
+        "forumUserHint": "Znajdź moje posty bierze wtedy tylko Twoje posty."
+    }
+}

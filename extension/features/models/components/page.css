@@ -1,38 +1,10 @@
-/* The model page's and the template page's shell (static sheets = ['../page.css']): the title with its actions, the
-   facts under it, the rail beside the content, the form beside the sticky preview. */
-.mhd {
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    margin-bottom: 6px;
-}
-.mhd h1 {
-    flex: 1;
-    font-size: 28px;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    margin: 0;
-}
+/* The model page's and the template page's own shell bits (static sheets = ['../page.css']; the shared shell is
+   app.css's): the actions next to the title, the form beside the sticky preview, Upgrade. */
 .acts {
     display: flex;
     gap: 8px;
     align-items: center;
     padding-top: 4px;
-}
-.msub {
-    display: flex;
-    gap: 6px 14px;
-    flex-wrap: wrap;
-    align-items: center;
-    font-size: 14px;
-    color: var(--muted);
-    margin-bottom: 18px;
-}
-.lay {
-    display: grid;
-    grid-template-columns: 168px minmax(0, 1fr);
-    gap: 28px;
-    align-items: start;
 }
 .fp {
     display: grid;

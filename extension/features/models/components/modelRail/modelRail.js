@@ -4,19 +4,13 @@
 // Where the model is published is in the strip above the form (<g-model-strip>).
 import { Component } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
-import { deepAll } from '../../../../core/ui/marks.js';
+import { formIndex } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
 import { showsOn } from '../../template.js';
 import { thumbOf, thumbs } from '../../models-data.js';
 import { mp, ui, TABS, template, sectionHeading, pickSection } from '../../model-data.js';
 
 const SITE_IDS = ['printables', 'makerworld', 'forum'];
-
-/** The tab an element is on: the nearest data-tab above it, across shadow roots. */
-function tabOf(el) {
-    for (let n = el; n; n = n.parentElement || n.getRootNode()?.host) if (n.dataset?.tab) return n.dataset.tab;
-    return '';
-}
 
 export class ModelRail extends Component {
     static sheets = ['../model.css'];
@@ -78,18 +72,6 @@ export class ModelRail extends Component {
     index() {
         const form = this.getRootNode().host?.shadowRoot?.querySelector('.form');
         if (!form) return [];
-        const out = [];
-        const seen = new Set();
-        for (const el of deepAll(form, 'h3, .lab > span:first-child, label.switch, .txt')) {
-            let name = (el.textContent || '').replace(/\s+/g, ' ').trim();
-            const tab = tabOf(el);
-            if (!name || !tab) continue;
-            if (name.length > 90) name = `${name.slice(0, 88)}…`;
-            const key = `${name}\u0000${tab}`;
-            if (seen.has(key)) continue;
-            seen.add(key);
-            out.push({ name, tab, target: el, where: this.labels[`tab_${tab}`], status: {} });
-        }
-        return out;
+        return formIndex(form, 'h3, .lab > span:first-child, label.switch, .txt').map(it => ({ ...it, where: this.labels[`tab_${it.tab}`], status: {} }));
     }
 }
