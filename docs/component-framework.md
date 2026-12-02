@@ -3,10 +3,12 @@
 Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`; the Games page
 (`extension/features/games/components/`), the Models page, the model page and the template page
 (`extension/features/models/components/`, 2026-12-01), the Orders page and the capture panel's review
-(`extension/features/orders/components/`, 2026-12-02) and Settings (`extension/features/settings/components/`,
+(`extension/features/orders/components/`, 2026-12-02), Settings (`extension/features/settings/components/`,
+2026-12-02), Plans (`extension/features/models/components/`) and the Log (`extension/features/log/components/`,
 2026-12-02) are components. The other pages still use `h()`
 (core/ui/dom.js). Shared components (`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail),
-`statTiles`, `switchToggle`, `menuButton` (looks: add, button, primary, icon), `trField` (a text with translations;
+`statTiles` (figures, a split bar or a spark line), `foldCard` (a card that opens: head, strips, content – Orders,
+Plans, Log), `confirmBar` (asks before doing something, no dialog), `switchToggle`, `menuButton` (looks: add, button, primary, icon), `trField` (a text with translations;
 field keys and core/ui/marks.js outlines), `richText` (HTML the app made), `langSwitch` (the language pills),
 `findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `checkList` (things to fix
 or translate, each a link), `colHead` (a table's sortable column headers with filter menus), `filterChips` (the
@@ -177,4 +179,4 @@ export class GameRow extends Component {
 
 - Light DOM opt-in (`static renderMode = "light"`) for components that must sit inside tables / use page styles?
   Not needed for the Games page.
-- Next pages to convert: Plans (the Models page, the model page, the template page, Orders and Settings are done).
+- Next pages to convert: the Import page, Prepare and setup (every other page is done).

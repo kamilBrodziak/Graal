@@ -2,10 +2,19 @@
 // Description templates · rendering a model: blocks, HTML (Printables / MakerWorld), BBCode (forum), titles.
 import { fillVars, list, paragraphs, inline } from "../../../core/md.js";
 import { formatDate, autoTitle, shortenTitle, DEFAULT_TITLE_PATTERN } from "../../../core/text.js";
-import { BASE, localizeTemplate, localizeModel, ownTr, tr } from "../../../core/lang.js";
+import { BASE, localizeTemplate, localizeModel, ownTr } from "../../../core/lang.js";
 import { inlineBB, listBB, paragraphsBB } from "../../../core/bbcode.js";
 import { DEFAULT_FORUM_TITLE, DEFAULT_FORUM_TITLE_I18N, LINK_SITES, showsOn } from "./defaults.js";
-import { buildVars, filledHeading, itemOn, itemText, plansFor, sectionTextFor, sortedUpdates } from "./model.js";
+import {
+  buildVars,
+  filledHeading,
+  itemOn,
+  itemText,
+  planLine,
+  plansFor,
+  sectionTextFor,
+  sortedUpdates,
+} from "./model.js";
 import { enabledExpansions, expansionItems, upgradeItems } from "./expansions.js";
 
 /**
@@ -63,18 +72,7 @@ export function renderBlocks(model, template, ctx = {}, opts = {}) {
       );
       push(sec, filledHeading(sec.heading, vars), [{ p: lines.filter(Boolean).join("\n") }]);
     } else if (sec.kind === "plans") {
-      const items = plansFor(sec, model, ctx.plans).map((p) => {
-        const pv = {
-          game: ctx.gameNames?.[p.game] || p.game,
-          text: tr(p, "text", lang) || "",
-          when: tr(p, "when", lang) || "",
-        };
-        return (
-          fillVars(sec.itemFormat || "**{{game}}** – {{text}}", pv) ??
-          fillVars("**{{game}}** – {{text}}", pv) ??
-          `**${pv.game}**`
-        );
-      });
+      const items = plansFor(sec, model, ctx.plans).map((p) => planLine(p, sec, { lang, gameNames: ctx.gameNames }));
       push(sec, filledHeading(sec.heading, vars), [{ list: items }]);
     }
   }

@@ -1,0 +1,18 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.plans}</h1>
+    <span class="small muted">{labels.textsIn}</span>
+    <g-lang-switch active={view.lang} onpick={pickLang}></g-lang-switch>
+    <button type="button" title={labels.addTitle} onclick={addOne}>{labels.add}</button>
+</div>
+<g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>
+<p class="hint top">{tabHint} {forumNote}</p>
+<div class="sugg" g:if={showSuggest}>
+    <span>{labels.suggest}</span>
+    <button type="button" class="small" g:for={suggested} g:item="g" key={g.id} onclick={planFor}>+ {g.name}</button>
+    <span class="grow"></span>
+    <button type="button" class="link small" onclick={hideSuggestions}>{labels.hide}</button>
+</div>
+<div class="plist">
+    <g-plan-row g:for={rows} g:item="p" key={p.id} plan={p} data-id={p.id}></g-plan-row>
+    <p class="empty muted" g:if={empty}>{emptyText}</p>
+</div>

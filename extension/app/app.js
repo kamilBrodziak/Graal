@@ -1,7 +1,7 @@
 // The MyGrail tab: the router (#/…) and app-wide listeners. Pages:
 //   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · features/settings/settings-page.js (#/settings/<tab>)
 //   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-page.js · import-page.js · plans-page.js
-//   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders)
+//   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders) · features/log/log-page.js (#/log)
 import { h, clear, toast } from "../core/ui/dom.js";
 import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
@@ -11,7 +11,7 @@ import { renderImport } from "../features/models/import-page.js";
 import { renderGames } from "../features/games/games-page.js";
 import { renderPlans } from "../features/models/plans-page.js";
 import { renderOrders } from "../features/orders/orders-page.js";
-import { renderLog } from "./log-page.js";
+import { renderLog, refreshBadge } from "../features/log/log-page.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
 import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
@@ -59,6 +59,8 @@ export async function route() {
     // when it ends, the page is redrawn with what it found – unless you're typing (the form would lose your place)
     if (syncDue(state.settings)) runSync(() => !typing() && route(), { auto: true });
   }
+  // the sidebar's count of log entries that want a look
+  refreshBadge();
   // "?…" after a page: its parameters (the Orders page's "?add=" / "?open="), not part of its name
   const [, page, arg] = hash.split("?")[0].split("/");
   try {

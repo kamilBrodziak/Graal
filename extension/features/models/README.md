@@ -16,7 +16,9 @@ template-page.js   #/template: mounts <g-template-page> (opens a copy of the lat
                    openTemplate); template-data.js: the template on the page (reactive, saved by itself), the
                    language, the tab and the section picked, the sample model the preview renders
 importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings)
-plans-page.js      #/plans (plans.json)
+plans-page.js      #/plans: mounts <g-plans-page> (plans.json); plans-data.js: the plans (reactive, saved by
+                   themselves), the view (tab, language, open plans, the question asked), moving, the forum lines,
+                   Create model / Update model
 files.js           folder scans (analyze): STL / 3MF / photos, sizes, filament; threemf.js + zip.js read 3MF and STL
 published.js       dates, site files manifests, diffs against what a site has
 ```
@@ -99,3 +101,23 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
 - `toggle()` (core/ui/dom.js) for on/off settings; `checkbox()` only for picking items from a list.
 - Find a setting is the shared `<g-find-box>`: the model page searches what its tabs draw (every tab is drawn, the
   hidden ones too), the template page its data (titles, variables, sections, items).
+
+## The Plans page (components)
+
+`<g-plans-page>` holds the toolbar (the language the texts are written in, + Plan), the tabs (Updates of existing
+inserts / New inserts / Done), on New inserts the games you own with no model and no plan (+ a plan in a click), and
+a `<g-plan-row>` per plan – a `<g-fold-card>`: ⋮⋮ (drag, or ↑ ↓ on it: the order of plans.json is the order the forum
+lists them in), the cover, the game, the text, what it covers, × (asks with `<g-confirm-bar>`). Open: the game, the
+text (`<g-tr-field>`, field key `plan:<id>`: a model's "translate this plan" link opens it), "In forum posts", the
+plan's line as the forum post lists it (`planLine`, template/model.js: the expansions or ALL IN and the upgrades
+after the game, unless the section's format places `{{expansions}}` itself), and `<g-model-expansions place="plan">`
+for the expansions and upgrades (the same list the model page uses; for an update, what the model already has is
+ticked and locked).
+
+- A plan: `{ id, kind: "update" | "new", game, bggId?, text, i18n, expansions: { name: true }, upgrades, allIn,
+post (false: kept out of forum posts), model (an update's model, when the game has several), done, doneAt,
+madeModel, createdAt }`. Older plans may have `when` (no longer edited; a template that uses `{{when}}` still shows it).
+- **Create model** (a new insert): a model with the game, expansions, ALL IN and upgrades, the plan's text (and its
+  translations) as the summary, its generated title; saved, opened, the plan done. **Update model** (an update): the
+  game's model (the only one, locked; or the one picked) gets what the plan ticks and ALL IN, and a new minor update
+  with the plan's text; saved, opened, the plan done. Both ask first, saying what they will do.

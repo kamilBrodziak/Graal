@@ -1,0 +1,28 @@
+/* the card, its head's hover and open tints; what's in the slots is styled by the parent */
+:host {
+    display: block;
+    margin-bottom: var(--gFoldCardGap, 8px);
+}
+.fold {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.fold.accent {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+}
+.fold.warn {
+    border-left: 3px solid var(--warn);
+}
+.head {
+    cursor: pointer;
+}
+.head:hover {
+    background: color-mix(in srgb, var(--soft) 60%, transparent);
+}
+.fold.open .head {
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+}

@@ -41,12 +41,12 @@ extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the MyGrail tab: app.js (router), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
-              workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js, log-page.js (#/log)
+              workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
               data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n, component/: the component
               framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
-              headers, filter chips, search field): knows no feature
+              headers, filter chips, search field, fold card, confirm bar): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
@@ -55,9 +55,10 @@ extension/
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
               stats (the sites' counts), templates (template/ parts), template page (template-data), imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
-              games-json (games.json edits)
+              games-json (games.json edits), Plans page (plans-data: Create / Update model)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
+    log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
@@ -81,7 +82,7 @@ e2e/smoke.py  the browser test
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through
@@ -92,8 +93,9 @@ e2e/smoke.py  the browser test
   config folder) are merged on top, per shop by host.
 - **Every config file goes through `JsonFile`** (core/README.md): merge-safe, locked across the extension's pages,
   checked (bgg.json: `checkBgg`), backed up to backups/. Use `state.store.file(path)`; never write files another way.
-- **What MyGrail does on its own is logged**: `state.store.log(kind, text, details)` (#/log page) – purchases,
-  merges, migrations, rechecks, fixes, rules taught, publish lookups.
+- **What MyGrail does on its own is logged**: `state.store.log(kind, text, details, { attention })` (#/log page) –
+  purchases, merges, migrations, rechecks, fixes, rules taught, publish lookups. `attention`: the entry wants a look
+  (listed first on the Log page and counted in the sidebar until you mark it seen).
 - **Data clean-ups are migrations** (app/migrations.js): named, in order, safe to run again, logged; recorded in
   bgg.json `migrations` and not run again (`always: true` for one that should).
 - **Loaded data is held, never replaced**: re-reading a file merges into the object already held (core/README.md);

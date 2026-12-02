@@ -19,7 +19,7 @@ export { PREVIEWS, pvSiteOf };
 export const TABS = ['basics', 'files', 'numbers', 'description', 'tags', 'stats'];
 
 // kept while the app is open: the open tab, the preview tab, the suggestion filters
-export const ui = reactive({ tab: 'basics', pv: 'printables', ownedOnly: true, expOwnedOnly: true });
+export const ui = reactive({ tab: 'basics', pv: 'printables', ownedOnly: true });
 
 /** The open model and what's going on around it. */
 export const mp = reactive({

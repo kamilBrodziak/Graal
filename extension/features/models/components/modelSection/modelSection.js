@@ -7,7 +7,7 @@ import { Component, prop, format } from '../../../../core/ui/component/component
 import { fillVars, inline, paragraphs } from '../../../../core/md.js';
 import { langLabel, tr, hasTr, ownTr, setTr, ownTrIn, setTrIn, spliceTr, needsWords } from '../../../../core/lang.js';
 import { state, gameNames } from '../../../../app/state.js';
-import { itemOn, buildVars, showsOn, plansFor, PUBLISH_SITES, enabledExpansions, enabledUpgrades } from '../../template.js';
+import { itemOn, buildVars, showsOn, plansFor, planVars, PUBLISH_SITES, enabledExpansions, enabledUpgrades } from '../../template.js';
 import { mp, template, ctx, pvSite, translating, saveTemplateTr, sectionHeading } from '../../model-data.js';
 import { marks } from '../../../../core/ui/marks.js';
 import { SITES } from '../../../publish/sites.js';
@@ -191,7 +191,10 @@ export class ModelSection extends Component {
     get plans() {
         mp.rev;
         const names = gameNames(mp.lang);
-        return plansFor(this.sec, mp.model, state.plans.items).map(p => ({ key: p.id, game: names[p.game] || p.game, text: tr(p, 'text', mp.lang) ? ` – ${tr(p, 'text', mp.lang)}` : '' }));
+        return plansFor(this.sec, mp.model, state.plans.items).map(p => {
+            const v = planVars(p, '', { lang: mp.lang, gameNames: names });
+            return { key: p.id, game: v.game, text: v.text ? ` – ${v.text}` : '' };
+        });
     }
 
     get plansNote() {

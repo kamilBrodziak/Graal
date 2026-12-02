@@ -3,10 +3,9 @@
 // expansions and upgrades (<g-model-expansions>), the Printables summary, and where it's published (links and dates:
 // Sync and the site panel fill them in).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { h } from '../../../../core/ui/dom.js';
 import { langLabel, ownTr, setTr } from '../../../../core/lang.js';
 import { shortenTitle } from '../../../../core/text.js';
-import { statusBadges, statusBadgeList } from '../../../games/badges.js';
+import { statusBadgeList, gameSuggestMeta } from '../../../games/badges.js';
 import { search, findGame, isOwned, yearText } from '../../../games/bgg.js';
 import { state, setGameName } from '../../../../app/state.js';
 import { siteIdFromUrl, profileIdFromUrl } from '../../published.js';
@@ -128,7 +127,7 @@ export class ModelBasics extends Component {
     }
 
     get gameMeta() {
-        return it => [Object.values(it.names || {})[0] ? h('span.small.muted', Object.values(it.names)[0]) : null, statusBadges(it)];
+        return gameSuggestMeta;
     }
 
     pickGame(e) {
@@ -164,6 +163,11 @@ export class ModelBasics extends Component {
 
     async setLocalName(e) {
         await setGameName(mp.model.game, mp.lang, e.currentTarget.value);
+        changed();
+    }
+
+    /** the game's list of expansions / upgrades changed (games.json): the title and the preview follow */
+    extrasChanged() {
         changed();
     }
 

@@ -18,7 +18,12 @@
         "description": "Description (optional)",
         "offHere": "off for this model",
         "remove": "Remove from this game's list",
-        "none": "None yet."
+        "none": "None yet.",
+        "allInHintPlan": "The forum post says \"ALL IN\" instead of listing the expansions",
+        "inModel": "in the model",
+        "inModelHint": "The model already has it",
+        "adding": "adding",
+        "addingHint": "Update model adds it"
     },
     "pl": {
         "expansions": "Dodatki",
@@ -39,6 +44,11 @@
         "description": "Opis (opcjonalnie)",
         "offHere": "wyłączony w tym modelu",
         "remove": "Usuń z listy tej gry",
-        "none": "Jeszcze nic."
+        "none": "Jeszcze nic.",
+        "allInHintPlan": "Post na forum mówi „ALL IN” zamiast wymieniać dodatki",
+        "inModel": "w modelu",
+        "inModelHint": "Model już to ma",
+        "adding": "dodajesz",
+        "addingHint": "Aktualizuj model to doda"
     }
 }

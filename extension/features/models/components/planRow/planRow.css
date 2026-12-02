@@ -1,0 +1,140 @@
+/* a plan: its row and, open, the plan; the card is <g-fold-card> */
+.phead {
+    display: grid;
+    grid-template-columns: 18px 14px 40px minmax(0, 1fr) minmax(0, auto) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+}
+.grip {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--muted);
+    cursor: grab;
+    letter-spacing: -2px;
+    font-size: 13px;
+}
+.grip:focus-visible {
+    outline: 2px solid var(--accent);
+}
+.dragging {
+    opacity: 0.5;
+}
+.tog {
+    color: var(--muted);
+    font-size: 12px;
+}
+.pthumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--soft);
+}
+.pthumb.noimg {
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+.pname {
+    min-width: 0;
+}
+.pline {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.done .pname strong {
+    color: var(--muted);
+}
+.pmeta {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: end;
+}
+.badge.info {
+    background: var(--info-soft);
+    color: var(--info);
+}
+.pacts {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+/* open: the text and the forum's line beside what it covers */
+.pbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 4px 24px;
+    padding: 14px 16px;
+}
+.fp {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+.fph {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 12px;
+}
+.fp ul {
+    margin: 4px 0;
+    padding-left: 20px;
+}
+.fp li {
+    margin: 2px 0;
+    border-radius: 4px;
+}
+.fp li.me {
+    background: var(--accent-soft);
+}
+.fp li.off {
+    opacity: 0.55;
+}
+.pfoot {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+}
+.pfoot select {
+    width: auto;
+    max-width: 300px;
+    font-size: 12.5px;
+    padding: 4px 6px;
+}
+.lock {
+    color: var(--text);
+    text-decoration: none;
+}
+@media (max-width: 860px) {
+    .phead {
+        grid-template-columns: 14px 40px minmax(0, 1fr) auto;
+    }
+    .grip,
+    .phead > span:first-child {
+        display: none;
+    }
+    .pmeta {
+        grid-column: 2 / -1;
+        justify-content: start;
+    }
+    .pbody {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

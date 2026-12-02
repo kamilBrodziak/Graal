@@ -137,7 +137,9 @@ export function recheckPanel({ links, onChanged }) {
       `Rechecked ${todo.length} order link${todo.length === 1 ? "" : "s"}: ${R.filter((r) => !problems(r)).length} fine, ${R.filter((r) => r.readable && problems(r)).length} with differences, ${R.filter((r) => !r.readable).length} not readable`,
       {
         notReadable: R.filter((r) => !r.readable).map((r) => ({ url: r.url, why: r.reason?.text })),
+        differences: R.filter((r) => r.readable && problems(r)).map((r) => r.url),
       },
+      { attention: R.some((r) => !r.readable || problems(r)) },
     );
   }
 

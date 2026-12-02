@@ -24,6 +24,7 @@ import {
   onlyTranslationsDiffer,
   forumSections,
   plansFor,
+  planLine,
   templateTexts,
   newSection,
   freeSectionId,
@@ -323,4 +324,32 @@ test("new sections by kind; forum sections added once, with the forum title", ()
   assert.equal(hasForumSections(t), true);
   assert.equal(t.sections.filter((s) => s.id === "links").length, 1);
   assert.ok(t.forumTitlePattern && t.i18n.pl.forumTitlePattern);
+});
+
+test("a plan's forum line lists its expansions (or ALL IN) and upgrades, and a plan kept out of posts isn't listed", () => {
+  const sec = { itemFormat: "**{{game}}** – {{text}}" };
+  const p = {
+    kind: "new",
+    game: "Everdell",
+    text: "trays",
+    expansions: { Pearlbrook: true, Spirecrest: true, Mistwood: false },
+  };
+  assert.equal(planLine(p, sec), "**Everdell + Pearlbrook, Spirecrest** – trays");
+  assert.equal(
+    planLine({ ...p, allIn: true, upgrades: { "Metal coins": true } }, sec),
+    "**Everdell (ALL IN) · Metal coins** – trays",
+  );
+  // a format that places {{expansions}} itself keeps them out of the bold name
+  assert.equal(
+    planLine(p, { itemFormat: "**{{game}}**{{expansions}} – {{text}}" }),
+    "**Everdell** + Pearlbrook, Spirecrest – trays",
+  );
+  assert.equal(
+    planLine({ game: "Root", text: "x", i18n: { pl: { text: "y" } } }, sec, {
+      lang: "pl",
+      gameNames: { Root: "Korzenie" },
+    }),
+    "**Korzenie** – y",
+  );
+  assert.equal(plansFor({ filter: "new" }, {}, [p, { ...p, post: false }, { ...p, done: true }]).length, 1);
 });
