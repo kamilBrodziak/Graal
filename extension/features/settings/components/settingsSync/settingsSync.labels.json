@@ -1,0 +1,22 @@
+{
+    "en": {
+        "sync": "Sync",
+        "runBy": "Run Sync by itself",
+        "every_manual": "Never – only when I click ↻ Sync",
+        "every_week": "Once a week",
+        "every_month": "Once a month",
+        "syncHint": "When the app opens and the last sync is older than this, Sync runs in the background: your BGG collection (with an API token; no CSV question), then links and dates from Printables and MakerWorld. A message sums it up; ↻ Sync shows the full report.",
+        "last": "Last synced: {at}",
+        "never": "Not synced yet"
+    },
+    "pl": {
+        "sync": "Synchronizacja",
+        "runBy": "Uruchamiaj synchronizację sama",
+        "every_manual": "Nigdy – tylko gdy kliknę ↻ Synchronizuj",
+        "every_week": "Raz w tygodniu",
+        "every_month": "Raz w miesiącu",
+        "syncHint": "Gdy aplikacja się otwiera, a ostatnia synchronizacja jest starsza, synchronizacja działa w tle: Twoja kolekcja BGG (z tokenem API; bez pytania o CSV), potem linki i daty z Printables i MakerWorld. Komunikat ją podsumowuje; ↻ Synchronizuj pokazuje pełny raport.",
+        "last": "Ostatnia synchronizacja: {at}",
+        "never": "Jeszcze nie synchronizowano"
+    }
+}

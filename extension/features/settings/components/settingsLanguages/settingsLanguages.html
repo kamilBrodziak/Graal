@@ -1,0 +1,44 @@
+<div class="sec">
+    <h3>{labels.app}</h3>
+    <div class="f2">
+        <label class="fld"><span class="lab"><span>{labels.appLabel}</span></span><select class="applang" value={appLanguage}
+                    onchange={setAppLanguage}>
+                <option g:for={uiLanguages} g:item="l" key={l.id} value={l.id}>{l.label}</option>
+            </select></label>
+    </div>
+    <p class="hint">{labels.appHint}</p>
+</div>
+<div class="sec">
+    <h3>{labels.texts}</h3>
+    <p class="hint">{labels.textsHint}</p>
+    <div class="langs">
+        <div class="lrow"><span class="badge">{labels.en}</span><strong class="grow">{labels.english}</strong><span
+                  class="small muted">{labels.base}</span></div>
+        <div class="lrow" g:for={langs} g:item="r" key={r.key} data-lang={r.key}><span class="badge lang">{r.code}</span><input type="text"
+                   class="grow" value={r.label} title={labels.nameHint} onchange={rename} /><button class="icon danger" title={r.removeHint}
+                    onclick={drop}>×</button></div>
+        <div class="lrow other" g:if={adding}>
+            <input type="text" class="code" maxlength="3" value={newCode} placeholder={labels.codePlaceholder} title={labels.codeHint}
+                   oninput={typeCode} />
+            <input type="text" class="grow" value={newName} placeholder={labels.namePlaceholder} oninput={typeName} />
+            <button class="primary" disabled={!codeOk} onclick={addOther}>{labels.add}</button>
+            <button class="link" onclick={cancelOther}>{labels.cancel}</button>
+        </div>
+        <p class="small warn" g:if={codeNote}>{codeNote}</p>
+        <div class="lrow" g:if={!adding}><select class="addlang" onchange={pickAdd}>
+                <option value="">{labels.addLanguage}</option>
+                <option g:for={addable} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                <option value="?">{labels.other}</option>
+            </select></div>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.sites}</h3>
+    <p class="hint">{labels.sitesHint}</p>
+    <div class="f3">
+        <label class="fld" g:for={sites} g:item="site" key={site.key} data-site={site.key}><span
+                  class="lab"><span>{site.label}</span></span><select value={site.value} onchange={setSiteLang}>
+                <option g:for={site.options} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select></label>
+    </div>
+</div>

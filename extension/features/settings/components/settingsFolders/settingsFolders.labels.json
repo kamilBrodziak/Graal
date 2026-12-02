@@ -1,0 +1,30 @@
+{
+    "en": {
+        "config": "Config folder",
+        "configHint": "MyGrail's data: your models, the template, thumbnails, your collection, orders, backups and the log.",
+        "changeConfig": "Change…",
+        "configChanged": "Config folder changed – models loaded from the new folder",
+        "reload": "Reload from disk",
+        "reloaded": "Reloaded {n} models",
+        "models": "Models folder",
+        "notSet": "not set",
+        "changeModels": "Change…",
+        "modelsHint": "The main folder all your model folders live in (e.g. D:\\3dPrints; only read). A model's Model folder list shows its subfolders, Browse… opens in it, and a model without a folder gets the subfolder that matches its game picked automatically.",
+        "whereHint": "A model's files folder can be anywhere: inside the models folder it's saved as a relative path (moving the whole folder only needs this setting changed); a folder elsewhere is remembered by this browser and may need an Allow access click after a restart.",
+        "modelsInConfig": "The models folder is the config folder. Change it to the folder that holds your model folders (e.g. D:\\3dPrints)."
+    },
+    "pl": {
+        "config": "Folder konfiguracji",
+        "configHint": "Dane MyGrail: Twoje modele, szablon, miniatury, kolekcja, zamówienia, kopie zapasowe i dziennik.",
+        "changeConfig": "Zmień…",
+        "configChanged": "Zmieniono folder konfiguracji – modele wczytane z nowego folderu",
+        "reload": "Wczytaj ponownie z dysku",
+        "reloaded": "Wczytano ponownie {n} modeli",
+        "models": "Folder modeli",
+        "notSet": "nie ustawiono",
+        "changeModels": "Zmień…",
+        "modelsHint": "Główny folder, w którym są foldery Twoich modeli (np. D:\\3dPrints; tylko do odczytu). Lista Folder modelu pokazuje jego podfoldery, Przeglądaj… otwiera się w nim, a model bez folderu dostaje automatycznie podfolder pasujący do jego gry.",
+        "whereHint": "Folder plików modelu może być gdziekolwiek: w folderze modeli zapisuje się jako ścieżka względna (po przeniesieniu całego folderu wystarczy zmienić to ustawienie); folder gdzie indziej pamięta ta przeglądarka i po restarcie może wymagać kliknięcia Zezwól na dostęp.",
+        "modelsInConfig": "Folder modeli to folder konfiguracji. Zmień go na folder z folderami Twoich modeli (np. D:\\3dPrints)."
+    }
+}

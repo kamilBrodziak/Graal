@@ -1,0 +1,33 @@
+<div class="mhd">
+    <h1>{labels.title}</h1>
+</div>
+<div class="msub"><span>{savedIn}</span><span>{labels.tokenNote}</span></div>
+<div class="lay">
+    <div class="rail">
+        <g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+        <g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
+    </div>
+    <div class="form" g:ref="form">
+        <div data-tab="folders" hidden={!on.folders}>
+            <g-settings-folders></g-settings-folders>
+        </div>
+        <div data-tab="accounts" hidden={!on.accounts}>
+            <g-settings-accounts></g-settings-accounts>
+        </div>
+        <div data-tab="publish" hidden={!on.publish}>
+            <g-settings-publish></g-settings-publish>
+        </div>
+        <div data-tab="languages" hidden={!on.languages}>
+            <g-settings-languages></g-settings-languages>
+        </div>
+        <div data-tab="prices" hidden={!on.prices}>
+            <g-settings-prices></g-settings-prices>
+        </div>
+        <div data-tab="materials" hidden={!on.materials}>
+            <g-settings-materials></g-settings-materials>
+        </div>
+        <div data-tab="sync" hidden={!on.sync}>
+            <g-settings-sync></g-settings-sync>
+        </div>
+    </div>
+</div>

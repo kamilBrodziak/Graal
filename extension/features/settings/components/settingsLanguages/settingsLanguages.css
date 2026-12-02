@@ -1,0 +1,28 @@
+.langs {
+    display: grid;
+    max-width: 560px;
+}
+.lrow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--line);
+}
+.lrow:last-child {
+    border-bottom: 0;
+}
+.lrow .badge {
+    min-width: 34px;
+    text-align: center;
+}
+.lrow select {
+    width: auto;
+}
+.code {
+    width: 70px;
+}
+.warn {
+    color: var(--warn);
+    margin: 4px 0 0;
+}

@@ -30,3 +30,34 @@ export function reveal(key, root = document) {
   /** @type {HTMLElement | undefined} */ (input)?.focus({ preventScroll: true });
   return true;
 }
+
+/** The tab an element is on: the nearest data-tab above it, across shadow roots. @param {Element} el */
+function tabOf(el) {
+  /** @type {any} */
+  let n = el;
+  for (; n; n = n.parentElement || n.getRootNode()?.host) if (n.dataset?.tab) return n.dataset.tab;
+  return "";
+}
+
+/**
+ * What Find a setting can find in a form that draws every tab (the hidden ones too): the elements matching the
+ * selector (headings, field labels, switches…) inside tabs (`data-tab`), each name once per tab.
+ * @param {ParentNode} form
+ * @param {string} selector
+ * @returns {{ name: string, tab: string, target: Element }[]}
+ */
+export function formIndex(form, selector) {
+  const out = [];
+  const seen = new Set();
+  for (const el of deepAll(form, selector)) {
+    let name = (el.textContent || "").replace(/\s+/g, " ").trim();
+    const tab = tabOf(el);
+    if (!name || !tab) continue;
+    if (name.length > 90) name = `${name.slice(0, 88)}…`;
+    const key = `${name}\u0000${tab}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name, tab, target: el });
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 // The MyGrail tab: the router (#/…) and app-wide listeners. Pages:
-//   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · app/settings-page.js (#/settings)
+//   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · features/settings/settings-page.js (#/settings/<tab>)
 //   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-page.js · import-page.js · plans-page.js
 //   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders)
 import { h, clear, toast } from "../core/ui/dom.js";
@@ -16,7 +16,7 @@ import { runSync, syncDue } from "../features/sync/sync.js";
 import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
 import { renderModels } from "../features/models/models-page.js";
-import { renderSettings } from "./settings-page.js";
+import { renderSettings } from "../features/settings/settings-page.js";
 import { setLanguage } from "../core/ui/component/labels.js";
 
 export const $view = document.getElementById("view");
@@ -44,7 +44,7 @@ export async function route() {
         "active",
         hash === a.getAttribute("href") ||
           (a.dataset.nav === "library" && hash.startsWith("#/model")) ||
-          (a.dataset.nav === "settings" && hash.startsWith("#/import")),
+          (a.dataset.nav === "settings" && /^#\/(settings|import)/.test(hash)),
       ),
     );
   if (!ready) {
@@ -72,7 +72,7 @@ export async function route() {
     if (page === "orders") return renderOrders($view);
     if (page === "log") return renderLog($view);
     if (page === "prepare") return renderPrepare(hash.split("/").slice(2));
-    if (page === "settings") return renderSettings();
+    if (page === "settings") return renderSettings($view, arg);
     renderModels($view);
   } catch (e) {
     console.error(e);

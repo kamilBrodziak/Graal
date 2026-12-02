@@ -1,0 +1,18 @@
+<div class="sec">
+    <h3>{labels.pages}</h3>
+    <p class="hint">{labels.pagesHint}</p>
+    <div class="fld" g:for={pages} g:item="p" key={p.key} data-site={p.key}>
+        <span class="lab"><span>{p.label}</span><span class="r"><button g:if={p.changed} class="link small" title={labels.resetHint}
+                        onclick={resetPage}>{labels.reset}</button></span></span>
+        <input type="url" value={p.value} placeholder={p.def} onchange={setPage} />
+        <p class="hint" g:if={p.hint}>{p.hint}</p>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.forum}</h3>
+    <div class="fld">
+        <span class="lab"><span>{labels.forumUser}</span></span>
+        <input type="text" class="forumuser" value={s.forumUser} placeholder={labels.forumUserPlaceholder} onchange={setForumUser} />
+        <p class="hint">{labels.forumUserHint}</p>
+    </div>
+</div>

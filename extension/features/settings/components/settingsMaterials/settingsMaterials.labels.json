@@ -1,0 +1,39 @@
+{
+    "en": {
+        "hint": "Used on the Games page: a game's total includes its sleeves (the share of packs you use) and its insert (your model's filament grams × the price per kg). Prices in {c}.",
+        "filamentHead": "Filament",
+        "filament": "Price per kg ({c})",
+        "filamentPlaceholder": "e.g. 80",
+        "sleeves": "Sleeves",
+        "brand": "Brand",
+        "name": "Name",
+        "size": "Size (mm)",
+        "sizePlaceholder": "63.5x88",
+        "perPack": "Per pack",
+        "packPrice": "Pack price ({c})",
+        "removeHint": "Remove {name} (games using it lose that sleeve row's cost)",
+        "removeTitle": "Remove the sleeves?",
+        "removeConfirm": "Remove {name}? Games using it lose that sleeve row's cost.",
+        "remove": "Remove",
+        "cancel": "Cancel",
+        "add": "+ Add sleeves"
+    },
+    "pl": {
+        "hint": "Używane na stronie Gry: suma gry obejmuje jej koszulki (część opakowań, których używasz) i insert (gramy filamentu Twojego modelu × cena za kg). Ceny w {c}.",
+        "filamentHead": "Filament",
+        "filament": "Cena za kg ({c})",
+        "filamentPlaceholder": "np. 80",
+        "sleeves": "Koszulki",
+        "brand": "Marka",
+        "name": "Nazwa",
+        "size": "Rozmiar (mm)",
+        "perPack": "W opakowaniu",
+        "packPrice": "Cena opakowania ({c})",
+        "removeHint": "Usuń {name} (gry, które ich używają, tracą koszt tego wiersza koszulek)",
+        "removeTitle": "Usunąć koszulki?",
+        "removeConfirm": "Usunąć {name}? Gry, które ich używają, tracą koszt tego wiersza koszulek.",
+        "remove": "Usuń",
+        "cancel": "Anuluj",
+        "add": "+ Dodaj koszulki"
+    }
+}

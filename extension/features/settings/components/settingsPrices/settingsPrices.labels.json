@@ -1,0 +1,30 @@
+{
+    "en": {
+        "currencies": "Currencies",
+        "yours": "Your currencies (offered next to prices and for the totals)",
+        "alwaysOn": "Always on (PLN is the rates' base; the default can't be turned off)",
+        "default": "Default currency (new prices, totals)",
+        "tax": "Tax on shipping (%)",
+        "taxHint": "Added to shipping a shop shows without tax (Gamefound), when you tick it in the capture panel. It's the tax of the country it's delivered to.",
+        "rates": "Exchange rates",
+        "nbp": "NBP rate of each purchase date",
+        "nbpHint": "Fetched from api.nbp.pl (the Polish central bank's average rates) once per date and kept in rates.json",
+        "stored": "{n} days of NBP rates stored",
+        "ratesHint": "A price is converted with the rate of its purchase date (weekends and holidays use the last working day before); without a date, today's rate. Until a rate is fetched (or with fetching off), these rates are used – how many PLN one unit costs:",
+        "oneIn": "1 {c} in PLN"
+    },
+    "pl": {
+        "currencies": "Waluty",
+        "yours": "Twoje waluty (do wyboru przy cenach i dla sum)",
+        "alwaysOn": "Zawsze włączona (PLN to podstawa kursów; domyślnej nie można wyłączyć)",
+        "default": "Waluta domyślna (nowe ceny, sumy)",
+        "tax": "Podatek od wysyłki (%)",
+        "taxHint": "Doliczany do wysyłki, którą sklep pokazuje bez podatku (Gamefound), gdy zaznaczysz to w panelu przechwytywania. To podatek kraju, do którego idzie przesyłka.",
+        "rates": "Kursy walut",
+        "nbp": "Kurs NBP z dnia zakupu",
+        "nbpHint": "Pobierany z api.nbp.pl (średnie kursy NBP) raz na datę i zapisywany w rates.json",
+        "stored": "Zapisane kursy NBP: {n} dni",
+        "ratesHint": "Cena jest przeliczana po kursie z dnia zakupu (weekendy i święta biorą ostatni dzień roboczy przed); bez daty – po dzisiejszym. Dopóki kurs nie zostanie pobrany (lub gdy pobieranie jest wyłączone), używane są te kursy – ile PLN kosztuje jedna jednostka:",
+        "oneIn": "1 {c} w PLN"
+    }
+}

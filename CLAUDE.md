@@ -10,7 +10,7 @@ README.md. Planned work: ROADMAP.md. The component framework (the Games page is 
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, publish, sync), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, publish, sync, settings), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
@@ -41,7 +41,7 @@ extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the MyGrail tab: app.js (router), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
-              workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js, settings-page.js, log-page.js (#/log)
+              workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js, log-page.js (#/log)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
               data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n, component/: the component
               framework), vendor/ (@vue/reactivity)
@@ -58,6 +58,7 @@ extension/
               games-json (games.json edits)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
+    settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
 e2e/smoke.py  the browser test
@@ -80,7 +81,7 @@ e2e/smoke.py  the browser test
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

@@ -1,0 +1,28 @@
+.lead {
+    margin: 0 0 12px;
+}
+.sleeves {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.sleeves th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 0 6px 6px 0;
+    white-space: nowrap;
+}
+.sleeves td {
+    padding: 3px 6px 3px 0;
+    border-top: 1px solid var(--line);
+}
+.sleeves input {
+    padding: 4px 6px;
+}
+.sleeves .num {
+    width: 100px;
+}
+.addsleeve {
+    margin-top: 8px;
+}

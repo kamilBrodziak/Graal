@@ -1,0 +1,10 @@
+.rail {
+    position: sticky;
+    top: 12px;
+}
+.findbox {
+    margin-top: 14px;
+}
+.form {
+    max-width: 820px;
+}
