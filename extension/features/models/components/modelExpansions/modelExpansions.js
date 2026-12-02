@@ -1,23 +1,40 @@
-// <g-model-expansions kind="expansion">: the expansions & extras (or kind="upgrade": the upgrades) a model holds –
-// the game's list is shared by every model of the game (games.json); each model ticks its own and may describe them
+// <g-model-expansions obj={m} kind="expansion" text-lang={l}>: the expansions & extras (or kind="upgrade": the
+// upgrades) a model – or a plan (place="plan") – covers. The game's list is shared by every model and plan of the game
+// (games.json); each ticks its own (`obj.expansions` / `obj.upgrades`: { name: true }) and a model may describe them
 // (in each language). "+ Add" opens a search over the game's expansions on BGG and your own entries, with "Add all
-// owned"; ALL IN (expansions) makes the generated title say "ALL IN" instead of "+ N exp.".
+// owned"; ALL IN (expansions) makes a model's title, and a plan's line in the forum post, say "ALL IN" instead of
+// listing them. had={names}: what the model a plan updates already has (ticked, locked). Adding to or removing from
+// the game's list fires `change` (games.json isn't reactive: the parent redraws what depends on it).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
+import { reactive } from '../../../../core/vendor/reactivity.js';
+import { BASE } from '../../../../core/lang.js';
 import { search, findGame, expansionsOf, extrasOf, shortExpansionName, isOwned } from '../../../games/bgg.js';
 import { statusBadgeList } from '../../../games/badges.js';
 import { state, gameExpansions, addExpansion, removeExpansion, gameUpgrades, addUpgrade, removeUpgrade } from '../../../../app/state.js';
-import { mp, ui, changed } from '../../model-data.js';
+
+// kept while the app is open: suggest only the expansions you own
+const prefs = reactive({ ownedOnly: true });
 
 export class ModelExpansions extends Component {
     static sheets = ['../model.css'];
+    obj = prop(null);
     kind = prop('expansion');
-    mp = mp;
-    ui = ui;
+    place = prop('model');
+    textLang = prop(BASE);
+    had = prop([]);
+    rev = prop(0);
+    prefs = prefs;
     open = false;
     q = '';
+    /** bumped after this component changed the game's list (games.json) */
+    listRev = 0;
 
     get up() {
         return this.kind === 'upgrade';
+    }
+
+    get forPlan() {
+        return this.place === 'plan';
     }
 
     get flagsKey() {
@@ -32,41 +49,53 @@ export class ModelExpansions extends Component {
         return this.up ? this.labels.upgrades : this.labels.expansions;
     }
 
+    get allInHint() {
+        return this.forPlan ? this.labels.allInHintPlan : this.labels.allInHint;
+    }
+
     get base() {
-        return findGame(state.bgg, { bggId: mp.model.bggId, name: mp.model.game });
+        return findGame(state.bgg, { bggId: this.obj.bggId, name: this.obj.game });
+    }
+
+    get hadSet() {
+        return new Set(this.had || []);
     }
 
     get names() {
-        mp.rev;
-        const flags = mp.model[this.flagsKey] || {};
-        const listed = this.up ? gameUpgrades(mp.model.game, this.base?.id) : gameExpansions(mp.model.game);
-        return [...new Set([...listed, ...Object.keys(flags)])];
+        this.rev;
+        this.listRev;
+        const flags = this.obj[this.flagsKey] || {};
+        const listed = this.up ? gameUpgrades(this.obj.game, this.base?.id) : gameExpansions(this.obj.game);
+        return [...new Set([...listed, ...this.hadSet, ...Object.keys(flags)])];
     }
 
     get rows() {
-        const flags = mp.model[this.flagsKey] || {};
+        const flags = this.obj[this.flagsKey] || {};
         const keyOf = this.up ? 'upg' : 'exp';
-        return this.names.map(n => ({ id: n, name: n, on: !!flags[n], cls: flags[n] ? 'ex' : 'ex off', key: `${keyOf}:${n}` }));
+        return this.names.map(n => {
+            const had = this.hadSet.has(n);
+            const on = had || !!flags[n];
+            return {
+                id: n,
+                name: n,
+                on,
+                had,
+                note: on && !had && !this.forPlan,
+                adding: on && !had && this.hadSet.size > 0,
+                offHere: !on && !this.forPlan,
+                cls: on ? 'ex' : 'ex off',
+                key: `${keyOf}:${n}`,
+            };
+        });
     }
 
     get none() {
         return !this.names.length;
     }
 
-    /** BGG's expansions of the game and your own entries for it (upgrades: yours, and the universal ones). */
-    pool() {
-        const base = this.base;
-        if (this.up) return [...(base ? extrasOf(state.bgg, base.id, 'upgrade') : []), ...extrasOf(state.bgg, null, 'upgrade')];
-        return base ? [...expansionsOf(state.bgg, base.id), ...extrasOf(state.bgg, base.id, 'expansion')] : [];
-    }
-
-    label(it) {
-        return shortExpansionName(it.name, this.base?.name);
-    }
-
     get candidates() {
         const taken = new Set(this.names);
-        const fits = it => this.up || it.baseId || !ui.expOwnedOnly || isOwned(it);
+        const fits = it => this.up || it.baseId || !prefs.ownedOnly || isOwned(it);
         return search(this.pool(), this.q, { limit: 200 })
             .filter(it => !taken.has(this.label(it)) && fits(it))
             .slice(0, 12)
@@ -83,7 +112,7 @@ export class ModelExpansions extends Component {
     }
 
     get addPlaceholder() {
-        return mp.model.game ? format(this.up ? this.labels.searchUpgrades : this.labels.searchExpansions, { game: mp.model.game }) : this.labels.chooseGame;
+        return this.obj.game ? format(this.up ? this.labels.searchUpgrades : this.labels.searchExpansions, { game: this.obj.game }) : this.labels.chooseGame;
     }
 
     get freeText() {
@@ -99,6 +128,10 @@ export class ModelExpansions extends Component {
 
     renderedCallback() {
         if (this.open) this.refs.q?.focus();
+    }
+
+    setAllIn(e) {
+        this.obj.allIn = e.detail;
     }
 
     toggleMenu(e) {
@@ -119,6 +152,12 @@ export class ModelExpansions extends Component {
         this.add(first && first.name.toLowerCase().startsWith(this.q.trim().toLowerCase()) ? first.name : this.q.trim());
     }
 
+    async addAllOwned() {
+        for (const it of this.owned) await this.add(this.label(it), false);
+        this.open = false;
+        this.listChanged();
+    }
+
     pickOne(e, { c }) {
         this.add(c.name);
     }
@@ -127,37 +166,43 @@ export class ModelExpansions extends Component {
         this.add(this.q.trim());
     }
 
-    async addAllOwned() {
-        for (const it of this.owned) await this.add(this.label(it), false);
-        this.open = false;
-        changed();
+    setOwnedOnly(e) {
+        prefs.ownedOnly = e.detail;
     }
 
     toggleOne(e, { r }) {
-        mp.model[this.flagsKey] = { ...(mp.model[this.flagsKey] || {}), [r.name]: e.currentTarget.checked };
+        this.obj[this.flagsKey] = { ...(this.obj[this.flagsKey] || {}), [r.name]: e.currentTarget.checked };
     }
 
     async drop(e, { r }) {
-        const flags = mp.model[this.flagsKey] || {};
+        const flags = this.obj[this.flagsKey] || {};
         delete flags[r.name];
-        if (mp.model[this.notesKey]) delete mp.model[this.notesKey][r.name];
-        if (mp.model.game) await (this.up ? removeUpgrade(mp.model.game, r.name) : removeExpansion(mp.model.game, r.name));
-        changed();
+        if (this.obj[this.notesKey]) delete this.obj[this.notesKey][r.name];
+        if (this.obj.game) await (this.up ? removeUpgrade(this.obj.game, r.name) : removeExpansion(this.obj.game, r.name));
+        this.listChanged();
     }
 
-    setOwnedOnly(e) {
-        ui.expOwnedOnly = e.detail;
+    /** BGG's expansions of the game and your own entries for it (upgrades: yours, and the universal ones). */
+    pool() {
+        const base = this.base;
+        if (this.up) return [...(base ? extrasOf(state.bgg, base.id, 'upgrade') : []), ...extrasOf(state.bgg, null, 'upgrade')];
+        return base ? [...expansionsOf(state.bgg, base.id), ...extrasOf(state.bgg, base.id, 'expansion')] : [];
     }
 
-    setAllIn(e) {
-        mp.model.allIn = e.detail;
+    label(it) {
+        return shortExpansionName(it.name, this.base?.name);
     }
 
     async add(name, redraw = true) {
         if (!name) return;
-        mp.model[this.flagsKey] = { ...(mp.model[this.flagsKey] || {}), [name]: true };
-        if (mp.model.game) await (this.up ? addUpgrade(mp.model.game, name) : addExpansion(mp.model.game, name));
+        this.obj[this.flagsKey] = { ...(this.obj[this.flagsKey] || {}), [name]: true };
+        if (this.obj.game) await (this.up ? addUpgrade(this.obj.game, name) : addExpansion(this.obj.game, name));
         this.q = '';
-        if (redraw) changed();
+        if (redraw) this.listChanged();
+    }
+
+    listChanged() {
+        this.listRev++;
+        this.dispatch('change');
     }
 }

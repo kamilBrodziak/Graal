@@ -17,3 +17,9 @@ export function statusBadges(it, all = false) {
   const list = statusBadgeList(it, all).map((b) => h("span", { class: b.cls }, b.label));
   return all && statusList(it).length ? list : list[0];
 }
+
+/** A game's extras in a list of suggestions (core/ui/suggest.js `meta`): its name in your language, its BGG status. */
+export const gameSuggestMeta = (it) => [
+  Object.values(it.names || {})[0] ? h("span.small.muted", Object.values(it.names)[0]) : null,
+  statusBadges(it),
+];

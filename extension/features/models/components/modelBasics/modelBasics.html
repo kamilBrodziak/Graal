@@ -33,8 +33,9 @@
         <p class="hint" g:if={mwLine}>{mwLine} <button class="link small" onclick={editMwTitle}>{labels.edit}</button></p>
         <p class="hint">{labels.forumTitle} <strong>{forumTitle}</strong> {labels.forumPattern}</p>
     </div>
-    <g-model-expansions></g-model-expansions>
-    <g-model-expansions g:if={hasUpgrades} kind="upgrade"></g-model-expansions>
+    <g-model-expansions obj={mp.model} text-lang={mp.lang} rev={mp.rev} onchange={extrasChanged}></g-model-expansions>
+    <g-model-expansions g:if={hasUpgrades} kind="upgrade" obj={mp.model} text-lang={mp.lang} rev={mp.rev} onchange={extrasChanged}>
+    </g-model-expansions>
     <div class="fld">
         <div class="lab"><span>{labels.summary}</span><span class="r small">{labels.summaryWhere}</span></div>
         <g-tr-field obj={mp.model} field="summary" text-lang={mp.lang} field-key="summary" placeholder={labels.summaryPlaceholder}>

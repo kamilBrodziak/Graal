@@ -3,6 +3,8 @@
         <div class="k">{t.k}</div>
         <div class="v">{t.v}</div>
         <div class="bar" g:if={t.hasBar}><span g:for={t.parts} g:item="p" key={p.key} style={p.style} title={p.hint}></span></div>
+        <div class="spark" g:if={t.hasSpark} title={t.sparkHint}><span g:for={t.sparks} g:item="p" key={p.key} class={p.cls}
+                  style={p.style}></span></div>
         <div class="s"><span class="grow">{t.s}</span><span g:if={t.note} class={t.noteCls}>{t.note}</span></div>
     </div>
 </div>

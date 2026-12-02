@@ -2,6 +2,7 @@
 // Description templates · a model against its template: empty model, section state, items on / off, variables, texts, plans.
 import { fillVars } from "../../../core/md.js";
 import { compareVersions } from "../../../core/text.js";
+import { tr } from "../../../core/lang.js";
 
 /* ---------- model helpers ---------- */
 
@@ -94,12 +95,42 @@ export const normGame = (s) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-/** Plans shown in a plans section: not done, of the section's kind, and not about the posted game. */
+/** Plans shown in a plans section: not done, not kept out of posts, of the section's kind, and not about the posted game. */
 export function plansFor(sec, model, plans = []) {
   return plans.filter(
     (p) =>
       !p.done &&
+      p.post !== false &&
       (!sec.filter || sec.filter === "all" || p.kind === sec.filter) &&
       (!model.game || normGame(p.game) !== normGame(model.game)),
   );
 }
+
+const ticked = (flags) => Object.keys(flags || {}).filter((k) => flags[k]);
+
+/**
+ * A plan's variables in a plans section's line: game, expansions (" (ALL IN)", " + A, B", then " · upgrades"), text,
+ * when. A format without {{expansions}} gets them after the game's name, so older templates list them too.
+ * @param {any} p the plan @param {string} format the section's item format
+ * @param {{ lang?: string, gameNames?: Record<string, string> }} [opts]
+ */
+export function planVars(p, format, { lang = "en", gameNames = {} } = {}) {
+  const exps = ticked(p.expansions);
+  const ups = ticked(p.upgrades);
+  const expansions =
+    (p.allIn ? " (ALL IN)" : exps.length ? ` + ${exps.join(", ")}` : "") + (ups.length ? ` · ${ups.join(", ")}` : "");
+  const name = gameNames[p.game] || p.game;
+  return {
+    game: /\{\{\s*expansions\s*\}\}/.test(format || "") ? name : name + expansions,
+    expansions,
+    text: tr(p, "text", lang) || "",
+    when: tr(p, "when", lang) || "",
+  };
+}
+
+/** A plan's line (markdown) in a plans section. */
+export const planLine = (p, sec, opts) => {
+  const format = sec.itemFormat || "**{{game}}** – {{text}}";
+  const pv = planVars(p, format, opts);
+  return fillVars(format, pv) ?? fillVars("**{{game}}** – {{text}}", pv) ?? `**${pv.game}**`;
+};

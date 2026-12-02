@@ -1,29 +1,10 @@
-/* an order: its row (the page's columns, --ordersCols) and, open, its receipt */
-.order {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    margin-bottom: 8px;
-    overflow: hidden;
-}
-.order.editing {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-}
+/* an order: its row (the page's columns, --ordersCols) and, open, its receipt; the card is <g-fold-card> */
 .ohead {
     display: grid;
     grid-template-columns: var(--ordersCols);
     gap: 12px;
     align-items: center;
     padding: 10px 14px;
-    cursor: pointer;
-}
-.ohead:hover {
-    background: color-mix(in srgb, var(--soft) 60%, transparent);
-}
-.order.open .ohead {
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
 }
 .tog {
     color: var(--muted);
@@ -54,19 +35,6 @@
     gap: 6px;
     align-items: center;
     justify-content: end;
-}
-.confirm {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    padding: 10px 14px;
-    background: color-mix(in srgb, var(--bad) 9%, var(--panel));
-    border-bottom: 1px solid var(--line);
-    font-size: 13px;
-}
-.confirm.merge {
-    background: var(--accent-soft);
 }
 .oissues {
     padding: 8px 14px;

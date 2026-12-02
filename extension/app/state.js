@@ -118,6 +118,7 @@ async function load() {
         "merge",
         `${path} had changed elsewhere too: merged`,
         info.conflicts?.length ? { keptHere: info.conflicts } : undefined,
+        { attention: !!info.conflicts?.length },
       );
     },
     // checked before every save: bad data never reaches the file (features/games/validate.js)

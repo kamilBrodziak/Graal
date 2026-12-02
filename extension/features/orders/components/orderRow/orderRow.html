@@ -1,5 +1,5 @@
-<div class={rowCls} data-order={o.id}>
-    <div class="ohead" onclick={toggle}>
+<g-fold-card class="order {stateCls}" data-order={o.id} open={isOpen} tone={tone} onfold={toggle}>
+    <div slot="head" class="ohead">
         <span class="tog">{arrow}</span>
         <div class={dateCls}>{dateText}</div>
         <div class="oname"><strong>{shop}</strong> <a g:if={o.url} href={o.url} target="_blank" rel="noopener" title={o.url}>↗</a>
@@ -16,12 +16,11 @@
             <button class="icon danger" title={labels.deleteTitle} onclick={askDelete}>×</button>
         </span>
     </div>
-    <div class="confirm" g:if={askingDelete}><span class="grow">{deleteText}</span><button
-                onclick={cancelAsk}>{labels.cancel}</button><button class="primary danger" onclick={confirmDelete}>{labels.delete}</button>
-    </div>
-    <div class="confirm merge" g:if={askingMerge}><span class="grow">{mergeText}</span><button
-                onclick={cancelAsk}>{labels.cancel}</button><button class="primary" onclick={confirmMerge}>{labels.merge}</button></div>
-    <div class="oissues" g:if={showIssues}>
+    <g-confirm-bar slot="bar" g:if={askingDelete} text={deleteText} ok={labels.delete} danger oncancel={cancelAsk}
+                   onconfirm={confirmDelete}></g-confirm-bar>
+    <g-confirm-bar slot="bar" g:elseif={askingMerge} text={mergeText} ok={labels.merge} oncancel={cancelAsk} onconfirm={confirmMerge}>
+    </g-confirm-bar>
+    <div slot="bar" class="oissues" g:if={showIssues}>
         <div g:for={issueRows} g:item="x" key={x.key}>⚠ {x.text}</div>
     </div>
     <div class="obody" g:if={isOpen}>
@@ -36,4 +35,4 @@
             <button class="small" onclick={edit}>{labels.edit}</button>
         </div>
     </div>
-</div>
+</g-fold-card>

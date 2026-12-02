@@ -96,6 +96,9 @@ a {
   background: var(--soft);
   color: var(--text);
 }
+.appnav nav a .badge {
+  margin-left: 4px;
+}
 .appnav nav a.active {
   background: var(--accent-soft);
   color: var(--accent);
@@ -954,26 +957,6 @@ ul.issues button.link {
   }
 }
 
-/* plans page */
-section.plans {
-  margin-bottom: 22px;
-}
-section.plans > .head {
-  align-items: center;
-}
-.card.plan {
-  display: grid;
-  gap: 6px;
-}
-.card.plan.off {
-  opacity: 0.6;
-}
-.pthumb {
-  width: 36px;
-  height: 36px;
-  object-fit: cover;
-  border-radius: 6px;
-}
 .warnbox.error ul.issues,
 .warnbox.soft ul.issues {
   max-height: 38vh;
@@ -1190,19 +1173,6 @@ section.plans > .head {
   font-size: 13px;
 }
 
-/* #/log (log-page.js) */
-.logentry {
-  padding: 4px 0;
-  border-bottom: 1px solid var(--line, #e5e7eb);
-}
-.logentry summary {
-  cursor: pointer;
-}
-.logentry pre {
-  white-space: pre-wrap;
-  max-height: 240px;
-  overflow: auto;
-}
 .card.problem {
   display: flex;
   align-items: center;

@@ -1,0 +1,35 @@
+<g-fold-card class="logentry {openCls}" open={isOpen} tone={tone} onfold={toggle}>
+    <div slot="head" class="lh">
+        <span class="tog">{arrow}</span>
+        <span class="tm">{time}</span>
+        <span class={kindCls}>{kindLabel}</span>
+        <span class="t">{e.text}</span>
+        <span class="badge warn" g:if={wants}>{labels.needsLook}</span>
+        <span g:else></span>
+    </div>
+    <div class="lb" g:if={isOpen}>
+        <dl class="kv" g:if={hasFacts}>
+            <template g:for={facts} g:item="f" key={f.key}>
+                <dt>{f.name}</dt>
+                <dd>
+                    <ul g:if={f.list}>
+                        <li g:for={f.list} g:item="x" key={x.key}><a g:if={x.url} href={x.url} target="_blank"
+                               rel="noopener">{x.text}</a><span g:else>{x.text}</span></li>
+                    </ul>
+                    <a g:elseif={f.url} href={f.url} target="_blank" rel="noopener">{f.text}</a>
+                    <span g:else>{f.text}</span>
+                </dd>
+            </template>
+        </dl>
+        <p class="small muted" g:else>{labels.noDetails}</p>
+        <div class="lacts">
+            <a g:for={links} g:item="l" key={l.id} class="btn small" href={l.href} target={l.target} rel="noopener">{l.label}</a>
+            <button type="button" class="small" g:if={wants} title={labels.seenTitle} onclick={markIt}>{labels.seen}</button>
+            <span class="grow"></span>
+            <details class="raw" g:if={hasDetails}>
+                <summary>{labels.raw}</summary>
+                <pre>{raw}</pre>
+            </details>
+        </div>
+    </div>
+</g-fold-card>

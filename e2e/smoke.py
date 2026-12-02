@@ -494,23 +494,33 @@ def main():
         forum_check["issuesAfter"] = page.locator(".warnbox.error li").count()
         model_url = page.url
 
-        # plans page: add a plan with a game from the collection
+        # plans page: a new insert with a game from the collection, ALL IN; its line as the forum lists it; the
+        # update plan of a game with no model can't Update model
         page.goto(base + "#/plans")
         page.wait_for_timeout(500)
-        page.click("text=+ Planned insert")
+        page.locator("g-plans-page .ftabs button", has_text="New inserts").click()
+        page.locator("g-plans-page .toolbar button", has_text="+ Plan").click()
         page.wait_for_timeout(300)
-        pg = page.locator(".card.plan").last.locator(".suggest-wrap input")
-        pg.fill("Ricochet")
+        prow = page.locator("g-plan-row").last
+        prow.locator("g-suggest-field input").fill("Ricochet")
         page.wait_for_timeout(300)
         page.locator(".suggest .sg").first.click()
         page.wait_for_timeout(300)
-        page.locator(".card.plan").last.locator("textarea").fill("maybe one day")
+        prow.locator("g-tr-field textarea").fill("maybe one day")
+        prow.locator("g-model-expansions").first.locator("label.switch").click()
         page.wait_for_timeout(1200)
+        plans_ui = {"newRows": page.locator("g-plan-row").count(), "forumLine": deep_text(prow.locator(".fp li.me")), "badges": deep_text(prow.locator(".pmeta"))}
         page.screenshot(path=str(out / "06d-plans.png"), full_page=True)
+        page.locator("g-plans-page .ftabs button", has_text="Updates").click()
+        page.wait_for_timeout(300)
+        page.locator("g-plan-row[data-id='p1'] .phead").click()
+        page.wait_for_timeout(300)
+        plans_ui["updateDisabled"] = page.locator("g-plan-row[data-id='p1'] .pfoot button.primary").is_disabled()
+        plans_ui["noModel"] = deep_text(page.locator("g-plan-row[data-id='p1'] .pfoot"))
         plans_saved = page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
             const f = await (await root.getDirectoryHandle('config')).getFileHandle('plans.json');
-            return JSON.parse(await (await f.getFile()).text()).items.map(p => [p.kind, p.game, p.text, p.i18n?.pl?.text]);
+            return JSON.parse(await (await f.getFile()).text()).items.map(p => [p.kind, p.game, p.text, p.i18n?.pl?.text, !!p.allIn]);
         }""")
 
         # forum in English (Settings), so this model is complete: publish fills the stub reply form
@@ -1097,8 +1107,11 @@ def main():
             page.screenshot(path=str(out / "10-import.png"), full_page=True)
         # the activity log (#/log): the captured orders and the migrations are there
         page.goto(base + "#/log")
-        page.wait_for_selector(".loglist details", timeout=10000)
-        capture["log"] = page.locator(".loglist summary").all_inner_texts()[:8]
+        page.wait_for_selector("g-log-entry", timeout=10000)
+        capture["log"] = deep_texts(page.locator("g-log-entry .lh .t"))[:8]
+        page.locator("g-log-entry .lh").first.click()
+        page.wait_for_timeout(300)
+        capture["logDetails"] = deep_text(page.locator("g-log-entry .lb").first)[:300]
         page.screenshot(path=str(out / "11-log.png"), full_page=True)
         # Orders: problems flagged; Games: the "No insert yet" filter
         page.goto(base + "#/orders")
@@ -1171,7 +1184,7 @@ def main():
         page.wait_for_timeout(300)
         ctx.close()
 
-    report = {"bgg": {"suggestions": suggestions, "autoTitle": auto_title, "expSuggestions": exp_suggestions, "autoTitleWithExpansion": auto_title_exp, "autoFolder": auto_folder, "find": {"results": find_results[:4], "tab": find_tab, "flashed": find_flash}, "gameAfterPick": game_after_pick, "games": games_text[:500]}, "stats": stats, "panel": panel_text[:600], "panelResults": results, "panelAgain": again, "makerworld": {"results": mw_results, "filled": mw_filled}, "panelPages": {"modelPage": on_model_page, "editPanel": edit_panel, "afterUntick": unticked}, "sync": {"ask": sync_ask[:300], "report": sync_report[:900]}, "languages": {"switch": lang_switch, "gameNames": game_names, "gamesJson": games_json_names, "extraRow": extra_row, "extrasSaved": extras_saved}, "capture": capture, "missing": {"rows": missing_rows, "badges": missing_badges}, "materials": {"line": materials_line, "total": materials_total, "off": materials_off}, "games2": {"tiles": games_tiles, "tabs": games_tabs, "preordered": preordered_tab, "linked": linked, "universal": universal_tab, "wishlist": wishlist_tab, "sell": sell_tab, "converted": converted_line, "total": game_total, "nbpCalls": nbp_calls}, "library": library, "settings": settings_report, "forum": {"check": forum_check, "results": forum_results, "filled": {**forum_filled, "message": forum_filled["message"][:700]}, "plans": plans_saved, "template": tpl_forum}, "filled": filled, "errors": errors, "savedIds": [m["id"] for m in saved]}
+    report = {"bgg": {"suggestions": suggestions, "autoTitle": auto_title, "expSuggestions": exp_suggestions, "autoTitleWithExpansion": auto_title_exp, "autoFolder": auto_folder, "find": {"results": find_results[:4], "tab": find_tab, "flashed": find_flash}, "gameAfterPick": game_after_pick, "games": games_text[:500]}, "stats": stats, "panel": panel_text[:600], "panelResults": results, "panelAgain": again, "makerworld": {"results": mw_results, "filled": mw_filled}, "panelPages": {"modelPage": on_model_page, "editPanel": edit_panel, "afterUntick": unticked}, "sync": {"ask": sync_ask[:300], "report": sync_report[:900]}, "languages": {"switch": lang_switch, "gameNames": game_names, "gamesJson": games_json_names, "extraRow": extra_row, "extrasSaved": extras_saved}, "capture": capture, "missing": {"rows": missing_rows, "badges": missing_badges}, "materials": {"line": materials_line, "total": materials_total, "off": materials_off}, "games2": {"tiles": games_tiles, "tabs": games_tabs, "preordered": preordered_tab, "linked": linked, "universal": universal_tab, "wishlist": wishlist_tab, "sell": sell_tab, "converted": converted_line, "total": game_total, "nbpCalls": nbp_calls}, "library": library, "settings": settings_report, "forum": {"check": forum_check, "results": forum_results, "filled": {**forum_filled, "message": forum_filled["message"][:700]}, "plans": plans_saved, "plansUi": plans_ui, "template": tpl_forum}, "filled": filled, "errors": errors, "savedIds": [m["id"] for m in saved]}
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
 

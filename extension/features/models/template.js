@@ -26,6 +26,8 @@ export {
   itemText,
   sectionTextFor,
   plansFor,
+  planVars,
+  planLine,
 } from "./template/model.js";
 export {
   renderBlocks,

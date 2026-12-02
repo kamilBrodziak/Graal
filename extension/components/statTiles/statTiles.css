@@ -41,6 +41,21 @@
     height: 100%;
     border-radius: 99px;
 }
+.spark {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 22px;
+    margin: 4px 0 6px;
+}
+.spark span {
+    flex: 1;
+    border-radius: 2px 2px 0 0;
+    background: var(--line);
+}
+.spark span.on {
+    background: var(--gStatTilesSpark, var(--accent));
+}
 .up {
     color: var(--ok);
 }

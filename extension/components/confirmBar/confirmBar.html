@@ -1,0 +1,8 @@
+<div class={barCls}>
+    <div class="q"><span>{text}</span>
+        <ul g:if={hasPoints}>
+            <li g:for={rows} g:item="p" key={p.key}>{p.text}</li>
+        </ul>
+    </div>
+    <button type="button" onclick={cancelIt}>{labels.cancel}</button><button type="button" class={okCls} onclick={confirmIt}>{ok}</button>
+</div>

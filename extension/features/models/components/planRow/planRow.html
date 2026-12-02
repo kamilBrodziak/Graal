@@ -1,0 +1,80 @@
+<g-fold-card class="plan {stateCls}" open={isOpen} onfold={toggle} ondragover={dragOver} ondrop={dropHere}>
+    <div slot="head" class="phead">
+        <button g:if={movable} g:ref="grip" type="button" class="grip" draggable="true" title={labels.dragTitle} ondragstart={dragStart}
+                ondragend={dragEnd} onkeydown={gripKey}>⋮⋮</button>
+        <span g:else></span>
+        <span class="tog">{arrow}</span>
+        <img g:if={thumb} class="pthumb" src={thumb} alt="" loading="lazy" />
+        <span g:else class="pthumb noimg">{initials}</span>
+        <div class="pname">
+            <strong g:if={p.game}>{gameName}</strong><span g:else class="muted">{labels.noGame}</span>
+            <div class="pline">{lineText}</div>
+        </div>
+        <div class="pmeta">
+            <span g:for={badges} g:item="b" key={b.key} class={b.cls} title={b.hint}>{b.label}</span>
+            <a g:if={doneHref} class="small" href={doneHref}>{labels.openModel}</a>
+        </div>
+        <span class="pacts">
+            <button g:if={p.done} type="button" class="small" onclick={reopen}>{labels.reopen}</button>
+            <button type="button" class="icon danger" title={labels.removeTitle} onclick={askRemove}>×</button>
+        </span>
+    </div>
+    <g-confirm-bar slot="bar" g:if={askingRemove} text={removeText} ok={labels.remove} danger oncancel={cancelAsk}
+                   onconfirm={confirmRemove}></g-confirm-bar>
+    <g-confirm-bar slot="bar" g:elseif={askingConvert} text={convertText} points={convertPoints} ok={convertLabel} oncancel={cancelAsk}
+                   onconfirm={confirmConvert}></g-confirm-bar>
+    <div class="pbody" g:if={isOpen}>
+        <div class="col">
+            <div class="fld">
+                <span class="lab"><span>{labels.game}</span></span>
+                <g-suggest-field find={findGame} meta={gameMeta} value={p.game} placeholder={labels.gamePlaceholder} focus-first={focusGame}
+                                 onpick={pickGame} ontext={typeGame}></g-suggest-field>
+            </div>
+            <div class="fld" g:if={gameNameHere}>
+                <span class="lab"><span>{gameNameHere.label}</span></span>
+                <input type="text" value={gameNameHere.value} placeholder={gameNameHere.placeholder} title={labels.localNameHint}
+                       onchange={setLocalName} />
+            </div>
+            <div class="fld">
+                <div class="lab"><span>{labels.description}</span>
+                    <div class="r">
+                        <g-switch-toggle checked={posted} label={labels.inPosts} hint={labels.inPostsHint} onchange={setPosted}>
+                        </g-switch-toggle>
+                    </div>
+                </div>
+                <g-tr-field obj={p} field="text" text-lang={view.lang} multiline rows="2" field-key={fieldKey}
+                            placeholder={labels.textPlaceholder}>
+                </g-tr-field>
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.inForum}</span></span>
+                <div class="fp">
+                    <div class="fph" g:if={forum.heading}>{forum.heading}</div>
+                    <ul>
+                        <li g:for={forum.lines} g:item="l" key={l.key} class={l.cls}>
+                            <g-rich-text html={l.html}></g-rich-text>
+                        </li>
+                    </ul>
+                    <p class="small muted" g:if={!posted}>{labels.notPostedHint}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col">
+            <g-model-expansions obj={p} place="plan" had={hadExp}></g-model-expansions>
+            <g-model-expansions kind="upgrade" obj={p} place="plan" had={hadUp}></g-model-expansions>
+        </div>
+        <div class="pfoot">
+            <template g:if={isUpdate}>
+                <span>{labels.model}</span>
+                <select g:if={manyModels} value={target.id} title={labels.pickModel} onchange={pickModel}>
+                    <option g:for={modelOpts} g:item="m" key={m.id} value={m.id}>{m.title}</option>
+                </select>
+                <a g:elseif={target} class="lock" href={targetHref} title={labels.onlyModel}>🔒 {target.title}</a>
+            </template>
+            <span g:if={modelNote}>{modelNote}</span>
+            <span class="grow"></span>
+            <button type="button" onclick={toggle}>{labels.close}</button>
+            <button type="button" class="primary" disabled={!canConvert} onclick={askConvert}>{convertLabel}</button>
+        </div>
+    </div>
+</g-fold-card>

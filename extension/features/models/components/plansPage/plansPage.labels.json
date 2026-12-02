@@ -1,0 +1,42 @@
+{
+    "en": {
+        "plans": "Plans",
+        "textsIn": "Texts in",
+        "add": "+ Plan",
+        "addTitle": "A new plan on this tab (on Done: a new insert)",
+        "tab_update": "Updates of existing inserts",
+        "tab_new": "New inserts",
+        "tab_done": "Done",
+        "hint_update": "Inserts you've published and want to change. Drag ⋮⋮ to set the order the forum lists them in.",
+        "hint_new": "Games you want to make an insert for. Drag ⋮⋮ to set the order the forum lists them in.",
+        "hint_done": "Plans you turned into a model. Reopen one to post it again.",
+        "forumNote": "Forum posts list the open plans (in spoilers) in {lang}, except the plan for the game you're posting.",
+        "suggest": "You own these without an insert:",
+        "hide": "Hide",
+        "none": "Nothing planned.",
+        "noneDone": "No plan turned into a model yet.",
+        "saved": "Saved",
+        "cantSave": "Couldn't save plans:",
+        "unsaved": "Unsaved changes…"
+    },
+    "pl": {
+        "plans": "Plany",
+        "textsIn": "Teksty w",
+        "add": "+ Plan",
+        "addTitle": "Nowy plan na tej karcie (na Zrobione: nowy insert)",
+        "tab_update": "Aktualizacje istniejących insertów",
+        "tab_new": "Nowe inserty",
+        "tab_done": "Zrobione",
+        "hint_update": "Inserty, które opublikowałeś i chcesz zmienić. Przeciągnij ⋮⋮, żeby ustawić kolejność na forum.",
+        "hint_new": "Gry, do których chcesz zrobić insert. Przeciągnij ⋮⋮, żeby ustawić kolejność na forum.",
+        "hint_done": "Plany zamienione w model. Otwórz ponownie, żeby znów był w postach.",
+        "forumNote": "Posty na forum wymieniają otwarte plany (w spoilerach) w języku: {lang}, poza planem gry, o której piszesz.",
+        "suggest": "Masz te gry bez insertu:",
+        "hide": "Ukryj",
+        "none": "Nic nie zaplanowano.",
+        "noneDone": "Żaden plan nie stał się jeszcze modelem.",
+        "saved": "Zapisano",
+        "cantSave": "Nie udało się zapisać planów:",
+        "unsaved": "Niezapisane zmiany…"
+    }
+}

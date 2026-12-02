@@ -1,0 +1,34 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.activity}</h1>
+    <input type="search" class="lsearch" placeholder={labels.search} value={view.q} oninput={search} />
+    <select class="period" title={labels.periodTitle} value={view.months} onchange={setPeriod}>
+        <option g:for={periods} g:item="p" key={p.id} value={p.id}>{p.label}</option>
+    </select>
+</div>
+<p class="hint top">{labels.hint}</p>
+<p class="muted" g:if={view.loading}>{labels.reading}</p>
+<template g:else>
+    <g-stat-tiles g:if={hasTiles} tiles={tiles} cols={tileCols}></g-stat-tiles>
+    <template g:if={hasLooks}>
+        <div class="sech">
+            <h2>{labels.needsLook}</h2><span class="badge warn">{looks.length}</span>
+            <span class="grow"></span>
+            <button type="button" class="link small" onclick={seeAll}>{labels.seeAll}</button>
+        </div>
+        <div class="looks">
+            <g-log-entry g:for={looks} g:item="e" key={e.id} entry={e}></g-log-entry>
+        </div>
+    </template>
+    <div class="sech">
+        <h2>{labels.everything}</h2>
+        <span class="grow"></span>
+        <g-tab-bar class="kinds" look="pills" tabs={kindTabs} active={view.kind} onpick={pickKind}></g-tab-bar>
+    </div>
+    <div class="loglist">
+        <template g:for={days} g:item="d" key={d.id}>
+            <div class="lday"><span>{d.label}</span><span class="grow"></span><span>{d.count}</span></div>
+            <g-log-entry g:for={d.entries} g:item="e" key={e.id} entry={e}></g-log-entry>
+        </template>
+        <p class="empty muted" g:if={empty}>{emptyText}</p>
+    </div>
+</template>

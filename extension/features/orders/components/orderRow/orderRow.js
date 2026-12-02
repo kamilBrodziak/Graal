@@ -1,7 +1,7 @@
 // <g-order-row order={o}>: one order on the Orders page – its date, shop (link), items, products, shipping, paid
-// (and what the shop says, when it doesn't add up), ⚠ problems, ✎ edit and × delete (both asking here, no dialog).
-// Open, it's the order as a receipt (<g-order-receipt>): read, or editable in place after ✎; reading, "Merge into…"
-// under it.
+// (and what the shop says, when it doesn't add up), ⚠ problems, ✎ edit and × delete (both asking here, no dialog:
+// <g-confirm-bar>). A <g-fold-card>: open, it's the order as a receipt (<g-order-receipt>): read, or editable in place
+// after ✎; reading, "Merge into…" under it.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { formatMoney } from '../../../games/costs.js';
 import { view, productsOf, paidOf, shopOf, problemsOf, namesOf, readerOf, startEdit, deleteOrder, mergeOrders, otherOrders, orderLabel } from '../../orders-data.js';
@@ -19,8 +19,13 @@ export class OrderRow extends Component {
         return view.open.has(this.o.id);
     }
 
-    get rowCls() {
-        return `order${this.isOpen ? ' open' : ''}${this.editing ? ' editing' : ''}`;
+    /** open / editing on the card itself too (the e2e test and the page find an order being edited by them) */
+    get stateCls() {
+        return [this.isOpen ? 'open' : '', this.editing ? 'editing' : ''].filter(Boolean).join(' ');
+    }
+
+    get tone() {
+        return this.editing ? 'accent' : '';
     }
 
     get editing() {
@@ -124,8 +129,7 @@ export class OrderRow extends Component {
         return this.isOpen && !this.editing;
     }
 
-    toggle(e) {
-        if (e.composedPath().some(n => n.matches?.('a, button, input, select'))) return;
+    toggle() {
         if (this.isOpen) view.open.delete(this.o.id);
         else view.open.add(this.o.id);
     }

@@ -262,32 +262,48 @@ export class ConfigStore {
 
   /**
    * Adds an entry to the activity log (logs/activity-YYYY-MM.json, keyed by id so tabs never lose each other's):
-   * what MyGrail did on its own or for you – purchases applied, merges, migrations, rechecks, backups.
+   * what MyGrail did on its own or for you – purchases applied, merges, migrations, rechecks, backups. attention:
+   * the entry wants you to look (a merge that kept your side over another's, a recheck with differences): the Log
+   * page lists it under "Needs a look" (and the sidebar counts it) until you mark it seen.
    * @param {string} kind e.g. "purchase", "merge", "migration", "recheck" @param {string} text one line @param {any} [details]
+   * @param {{ attention?: boolean }} [opts]
    */
-  async log(kind, text, details = undefined) {
+  async log(kind, text, details = undefined, { attention = false } = {}) {
     const at = new Date().toISOString();
     const id = `${at}-${Math.random().toString(36).slice(2, 6)}`;
     try {
       await this.file(`logs/activity-${at.slice(0, 7)}.json`).update((f) => {
         f.entries = f.entries || {};
-        f.entries[id] = { at, kind, text, ...(details !== undefined ? { details } : {}) };
+        f.entries[id] = {
+          at,
+          kind,
+          text,
+          ...(details !== undefined ? { details } : {}),
+          ...(attention ? { attention } : {}),
+        };
       });
     } catch (e) {
       console.warn("MyGrail: couldn't write the activity log", e);
     }
   }
 
-  /** The activity log's entries, newest first (this month and `months` - 1 before it). */
+  /** The activity log's entries ({ id, at, kind, text, details?, attention?, seen? }), newest first (this month and `months` - 1 before it). */
   async activity(months = 3) {
     const out = [];
     const d = new Date();
     for (let i = 0; i < months; i++) {
       const ym = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7);
       const f = await this.file(`logs/activity-${ym}.json`).readRaw();
-      if (f?.entries) out.push(...Object.values(f.entries));
+      if (f?.entries) out.push(...Object.entries(f.entries).map(([id, e]) => ({ ...e, id })));
     }
     return out.sort((a, b) => (a.at < b.at ? 1 : -1));
+  }
+
+  /** An entry that wanted a look has been seen (the Log page's "Seen"). @param {{ id: string, at: string }} entry */
+  async seeLog(entry) {
+    await this.file(`logs/activity-${entry.at.slice(0, 7)}.json`).update((f) => {
+      if (f.entries?.[entry.id]) f.entries[entry.id].seen = true;
+    });
   }
 
   async plans() {

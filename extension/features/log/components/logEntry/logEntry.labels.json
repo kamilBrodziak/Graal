@@ -1,0 +1,36 @@
+{
+    "en": {
+        "needsLook": "needs a look",
+        "noDetails": "No details.",
+        "seen": "Seen",
+        "seenTitle": "You've looked: it leaves \"Needs a look\" and the sidebar's count",
+        "raw": "Raw",
+        "link_order": "Open the order",
+        "link_page": "Open the page",
+        "link_games": "Open Games",
+        "kind_purchase": "Captured orders",
+        "kind_merge": "Merged changes",
+        "kind_migration": "Data clean-ups",
+        "kind_recheck": "Rechecks",
+        "kind_fix": "Fixes",
+        "kind_rules": "Rules taught",
+        "kind_publish": "Publishing"
+    },
+    "pl": {
+        "needsLook": "do sprawdzenia",
+        "noDetails": "Brak szczegółów.",
+        "seen": "Sprawdzone",
+        "seenTitle": "Sprawdzone: znika z „Do sprawdzenia” i z licznika w menu",
+        "raw": "Surowe dane",
+        "link_order": "Otwórz zamówienie",
+        "link_page": "Otwórz stronę",
+        "link_games": "Otwórz Gry",
+        "kind_purchase": "Zapisane zamówienia",
+        "kind_merge": "Scalone zmiany",
+        "kind_migration": "Porządki w danych",
+        "kind_recheck": "Ponowne sprawdzenia",
+        "kind_fix": "Poprawki",
+        "kind_rules": "Nauczone reguły",
+        "kind_publish": "Publikowanie"
+    }
+}

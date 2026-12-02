@@ -55,7 +55,8 @@ Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
 - **Publish jobs** (IndexedDB): `saveJob` keeps each file under its own key (`jobfile:<site>:<n>`, stored from disk,
   never copied into memory), the job (`job:<site>`) placeholders; `loadJob` puts the files back, `clearJob` forgets
   both.
-- `ConfigStore.log(kind, text, details)` appends to `logs/activity-YYYY-MM.json` (entries keyed by id, so two tabs
-  never lose each other's); `activity(months)` reads it (the app's #/log page).
+- `ConfigStore.log(kind, text, details, { attention })` appends to `logs/activity-YYYY-MM.json` (entries keyed by id, so two tabs
+  never lose each other's); `activity(months)` reads it with their ids, `seeLog(entry)` marks one that wanted a look
+  as seen (features/log: the #/log page).
 
 Tests: tests/data.test.js (an in-memory folder), tests/merge.test.js.
