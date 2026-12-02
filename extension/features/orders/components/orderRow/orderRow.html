@@ -1,0 +1,39 @@
+<div class={rowCls} data-order={o.id}>
+    <div class="ohead" onclick={toggle}>
+        <span class="tog">{arrow}</span>
+        <div class={dateCls}>{dateText}</div>
+        <div class="oname"><strong>{shop}</strong> <a g:if={o.url} href={o.url} target="_blank" rel="noopener" title={o.url}>↗</a>
+            <div class="small muted">{summary}</div>
+        </div>
+        <div class="small num r"><span class="lbl muted">{labels.products}</span>{products}</div>
+        <div class="small num r"><span class="lbl muted">{labels.shipping}</span><span class={shippingCls}>{shipping}</span></div>
+        <div class="small num r"><span class="lbl muted">{labels.paid}</span><strong>{paid}</strong><span class="says warn"
+                  g:if={shopSays}>{shopSays}</span></div>
+        <span class="oacts">
+            <span class="badge warn" g:if={badge} title={issueTitle}>{badge}</span>
+            <span class="badge accent" g:if={editing}>{labels.editingBadge}</span>
+            <button g:else class="icon" title={labels.editTitle} onclick={edit}>✎</button>
+            <button class="icon danger" title={labels.deleteTitle} onclick={askDelete}>×</button>
+        </span>
+    </div>
+    <div class="confirm" g:if={askingDelete}><span class="grow">{deleteText}</span><button
+                onclick={cancelAsk}>{labels.cancel}</button><button class="primary danger" onclick={confirmDelete}>{labels.delete}</button>
+    </div>
+    <div class="confirm merge" g:if={askingMerge}><span class="grow">{mergeText}</span><button
+                onclick={cancelAsk}>{labels.cancel}</button><button class="primary" onclick={confirmMerge}>{labels.merge}</button></div>
+    <div class="oissues" g:if={showIssues}>
+        <div g:for={issueRows} g:item="x" key={x.key}>⚠ {x.text}</div>
+    </div>
+    <div class="obody" g:if={isOpen}>
+        <div class="editbar" g:if={editing}>{labels.editingHint}</div>
+        <g-order-receipt editor={editor}></g-order-receipt>
+        <div class="ofoot" g:if={reading}>
+            <span>{labels.together}</span>
+            <select value="" title={labels.mergeTitle} onchange={askMerge}>
+                <option g:for={mergeOpts} g:item="m" key={m.id} value={m.id}>{m.label}</option>
+            </select>
+            <span class="grow"></span>
+            <button class="small" onclick={edit}>{labels.edit}</button>
+        </div>
+    </div>
+</div>

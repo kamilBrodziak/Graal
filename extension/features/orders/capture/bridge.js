@@ -4,7 +4,7 @@
 //   pick                           -> the text of the element you click (Esc: null)
 //   pickEl                         -> { token, text } of the element you click (kept while the page is open)
 //   itemRule / memberRule / fieldRule / applyLayout   site profiles (../profiles.js)
-//   close, resetRect, dragStart    the panel's frame (no answer)
+//   close, resetRect, dragStart / dragMove / dragEnd    the panel's frame (no answer)
 
 const parentOrigin = location.ancestorOrigins?.[0] || "*";
 let seq = 0;
@@ -25,7 +25,7 @@ export function send(cmd, args = undefined) {
   });
 }
 
-/** A command that has no answer (close, resetRect, dragStart). */
+/** A command that has no answer (close, resetRect, dragStart / dragMove / dragEnd). */
 export const tell = (cmd, args = undefined) => parent.postMessage({ modelMakerShop: true, cmd, args }, parentOrigin);
 
 /** The page's reading, or { __error } when it doesn't answer in time (an extension updated but not reloaded). */
@@ -45,20 +45,25 @@ export const snapshot = (args = {}) =>
     ),
   ]);
 
-/** The header: × closes, ↺ resets size and place, dragging it moves the panel (the grips are the page's). */
+/** The header: × closes, dragging it moves the panel (the grips are the page's; ↺ Reset is in the ⋯ menu). */
 export function wireFrame() {
   document.getElementById("close").onclick = () => tell("close");
-  document.getElementById("reset").onclick = () => tell("resetRect");
   document.querySelector("header").addEventListener("mousedown", (e) => {
-    if (/** @type {HTMLElement} */ (e.target).closest("button")) return;
+    // the header's controls (the reader's tools are a component: its path reaches into its shadow root) don't drag
+    const onControl = e
+      .composedPath()
+      .some((n) => n instanceof Element && n.matches("button, select, input, a, label"));
+    if (onControl) return;
     e.preventDefault();
-    tell("dragStart", { x: e.screenX, y: e.screenY });
+    tell("dragStart", { cx: e.clientX, cy: e.clientY });
+    // the frame keeps the mouse while the button is down: its moves and the release go to the page
+    const move = (ev) => tell("dragMove", { cx: ev.clientX, cy: ev.clientY });
+    const up = () => {
+      removeEventListener("mousemove", move);
+      removeEventListener("mouseup", up);
+      tell("dragEnd");
+    };
+    addEventListener("mousemove", move);
+    addEventListener("mouseup", up);
   });
-  // ×, ⑂ and the list's lines don't take the focus: leaving a field redraws the panel (its change handler), and
-  // the redraw would swallow the click that left it
-  document.addEventListener(
-    "mousedown",
-    (e) => /** @type {HTMLElement} */ (e.target).closest?.("button.x, button.vadd, button.litem") && e.preventDefault(),
-    true,
-  );
 }

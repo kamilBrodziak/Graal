@@ -1,0 +1,16 @@
+<div class="newcard">
+    <div class="nhead">
+        <strong class="grow">{labels.newOrder}</strong>
+        <button class="small" title={labels.pasteTitle} onclick={togglePaste}>{labels.paste}</button>
+    </div>
+    <div class="nbody">
+        <div class="pastebox" g:if={view.paste}>
+            <strong>{labels.pasteHead}</strong>
+            <span class="small muted">{labels.pasteHint}</span>
+            <textarea rows={rows} placeholder={labels.pastePlaceholder} value={view.pasteText} oninput={setText}></textarea>
+            <div class="prow"><button onclick={togglePaste}>{labels.cancel}</button><button class="primary"
+                        onclick={readText}>{labels.read}</button></div>
+        </div>
+        <g-order-receipt g:if={view.fresh} editor={view.fresh}></g-order-receipt>
+    </div>
+</div>

@@ -14,7 +14,7 @@ capture/           the panel (an iframe), capture.js wires:
   session.js         one review: lines, the order's values, the totals check, the purchase (pure)
   teach.js           suggestions from your corrections, practice pages (pure)
   direct-save.js     saving into the config folder from the panel (fallback: the queue)
-  order-card.js, line-list.js, line-detail.js, bundle-contents.js, extra-lines.js, profile-editor.js, why.js, ui.js
+  profile-editor.js, ui.js  the site profile editor (built with el())
 reader/            the order reader: stages (reader/order.js), match.js (names -> your items)
 rules/             the reader's vocabulary and matching thresholds (JSON), see rules/README.md
 profiles.js        site profiles taught in the panel (selectors), shops.json
@@ -22,7 +22,16 @@ data.js            orders (orders.json; `db.orders` in memory): orderKey, orderF
 purchases.js       gamesIndex for the panel, applying a purchase, resolving bundles' "new" items (pure)
 panel-sync.js      chrome.storage glue for the app: gamesIndex, orderRules, shopProfiles, queued purchases /
                    rule changes / practice pages
-orders-page.js     #/orders: orders with items, shipping, problems (games/problems.js orderProblems)
+components/        the order editor and the Orders page (components; docs/component-framework.md): <g-order-receipt>
+                   (an order as a receipt, read or edit), <g-line-editor>, <g-extra-lines>, <g-bundle-contents>,
+                   <g-receipt-totals>; the panel's <g-capture-panel> / <g-capture-tools>; the page's <g-orders-page>,
+                   <g-order-row>, <g-order-new>
+editor.js          the order editor's shared state: a reactive Session (`makeEditor`), its totals, open lines, hooks
+review.js          a Session from a saved / new / pasted order (`appSession`), Saves as choices, issues, fixes (pure)
+words.js           the editor's words from its components' labels (what a line saves as, issues, short dates)
+orders-data.js     the Orders page's view (tab, search, date / shop filters, sorting, "Totals in"), editing in place,
+                   saving (applyPurchase under the lock), Move to…, merge, delete
+orders-page.js     #/orders: mounts <g-orders-page>; "?add=kind:id" (a new order with it), "?open=<id>"
 recheck-panel.js   ↻ Recheck all orders (tabs, guidance, fixes); recheck.js compares a reading with what you saved
 ```
 
@@ -34,12 +43,14 @@ recheck-panel.js   ↻ Recheck all orders (tabs, guidance, fixes); recheck.js co
   share a link (a pledge paid on two dates); `orderFor` then takes the one of that date.
 - Every priced item is in an order (migration `2026-11-30-own-orders`: `ownOrders`). An order removed takes its
   items' prices; an item removed in the app leaves its order (`forgetItem`).
-- The Orders page's editor is the capture panel in the app (`capture.html?app=1&mode=new[&add=kind:id]` or
-  `mode=edit&order=<id>`, an iframe; `panel.app` in ui.js: no ⌖ picking, link / name / total typed). Saving sends
-  `order: { id }` (edit: the order becomes exactly its lines, a removed line's price goes) or `{ fresh: true }` (a
-  new order even when another has its link) to `applyPurchase`. "Paste text (PDF)…": `reader/text.js
-textSnapshot` turns pasted text into a page reading (one-line invoice rows split into name, quantity, amounts).
-- Move to… / Merge into… (orders-page.js) regroup orders; merging adds the shipping and totals.
+- The Orders page edits an order in place (✎: the same receipt as the capture panel, `where: 'app'`: no ⌖ picking,
+  link / name / total typed; + New order on top, "+ add to an order…" from the Games page). Saving (orders-data.js
+  `saveEditor`) applies the purchase with `order: { id }` (the order becomes exactly its lines, a removed line's price
+  goes) or `{ fresh: true }` (a new order even when another has its link), under the `mg-apply-purchases` lock.
+  "Paste text (PDF)…": `reader/text.js textSnapshot` turns pasted text into a page reading (one-line invoice rows
+  split into name, quantity, amounts).
+- Move to… (editing an order: the line moves when you save) / Merge into… (reading) regroup orders; merging adds the
+  shipping and totals. A line's "Saves as" links to its row on the Games page (`#/games?show=kind:id`).
 
 ## Flow
 
@@ -114,12 +125,15 @@ The panel learns from your corrections; nothing is learned without your click.
 
 ## The capture panel (capture/)
 
-Design 4 of the user's canvas (2026-11-27): list and detail, dark palette with an orange accent (capture.css). Left:
-the order card, the lines, "+ Add a line". Right: the selected line (keep, name, ⑂ variant / name in a language,
-⇆ split, ×), "Saves as", "Price", a new item's game / name / bundle contents. Top: "Reading with", "Why?",
-"⊘ Not the order…", the site profile; "Teach the reader" suggestions under it. The total paid only checks.
-The frame (page/shop.js): default 830 × 920 bottom right; drag the header, grips on both bottom corners; saved in
-`shopPanelRect`, ↺ resets.
+The order as a receipt (components/, the app's look: capture.html links app/app.css): the shop and its date on top,
+a row per line (qty, its name on the page, → what it saves as, amount, status); click one to open it under the row
+(keep, its name – a new item's own name, the page's text under it –, ⌖, ⑂ variant / name in a language, ⇆ split,
+×; Saves as, a new item's game, a bundle's contents; qty, unit price, tax on top; line total, shipping share). The
+totals with dotted leaders; the total paid only checks: a stamp (✓ Matches / Off by …) with what would make it match
+(tax on shipping, the difference as a discount). The header: "MyGrail Capture", the reader (a site with a profile)
+and ⋯ (Why?, ⊘ Exclude, the site profile, ↺ Reset); "Teach the reader" suggestions above the receipt.
+The frame (page/shop.js): default 520 × 920 bottom right; drag the header, grips on both bottom corners; saved in
+`shopPanelRect`.
 
 Site profiles (profiles.js, profile-editor.js): per host, layouts tried in order (selectors from your picks);
 what a layout doesn't find comes from the default reader; `shopProfiles` + the config folder's `shops.json`.

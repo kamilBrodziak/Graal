@@ -303,16 +303,17 @@
 
   /* ---------- where the panel is and how big: drag the header, resize from the corner, ↺ resets ---------- */
   const RECT_KEY = "shopPanelRect";
-  const MIN_W = 640;
+  const MIN_W = 440;
   const MIN_H = 420;
   function placeDefault() {
     Object.assign(frame.style, {
       left: "auto",
       top: "auto",
-      right: "16px",
-      bottom: "16px",
-      width: "min(830px, calc(100vw - 32px))",
-      height: "min(920px, calc(100vh - 32px))",
+      // in the window's bottom-right corner, no gap
+      right: "0",
+      bottom: "0",
+      width: "min(520px, calc(100vw - 2px))",
+      height: "min(920px, calc(100vh - 2px))",
       maxHeight: "none",
     });
     moveGrips();
@@ -335,7 +336,7 @@
       });
       g.addEventListener("mousedown", (e) => {
         e.preventDefault();
-        startResize({ x: e.screenX, y: e.screenY, side });
+        startResize({ x: e.clientX, y: e.clientY, side });
       });
       document.documentElement.appendChild(g);
       grips.push(g);
@@ -350,43 +351,56 @@
     Object.assign(rt.style, { left: `${r.right - 22}px`, top: `${r.bottom - 22}px` });
   }
   const removeGrips = () => grips.splice(0).forEach((g) => g.remove());
-  addEventListener("resize", () => moveGrips());
-  /** A saved rectangle, kept on screen. */
+  /**
+   * Your size and place: its distance from the window's bottom-right corner (as the default), so a window that changes
+   * – the dev tools opened, zoomed in or out – keeps it in its corner and on screen. null: the default.
+   */
+  let saved = null;
+  addEventListener("resize", () => {
+    if (frame && saved) place(saved);
+    else moveGrips();
+  });
+  /** A saved rectangle ({ right, bottom, width, height }; an older { left, top, … } too), kept on screen. */
   function place(r) {
     const width = Math.max(MIN_W, Math.min(Number(r.width) || 0, innerWidth - 16));
     const height = Math.max(MIN_H, Math.min(Number(r.height) || 0, innerHeight - 16));
-    const left = Math.min(Math.max(0, Number(r.left) || 0), Math.max(0, innerWidth - width));
-    const top = Math.min(Math.max(0, Number(r.top) || 0), Math.max(0, innerHeight - height));
+    const right = r.right != null ? Number(r.right) : innerWidth - (Number(r.left) || 0) - width;
+    const bottom = r.bottom != null ? Number(r.bottom) : innerHeight - (Number(r.top) || 0) - height;
+    saved = { right, bottom, width: Number(r.width) || width, height: Number(r.height) || height };
     Object.assign(frame.style, {
-      left: `${left}px`,
-      top: `${top}px`,
-      right: "auto",
-      bottom: "auto",
+      left: "auto",
+      top: "auto",
+      // kept on screen with its border
+      right: `${Math.min(Math.max(0, right || 0), Math.max(0, innerWidth - width - 2 * frame.clientLeft))}px`,
+      bottom: `${Math.min(Math.max(0, bottom || 0), Math.max(0, innerHeight - height - 2 * frame.clientLeft))}px`,
       width: `${width}px`,
       height: `${height}px`,
     });
     moveGrips();
   }
+  /** After a drag or a resize: remembered (every shop), and anchored to the corner again. */
   function saveRect() {
     if (!frame) return;
     const r = frame.getBoundingClientRect();
-    chrome.storage.local
-      .set({
-        [RECT_KEY]: {
-          left: Math.round(r.left),
-          top: Math.round(r.top),
-          width: Math.round(r.width),
-          height: Math.round(r.height),
-        },
-      })
-      .catch(() => {});
+    // its size without the border (the frame's width and height don't count it)
+    const border = 2 * frame.clientLeft;
+    const rect = {
+      right: Math.round(innerWidth - r.right),
+      bottom: Math.round(innerHeight - r.bottom),
+      width: Math.round(r.width - border),
+      height: Math.round(r.height - border),
+    };
+    place(rect);
+    chrome.storage.local.set({ [RECT_KEY]: rect }).catch(() => {});
   }
   function resetRect() {
+    saved = null;
     chrome.storage.local.remove(RECT_KEY).catch(() => {});
     placeDefault();
   }
   /** Resize from a bottom corner (side: left | right): a cover over the page follows the mouse until it's released. */
-  function startResize({ x, y, side = "right" }) {
+  /** x, y: where the press was, in the page's pixels (screen pixels differ when the page is zoomed) */
+  function startResize({ x = null, y = null, side = "right" }) {
     const r = frame.getBoundingClientRect();
     Object.assign(frame.style, { left: `${r.left}px`, top: `${r.top}px`, right: "auto", bottom: "auto" });
     const cover = document.createElement("div");
@@ -394,8 +408,9 @@
     document.documentElement.appendChild(cover);
     cover.style.cursor = side === "left" ? "nesw-resize" : "nwse-resize";
     cover.addEventListener("mousemove", (ev) => {
-      const dx = ev.screenX - x;
-      const height = Math.max(MIN_H, Math.min(r.height + ev.screenY - y, innerHeight - r.top - 4));
+      if (x === null) [x, y] = [ev.clientX, ev.clientY];
+      const dx = ev.clientX - x;
+      const height = Math.max(MIN_H, Math.min(r.height + ev.clientY - y, innerHeight - r.top - 4));
       if (side === "left") {
         // the right edge stays: the left edge follows the mouse
         const width = Math.max(MIN_W, Math.min(r.width - dx, r.right - 4));
@@ -420,6 +435,8 @@
       return;
     }
     if (cmd === "dragStart") return startDrag(e.data.args);
+    if (cmd === "dragMove") return dragMove(e.data.args);
+    if (cmd === "dragEnd") return endDrag();
     if (cmd === "resizeStart") return startResize(e.data.args);
     if (cmd === "resetRect") return resetRect();
     const a = e.data.args || {};
@@ -453,20 +470,41 @@
   });
 
   /** Move the panel: a see-through cover over the page follows the mouse until it's released. */
-  function startDrag({ x, y }) {
+  /**
+   * Dragging the header: the press and the moves come from the panel's frame (it keeps the mouse while the button is
+   * down) as points inside it; a cover over the page takes the moves that reach the page. Either way the panel's
+   * corner follows the pointer at the spot you pressed – in the page's pixels, so zoom doesn't matter.
+   */
+  let drag = null;
+  function startDrag({ cx = 0, cy = 0 } = {}) {
     const r = frame.getBoundingClientRect();
     Object.assign(frame.style, { left: `${r.left}px`, top: `${r.top}px`, right: "auto", bottom: "auto" });
     const cover = document.createElement("div");
     Object.assign(cover.style, { position: "fixed", inset: "0", zIndex: "2147483647", cursor: "move" });
     document.documentElement.appendChild(cover);
-    const move = (ev) => {
-      const left = Math.min(Math.max(0, r.left + ev.screenX - x), innerWidth - 60);
-      const top = Math.min(Math.max(0, r.top + ev.screenY - y), innerHeight - 40);
-      Object.assign(frame.style, { left: `${left}px`, top: `${top}px` });
-      moveGrips();
-    };
-    cover.addEventListener("mousemove", move);
-    cover.addEventListener("mouseup", () => (cover.remove(), saveRect()));
+    const border = frame.clientLeft;
+    drag = { cx, cy, cover };
+    cover.addEventListener("mousemove", (ev) => dragTo(ev.clientX - border - cx, ev.clientY - border - cy));
+    cover.addEventListener("mouseup", endDrag);
+  }
+  /** a move inside the panel's frame: the pointer is at (cx, cy) in it, so its corner moves by what that differs */
+  function dragMove({ cx, cy }) {
+    if (!drag) return;
+    const r = frame.getBoundingClientRect();
+    dragTo(r.left + cx - drag.cx, r.top + cy - drag.cy);
+  }
+  function dragTo(left, top) {
+    Object.assign(frame.style, {
+      left: `${Math.min(Math.max(0, left), innerWidth - 60)}px`,
+      top: `${Math.min(Math.max(0, top), innerHeight - 40)}px`,
+    });
+    moveGrips();
+  }
+  function endDrag() {
+    if (!drag) return;
+    drag.cover.remove();
+    drag = null;
+    saveRect();
   }
 
   window.__mgShop = {

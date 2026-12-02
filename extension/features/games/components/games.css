@@ -1,8 +1,12 @@
 /* What the Games page's components share (static sheets = ["../games.css"]): the table's row grid (header and
    rows), the inner tabs' tables, numbers, the ✓ / – marks. */
+/* the table's columns (the rows here; the header through <g-col-head>'s --gColHeadCols, gamesHead.css) */
+:host {
+    --gamesCols: 18px 64px minmax(0, 1fr) 170px 112px 54px 128px;
+}
 .grow-row {
     display: grid;
-    grid-template-columns: 18px 64px minmax(0, 1fr) 170px 112px 54px 128px;
+    grid-template-columns: var(--gamesCols);
     gap: 14px;
     align-items: center;
     padding: 10px 16px;
@@ -14,12 +18,6 @@
 }
 .grow-row.open {
     background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
-}
-.grow-row.ghead {
-    cursor: default;
-    padding-block: 6px;
-    background: var(--soft);
-    border-radius: var(--radius) var(--radius) 0 0;
 }
 .grow-row .tog {
     color: var(--muted);

@@ -1,0 +1,40 @@
+{
+    "en": {
+        "inBundle": "{arrow} In the bundle · {n} items",
+        "matched": "{n} matched",
+        "newExpansions": "{n} new expansion(s)",
+        "newUpgrades": "{n} new upgrade(s)",
+        "notSaved": "{n} not saved",
+        "noList": "No product list found on the page – on Gamefound click “show products” first and capture again, or add them here.",
+        "hint": "On the page → saved as. One price for all of them.",
+        "namePlaceholder": "Name (English)",
+        "pickTitle": "Pick it on the page: click this, then click the value (Esc cancels)",
+        "onPage": "On the page: {name}",
+        "byYou": "(added by you)",
+        "newUpgrade": "＋ new upgrade",
+        "newExpansion": "＋ new expansion",
+        "skip": "– not saved",
+        "extraTitle": "Add a line: its variant (language, edition…) or its name in another language",
+        "removeTitle": "Remove from the bundle",
+        "addItem": "＋ add an item"
+    },
+    "pl": {
+        "inBundle": "{arrow} W zestawie · {n} poz.",
+        "matched": "dopasowane: {n}",
+        "newExpansions": "nowe dodatki: {n}",
+        "newUpgrades": "nowe ulepszenia: {n}",
+        "notSaved": "niezapisane: {n}",
+        "noList": "Na stronie nie znaleziono listy produktów – na Gamefound kliknij najpierw „show products” i przechwyć ponownie albo dodaj je tutaj.",
+        "hint": "Na stronie → zapisz jako. Jedna cena za wszystkie.",
+        "namePlaceholder": "Nazwa (po angielsku)",
+        "pickTitle": "Wskaż na stronie: kliknij tu, potem kliknij wartość (Esc anuluje)",
+        "onPage": "Na stronie: {name}",
+        "byYou": "(dodane przez ciebie)",
+        "newUpgrade": "＋ nowe ulepszenie",
+        "newExpansion": "＋ nowy dodatek",
+        "skip": "– nie zapisuj",
+        "extraTitle": "Dodaj linię: jej wariant (język, edycja…) albo nazwę w innym języku",
+        "removeTitle": "Usuń z zestawu",
+        "addItem": "＋ dodaj pozycję"
+    }
+}

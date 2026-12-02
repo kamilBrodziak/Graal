@@ -602,26 +602,25 @@ def main():
             return page.locator(".gopen .ptable tr:has(td)")
 
         def order_for(row_index, price, currency=None, date="", url="", discount=None):
-            """A new order with this Bought tab row's item, typed in the editor; back on the Games page after saving."""
+            """A new order with this Bought tab row's item, typed in place on the Orders page; back on the Games page after saving."""
             bought_rows().nth(row_index).locator("a", has_text="add to an order").click()
-            page.wait_for_selector("iframe.oeframe", timeout=10000)
-            ed = page.frame_locator("iframe.oeframe")
-            ed.locator(".detail .nums").wait_for(timeout=10000)
+            ed = page.locator(".newcard")
+            ed.locator(".nums").first.wait_for(timeout=10000)
             if currency:
-                ed.locator(".ocard select").first.select_option(currency)
+                ed.locator(".rh-r select").first.select_option(currency)
                 page.wait_for_timeout(300)
             if date:
-                ed.locator(".ocard input[type=date]").fill(date)
+                ed.locator(".rh-r input[type=date]").fill(date)
             if url:
-                ed.locator(".ocard input[type=url]").fill(url)
+                ed.locator(".rh-wide input[type=url]").fill(url)
             if discount is not None:
-                ed.locator(".ocard label.f", has_text="Order discount").locator("input").fill(str(discount))
-            ed.locator(".detail .nums label.f", has_text="Unit price").locator("input").fill(str(price))
+                ed.locator(".rl", has_text="Order discount").locator("input").fill(str(discount))
+            ed.locator(".nums label.f", has_text="Unit price").locator("input").fill(str(price))
             page.wait_for_timeout(300)
             shot = out / f"09a-order-editor-{row_index}.png"
             page.screenshot(path=str(shot))
-            ed.locator(".foot button.b", has_text="Save").click()
-            page.wait_for_selector("iframe.oeframe", state="detached", timeout=10000)
+            ed.locator(".savebar button.save").click()
+            page.wait_for_selector("g-order-new", state="detached", timeout=10000)
             page.wait_for_timeout(600)
             page.goto(base + "#/games")
             page.wait_for_timeout(800)
@@ -729,34 +728,34 @@ def main():
         sframe = next((f for f in shop.frames if "capture.html" in f.url), None)
         capture = {"panel": bool(sframe)}
         if sframe:
-            # list on the left, the selected line on the right
-            lines = sframe.locator(".litem")
+            # the order as a receipt: a row per line; clicking one opens it under the row
+            lines = sframe.locator(".rows .row")
             capture["lines"] = lines.count()
             capture["choices"], capture["names"] = [], []
             for i in range(lines.count()):
-                sframe.locator(".litem").nth(i).click()
+                sframe.locator(".rows .row").nth(i).click()
                 shop.wait_for_timeout(150)
-                capture["choices"].append(sframe.locator(".detail .sec select").first.evaluate("s => s.options[s.selectedIndex].text"))
-                capture["names"].append(sframe.locator(".detail .lname").input_value())
-            capture["date"] = sframe.locator(".ocard input[type=date]").input_value()
-            capture["total"] = sframe.locator(".ocard input.ro").input_value()
-            print("CAPTURE", json.dumps(capture, ensure_ascii=False), sframe.inner_text("body")[:600], flush=True)
-            # the sleeves: a universal upgrade
-            sframe.locator(".litem").nth(2).click()
-            shop.wait_for_timeout(150)
-            sframe.locator(".detail .sec select").first.select_option("new:universal")
+                le = sframe.locator(".rows .lopen").nth(i)
+                capture["choices"].append(le.locator("select.saves").evaluate("s => s.options[s.selectedIndex].text"))
+                capture["names"].append(le.locator(".lname").input_value())
+            capture["date"] = sframe.locator(".rh-r input[type=date]").input_value()
+            capture["total"] = deep_text(sframe.locator("g-receipt-totals .rl", has_text="Total paid").locator(".v"))
+            print("CAPTURE", json.dumps(capture), ascii(deep_text(sframe.locator("g-capture-panel"))[:600]), flush=True)
+            # the sleeves: a universal upgrade, named in the line's own name field
+            le = sframe.locator(".rows .lopen").nth(2)
+            le.locator("select.saves").select_option("new:universal")
             shop.wait_for_timeout(200)
-            sframe.locator(".detail .sec", has_text="New universal").locator("input[type=text]").first.fill("Sleeves 63.5x88")
+            le.locator(".lname").fill("Sleeves 63.5x88")
             # an extra line: its name in Polish (the kind + text line)
-            sframe.locator(".detail .top .vadd:not(.lsplit)").click()
+            le.locator(".head .ib", has_text="⑂").click()
             shop.wait_for_timeout(150)
-            capture["extraKinds"] = sframe.locator(".detail .xline select").first.evaluate("s => [...s.options].map(o => o.text)")
-            sframe.locator(".detail .xline select").first.select_option("name:pl")
+            capture["extraKinds"] = le.locator(".xline select").first.evaluate("s => [...s.options].map(o => o.text)")
+            le.locator(".xline select").first.select_option("name:pl")
             shop.wait_for_timeout(150)
-            sframe.locator(".detail .xline input[type=text]").first.fill("Koszulki 63.5x88")
+            le.locator(".xline input[type=text]").first.fill("Koszulki 63.5x88")
             shop.wait_for_timeout(300)
-            capture["calc"] = sframe.locator(".calc").all_inner_texts()
-            capture["sum"] = sframe.locator(".sum").inner_text()
+            capture["calc"] = deep_texts(sframe.locator(".rl.total"))
+            capture["sum"] = deep_text(sframe.locator("g-receipt-totals"))
             shop.screenshot(path=str(out / "06h-capture.png"))
             # resize from the corner grip: remembered in the extension's storage; ↺ resets it
             fr = shop.locator("iframe").last.bounding_box()
@@ -769,7 +768,7 @@ def main():
             fr2 = shop.locator("iframe").last.bounding_box()
             capture["resized"] = [round(fr2["width"]), round(fr2["height"])]
             capture["savedRect"] = sw.evaluate("async () => (await chrome.storage.local.get('shopPanelRect')).shopPanelRect")
-            capture["leftCol"] = sframe.locator(".split .left").evaluate("e => Math.round(e.getBoundingClientRect().width)")
+            capture["receiptWidth"] = sframe.locator(".rcpt").evaluate("e => Math.round(e.getBoundingClientRect().width)")
             # the bottom-left grip: the right edge stays, the left edge follows
             shop.mouse.move(fr2["x"] + 10, fr2["y"] + fr2["height"] - 10)
             shop.mouse.down()
@@ -781,13 +780,15 @@ def main():
             # captured again: the same script reopens it at the remembered size
             capture["grips"] = shop.locator("div[data-mg-grip]").count()
             shop.screenshot(path=str(out / "06h2-capture-resized.png"))
-            sframe.locator("#reset").click()
+            # ↺ Reset is in the header's ⋯ menu
+            sframe.locator("g-capture-tools .mb > button").click()
+            sframe.locator("g-capture-tools .menu button", has_text="Reset").click()
             shop.wait_for_timeout(400)
             fr3 = shop.locator("iframe").last.bounding_box()
             capture["afterReset"] = [round(fr3["width"]), round(fr3["height"]), sw.evaluate("async () => !!(await chrome.storage.local.get('shopPanelRect')).shopPanelRect")]
-            sframe.locator(".foot .frow button").click()
+            sframe.locator(".savebar button.save").click()
             shop.wait_for_timeout(2000)
-            capture["status"] = sframe.locator(".foot .frow .muted").inner_text()
+            capture["status"] = deep_text(sframe.locator(".savebar .status"))
             # the save left a practice page (teaching) in the config folder's training/<host>/, without personal details
             shop.wait_for_timeout(800)
             capture["practice"] = page.evaluate("""async () => {
@@ -828,11 +829,12 @@ def main():
         shop.wait_for_timeout(2500)
         kframe = next((f for f in shop.frames if "capture.html" in f.url), None)
         if kframe:
-            capture["again"] = {"known": kframe.locator(".ocard .known").inner_text() if kframe.locator(".ocard .known").count() else None, "list": [x.replace(chr(10), " / ") for x in kframe.locator(".litem").all_inner_texts()]}
-            # "Why?": the reader's trace, grouped by stage
-            kframe.locator(".modebar button.whybtn").click()
+            capture["again"] = {"known": deep_text(kframe.locator(".rh-note")) if kframe.locator(".rh-note").count() else None, "list": [x.replace(chr(10), " / ") for x in deep_texts(kframe.locator(".rows .row"))]}
+            # "Why?" (the panel's header): the reader's trace, grouped by stage
+            kframe.locator("g-capture-tools .mb > button").click()
+            kframe.locator("g-capture-tools .menu button", has_text="Why?").click()
             kframe.wait_for_timeout(200)
-            capture["why"] = kframe.locator(".why").inner_text()[:600] if kframe.locator(".why").count() else None
+            capture["why"] = deep_text(kframe.locator(".why"))[:600] if kframe.locator(".why").count() else None
         shop.close()
 
         # ---- a bundle: its products become its contents (matched, or new upgrades) ----
@@ -848,19 +850,24 @@ def main():
         bframe = next((f for f in shop.frames if "capture.html" in f.url), None)
         bundle = {"panel": bool(bframe)}
         if bframe:
-            bl = bframe.locator(".litem")
+            bl = bframe.locator(".rows .row")
             bundle["lines"] = bl.count()
-            bundle["choice"] = bframe.locator(".detail .sec select").first.evaluate("s => s.options[s.selectedIndex].text")
-            gi = bframe.locator(".gamein")
-            bundle["gameField"] = [gi.input_value(), gi.get_attribute("class")]
-            gi.click()
-            gi.type("Ricochet")
-            bframe.locator(".gamepick .res-item").first.click()
+            bl.first.click()
+            shop.wait_for_timeout(200)
+            le = bframe.locator(".rows .lopen").first
+            bundle["choice"] = le.locator("select.saves").evaluate("s => s.options[s.selectedIndex].text")
+            # the bundle's game: chosen (its name), "change" searches another
+            bundle["gameField"] = deep_text(le.locator(".chosen")) if le.locator(".chosen").count() else deep_text(le.locator(".frow", has_text="Game"))
+            le.locator(".chosen button", has_text="change").click()
+            shop.wait_for_timeout(200)
+            le.locator("g-suggest-field input").type("Ricochet")
+            le.locator(".suggest .sg").first.click()
             shop.wait_for_timeout(300)
-            bundle["gameSwitched"] = bframe.locator(".gamein").input_value()
-            bframe.locator(".gamein").click()
-            bframe.locator(".gamein").type("Puerto")
-            bframe.locator(".gamepick .res-item").first.click()
+            bundle["gameSwitched"] = deep_text(le.locator(".chosen strong"))
+            le.locator(".chosen button", has_text="change").click()
+            shop.wait_for_timeout(200)
+            le.locator("g-suggest-field input").type("Puerto")
+            le.locator(".suggest .sg").first.click()
             shop.wait_for_timeout(300)
             bundle["contents"] = [r.locator("select").first.evaluate("s => s.options[s.selectedIndex].text") for r in bframe.locator(".crow").all()]
             bundle["variants"] = [r.locator(".xline input[type=text]").first.input_value() if r.locator(".xline").count() else "" for r in bframe.locator(".crow").all()]
@@ -870,7 +877,7 @@ def main():
             shop.wait_for_timeout(300)
             shop.screenshot(path=str(out / "06j-bundle-dark.png"))
             shop.emulate_media(color_scheme="light")
-            bframe.locator(".foot .frow button").click()
+            bframe.locator(".savebar button.save").click()
             shop.wait_for_timeout(2000)
         shop.close()
         page.wait_for_timeout(1500)
@@ -895,40 +902,37 @@ def main():
         page.wait_for_timeout(800)
         page.locator(".order .ohead").first.click()
         page.wait_for_timeout(300)
-        capture["ordersPage"] = page.locator(".orders").inner_text()[:600]
+        capture["ordersPage"] = deep_text(page.locator(".olist"))[:600]
+        capture["ordersTiles"] = deep_text(page.locator("g-orders-page g-stat-tiles"))[:300]
         page.screenshot(path=str(out / "09d-orders.png"), full_page=True)
-        # the order editor (the capture panel in the app): an order's lines and fields; closed without saving
+        # the order read (its receipt), then ✎: the same receipt editable in place; left without saving
         page.locator(".order .oacts button", has_text="✎").first.click()
-        page.wait_for_selector("iframe.oeframe", timeout=10000)
-        ed = page.frame_locator("iframe.oeframe")
-        ed.locator(".llist .litem").first.wait_for(timeout=10000)
+        page.locator(".order.editing .rows .row").first.wait_for(timeout=10000)
         capture["orderEdit"] = {
-            "lines": ed.locator(".llist").inner_text()[:300],
-            "link": ed.locator(".ocard input[type=url]").input_value(),
-            "title": ed.locator("#site").inner_text(),
+            "lines": deep_text(page.locator(".order.editing .rows"))[:300],
+            "link": page.locator(".order.editing .rh-wide input[type=url]").input_value(),
+            "title": deep_text(page.locator(".order.editing .editbar")),
         }
         page.screenshot(path=str(out / "09e-order-edit.png"))
-        ed.locator("#close").click()
-        page.wait_for_selector("iframe.oeframe", state="detached", timeout=5000)
-        # + New order with text pasted from a PDF invoice: the reader fills the lines; closed without saving
+        page.locator(".order.editing .savebar button", has_text="Cancel").click()
+        page.wait_for_selector(".order.editing", state="detached", timeout=5000)
+        # + New order with text pasted from a PDF invoice: the reader fills the lines; left without saving
         page.locator(".toolbar button", has_text="New order").click()
-        page.wait_for_selector("iframe.oeframe", timeout=10000)
-        ed = page.frame_locator("iframe.oeframe")
-        ed.locator("header .hbtn", has_text="Paste text").click()
-        ed.locator(".pmodal textarea").fill(
+        page.locator(".newcard .nhead button", has_text="Paste text").click()
+        page.locator(".pastebox textarea").fill(
             "Faktura VAT nr FV/1/2026\nData sprzedaży: 11.03.2026\n1 Puerto Rico 1 szt. 122,99 zł 122,99 zł\nDostawa 14,99 zł\nRazem do zapłaty: 137,98 zł"
         )
         page.screenshot(path=str(out / "09f0-paste-dialog.png"))
-        ed.locator(".pmodal button", has_text="Read").click()
-        ed.locator(".llist .litem").first.wait_for(timeout=10000)
+        page.locator(".pastebox button", has_text="Read").click()
+        page.locator(".newcard .rows .row").first.wait_for(timeout=10000)
         capture["orderPasted"] = {
-            "lines": ed.locator(".llist").inner_text()[:300],
-            "date": ed.locator(".ocard input[type=date]").input_value(),
-            "sum": ed.locator(".foot .sum").inner_text()[:200],
+            "lines": deep_text(page.locator(".newcard .rows"))[:300],
+            "date": page.locator(".newcard .rh-r input[type=date]").input_value(),
+            "sum": deep_text(page.locator(".newcard g-receipt-totals"))[:200],
         }
         page.screenshot(path=str(out / "09f-order-pasted.png"))
-        ed.locator("#close").click()
-        page.wait_for_selector("iframe.oeframe", state="detached", timeout=5000)
+        page.locator(".newcard .savebar button", has_text="Cancel").click()
+        page.wait_for_selector("g-order-new", state="detached", timeout=5000)
 
         # ---- a site profile: pick where the site shows each value, then the order is read with it ----
         shop = ctx.new_page()
@@ -945,8 +949,9 @@ def main():
         pframe = next((f for f in shop.frames if "capture.html" in f.url), None)
         prof = {"panel": bool(pframe)}
         if pframe:
-            prof["before"] = pframe.locator(".modebar").inner_text()
-            pframe.locator(".modebar button.teach").click()
+            prof["before"] = deep_text(pframe.locator("g-capture-tools"))
+            pframe.locator("g-capture-tools .mb > button").click()
+            pframe.locator("g-capture-tools .menu button").nth(2).click()  # the site profile
             shop.wait_for_timeout(300)
 
             def teach(row, target):
@@ -967,25 +972,26 @@ def main():
             shop.screenshot(path=str(out / "06k-profile-editor.png"))
             pframe.locator(".foot button", has_text="Save profile").click()
             shop.wait_for_timeout(1200)
-            pl = pframe.locator(".litem")
-            prof["after"] = pframe.locator(".modebar").inner_text()
+            pl = pframe.locator(".rows .row")
+            prof["after"] = deep_text(pframe.locator("g-capture-tools"))
             prof["lines"] = []
             for i in range(pl.count()):
-                pframe.locator(".litem").nth(i).click()
+                pframe.locator(".rows .row").nth(i).click()
                 shop.wait_for_timeout(150)
-                prof["lines"].append([pframe.locator(".detail .lname").input_value(), pframe.locator(".detail .nums input").nth(0).input_value(), pframe.locator(".detail .nums input").nth(1).input_value()])
-            pframe.locator(".litem").nth(0).click()
-            shop.wait_for_timeout(150)
-            prof["shipping"] = pframe.locator(".ocard label.f", has_text="Shipping").locator("input").input_value()
-            prof["total"] = pframe.locator(".ocard input.ro").input_value()
-            prof["check"] = pframe.locator(".sum").inner_text()
+                le = pframe.locator(".rows .lopen").nth(i)
+                nums = le.locator(".nums input[type=number]")
+                prof["lines"].append([le.locator(".lname").input_value(), nums.nth(0).input_value(), nums.nth(1).input_value()])
+            prof["shipping"] = pframe.locator("g-receipt-totals .rl", has_text="Shipping").locator("input[type=number]").input_value()
+            prof["total"] = deep_text(pframe.locator("g-receipt-totals .rl", has_text="Total paid").locator(".v"))
+            prof["check"] = deep_text(pframe.locator("g-receipt-totals"))
             # a variant: ⑂ adds the field, × removes it
-            pframe.locator(".detail .top .vadd:not(.lsplit)").click()
+            le = pframe.locator(".rows .lopen").first
+            le.locator(".head .ib", has_text="⑂").click()
             shop.wait_for_timeout(200)
-            prof["variantField"] = pframe.locator(".detail .xline input[type=text]").count()
-            pframe.locator(".detail .xline .x").click()
+            prof["variantField"] = le.locator(".xline input[type=text]").count()
+            le.locator(".xline .x").click()
             shop.wait_for_timeout(200)
-            prof["variantGone"] = pframe.locator(".detail .xline").count() == 0
+            prof["variantGone"] = le.locator(".xline").count() == 0
             shop.screenshot(path=str(out / "06l-profile-read.png"))
         shop.close()
         page.wait_for_timeout(1500)
@@ -998,7 +1004,7 @@ def main():
             } catch (e) { return String(e); }
         }""")
         capture["profile"] = prof
-        print("PROFILE", json.dumps(prof, ensure_ascii=False), flush=True)
+        print("PROFILE", json.dumps(prof), flush=True)
 
         page.goto(base + "#/")
         page.wait_for_timeout(1200)

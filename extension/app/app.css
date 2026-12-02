@@ -1181,67 +1181,6 @@ table.sleeves td:nth-child(5) input {
   }
 }
 
-/* Orders page */
-.orders {
-  display: grid;
-  gap: 8px;
-}
-.order {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--card, transparent);
-}
-.ohead {
-  display: grid;
-  grid-template-columns: 20px 100px minmax(0, 1fr) 110px 150px 150px auto;
-  gap: 10px;
-  align-items: center;
-  padding: 10px 12px;
-  cursor: pointer;
-}
-.ohead input {
-  width: 80px;
-}
-.oitems {
-  border-top: 1px solid var(--line);
-  padding: 4px 12px 8px 42px;
-}
-.oitem {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px 130px 180px;
-  gap: 10px;
-  align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
-}
-.oitem:last-child {
-  border-bottom: 0;
-}
-
-.oacts {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  justify-content: flex-end;
-}
-.oitem select,
-.omerge select {
-  max-width: 220px;
-}
-.omerge {
-  padding: 8px 0 2px;
-  color: var(--muted);
-}
-/* Orders › the order editor (the capture panel in the app) */
-.oeframe {
-  width: min(1100px, 96vw);
-  height: min(820px, 92vh);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
-}
-
 /* Orders › Recheck all orders */
 .recheck {
   display: grid;
@@ -1284,9 +1223,6 @@ table.sleeves td:nth-child(5) input {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.oissues {
-  padding: 4px 12px;
 }
 
 /* filter chips (Games page) and tag chips (the editor) */

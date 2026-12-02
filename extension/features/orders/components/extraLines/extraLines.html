@@ -1,0 +1,13 @@
+<template g:if={isReading}>
+    <div class="xread" g:for={rows} g:item="r" key={r.key}><span class="muted">{r.word}:</span> {r.e.text}</div>
+</template>
+<template g:else>
+    <div class="xline" g:for={rows} g:item="r" key={r.key}>
+        <select value={r.e.kind} title={labels.kindTitle} onchange={setKind}>
+            <option g:for={kinds} g:item="o" key={o.value} value={o.value}>{o.label}</option>
+        </select>
+        <span class="pickw"><input type="text" value={r.e.text} placeholder={r.placeholder} oninput={setText} /><button g:if={canPick}
+                    class="pk" title={labels.pickTitle} onclick={pickText}>{r.glyph}</button></span>
+        <button class="ib x" title={labels.removeTitle} onclick={dropLine}>×</button>
+    </div>
+</template>

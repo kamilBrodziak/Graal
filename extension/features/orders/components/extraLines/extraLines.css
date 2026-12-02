@@ -1,0 +1,12 @@
+:host {
+    display: grid;
+    gap: 6px;
+}
+.xline {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) auto;
+    gap: 6px;
+}
+.xread {
+    font-size: 12.5px;
+}
