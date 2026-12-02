@@ -1,0 +1,54 @@
+/* a new bundle's products: on the page -> saved as */
+.contents {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--panel);
+}
+.chead {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    background: var(--soft);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 13px;
+}
+.contents > .issues {
+    margin: 8px;
+}
+.chint {
+    font-size: 12px;
+    padding: 6px 10px 0;
+}
+.crow {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 6px 10px;
+    align-items: center;
+    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+.crow.off {
+    opacity: 0.55;
+}
+.ctext {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.acts {
+    display: flex;
+    gap: 4px;
+}
+.xl {
+    grid-column: 1 / -1;
+}
+.add {
+    margin: 6px 10px 10px;
+}

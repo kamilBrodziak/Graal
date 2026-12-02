@@ -1,0 +1,27 @@
+<p class="problem" g:if={problem}>{problem}</p>
+<template g:else>
+    <div class="cwarn" g:if={panel.nothing}>{labels.profileNothing}</div>
+    <div class="teach" g:if={sugs.length}>
+        <div class="sec-h">{labels.teach}</div>
+        <div class="tsug" g:for={sugs} g:item="x" key={x.id}>
+            <span class="grow">{x.why}</span>
+            <button title={shopOnlyTitle} onclick={learnShop}>{labels.thisShop}</button>
+            <button onclick={learnAll}>{labels.allShops}</button>
+            <button class="ib x" title={labels.notNow} onclick={dismiss}>×</button>
+        </div>
+    </div>
+    <div class="why" g:if={panel.why}>
+        <div class="why-h"><strong>{labels.whyTitle}</strong><button class="ib x" title={labels.close} onclick={closeWhy}>×</button></div>
+        <p class="small muted">{labels.whyHint}</p>
+        <div class="why-g">
+            <div class="sec-h">{labels.readingWith}</div>
+            <div class="why-s">{readingNote}</div>
+        </div>
+        <div class="why-g" g:for={groups} g:item="g" key={g.stage}>
+            <div class="sec-h">{g.title}</div>
+            <div class="why-s" g:for={g.steps} g:item="st" key={st.key}><span>{st.what}</span><code g:if={st.rule}>{st.rule}</code><span
+                      class="muted" g:if={st.text}>{st.text}</span></div>
+        </div>
+    </div>
+    <g-order-receipt g:if={panel.editor} editor={panel.editor}></g-order-receipt>
+</template>

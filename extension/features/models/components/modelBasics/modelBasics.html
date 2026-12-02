@@ -7,7 +7,10 @@
                 </g-switch-toggle>
             </div>
         </div>
-        <div class="gamebox" g:ref="game"></div>
+        <div class="gamebox">
+            <g-suggest-field g:ref="game" find={findGame} meta={gameMeta} value={mp.model.game} placeholder={gamePlaceholder}
+                             focus-first={focusGame} fkey="game" onpick={pickGame} ontext={typeGame}></g-suggest-field>
+        </div>
         <p class="hint" g:if={linked}>{labels.bgg} <a href={linkedHref} target="_blank" rel="noopener">{linked.name}</a> {linkedYear} <span
                   g:for={linkedStatus} g:item="b" key={b.key} class={b.cls}>{b.label}</span> · {labels.shared}</p>
         <p class="hint" g:elseif={gameNote}>{gameNote}</p>

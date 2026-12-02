@@ -1,0 +1,46 @@
+.cur {
+    width: auto;
+}
+.pagetabs {
+    margin-bottom: 14px;
+}
+.tnote {
+    margin: -6px 0 4px;
+}
+.ofind {
+    margin: 12px 0 10px;
+}
+.ofind input[type='search'] {
+    max-width: 300px;
+}
+.olist g-col-head {
+    --gColHeadCols: var(--ordersCols);
+    --gColHeadGap: 12px;
+    --gColHeadPad: 6px 14px;
+    --gColHeadRadius: var(--radius);
+    --gColHeadBorder: 1px solid var(--line);
+    --gColHeadMargin: 0 0 8px;
+}
+.empty {
+    padding: 14px;
+}
+/* ↻ Recheck under the list: a quiet line (recheck-panel.js draws it), not a card that looks like an order */
+.recheckbox {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+.recheckbox .recheck {
+    margin: 0;
+}
+.recheckbox .rhead > button:first-child {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--accent);
+}
+@media (max-width: 860px) {
+    .olist g-col-head {
+        display: none;
+    }
+}

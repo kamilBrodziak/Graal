@@ -1,4 +1,4 @@
-// <g-games-chips>: the column filters that are on, each with × to drop it, and "Clear all".
+// <g-games-chips>: the column filters that are on (<g-filter-chips>), each with × to drop it, and "Clear all".
 import { Component } from '../../../../core/ui/component/component.js';
 import { tabOf, view, FILTERS, filterOn, clearFilter, optsOf, usable } from '../../view.js';
 import { tabGames } from '../../games-data.js';
@@ -16,8 +16,8 @@ export class GamesChips extends Component {
         });
     }
 
-    drop(e, { c }) {
-        clearFilter(c.id);
+    dropFilter(e) {
+        clearFilter(e.detail);
     }
 
     clearAll() {

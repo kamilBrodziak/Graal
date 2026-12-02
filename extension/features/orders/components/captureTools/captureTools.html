@@ -1,0 +1,6 @@
+<span class="tools">
+    <select g:if={hasProfile} value={panel.mode} title={labels.modeTitle} onchange={setMode}>
+        <option g:for={modes} g:item="m" key={m.value} value={m.value}>{m.label}</option>
+    </select>
+    <g-menu-button class="more" items={actions} label="⋯" look="icon" align="right" hint={labels.more} onpick={act}></g-menu-button>
+</span>

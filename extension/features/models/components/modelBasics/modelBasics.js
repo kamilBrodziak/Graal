@@ -4,7 +4,6 @@
 // Sync and the site panel fill them in).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { h } from '../../../../core/ui/dom.js';
-import { suggestInput } from '../../../../core/ui/suggest.js';
 import { langLabel, ownTr, setTr } from '../../../../core/lang.js';
 import { shortenTitle } from '../../../../core/text.js';
 import { statusBadges, statusBadgeList } from '../../../games/badges.js';
@@ -21,7 +20,6 @@ export class ModelBasics extends Component {
     static sheets = ['../model.css'];
     mp = mp;
     ui = ui;
-    game = null;
 
     get custom() {
         return titleIsCustom();
@@ -109,27 +107,36 @@ export class ModelBasics extends Component {
         });
     }
 
-    renderedCallback() {
-        if (this.game || !this.refs.game) return;
-        const db = state.bgg;
-        this.game = suggestInput({
-            value: mp.model.game || '',
-            placeholder: Object.keys(db.items).length ? this.labels.gamePlaceholder : this.labels.gameExample,
-            find: q =>
-                search(
-                    Object.values(db.items).filter(i => i.type === 'game'),
-                    q,
-                    { limit: 200 }
-                )
-                    .filter(it => !ui.ownedOnly || isOwned(it))
-                    .slice(0, 12),
-            meta: it => [Object.values(it.names || {})[0] ? h('span.small.muted', Object.values(it.names)[0]) : null, statusBadges(it)],
-            onPick: it => this.setGame(it.name, it.id),
-            onText: t => this.setGame(t),
-        });
-        this.game.input.dataset.fkey = 'game';
-        this.refs.game.append(this.game.el);
-        if (mp.isNew && !mp.model.game) requestAnimationFrame(() => this.game.input.focus());
+    get gamePlaceholder() {
+        return Object.keys(state.bgg.items).length ? this.labels.gamePlaceholder : this.labels.gameExample;
+    }
+
+    get focusGame() {
+        return !!mp.isNew && !mp.model.game;
+    }
+
+    /** the game field's suggestions (<g-suggest-field>): your BGG games, or only the ones you own */
+    get findGame() {
+        return q =>
+            search(
+                Object.values(state.bgg.items).filter(i => i.type === 'game'),
+                q,
+                { limit: 200 }
+            )
+                .filter(it => !ui.ownedOnly || isOwned(it))
+                .slice(0, 12);
+    }
+
+    get gameMeta() {
+        return it => [Object.values(it.names || {})[0] ? h('span.small.muted', Object.values(it.names)[0]) : null, statusBadges(it)];
+    }
+
+    pickGame(e) {
+        this.setGame(e.detail.name, e.detail.id);
+    }
+
+    typeGame(e) {
+        this.setGame(e.detail);
     }
 
     setGame(name, id) {
@@ -141,8 +148,7 @@ export class ModelBasics extends Component {
 
     setOwnedOnly(e) {
         ui.ownedOnly = e.detail;
-        this.game?.input.focus();
-        this.game?.refresh();
+        this.refs.game?.refresh();
     }
 
     setCustom(e) {

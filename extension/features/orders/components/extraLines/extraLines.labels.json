@@ -1,0 +1,20 @@
+{
+    "en": {
+        "variant": "Variant",
+        "nameIn": "Name in {lang}",
+        "kindTitle": "What this line is",
+        "variantPlaceholder": "e.g. Polish, Sundrop",
+        "namePlaceholder": "its name in that language",
+        "pickTitle": "Pick it on the page: click this, then click the value (Esc cancels)",
+        "removeTitle": "Remove this line"
+    },
+    "pl": {
+        "variant": "Wariant",
+        "nameIn": "Nazwa: {lang}",
+        "kindTitle": "Czym jest ta linia",
+        "variantPlaceholder": "np. polski, Sundrop",
+        "namePlaceholder": "jej nazwa w tym języku",
+        "pickTitle": "Wskaż na stronie: kliknij tu, potem kliknij wartość (Esc anuluje)",
+        "removeTitle": "Usuń tę linię"
+    }
+}

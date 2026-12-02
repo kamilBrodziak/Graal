@@ -1,0 +1,47 @@
+// <g-capture-tools panel={p}>: the reader's tools in the capture panel's header – what reads the page when the site has
+// a profile (it, else the default reader; or one of its layouts only), and ⋯ (<g-menu-button>): Why? (how the page was
+// read), ⊘ Exclude (pick a heading on the page whose products aren't the order's), the site profile (✎ Edit profile /
+// ＋ Teach this site) and ↺ Reset (the panel's size and place).
+import { Component, prop, format } from '../../../../core/ui/component/component.js';
+
+export class CaptureTools extends Component {
+    static sheets = ['../orders.css'];
+    panel = prop();
+
+    get hasProfile() {
+        return !!this.panel.profile;
+    }
+
+    get modes() {
+        const p = this.panel.profile;
+        if (!p) return [];
+        const L = this.labels;
+        return [
+            { value: 'auto', label: format(L.modeAuto, { name: p.name }) },
+            { value: 'default', label: L.modeDefault },
+            ...p.layouts.map((name, k) => ({ value: String(k), label: format(L.modeOnly, { name }) })),
+        ];
+    }
+
+    get actions() {
+        const L = this.labels;
+        return [
+            { key: 'why', name: this.panel.why ? L.hideWhy : L.why },
+            { key: 'exclude', name: L.exclude },
+            { key: 'profile', name: this.hasProfile ? L.editProfile : L.teachSite },
+            { key: 'reset', name: L.reset },
+        ];
+    }
+
+    setMode(e) {
+        this.panel.hooks.setMode(e.currentTarget.value);
+    }
+
+    act(e) {
+        const h = this.panel.hooks;
+        if (e.detail === 'why') this.panel.why = !this.panel.why;
+        if (e.detail === 'exclude') h.exclude();
+        if (e.detail === 'profile') h.editProfile();
+        if (e.detail === 'reset') h.resetRect();
+    }
+}

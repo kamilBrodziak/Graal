@@ -6,9 +6,7 @@
     gap: 4px;
     align-items: center;
 }
-.linkline .suggest-wrap {
-    min-width: 280px;
-}
-.linkline .suggest {
-    min-width: 380px;
+.picker {
+    --gSuggestFieldMin: 280px;
+    --gSuggestFieldListMin: 380px;
 }

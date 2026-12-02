@@ -1,0 +1,28 @@
+{
+    "en": {
+        "modeTitle": "What reads this page (Why? shows which values came from where)",
+        "modeAuto": "{name} profile, else the default reader",
+        "modeDefault": "The default reader only",
+        "modeOnly": "Only {name}",
+        "more": "Why?, Exclude, the site profile (where this shop shows each value), Reset the panel's size and place",
+        "why": "Why?",
+        "hideWhy": "Hide Why?",
+        "exclude": "⊘ Exclude…",
+        "editProfile": "✎ Edit site profile",
+        "teachSite": "＋ Teach this site",
+        "reset": "↺ Reset the panel"
+    },
+    "pl": {
+        "modeTitle": "Co czyta tę stronę (Dlaczego? pokazuje, skąd wzięła się każda wartość)",
+        "modeAuto": "Profil {name}, inaczej domyślny czytnik",
+        "modeDefault": "Tylko domyślny czytnik",
+        "modeOnly": "Tylko {name}",
+        "more": "Dlaczego?, Wyklucz, profil strony (gdzie ten sklep pokazuje każdą wartość), Resetuj rozmiar i miejsce panelu",
+        "why": "Dlaczego?",
+        "hideWhy": "Ukryj Dlaczego?",
+        "exclude": "⊘ Wyklucz…",
+        "editProfile": "✎ Edytuj profil strony",
+        "teachSite": "＋ Naucz tę stronę",
+        "reset": "↺ Resetuj panel"
+    }
+}

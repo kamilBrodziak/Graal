@@ -1,0 +1,2 @@
+<span class="chips"><button g:for={chips} g:item="c" key={c.id} class="fchip" title={labels.removeFilter} onclick={dropChip}>{c.label}:
+        <strong>{c.text}</strong> ×</button><button g:if={any} class="link small" onclick={clearAll}>{labels.clearAll}</button></span>

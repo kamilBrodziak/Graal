@@ -1,0 +1,63 @@
+// <g-col-head cols={list} sort={id} desc={bool} menu={id}>: a table's column headers – click a name to sort (again: the
+// other way), the funnel (or ⋯) opens the column's menu: options to tick, and a from–to date range for a date column.
+// `cols`: [{ id, label?, align? ('c' | 'r'), fn? (has a menu), fnOn? (its filter is on), fnTitle?, more? (⋯ instead of the
+// funnel), menuTitle?, opts?: [{ value, label, on, count? }], multi? (tick several), range?: { from, to }, menuNote?,
+// foot? (Clear / Done) }]; a column without a label is an empty cell. It changes nothing itself: it fires `sort`,
+// `menu`, `pick` ({ id, value, on }), `range` ({ id, from, to }), `clear` and `done` (detail: the column's id unless
+// said). Its grid comes from the page: --gColHeadCols, --gColHeadGap, --gColHeadPad, --gColHeadRadius,
+// --gColHeadBorder, --gColHeadMargin.
+import { Component, prop } from '../../core/ui/component/component.js';
+
+export class ColHead extends Component {
+    cols = prop([]);
+    sort = prop('');
+    desc = prop(false);
+    menu = prop(null);
+
+    get rows() {
+        return (this.cols || []).map(c => {
+            const sorted = this.sort === c.id;
+            const open = this.menu === c.id && !!c.fn;
+            return {
+                ...c,
+                cls: `th${c.align ? ` ${c.align}` : ''}`,
+                sortCls: sorted ? 'on' : '',
+                arrow: sorted ? (this.desc ? '↓' : '↑') : '↕',
+                fnCls: `fn${c.fnOn ? ' on' : ''}`,
+                open,
+                inputType: c.multi ? 'checkbox' : 'radio',
+                inputName: `col-${c.id}`,
+                hasRange: !!c.range,
+            };
+        });
+    }
+
+    sortBy(e, { c }) {
+        this.dispatch('sort', c.id);
+    }
+
+    toggleMenu(e, { c }) {
+        e.stopPropagation(); // the page's "a click elsewhere closes the menu"
+        this.dispatch('menu', c.id);
+    }
+
+    pick(e, { c, o }) {
+        this.dispatch('pick', { id: c.id, value: o.value, on: e.currentTarget.checked });
+    }
+
+    setFrom(e, { c }) {
+        this.dispatch('range', { id: c.id, from: e.currentTarget.value, to: c.range.to });
+    }
+
+    setTo(e, { c }) {
+        this.dispatch('range', { id: c.id, from: c.range.from, to: e.currentTarget.value });
+    }
+
+    clear(e, { c }) {
+        this.dispatch('clear', c.id);
+    }
+
+    done(e, { c }) {
+        this.dispatch('done', c.id);
+    }
+}

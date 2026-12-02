@@ -45,7 +45,8 @@ extension/
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
               data/ (store, json-file, merge, backups), ui/ (dom, tabs, suggest, i18n, component/: the component
               framework), vendor/ (@vue/reactivity)
-  components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text): knows no feature
+  components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
+              headers, filter chips, search field): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
@@ -79,7 +80,7 @@ e2e/smoke.py  the browser test
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

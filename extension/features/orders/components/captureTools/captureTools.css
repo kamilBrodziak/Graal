@@ -1,0 +1,16 @@
+/* in the panel's header, at its right end */
+:host {
+    display: block;
+}
+.tools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
+}
+select {
+    width: auto;
+    max-width: 240px;
+    padding: 3px 6px;
+    font-size: 12px;
+}

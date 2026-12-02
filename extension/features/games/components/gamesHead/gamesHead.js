@@ -1,71 +1,72 @@
-// <g-games-head>: the table's column headers – click a name to sort (again: the other way), the funnel to filter
-// (filters combine), the Game column's ⋯ to sort the games by name / year / plays / designer.
+// <g-games-head>: the table's column headers (<g-col-head>) – click a name to sort (again: the other way), the funnel
+// to filter (filters combine), the Game column's ⋯ to sort the games by name / year / plays / designer.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { view, COLUMNS, FILTERS, GAME_SORTS, filterOn, clearFilter, optsOf, usable } from '../../view.js';
 
 export class GamesHead extends Component {
     static sheets = ['../games.css'];
     games = prop();
+    view = view;
 
     get cols() {
-        return COLUMNS.map(c => {
-            const sorted = view.sort === c.id;
-            const isName = c.id === 'name';
-            const menu = view.menu === c.id;
-            const l = this.labels;
-            let opts = [];
-            if (menu && isName) opts = GAME_SORTS.map(value => ({ value, label: l[`sort_${value}`], on: view.gameSort === value }));
-            else if (menu) {
-                const f = FILTERS[c.id];
-                const v = view.filters[c.id];
-                opts = optsOf(c.id, this.games || []).map(([value, label]) => ({
-                    value,
-                    label: label ?? l[`opt_${c.id}_${value}`],
-                    on: f.multi ? v.includes(value) : v === value,
-                }));
-            }
-            return {
-                id: c.id,
-                cls: `th${c.align ? ` ${c.align}` : ''}`,
-                sortCls: sorted ? 'on' : '',
-                label: isName && view.gameSort !== 'name' ? format(l.gameBy, { sort: l[`sort_${view.gameSort}`] }) : l[`col_${c.id}`],
-                arrow: sorted ? (view.desc ? '↓' : '↑') : '↕',
-                fn: isName || usable(c.id),
-                fnCls: `fn${filterOn(c.id) ? ' on' : ''}`,
-                fnTitle: isName ? l.sortGamesBy : l[`filterBy_${c.id}`],
-                isName,
-                menu,
-                menuTitle: isName ? l.sortGamesByTitle : l[`filter_${c.id}`],
-                opts,
-                inputType: !isName && FILTERS[c.id]?.multi ? 'checkbox' : 'radio',
-                inputName: isName ? 'gsort' : `f-${c.id}`,
-            };
-        });
+        const l = this.labels;
+        // the toggle's and the thumbnail's columns: no header
+        const lead = [{ id: '_tog' }, { id: '_img' }];
+        return [
+            ...lead,
+            ...COLUMNS.map(c => {
+                const isName = c.id === 'name';
+                let opts = [];
+                if (view.menu === c.id && isName) opts = GAME_SORTS.map(value => ({ value, label: l[`sort_${value}`], on: view.gameSort === value }));
+                else if (view.menu === c.id) {
+                    const f = FILTERS[c.id];
+                    const v = view.filters[c.id];
+                    opts = optsOf(c.id, this.games || []).map(([value, label]) => ({
+                        value,
+                        label: label ?? l[`opt_${c.id}_${value}`],
+                        on: f.multi ? v.includes(value) : v === value,
+                    }));
+                }
+                return {
+                    id: c.id,
+                    align: c.align,
+                    label: isName && view.gameSort !== 'name' ? format(l.gameBy, { sort: l[`sort_${view.gameSort}`] }) : l[`col_${c.id}`],
+                    fn: isName || usable(c.id),
+                    fnOn: filterOn(c.id),
+                    fnTitle: isName ? l.sortGamesBy : l[`filterBy_${c.id}`],
+                    more: isName,
+                    menuTitle: isName ? l.sortGamesByTitle : l[`filter_${c.id}`],
+                    opts,
+                    multi: !isName && !!FILTERS[c.id]?.multi,
+                    foot: !isName,
+                };
+            }),
+        ];
     }
 
-    sort(e, { c }) {
-        view.desc = view.sort === c.id ? !view.desc : false;
-        view.sort = c.id;
+    sortBy(e) {
+        view.desc = view.sort === e.detail ? !view.desc : false;
+        view.sort = e.detail;
         view.menu = null;
     }
 
-    toggleMenu(e, { c }) {
-        e.stopPropagation(); // the page's "click elsewhere closes the menu"
-        view.menu = view.menu === c.id ? null : c.id;
+    toggleMenu(e) {
+        view.menu = view.menu === e.detail ? null : e.detail;
     }
 
-    pick(e, { c, o }) {
-        if (c.isName) {
-            view.gameSort = o.value;
+    pick(e) {
+        const { id, value, on } = e.detail;
+        if (id === 'name') {
+            view.gameSort = value;
             view.sort = 'name';
-        } else if (FILTERS[c.id].multi) {
-            const v = view.filters[c.id];
-            view.filters[c.id] = e.currentTarget.checked ? [...v, o.value] : v.filter(x => x !== o.value);
-        } else view.filters[c.id] = o.value;
+        } else if (FILTERS[id].multi) {
+            const v = view.filters[id];
+            view.filters[id] = on ? [...v, value] : v.filter(x => x !== value);
+        } else view.filters[id] = value;
     }
 
-    clear(e, { c }) {
-        clearFilter(c.id);
+    clear(e) {
+        clearFilter(e.detail);
         view.menu = null;
     }
 

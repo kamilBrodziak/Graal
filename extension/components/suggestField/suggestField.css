@@ -1,0 +1,14 @@
+/* hooks: --gSuggestFieldMin (the field's least width), --gSuggestFieldListMin (the suggestions') */
+:host {
+    display: block;
+    min-width: 0;
+}
+.box {
+    display: block;
+}
+.suggest-wrap {
+    min-width: var(--gSuggestFieldMin, 0);
+}
+.suggest {
+    min-width: var(--gSuggestFieldListMin, 0);
+}

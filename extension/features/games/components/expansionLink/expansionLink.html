@@ -1,6 +1,7 @@
 <span class="small linkline">
     <template g:if={picking}>
-        <span g:ref="picker"></span>
+        <g-suggest-field class="picker" find={findGame} sub={gameSub} meta={gameMeta} placeholder={labels.search} focus-first={picking}
+                         onpick={pickGame}></g-suggest-field>
         <button class="link small" onclick={cancel}>{labels.cancel}</button>
     </template>
     <template g:else>

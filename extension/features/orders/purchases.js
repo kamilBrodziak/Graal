@@ -68,6 +68,8 @@ export function gamesIndex(db, settings, langs) {
     currency: settings.currency,
     langs,
     shippingTax: Number(settings.shippingTax ?? 23),
+    // the app's language (Settings › App language): the panel shows its text in it
+    uiLanguage: settings.uiLanguage || "en",
   };
 }
 

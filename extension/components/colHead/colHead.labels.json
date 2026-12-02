@@ -1,0 +1,16 @@
+{
+    "en": {
+        "sortTitle": "Sort by this column (again: the other way)",
+        "clear": "Clear",
+        "done": "Done",
+        "from": "From",
+        "to": "To"
+    },
+    "pl": {
+        "sortTitle": "Sortuj po tej kolumnie (ponownie: w drugą stronę)",
+        "clear": "Wyczyść",
+        "done": "Gotowe",
+        "from": "Od",
+        "to": "Do"
+    }
+}

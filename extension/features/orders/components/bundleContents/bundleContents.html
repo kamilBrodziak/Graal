@@ -1,0 +1,20 @@
+<div class="contents">
+    <button class="chead" onclick={toggleOpen}><span>{head}</span><span class="muted">{bits}</span></button>
+    <div class="issues" g:if={noList}>{labels.noList}</div>
+    <template g:if={open}>
+        <div class="chint muted">{labels.hint}</div>
+        <div g:for={rows} g:item="x" key={x.key} class={x.cls}>
+            <span class="pickw" g:if={x.fresh}><input type="text" value={x.r.name} placeholder={labels.namePlaceholder} title={x.title}
+                       oninput={setName} /><button g:if={canPick} class="pk" title={labels.pickTitle}
+                        onclick={pickName}>{x.glyph}</button></span>
+            <div class="ctext" g:else title={x.title}>{x.text}</div>
+            <select value={x.r.choice} disabled={isReading} onchange={setChoice}>
+                <option g:for={x.opts} g:item="o" key={o.value} value={o.value}>{o.label}</option>
+            </select>
+            <span class="acts" g:if={editing}><button class="ib" title={labels.extraTitle} onclick={addVariant}>⑂</button><button
+                        class="ib x" title={labels.removeTitle} onclick={dropRow}>×</button></span>
+            <g-extra-lines class="xl" editor={editor} item={x.r}></g-extra-lines>
+        </div>
+        <button g:if={editing} class="link small add" onclick={addItem}>{labels.addItem}</button>
+    </template>
+</div>

@@ -31,7 +31,9 @@ export const PUBLISH_PANEL = {
 /** The capture panel (features/orders/capture, an iframe) -> the shop page (features/orders/page/shop.js). */
 export const CAPTURE_PANEL = {
   close: "remove the panel",
-  dragStart: "the header was grabbed: the page moves the panel { x, y }",
+  dragStart: "the header was grabbed at { cx, cy } (in the panel): the page moves the panel",
+  dragMove: "the pointer moved to { cx, cy } in the panel while dragging its header",
+  dragEnd: "the header was let go: the place is saved",
   resizeStart: "a corner grip was grabbed { x, y, side }",
   resetRect: "forget the panel's size and place",
   snapshot: "-> the page's reading (snapshot.js) or { __error }",

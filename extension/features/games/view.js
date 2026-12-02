@@ -3,7 +3,7 @@
 // helpers shared by the page's components.
 import { state } from "../../app/state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
-import { norm, statusList } from "./bgg.js";
+import { norm, statusList, basesOf } from "./bgg.js";
 
 // tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to sell (BGG's "for trade")
 // also shows games that are in Owned. edit: prices and order links can be changed; tiles: cost tiles.
@@ -134,3 +134,30 @@ export const niceDate = (d) => {
     ? new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
     : d;
 };
+
+/**
+ * Where an item is on this page ("#/games?show=kind:id": the Orders page's links): the tab and the row holding it – a
+ * game's own row, an expansion's or your entry's under its game, a universal upgrade's on its tab. -> { tab, key } or null
+ */
+export function rowOfItem(db, choice) {
+  const at = choice.indexOf(":");
+  const kind = choice.slice(0, at);
+  const id = choice.slice(at + 1);
+  const tabFor = (it) => (TABS.find((t) => !t.universal && t.test(it)) || TABS.find((t) => t.id === "other")).id;
+  let game = null;
+  if (kind === "bgg") {
+    const it = db.items[id];
+    if (!it) return null;
+    if (it.type !== "expansion") game = it;
+    else {
+      game = db.items[basesOf(it)[0]] || null;
+      if (!game) return { tab: tabFor(it), key: `l:${it.id}` };
+    }
+  } else if (kind === "extra") {
+    const x = db.extras?.[id];
+    if (!x) return null;
+    if (!x.baseId) return { tab: "universal", key: `u:${x.id}` };
+    game = db.items[x.baseId] || null;
+  } else if (kind === "bundle") game = db.items[db.bundles?.[id]?.baseId] || null;
+  return game ? { tab: tabFor(game), key: `g:${game.id}` } : null;
+}

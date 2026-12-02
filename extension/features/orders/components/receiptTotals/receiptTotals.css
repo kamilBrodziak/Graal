@@ -1,0 +1,53 @@
+/* the receipt's totals and the check's stamp */
+.tot {
+    border-top: 1px dashed var(--line);
+    margin-top: 8px;
+    padding-top: 8px;
+    display: grid;
+    gap: 2px;
+}
+.check {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+.fixes {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.fix {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12.5px;
+    border: 1px dashed var(--warn);
+    border-radius: 8px;
+    padding: 3px 3px 3px 9px;
+}
+.fix button {
+    font-size: 12px;
+    padding: 2px 8px;
+}
+.stamp {
+    margin-left: auto;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    padding: 3px 12px;
+    font-weight: 700;
+    transform: rotate(-2deg);
+    font-size: 13px;
+    white-space: nowrap;
+}
+.stamp.ok {
+    color: var(--ok);
+}
+.stamp.bad {
+    color: var(--warn);
+}
+.stamp.none {
+    color: var(--muted);
+}

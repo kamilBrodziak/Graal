@@ -1,0 +1,22 @@
+{
+    "en": {
+        "newOrder": "New order",
+        "paste": "Paste text (PDF)…",
+        "pasteTitle": "Text copied from a PDF invoice or an e-mail: the order reader fills the lines, shipping, total and date",
+        "pasteHead": "Paste the text of the invoice or e-mail",
+        "pasteHint": "In the PDF: select all (Ctrl+A), copy, paste here. The lines it reads replace the ones below; check them before saving.",
+        "pastePlaceholder": "Products with their prices, shipping, total, date…",
+        "cancel": "Cancel",
+        "read": "Read the text"
+    },
+    "pl": {
+        "newOrder": "Nowe zamówienie",
+        "paste": "Wklej tekst (PDF)…",
+        "pasteTitle": "Tekst skopiowany z faktury PDF lub e-maila: czytnik zamówień wypełni pozycje, wysyłkę, sumę i datę",
+        "pasteHead": "Wklej tekst faktury lub e-maila",
+        "pasteHint": "W PDF: zaznacz wszystko (Ctrl+A), skopiuj, wklej tutaj. Odczytane pozycje zastąpią te poniżej; sprawdź je przed zapisem.",
+        "pastePlaceholder": "Produkty z cenami, wysyłka, suma, data…",
+        "cancel": "Anuluj",
+        "read": "Odczytaj tekst"
+    }
+}
