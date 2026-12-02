@@ -23,8 +23,7 @@
         "createdOn": "Created {date}",
         "modifiedOn": "Modified {date}",
         "changed": "edited after its last update on a site",
-        "upgradeNote": "This model uses template v{v}; the latest is v{latest}.",
-        "upgrade": "Upgrade",
+        "upgradeNote": "This model uses template v{v}; the latest is v{latest}. Click to upgrade it.",
         "upgraded": "Upgraded to template v{v}",
         "editingLang": "Editing the {lang} texts.",
         "langBar": "Empty fields use the English text (grey), marked in yellow. Template texts are translated once for every model (in the template). Numbers, files, tags and switches are shared by all languages.",
@@ -36,7 +35,8 @@
         "cantSave": "Couldn't save:",
         "cantSaveTemplate": "Couldn't save the template:",
         "unsaved": "Unsaved changes…",
-        "leave": "Changes are still being saved. Leave anyway?"
+        "leave": "Changes are still being saved. Leave anyway?",
+        "upgradeTo": "↑ Template v{v} → v{latest}"
     },
     "pl": {
         "newModel": "Nowy model",
@@ -62,8 +62,7 @@
         "createdOn": "Utworzony {date}",
         "modifiedOn": "Zmieniony {date}",
         "changed": "zmieniony po ostatniej aktualizacji na stronie",
-        "upgradeNote": "Ten model używa szablonu v{v}; najnowszy to v{latest}.",
-        "upgrade": "Uaktualnij",
+        "upgradeNote": "Ten model używa szablonu v{v}; najnowszy to v{latest}. Kliknij, aby go uaktualnić.",
         "upgraded": "Uaktualniono do szablonu v{v}",
         "editingLang": "Edytujesz teksty: {lang}.",
         "langBar": "Puste pola używają tekstu angielskiego (szary), zaznaczone na żółto. Teksty szablonu tłumaczy się raz dla wszystkich modeli (w szablonie). Liczby, pliki, tagi i przełączniki są wspólne dla wszystkich języków.",
@@ -75,6 +74,7 @@
         "cantSave": "Nie udało się zapisać:",
         "cantSaveTemplate": "Nie udało się zapisać szablonu:",
         "unsaved": "Niezapisane zmiany…",
-        "leave": "Zmiany wciąż się zapisują. Wyjść mimo to?"
+        "leave": "Zmiany wciąż się zapisują. Wyjść mimo to?",
+        "upgradeTo": "↑ Szablon v{v} → v{latest}"
     }
 }

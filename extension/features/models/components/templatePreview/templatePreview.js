@@ -1,6 +1,6 @@
 // <g-template-preview>: the template rendered with a made-up model (template-data.js sampleModel) as each site gets it –
 // Printables, MakerWorld, the forum; HTML and BBCode as text – in the language edited. On Sections the section picked
-// is outlined and the rest dimmed; clicking a section in the preview picks it. Above it: the template texts this
+// is outlined (and scrolled into view) and the rest dimmed; clicking a section in the preview picks it. Above it: the template texts this
 // sample shows in English (each a link to its field). Sticky beside the form.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel, tr } from '../../../../core/lang.js';
@@ -34,6 +34,11 @@ export class TemplatePreview extends Component {
     /** The section picked on Sections (outlined in the preview), else none. */
     get picked() {
         return ui.tab === 'sections' ? selected() : null;
+    }
+
+    /** The block the preview keeps in view. */
+    get current() {
+        return this.picked?.id || '';
     }
 
     get rendered() {

@@ -454,7 +454,7 @@ def main():
         tpl_saved = page.locator("#toast").inner_text()
         page.goto(model_url)
         page.wait_for_timeout(1500)
-        page.locator(".warnbox button", has_text="Upgrade").click()
+        page.locator("g-model-page .upg").click()
         page.wait_for_timeout(800)
 
         # ---- forum: links in Basics, validation in Polish, a template text translated inline ----

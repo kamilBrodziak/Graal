@@ -7,18 +7,9 @@
         "tab_tags": "Tags & notes",
         "tab_stats": "Statistics",
         "find": "Find a setting…  (Ctrl+K)",
-        "sites": "Sites",
-        "open": "Open ↗",
-        "openOn": "Open it on {site}",
-        "notPublished": "Not published",
-        "behind": "Behind: edited {edited}, updated {updated}",
-        "toFix": "{n} to fix before a publish",
-        "toFixOne": "1 to fix before a publish",
-        "upToDate": "Up to date · {date}",
-        "template": "Template v{v}",
-        "latest": "The latest",
-        "latestIs": "v{v} is the latest",
-        "upgrade": "Upgrade"
+        "sections": "Sections",
+        "updates": "Updates",
+        "offHere": "Off for this model"
     },
     "pl": {
         "tab_basics": "Podstawy",
@@ -28,17 +19,8 @@
         "tab_tags": "Tagi i notatki",
         "tab_stats": "Statystyki",
         "find": "Znajdź ustawienie…  (Ctrl+K)",
-        "sites": "Strony",
-        "open": "Otwórz ↗",
-        "openOn": "Otwórz na {site}",
-        "notPublished": "Nieopublikowany",
-        "behind": "Nieaktualny: zmieniony {edited}, zaktualizowany {updated}",
-        "toFix": "{n} do poprawienia przed publikacją",
-        "toFixOne": "1 do poprawienia przed publikacją",
-        "upToDate": "Aktualny · {date}",
-        "template": "Szablon v{v}",
-        "latest": "Najnowszy",
-        "latestIs": "Najnowszy to v{v}",
-        "upgrade": "Uaktualnij"
+        "sections": "Sekcje",
+        "updates": "Aktualizacje",
+        "offHere": "Wyłączona w tym modelu"
     }
 }

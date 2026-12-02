@@ -4,12 +4,11 @@
 // if you want one; your own items; the expansions / upgrades slot from Basics), features, updates, links, plans.
 // Translating: a template text without a translation can be translated right here (saved in the template).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { fillVars, inline, paragraphs, stripMd } from '../../../../core/md.js';
+import { fillVars, inline, paragraphs } from '../../../../core/md.js';
 import { langLabel, tr, hasTr, ownTr, setTr, ownTrIn, setTrIn, spliceTr, needsWords } from '../../../../core/lang.js';
 import { state, gameNames } from '../../../../app/state.js';
 import { itemOn, buildVars, showsOn, plansFor, PUBLISH_SITES, enabledExpansions, enabledUpgrades } from '../../template.js';
-import { labelFor } from '../../model-actions.js';
-import { mp, template, ctx, pvSite, translating, saveTemplateTr } from '../../model-data.js';
+import { mp, template, ctx, pvSite, translating, saveTemplateTr, sectionHeading } from '../../model-data.js';
 import { marks } from '../../../../core/ui/marks.js';
 import { SITES } from '../../../publish/sites.js';
 
@@ -35,7 +34,7 @@ export class ModelSection extends Component {
     get heading() {
         const sec = this.sec;
         if (sec.kind === 'updates') return this.labels.updates;
-        return stripMd(fillVars(tr(sec, 'heading', mp.lang), this.vars) || '') || labelFor(sec);
+        return sectionHeading(sec);
     }
 
     get headKey() {
@@ -200,6 +199,11 @@ export class ModelSection extends Component {
     }
 
     /* ---------- handlers ---------- */
+
+    /** Typing or clicking in a section makes it the one the preview outlines. */
+    pickMe() {
+        if (mp.sec !== this.sec.id) mp.sec = this.sec.id;
+    }
 
     toggleSection(e) {
         if (e.detail) delete this.own().off;

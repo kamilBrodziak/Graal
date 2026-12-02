@@ -23,12 +23,14 @@ published.js       dates, site files manifests, diffs against what a site has
 
 ## The model page (components)
 
-`<g-model-page>` holds the header (title, language, the Publish menu – each site in its language –, ⋯ Duplicate /
-Move to trash), `modelRail` (cover, tabs, Find a setting, the Sites list, the template version), `modelStrip` (the
-site numbers), the form's tabs (`modelBasics` + `modelExpansions`, `modelFiles` + `modelPhotos` +
+`<g-model-page>` holds the header (title, Upgrade when the template isn't the latest, language, the Publish menu –
+each site in its language –, ⋯ Duplicate / Move to trash), `modelRail` (cover, tabs, on Description the outline of the
+sections, Find a setting), `modelStrip` (a tile per site: up to date / behind / what a publish needs, and the
+numbers; a small one for the forum), the form's tabs (`modelBasics` + `modelExpansions`, `modelFiles` + `modelPhotos` +
 `modelSiteFiles`, `modelNumbers`, a `modelSection` per template section with `modelFeatures` / `modelUpdates`,
 `modelTags`), the sticky `modelPreview` and `modelStats`. Every tab is drawn (hidden ones too), so Find a setting
-searches them all.
+searches them all. The Description section you're on (`mp.sec`: picked in the outline or the preview, or the one
+you type in) is outlined in the preview, which scrolls to it.
 
 - The model is `mp.model` (model-data.js): a reactive copy. A component writes through it; a deep watch then bumps
   `mp.rev` (what derived values read: preview, checks), keeps the generated title in step and saves (debounced). A

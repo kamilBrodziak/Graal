@@ -1,6 +1,7 @@
 <div class="mhd">
     <h1>{heading}</h1>
     <div class="acts">
+        <button g:if={outdated} type="button" class="upg" title={upgradeNote} onclick={upgrade}>{upgradeLabel}</button>
         <span class="small muted">{langHint}</span>
         <g-lang-switch class="langs" active={mp.lang} onpick={pickLang}></g-lang-switch>
         <g-menu-button class="publish" look="primary" label={labels.publish} items={publishItems} heading={labels.publishHeading}
@@ -16,7 +17,6 @@
 <div class="lay">
     <g-model-rail></g-model-rail>
     <div class="content">
-        <div class="warnbox" g:if={outdated}>{upgradeNote} <button onclick={upgrade}>{labels.upgrade}</button></div>
         <div class="langbar" g:if={translating}><strong>{langNote}</strong> {labels.langBar}</div>
         <g-model-stats g:if={isStats}></g-model-stats>
         <div class="main" hidden={isStats}>
@@ -35,7 +35,7 @@
                         <g-model-numbers></g-model-numbers>
                     </div>
                     <div class="fpanel" data-tab="description" hidden={!on.description}>
-                        <g-model-section g:for={sections} g:item="s" key={s.id} sec={s}></g-model-section>
+                        <g-model-section g:for={sections} g:item="s" key={s.id} sec={s} data-sid={s.id}></g-model-section>
                     </div>
                     <div class="fpanel" data-tab="tags" hidden={!on.tags}>
                         <g-model-tags></g-model-tags>

@@ -1,18 +1,16 @@
-// <g-model-rail>: the model page's left column – the cover, the form's tabs (and Statistics), Find a setting (any
-// label, heading or item on every tab: Ctrl+K), and the sites: on each, whether its copy is up to date, behind your
-// edits or what a publish there still needs; the template version (Upgrade when there's a newer one).
-import { Component, format } from '../../../../core/ui/component/component.js';
-import { fmtDate } from '../../../../core/ui/dom.js';
+// <g-model-rail>: the model page's left column – the cover, the form's tabs (and Statistics), on Description the
+// outline of its sections (the one you're on marked, the ones off for this model struck through, the sites each shows
+// on – pick one to bring it up in the form), and Find a setting (any label, heading or item on every tab: Ctrl+K).
+// Where the model is published is in the strip above the form (<g-model-strip>).
+import { Component } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { deepAll } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
-import { latestTemplate } from '../../../../app/state.js';
-import { modifiedAt } from '../../published.js';
+import { showsOn } from '../../template.js';
 import { thumbOf, thumbs } from '../../models-data.js';
-import { mp, ui, TABS, checkFor, siteName, upgradeToLatest } from '../../model-data.js';
+import { mp, ui, TABS, template, sectionHeading, pickSection } from '../../model-data.js';
 
-const SITES = ['printables', 'makerworld', 'forum'];
-const time = iso => Date.parse(iso || '') || 0;
+const SITE_IDS = ['printables', 'makerworld', 'forum'];
 
 /** The tab an element is on: the nearest data-tab above it, across shadow roots. */
 function tabOf(el) {
@@ -33,35 +31,22 @@ export class ModelRail extends Component {
         return TABS.map(id => ({ id, label: this.labels[`tab_${id}`] }));
     }
 
-    get sites() {
+    get onDescription() {
+        return ui.tab === 'description';
+    }
+
+    get outline() {
         mp.rev;
-        const m = mp.model;
-        return SITES.map(site => {
-            const p = m.published?.[site];
-            const todo = checkFor(site).length;
-            const behind = p?.url && site !== 'forum' && time(modifiedAt(m)) > time(p.updated || p.date);
-            let state = { cls: 'st', text: this.labels.notPublished };
-            if (p?.url && behind) state = { cls: 'st w', text: format(this.labels.behind, { edited: fmtDate(modifiedAt(m)), updated: fmtDate(p.updated || p.date) }) };
-            else if (todo) state = { cls: 'st w', text: format(todo === 1 ? this.labels.toFixOne : this.labels.toFix, { n: todo }) };
-            else if (p?.url) state = { cls: 'st ok', text: format(this.labels.upToDate, { date: fmtDate(p.updated || p.date) }) };
-            return { id: site, name: siteName(site), url: p?.url || '', dot: p?.url ? `sdot ${site}` : 'sdot', ...state, openHint: format(this.labels.openOn, { site: siteName(site) }) };
+        return template().sections.map(sec => {
+            const off = !!mp.model.sections?.[sec.id]?.off;
+            return {
+                id: sec.id,
+                name: sec.kind === 'updates' ? this.labels.updates : sectionHeading(sec),
+                hint: off ? this.labels.offHere : '',
+                cls: { oi: true, on: sec.id === mp.sec, off },
+                dots: SITE_IDS.map(site => ({ key: site, cls: showsOn(sec, site) ? `sdot ${site}` : 'sdot' })),
+            };
         });
-    }
-
-    get templateLine() {
-        return format(this.labels.template, { v: mp.model.templateVersion });
-    }
-
-    get outdated() {
-        return mp.model.templateVersion !== latestTemplate().version;
-    }
-
-    get templateCls() {
-        return this.outdated ? 'st w' : 'st';
-    }
-
-    get templateNote() {
-        return this.outdated ? format(this.labels.latestIs, { v: latestTemplate().version }) : this.labels.latest;
     }
 
     /** Find a setting: any label, heading or item on every tab. */
@@ -79,14 +64,14 @@ export class ModelRail extends Component {
         if (scrollY > top) scrollTo({ top: Math.max(0, top) });
     }
 
+    pick(e, { o }) {
+        pickSection(o.id, { scroll: true });
+    }
+
     pickFound(e) {
         const it = e.detail;
         ui.tab = it.tab;
         requestAnimationFrame(() => flash(it.target));
-    }
-
-    upgrade() {
-        upgradeToLatest();
     }
 
     /** Everything Find a setting can find: section headings, field labels, switches, item texts – on every tab. */
