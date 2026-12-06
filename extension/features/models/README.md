@@ -15,7 +15,8 @@ template.js        the public entry for template/ (pure): defaults (the default 
 template-page.js   #/template: mounts <g-template-page> (opens a copy of the latest version: template-data.js
                    openTemplate); template-data.js: the template on the page (reactive, saved by itself), the
                    language, the tab and the section picked, the sample model the preview renders
-importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings)
+importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings: <g-import-page>,
+                   import-data.js fetches, matches and imports)
 plans-page.js      #/plans: mounts <g-plans-page> (plans.json); plans-data.js: the plans (reactive, saved by
                    themselves), the view (tab, language, open plans, the question asked), moving, the forum lines,
                    Create model / Update model
@@ -98,7 +99,7 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
   sit next to the field as `obj.i18n[lang][field]`; model maps in `model.i18n[lang]`, section state in
   `st.i18n[lang]` (custom items by index: `spliceTr`). Rendering never reads i18n directly: `localizeTemplate` /
   `localizeModel` make a copy in that language with English fallback. `settings.langs[site]` is each site's language.
-- `toggle()` (core/ui/dom.js) for on/off settings; `checkbox()` only for picking items from a list.
+- `<g-switch-toggle>` for on/off settings; a checkbox only for picking items from a list.
 - Find a setting is the shared `<g-find-box>`: the model page searches what its tabs draw (every tab is drawn, the
   hidden ones too), the template page its data (titles, variables, sections, items).
 

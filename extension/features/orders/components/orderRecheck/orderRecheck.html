@@ -1,0 +1,46 @@
+<div class="rtool">
+    <button type="button" class="primary" disabled={recheck.running} title={labels.runTitle} onclick={runAll}>{runLabel}</button>
+    <button type="button" g:if={recheck.running} onclick={stop}>{labels.stop}</button>
+    <span class="small muted grow">{ranText}</span>
+    <button type="button" g:if={dateCount} title={labels.fillDatesTitle} onclick={fillAllDates}>{fillDatesLabel}</button>
+</div>
+<div class="rprog" g:if={recheck.running}><span style={progressStyle}></span></div>
+<p class="warnbox" g:if={denied}>{labels.denied}</p>
+<p class="hint" g:if={!hasResults}>{labels.intro}</p>
+<div class="rlay" g:if={hasResults}>
+    <div class="rmain">
+        <g-tab-bar class="rfilter" tabs={filters} active={recheck.filter} onpick={pickFilter}></g-tab-bar>
+        <div class="rlist">
+            <div class="rrow" g:for={rows} g:item="r" key={r.url}>
+                <span class={r.markCls}></span>
+                <div class="rwho"><strong>{r.host}</strong>
+                    <div class="small muted">{r.when}</div>
+                </div>
+                <div class="rwhat">
+                    <div g:for={r.lines} g:item="l" key={l.key} class={l.cls}>{l.text} <button type="button" class="link small"
+                                g:if={l.pair} title={labels.usePriceTitle} onclick={usePrice}>{labels.usePrice}</button></div>
+                </div>
+                <div class="racts">
+                    <a class="btn" href={r.url} target="_blank" rel="noopener" title={r.openTitle}>{labels.open}</a>
+                    <button type="button" disabled={recheck.running} onclick={retryOne}>{labels.retry}</button>
+                </div>
+            </div>
+            <p class="empty muted" g:if={empty}>{labels.noneHere}</p>
+        </div>
+    </div>
+    <aside class="rside">
+        <div class="card">
+            <div class="k2">{labels.byShop}</div>
+            <div class="rshop" g:for={shops} g:item="s" key={s.host} title={s.title}>
+                <span class="grow">{s.host}</span>
+                <div class="rbar"><span g:for={s.parts} g:item="p" key={p.key} style={p.style}></span></div>
+                <button type="button" class="link small" disabled={recheck.running} title={labels.onlyShopTitle}
+                        onclick={retryShop}>↻</button>
+            </div>
+        </div>
+        <div class="warnbox" g:if={canRetryUnreadable}>
+            <p g:if={signInText}>{signInText}</p>
+            <button type="button" onclick={retryAllUnreadable}>{retryUnreadableLabel}</button>
+        </div>
+    </aside>
+</div>

@@ -2,7 +2,8 @@
 //   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · features/settings/settings-page.js (#/settings/<tab>)
 //   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-page.js · import-page.js · plans-page.js
 //   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders) · features/log/log-page.js (#/log)
-import { h, clear, toast } from "../core/ui/dom.js";
+import { toast } from "../core/ui/dom.js";
+import { load } from "../core/ui/component/component.js";
 import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { renderModel, newModel } from "../features/models/model-page.js";
@@ -18,6 +19,8 @@ import { renderSetup, renderReconnect } from "./setup.js";
 import { renderModels } from "../features/models/models-page.js";
 import { renderSettings } from "../features/settings/settings-page.js";
 import { setLanguage } from "../core/ui/component/labels.js";
+
+await load(new URL("./components/pageError/pageError.js", import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
@@ -78,7 +81,7 @@ export async function route() {
     renderModels($view);
   } catch (e) {
     console.error(e);
-    clear($view, h("div.warnbox", `Something went wrong: ${e.message}`));
+    $view.replaceChildren(Object.assign(document.createElement("g-page-error"), { error: e.message }));
   }
 }
 

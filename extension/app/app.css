@@ -584,29 +584,6 @@ table.list th {
   font-weight: 500;
 }
 
-#toast {
-  position: fixed;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  opacity: 0;
-  background: var(--text);
-  color: var(--bg);
-  padding: 8px 14px;
-  border-radius: 8px;
-  transition: 0.2s;
-  pointer-events: none;
-  z-index: 100;
-}
-#toast.show {
-  opacity: 1;
-  transform: translateX(-50%);
-}
-#toast.error {
-  background: var(--bad);
-  color: #fff;
-}
-
 /* BGG status colours; the sites' colours (bars and dots on the Models page and the model page: checked for
    colour-blind readers in both themes) */
 :root {
@@ -788,15 +765,6 @@ label.switch:has(input:disabled) {
   background: var(--panel);
   color: var(--text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-}
-.find {
-  width: 300px;
-  max-width: 100%;
-}
-.find .suggest {
-  min-width: 420px;
-  left: auto;
-  right: 0;
 }
 .jump {
   display: flex;

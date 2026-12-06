@@ -1,0 +1,61 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.heading}</h1>
+    <a class="small" href="#/settings/accounts">{labels.backToSettings}</a>
+</div>
+<p class="hint top">{labels.intro}</p>
+<div class="toolbar accts">
+    <span class="sdot printables"></span>
+    <input class="acct" value={imp.printablesId} placeholder={labels.printablesPlaceholder} title={labels.printablesTitle}
+           oninput={setPrintables} />
+    <span class="sdot makerworld"></span>
+    <input class="acct" value={imp.makerworld} placeholder={labels.makerworldPlaceholder} title={labels.makerworldTitle}
+           oninput={setMakerworld} />
+    <button type="button" class="primary" disabled={imp.busy} onclick={fetchAll}>{fetchLabel}</button>
+    <span class="small muted" g:if={imp.progress}>{imp.progress}</span>
+</div>
+<template g:if={fetched}>
+    <g-stat-tiles tiles={tiles} cols="4"></g-stat-tiles>
+    <div class="toolbar">
+        <input type="search" class="isearch" placeholder={labels.search} value={imp.q} oninput={search} />
+        <g-tab-bar look="pills" tabs={filters} active={imp.filter} onpick={pickFilter}></g-tab-bar>
+    </div>
+    <div class="ilist">
+        <div class="irow ihead">
+            <input type="checkbox" checked={allTicked} title={labels.tickAll} onchange={tickAll} />
+            <span>{labels.colPrintables}</span>
+            <span>{labels.colMatch}</span>
+            <span>{labels.colMakerworld}</span>
+            <span>{labels.colFolder}</span>
+            <span></span>
+        </div>
+        <div class="irow" g:for={shown} g:item="x" key={x.key}>
+            <input type="checkbox" checked={x.r.selected} title={labels.tick} onchange={tick} />
+            <div class="iwho">
+                <img g:if={x.thumb} src={x.thumb} alt="" loading="lazy" />
+                <span class="noimg" g:else></span>
+                <div class="grow">
+                    <a class="strong" href={x.url} target="_blank" rel="noopener">{x.title}</a>
+                    <div class="small muted">{x.dates}</div>
+                </div>
+            </div>
+            <div class="conf" g:if={x.hasMatch}>
+                <div class="cbar"><span style={x.barStyle}></span></div>{x.pct}
+            </div>
+            <span class="small muted" g:else>{labels.noMatch}</span>
+            <select value={x.mwId} title={labels.colMakerworld} onchange={pickMakerworld}>
+                <option g:for={mwOptions} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select>
+            <select g:if={hasFolders} value={x.r.folder} title={labels.colFolder} onchange={pickFolder}>
+                <option g:for={folderOptions} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select>
+            <span class="small muted" g:else>{labels.noFolders}</span>
+            <span class={x.stateCls} title={x.stateTitle}>{x.state}</span>
+        </div>
+        <p class="empty muted" g:if={empty}>{labels.noneHere}</p>
+    </div>
+    <div class="ibar">
+        <strong>{importLabel}</strong>
+        <span class="small muted grow">{barText}</span>
+        <button type="button" class="primary" disabled={imp.busy} onclick={importSelected}>{labels.importSelected}</button>
+    </div>
+</template>

@@ -1,0 +1,7 @@
+/* the dialog's look (.modal-back, .modal, .modal-head…) is app.css's: the Sync dialog uses it too */
+.modal {
+    width: min(480px, 92vw);
+}
+.modal-body p {
+    margin: 0;
+}

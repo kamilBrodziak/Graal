@@ -1,0 +1,70 @@
+/* the dialog's frame (.modal-back, .modal, .modal-head…) is app.css's, as <g-confirm-dialog>'s */
+.modal {
+    width: min(680px, 94vw);
+    max-height: 86vh;
+}
+.modal-body {
+    display: grid;
+    gap: 8px;
+}
+g-fold-card {
+    --gFoldCardGap: 0;
+}
+.sh {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 14px;
+}
+.ask {
+    margin: 0 14px 12px;
+    display: grid;
+    gap: 6px;
+}
+.ask p {
+    margin: 0;
+}
+.row {
+    display: flex;
+    gap: 8px;
+}
+.rows {
+    list-style: none;
+    margin: 0;
+    padding: 8px 14px 12px;
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+}
+.rows li {
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 6px;
+}
+.mark {
+    font-weight: 700;
+    text-align: center;
+}
+.mark.ok::before {
+    content: '\2713';
+    color: var(--ok);
+}
+.mark.warn::before {
+    content: '!';
+    color: var(--warn);
+}
+.mark.err::before {
+    content: '\2717';
+    color: var(--bad);
+}
+.mark.skip::before {
+    content: '\2013';
+    color: var(--muted);
+}
+.mark.busy::before {
+    content: '\2026';
+    color: var(--muted);
+}
+.modal-foot a {
+    align-self: center;
+}

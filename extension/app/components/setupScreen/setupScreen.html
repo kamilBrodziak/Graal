@@ -1,0 +1,51 @@
+<div class="setup" g:if={firstRun}>
+    <h1>{labels.setUp}</h1>
+    <p class="muted">{labels.setUpHint}</p>
+    <div class="folders">
+        <div class="fr">
+            <span class="ic"></span>
+            <div class="grow">
+                <strong>{labels.configFolder}</strong>
+                <div class="small muted" g:if={configChosen}><span class="ok">✓</span> {setup.config.name}</div>
+                <div class="small muted" g:else>{labels.configHint}</div>
+            </div>
+            <button type="button" class="primary" g:if={!configChosen} disabled={setup.busy} onclick={chooseConfig}>{labels.choose}</button>
+        </div>
+        <div class="fr">
+            <span class="ic"></span>
+            <div class="grow">
+                <strong>{labels.modelsFolder}</strong> <span class="badge">{labels.optional}</span>
+                <div class="small muted">{labels.modelsHint}</div>
+            </div>
+            <template g:if={configChosen}>
+                <button type="button" class="link" disabled={setup.busy} onclick={skipModels}>{labels.skip}</button>
+                <button type="button" class="primary" disabled={setup.busy} onclick={chooseModels}>{labels.choose}</button>
+            </template>
+        </div>
+    </div>
+</div>
+<div class="setup" g:else>
+    <h1>{labels.reconnect}</h1>
+    <p class="muted">{labels.reconnectHint}</p>
+    <div class="folders">
+        <div class="fr">
+            <span class={configDot}></span>
+            <div class="grow"><strong>{setup.config.name}</strong>
+                <div class="small muted">{labels.configFolder}</div>
+            </div>
+            <span class={configBadge}>{configState}</span>
+        </div>
+        <div class="fr" g:if={hasModels}>
+            <span class={modelsDot}></span>
+            <div class="grow"><strong>{setup.models.name}</strong>
+                <div class="small muted">{labels.modelsFolder}</div>
+            </div>
+            <span class={modelsBadge}>{modelsState}</span>
+        </div>
+    </div>
+    <div class="acts">
+        <button type="button" class="primary" disabled={setup.busy} onclick={allowAccess}>{labels.allowAccess}</button>
+        <span class="small muted grow">{labels.everyVisit}</span>
+        <button type="button" class="link small" onclick={chooseAgain}>{labels.chooseAgain}</button>
+    </div>
+</div>

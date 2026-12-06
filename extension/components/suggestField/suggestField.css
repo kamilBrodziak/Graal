@@ -3,12 +3,12 @@
     display: block;
     min-width: 0;
 }
-.box {
-    display: block;
-}
 .suggest-wrap {
     min-width: var(--gSuggestFieldMin, 0);
 }
 .suggest {
     min-width: var(--gSuggestFieldListMin, 0);
+}
+.suggest.end {
+    left: auto;
 }

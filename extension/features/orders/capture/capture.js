@@ -244,11 +244,11 @@ async function main() {
   await showReview();
 }
 
-main().catch((e) =>
+// a failure anywhere above: said in the panel (failed: "Couldn't read the order: …")
+main().catch(async (e) => {
+  console.error(e);
+  await load(new URL("../components/capturePanel/capturePanel.js", import.meta.url));
   $main.replaceChildren(
-    Object.assign(document.createElement("p"), {
-      className: "bad",
-      textContent: `Couldn't read the order: ${e.message}`,
-    }),
-  ),
-);
+    Object.assign(document.createElement("g-capture-panel"), { panel: reactive({ failed: e.message }) }),
+  );
+});

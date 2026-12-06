@@ -1,0 +1,109 @@
+<p class="muted" g:if={loading}>{labels.loading}</p>
+<p class="muted" g:elseif={noIndex}>{labels.noIndex}</p>
+<p class="bad" g:elseif={failed}>{failedText}</p>
+<template g:elseif={picking}>
+    <p class="muted">{pickIntro}</p>
+    <div class="mrow" g:for={rows} g:item="m" key={m.key}>
+        <img g:if={m.thumb} src={m.thumb} alt="" />
+        <span class="noimg" g:else></span>
+        <span class="mt" title={m.title}>{m.title}</span>
+        <button type="button" class="primary" onclick={useModel}>{labels.use}</button>
+    </div>
+    <p class="muted" g:if={noRows}>{labels.noneLeft}</p>
+</template>
+<template g:elseif={listing}>
+    <p class="muted" g:if={noteText}>{noteText}</p>
+    <section class="card" g:if={onForum}>
+        <h2>{labels.forumPosts}</h2>
+        <p class="muted">{forumHint}</p>
+        <button type="button" class="primary" disabled={forumBlocked} title={forumTitle} onclick={scanPosts}>{labels.findPosts}</button>
+        <div class="res" g:if={forumResult}>
+            <div>{forumResult}</div>
+            <div g:for={forumFound} g:item="p" key={p.key}>• {p.text}</div>
+        </div>
+    </section>
+    <h2>{listHeading}</h2>
+    <div class="mrow" g:for={rows} g:item="m" key={m.key}>
+        <img g:if={m.thumb} src={m.thumb} alt="" />
+        <span class="noimg" g:else></span>
+        <span class="mt" title={m.title}>{m.title}</span>
+        <button type="button" g:if={m.hasUrl} title={m.url} onclick={openModel}>{editLabel}</button>
+    </div>
+    <p class="muted" g:if={noRows}>{labels.noneLinked}</p>
+</template>
+<template g:elseif={preparing}>
+    <div class="mcard">
+        <img g:if={prep.model.thumb} src={prep.model.thumb} alt="" />
+        <span class="noimg" g:else></span>
+        <strong class="mt">{prep.model.title}</strong>
+    </div>
+    <p class={prepCls}>{prepText}</p>
+</template>
+<template g:elseif={hasJob}>
+    <div class="note accent" g:if={pp.submitted}>
+        <div>{labels.submittedHint}</div>
+        <div class="row">
+            <button type="button" class="primary" onclick={recordIt}>{labels.recordIt}</button>
+            <span class="small">{pp.submitted.text}</span>
+        </div>
+    </div>
+    <div class="mcard">
+        <img g:if={job.thumb} src={job.thumb} alt="" />
+        <span class="noimg" g:else></span>
+        <div class="mt">
+            <strong title={job.title}>{job.title}</strong>
+            <div class="small muted"><span class={modeCls}>{modeBadge}</span> {preparedText}</div>
+        </div>
+    </div>
+    <div class="note bad" g:if={job.stale}>
+        <strong>{labels.staleHead}</strong>
+        <div>{staleText}</div>
+    </div>
+    <section class="files" g:if={hasFiles}>
+        <h2>{labels.files}</h2>
+        <p class="small muted">{filesHead}</p>
+        <div class="frow" g:for={fileRows} g:item="f" key={f.key} title={f.tip}>
+            <label class="chg" g:if={f.isChanged}><input type="checkbox" checked={f.ticked} onchange={tickFile} /></label>
+            <span class="fdot" g:else></span>
+            <span class="fg">{f.group}</span>
+            <span class="fn">{f.text}<span class="small muted" g:if={f.sub}> · {f.sub}</span></span>
+            <span class={f.badgeCls}>{f.badge}</span>
+        </div>
+    </section>
+    <p g:if={job.profileUrl}><button type="button" title={labels.profileTitle} onclick={openProfile}>{labels.openProfile}</button></p>
+    <section g:for={screens} g:item="c" key={c.key}>
+        <h2 class="sh"><span class="grow">{c.name}</span><button type="button" disabled={c.s.busy}
+                    onclick={fillAll}>{labels.fillAll}</button></h2>
+        <div class="step" g:for={c.steps} g:item="x" key={x.key}>
+            <div class="row">
+                <span class="label">{x.label}</span>
+                <button type="button" class="primary" disabled={x.st.busy} onclick={fillStep}>{x.button}</button>
+            </div>
+            <div class="res">
+                <div g:for={x.lines} g:item="l" key={l.key} class={l.cls}>{l.text}</div>
+            </div>
+        </div>
+    </section>
+    <h2>{labels.copyInstead}</h2>
+    <div class="copies">
+        <button type="button" g:for={copies} g:item="k" key={k.key} onclick={copyIt}>{k.label}</button>
+        <span class="small muted">{copiedText}</span>
+    </div>
+    <template g:if={hasExtras}>
+        <h2>{labels.extraSets}</h2>
+        <div class="step" g:for={extras} g:item="x" key={x.key}>
+            <div class="row">
+                <span class="label">{x.label}</span>
+                <button type="button" class="primary" disabled={x.st.busy} onclick={fillStep}>{x.button}</button>
+            </div>
+            <div class="res">
+                <div g:for={x.lines} g:item="l" key={l.key} class={l.cls}>{l.text}</div>
+            </div>
+        </div>
+    </template>
+    <div class="note">{neverText}</div>
+    <div class="row end">
+        <button type="button" g:if={job.onNew} onclick={pickAnother}>{labels.anotherModel}</button>
+        <button type="button" title={labels.endJobTitle} onclick={endIt}>{labels.endJob}</button>
+    </div>
+</template>

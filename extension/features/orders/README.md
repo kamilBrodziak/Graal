@@ -14,7 +14,7 @@ capture/           the panel (an iframe), capture.js wires:
   session.js         one review: lines, the order's values, the totals check, the purchase (pure)
   teach.js           suggestions from your corrections, practice pages (pure)
   direct-save.js     saving into the config folder from the panel (fallback: the queue)
-  profile-editor.js, ui.js  the site profile editor (built with el())
+  profile-editor.js  the site profile editor (`ed`, picks, the live test; drawn by components/profileEditor)
 reader/            the order reader: stages (reader/order.js), match.js (names -> your items)
 rules/             the reader's vocabulary and matching thresholds (JSON), see rules/README.md
 profiles.js        site profiles taught in the panel (selectors), shops.json
@@ -32,7 +32,8 @@ words.js           the editor's words from its components' labels (what a line s
 orders-data.js     the Orders page's view (tab, search, date / shop filters, sorting, "Totals in"), editing in place,
                    saving (applyPurchase under the lock), Move to…, merge, delete
 orders-page.js     #/orders: mounts <g-orders-page>; "?add=kind:id" (a new order with it), "?open=<id>"
-recheck-panel.js   ↻ Recheck all orders (tabs, guidance, fixes); recheck.js compares a reading with what you saved
+recheck-data.js    ↻ Recheck (the Recheck tab, <g-order-recheck>): reading the order links, fixes; recheck.js compares a
+                   reading with what you saved
 ```
 
 ## Orders are the one place for a purchase
@@ -146,10 +147,11 @@ by `orderKey` (host + path + the parameters that pick the order, not tracking on
 `splitOrders` get `shippingUnset` until you type their shipping. Problems per order (Orders page, "Problems only"):
 no date, unpriced items, another currency, shipping not set, a total that doesn't add up.
 
-## Recheck (recheck-panel.js)
+## Recheck (recheck-data.js, the Recheck tab)
 
 Asks for the shops' origins (`optional_host_permissions`), opens each order link in a background tab, reads it
 (2.5 s, again after 4 s when empty), closes it. Unreadable pages get a reason (`unreadableReason`: sign-in page,
 moved link, gone page) and what to do; each order has open / retry, "use the page's price" for price differences,
-"Retry the N not readable" after signing in, "Fill N missing dates". Each run goes into the activity log. Not in the
+"Retry the not readable" after signing in, "Fill missing dates", ↻ per shop; results filtered by Differences /
+Not readable / Fine. Each run goes into the activity log. Not in the
 browser test (it would open real shop sites).

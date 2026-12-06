@@ -1,3 +1,6 @@
-.findbox .find {
-    width: 100%;
+:host {
+    display: block;
+}
+.find {
+    --gSuggestFieldListMin: 420px;
 }

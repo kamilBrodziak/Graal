@@ -397,7 +397,7 @@ def main():
         site.wait_for_timeout(3000)
         site.screenshot(path=str(out / "05-site-panel.png"))
         frame = next((f for f in site.frames if f.url.startswith("chrome-extension://")), None)
-        panel_text = frame.inner_text("body") if frame else "NO PANEL FRAME"
+        panel_text = deep_text(frame.locator("body")) if frame else "NO PANEL FRAME"
         results = []
         again = []
         mw_results, mw_filled = [], {}
@@ -568,7 +568,7 @@ def main():
         pr2.goto("https://www.printables.com/model/1898654-puerto-rico/edit")
         pr2.wait_for_timeout(9000)
         eframe = next((f for f in pr2.frames if f.url.startswith("chrome-extension://")), None)
-        edit_panel = eframe.inner_text("body")[:1400] if eframe else "NO PANEL"
+        edit_panel = deep_text(eframe.locator("body"))[:1400] if eframe else "NO PANEL"
         # untick the changed file: it leaves the uploads
         unticked = ""
         if eframe and eframe.locator("label.chg input").count():
@@ -976,7 +976,7 @@ def main():
             teach("Total paid", ".total")
             teach("Shipping", ".ship")
             prof["rows"] = [t.replace("\n", " ") for t in pframe.locator(".prow").all_inner_texts()]
-            pframe.locator(".foot button", has_text="Test this layout").click()
+            # the layout is tested again after every pick
             shop.wait_for_timeout(500)
             prof["test"] = pframe.locator(".ptest").inner_text()
             shop.screenshot(path=str(out / "06k-profile-editor.png"))
@@ -1103,7 +1103,7 @@ def main():
             page.fill("input[placeholder^='Printables user id']", import_id)
             page.fill("input[placeholder='MakerWorld handle']", "")
             page.click("text=Fetch my models")
-            page.wait_for_selector("table.list", timeout=180000)
+            page.wait_for_selector("g-import-page .irow:not(.ihead)", timeout=180000)
             page.screenshot(path=str(out / "10-import.png"), full_page=True)
         # the activity log (#/log): the captured orders and the migrations are there
         page.goto(base + "#/log")

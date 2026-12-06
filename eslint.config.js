@@ -35,6 +35,7 @@ export default [
       "extension/core/ui/component/**/*.js",
       "extension/components/**/*.js",
       "extension/features/*/components/**/*.js",
+      "extension/app/components/**/*.js",
     ],
     rules: {
       "lines-between-class-members": [

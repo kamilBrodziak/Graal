@@ -1,0 +1,40 @@
+<h2>{headingText}</h2>
+<p class="muted small">{labels.intro}</p>
+<label class="f">{labels.profileName}<input type="text" value={ed.prof.name} oninput={setName} /></label>
+<div class="ptabs">
+    <button type="button" g:for={layoutTabs} g:item="t" key={t.key} class={t.cls} onclick={pickLayout}>{t.name}</button>
+    <button type="button" class="ptab add" title={labels.addLayoutTitle} onclick={addLayout}>{labels.addLayout}</button>
+</div>
+<div class="lhead">
+    <input type="text" class="grow" value={layout.name} title={labels.layoutName} oninput={setLayoutName} />
+    <button type="button" class="b ghost" g:if={canMoveEarlier} title={labels.earlierTitle} onclick={moveEarlier}>{labels.earlier}</button>
+    <button type="button" class="b ghost" g:if={canRemoveLayout} onclick={removeLayout}>{labels.removeLayout}</button>
+</div>
+<div class="ptable">
+    <template g:for={sections} g:item="s" key={s.id}>
+        <div class="sec-h">{s.name}</div>
+        <div class="prow" g:for={s.rows} g:item="r" key={r.key}>
+            <div class="plbl"><strong>{r.name}</strong><span class="muted" g:if={r.hint}>{r.hint}</span></div>
+            <div class={r.valueCls} title={r.full}>{r.value}</div>
+            <button type="button" class={r.pkCls} title={labels.pickTitle} onclick={pickValue}>⌖</button>
+            <button type="button" class="x" title={labels.forget} disabled={r.empty} onclick={forgetValue}>×</button>
+        </div>
+    </template>
+</div>
+<div class="warn small" g:if={msgText}>{msgText}</div>
+<div class={testCls} g:if={hasTest}>
+    <div class="th">
+        <strong class="grow">{testHead}</strong>
+        <button type="button" class="ib" title={labels.testAgain} onclick={testAgain}>↻</button>
+    </div>
+    <div g:for={testItems} g:item="i" key={i.key}>• {i.text}</div>
+    <div class="tfs">
+        <span g:for={testFields} g:item="f" key={f.key} class={f.cls} title={f.how}>{f.name} <strong>{f.value}</strong></span>
+    </div>
+</div>
+<div class="foot">
+    <button type="button" class="b ghost danger" g:if={ed.existing} onclick={deleteProfile}>{deleteLabel}</button>
+    <span class="grow"></span>
+    <button type="button" class="b ghost" onclick={cancelEdit}>{labels.cancel}</button>
+    <button type="button" class="b" onclick={saveProfile}>{labels.save}</button>
+</div>

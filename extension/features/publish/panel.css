@@ -1,155 +1,43 @@
-* {
-  box-sizing: border-box;
-}
+/* The publish panel's frame (an iframe on Printables, MakerWorld or the forum). The colours, buttons and fields are
+   the app's (app/app.css, linked first); what's inside is <g-publish-panel> (components/publishPanel). */
 html,
 body {
-  margin: 0;
   height: 100%;
 }
 body {
-  font:
-    13px/1.4 system-ui,
-    "Segoe UI",
-    sans-serif;
-  color: #1f2328;
-  background: #fff;
   display: flex;
   flex-direction: column;
+  font-size: 13px;
 }
 header {
   display: flex;
-  align-items: center;
   gap: 6px;
-  padding: 10px 12px;
-  background: #1f6f5c;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--accent);
   color: #fff;
 }
 header strong {
   font-size: 14px;
 }
-header #site {
-  opacity: 0.8;
+#site {
   flex: 1;
+  opacity: 0.85;
 }
-header button {
-  background: transparent;
+header .hb {
   border: 0;
+  background: none;
   color: #fff;
   font-size: 18px;
-  cursor: pointer;
   width: 26px;
-  height: 26px;
-  border-radius: 6px;
+  padding: 0;
 }
-header button:hover {
+header .hb:hover {
   background: rgba(255, 255, 255, 0.15);
 }
 main {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  padding: 10px 12px 14px;
-  flex: 1;
-}
-h2 {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #59636e;
-  margin: 14px 0 6px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-h2 button {
-  text-transform: none;
-  letter-spacing: 0;
-}
-.title {
-  font-weight: 600;
-  margin: 0 0 2px;
-}
-.muted {
-  color: #59636e;
-}
-.step {
-  border: 1px solid #d1d9e0;
-  border-radius: 8px;
-  padding: 7px 9px;
-  margin-bottom: 6px;
-}
-.step .row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.step .label {
-  flex: 1;
-}
-.step .res {
-  margin-top: 4px;
-  font-size: 12px;
-}
-.ok {
-  color: #1a7f37;
-}
-.bad {
-  color: #b42318;
-}
-button.b {
-  font: inherit;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid #1f6f5c;
-  background: #1f6f5c;
-  color: #fff;
-  cursor: pointer;
-}
-button.b.ghost {
-  background: #fff;
-  color: #1f6f5c;
-}
-button.b:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.copies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.note {
-  background: #fff8e6;
-  border: 1px solid #f5d48a;
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 12px;
-  margin-top: 10px;
-}
-.mrow {
-  display: grid;
-  grid-template-columns: 44px 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 5px 0;
-  border-bottom: 1px solid #eef1f4;
-}
-.mrow img,
-.mrow .noimg {
-  width: 44px;
-  height: 33px;
-  object-fit: cover;
-  border-radius: 4px;
-  background: #eef1f4;
-  display: block;
-}
-.mrow .mt {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.note div {
-  margin-top: 3px;
-}
-.note label.chg {
-  display: block;
-  margin-top: 3px;
+  padding: 10px;
 }
