@@ -10,6 +10,7 @@
         "extension/components/**",
         "extension/core/ui/component/**",
         "extension/features/*/components/**",
+        "extension/app/components/**",
         "extension/app/reactive-state.js",
         "extension/features/games/games-data.js",
         "extension/features/models/models-data.js",
@@ -30,7 +31,11 @@
       }
     },
     {
-      "files": ["extension/components/**/*.html", "extension/features/*/components/**/*.html"],
+      "files": [
+        "extension/components/**/*.html",
+        "extension/features/*/components/**/*.html",
+        "extension/app/components/**/*.html"
+      ],
       "options": { "parser": "template-beautify", "printWidth": 140 }
     }
   ]

@@ -1,0 +1,38 @@
+{
+    "en": {
+        "setUp": "Set up MyGrail",
+        "setUpHint": "Two folders. MyGrail keeps everything as files in them, so nothing is lost if the browser is reset. You can change both later in Settings › Folders.",
+        "configFolder": "Config folder",
+        "configHint": "Models, games, orders, rules and backups – read and written. Pick or create one, e.g. D:\\3dPrints\\_MyGrail.",
+        "modelsFolder": "Models folder",
+        "optional": "optional",
+        "modelsHint": "The folder that holds your model folders (e.g. D:\\3dPrints), not the config folder. Only read; a model can also use any folder (Browse… in its Files).",
+        "choose": "Choose…",
+        "skip": "Skip",
+        "reconnect": "Reconnect your folders",
+        "reconnectHint": "Chrome asks again for access to your folders after a restart.",
+        "allowed": "allowed",
+        "needsAccess": "needs access",
+        "allowAccess": "Allow access",
+        "everyVisit": "Choose “Allow on every visit” if Chrome offers it.",
+        "chooseAgain": "Moved the folder? Choose folders again"
+    },
+    "pl": {
+        "setUp": "Konfiguracja MyGrail",
+        "setUpHint": "Dwa foldery. MyGrail trzyma wszystko w plikach w nich, więc nic nie zginie po resecie przeglądarki. Oba zmienisz później w Ustawieniach › Foldery.",
+        "configFolder": "Folder konfiguracji",
+        "configHint": "Modele, gry, zamówienia, reguły i kopie zapasowe – odczyt i zapis. Wybierz lub utwórz, np. D:\\3dPrints\\_MyGrail.",
+        "modelsFolder": "Folder modeli",
+        "optional": "opcjonalny",
+        "modelsHint": "Folder z folderami Twoich modeli (np. D:\\3dPrints), nie folder konfiguracji. Tylko odczyt; model może też używać dowolnego folderu (Przeglądaj… w jego Plikach).",
+        "choose": "Wybierz…",
+        "skip": "Pomiń",
+        "reconnect": "Połącz ponownie foldery",
+        "reconnectHint": "Po restarcie Chrome ponownie pyta o dostęp do folderów.",
+        "allowed": "dostęp jest",
+        "needsAccess": "potrzebny dostęp",
+        "allowAccess": "Zezwól na dostęp",
+        "everyVisit": "Wybierz „Zezwalaj przy każdej wizycie”, jeśli Chrome to zaproponuje.",
+        "chooseAgain": "Przeniesiony folder? Wybierz foldery ponownie"
+    }
+}

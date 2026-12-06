@@ -1,12 +1,12 @@
 // <g-orders-page>: the Orders page (#/orders) – the toolbar ("Totals in", + New order), the tabs (All orders /
 // Problems), what the shown orders add up to (tiles), search with the filters that are on, the new order being typed
-// (<g-order-new>), the column headers (sort; filter by date and shop) and a row per order (<g-order-row>), ↻ Recheck
-// under them. What the components share is in ../../orders-data.js.
+// (<g-order-new>), the column headers (sort; filter by date and shop) and a row per order (<g-order-row>); the
+// Recheck tab is <g-order-recheck>. What the components share is in ../../orders-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { state } from '../../../../app/state.js';
 import { formatMoney } from '../../../games/costs.js';
-import { recheckPanel } from '../../recheck-panel.js';
-import { view, raw, filtered, shown, shopOf, paidOf, problemsOf, inCurrency, periods, periodRange, savedByLink, startNew, loadRates } from '../../orders-data.js';
+import { recheck, problems } from '../../recheck-data.js';
+import { view, raw, filtered, shown, shopOf, paidOf, problemsOf, inCurrency, periods, periodRange, startNew, loadRates } from '../../orders-data.js';
 import { shortDate } from '../../words.js';
 import { ordersOf } from '../../data.js';
 
@@ -16,7 +16,7 @@ const SHADES = [100, 70, 45, 28, 16];
 export class OrdersPage extends Component {
     static sheets = ['../orders.css'];
     view = view;
-    box = null;
+    recheck = recheck;
 
     get currencies() {
         return [...new Set([...(state.settings.currencies || []), view.currency].filter(Boolean))];
@@ -36,7 +36,18 @@ export class OrdersPage extends Component {
         return [
             { id: 'all', label: L.tab_all, count: this.all.length, title: L.tab_allTitle },
             { id: 'problems', label: L.tab_problems, count: n, warn: n > 0, title: L.tab_problemsTitle },
+            { id: 'recheck', label: L.tab_recheck, count: this.recheckCount, warn: !!this.recheckCount, title: L.tab_recheckTitle },
         ];
+    }
+
+    /** results of ↻ Recheck that want a look (none before a run: no count) */
+    get recheckCount() {
+        const R = this.recheck.results;
+        return R.length ? R.filter(problems).length : '';
+    }
+
+    get onRecheck() {
+        return view.tab === 'recheck';
     }
 
     get rows() {
@@ -182,13 +193,6 @@ export class OrdersPage extends Component {
     connectedCallback() {
         view.currency = view.currency || state.settings.currency || 'PLN';
         loadRates();
-    }
-
-    renderedCallback() {
-        // ↻ Recheck (recheck-panel.js: it draws itself), under the orders
-        if (this.box || !this.refs.recheck) return;
-        this.box = recheckPanel({ links: savedByLink, onChanged: () => this.render() });
-        this.refs.recheck.append(this.box);
     }
 
     setCurrency(e) {

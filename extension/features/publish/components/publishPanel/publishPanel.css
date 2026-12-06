@@ -1,0 +1,171 @@
+h2 {
+    margin: 14px 0 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+p {
+    margin: 6px 0;
+}
+.sh {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.sh button {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+}
+.grow {
+    flex: 1;
+}
+.row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.row.end {
+    justify-content: flex-end;
+    margin: 10px 0 4px;
+}
+.ok {
+    color: var(--ok);
+}
+.bad {
+    color: var(--bad);
+}
+/* the model: a card first (the job), a row in the lists */
+.mcard {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+}
+.mcard img,
+.mcard .noimg {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--soft);
+}
+.mcard strong {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.mcard .small {
+    margin-top: 3px;
+}
+.mrow {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--line);
+}
+.mrow img,
+.mrow .noimg {
+    width: 44px;
+    height: 33px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: var(--soft);
+}
+.mt {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.mcard .mt {
+    white-space: normal;
+}
+/* the files the job uploads */
+.files {
+    margin-top: 4px;
+}
+.frow {
+    display: grid;
+    grid-template-columns: 18px 58px minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+    padding: 4px 0;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+}
+.chg {
+    display: flex;
+}
+.fdot::before {
+    content: '';
+    display: block;
+    width: 6px;
+    height: 6px;
+    margin: auto;
+    border-radius: 50%;
+    background: var(--line);
+}
+.fg {
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+.fn {
+    overflow-wrap: anywhere;
+}
+/* the steps */
+.step {
+    padding: 7px 0;
+    border-top: 1px solid var(--line);
+}
+.step .label {
+    flex: 1;
+    min-width: 0;
+}
+.step .res {
+    font-size: 12px;
+    margin-top: 3px;
+}
+.step .res:empty {
+    display: none;
+}
+.copies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+.note {
+    margin: 10px 0;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--soft);
+    font-size: 12px;
+    display: grid;
+    gap: 6px;
+}
+.note.bad {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+    background: color-mix(in srgb, var(--bad) 6%, var(--panel));
+}
+.note.accent {
+    border-color: var(--accent);
+}
+.card {
+    padding: 8px 10px;
+}
+.card h2 {
+    margin-top: 0;
+}

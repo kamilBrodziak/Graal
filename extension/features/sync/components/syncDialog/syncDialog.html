@@ -1,0 +1,38 @@
+<div class="modal-back" g:if={report.open}>
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{headingText}</h2>
+        </div>
+        <div class="modal-body">
+            <g-stat-tiles g:if={finished} tiles={tiles} cols="4"></g-stat-tiles>
+            <g-fold-card g:for={steps} g:item="s" key={s.id} open={s.open} tone={s.tone} onfold={toggle}>
+                <div slot="head" class="sh">
+                    <span class={s.markCls}></span>
+                    <strong>{s.name}</strong>
+                    <span class="small muted grow">{s.line}</span>
+                    <span class="muted">{s.arrow}</span>
+                </div>
+                <div slot="bar" class="warnbox ask" g:if={s.asking}>
+                    <p>{labels.noToken}</p>
+                    <p>{labels.csvHint}</p>
+                    <div class="row">
+                        <button type="button" class="primary" onclick={pickCsv}>{labels.importCsv}</button>
+                        <button type="button" onclick={skipGames}>{labels.skipGames}</button>
+                    </div>
+                </div>
+                <ul class="rows" g:if={s.open}>
+                    <li g:for={s.rows} g:item="r" key={r.key}>
+                        <span class={r.markCls}></span>
+                        <span>{r.before}<a g:if={r.href} class="strong" href={r.href} target={r.target} rel="noopener"
+                               onclick={followLink}>{r.linkText}</a>{r.after}</span>
+                    </li>
+                </ul>
+            </g-fold-card>
+            <input type="file" accept=".csv,text/csv" hidden g:ref="csv" onchange={csvPicked} />
+        </div>
+        <div class="modal-foot" g:if={finished}>
+            <a class="small grow" href="#/log" onclick={closeIt}>{labels.openLog}</a>
+            <button type="button" class="primary" onclick={closeIt}>{labels.close}</button>
+        </div>
+    </div>
+</div>

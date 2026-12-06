@@ -1,0 +1,15 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{headingText}</h2>
+            <button type="button" class="icon" title={cancelText} onclick={sayNo}>×</button>
+        </div>
+        <div class="modal-body">
+            <p>{text}</p>
+        </div>
+        <div class="modal-foot">
+            <button type="button" onclick={sayNo}>{cancelText}</button>
+            <button type="button" class={okCls} g:ref="ok" onclick={sayYes}>{okText}</button>
+        </div>
+    </div>
+</div>

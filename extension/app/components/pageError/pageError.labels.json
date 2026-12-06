@@ -1,0 +1,12 @@
+{
+    "en": {
+        "failed": "Something went wrong: {error}",
+        "notFound": "Model \"{id}\" not found.",
+        "backToModels": "Back to models"
+    },
+    "pl": {
+        "failed": "Coś poszło nie tak: {error}",
+        "notFound": "Nie znaleziono modelu „{id}”.",
+        "backToModels": "Wróć do modeli"
+    }
+}

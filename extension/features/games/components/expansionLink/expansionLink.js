@@ -3,7 +3,7 @@
 // game…"); it fires `done` when you pick or cancel. Picking is a <g-suggest-field>.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { search as searchItems } from '../../bgg.js';
-import { statusBadges } from '../../badges.js';
+import { statusBadgeList } from '../../badges.js';
 import { allItems, persist } from '../../games-data.js';
 import { rs } from '../../../../app/reactive-state.js';
 
@@ -36,7 +36,7 @@ export class ExpansionLink extends Component {
     }
 
     get gameMeta() {
-        return g => statusBadges(g);
+        return g => statusBadgeList(g);
     }
 
     connectedCallback() {

@@ -6,7 +6,8 @@ clicks the site's final Publish / Submit / Wyślij button**; it only watches it 
 ```
 page/*.js      the page scripts on the three sites (manifest content_scripts, in order: dom, fill, attach,
                choose, main; they share globalThis.__mgPublish): the panel's frame and its commands
-panel.html/js  the panel (an iframe): steps, Fill all, results
+panel.html/js  the panel (an iframe): <g-publish-panel> (components/publishPanel); panel-data.js: its state, messages,
+               preparing, steps (Fill, Fill all in lanes), results
 sites.js       what each step does on each site (text-based selectors)
 job.js         buildJob(data, …): files + texts in the site's language -> IndexedDB job:<site> (each file on its
                own key: core/data/store.js saveJob); update plans. `data`: the app's state, or the panel's workspace

@@ -17,4 +17,6 @@ export const SHARED = [
     'suggestField',
     'foldCard',
     'confirmBar',
+    'confirmDialog',
+    'toastHost',
 ];

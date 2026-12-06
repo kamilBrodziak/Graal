@@ -24,21 +24,6 @@
 .empty {
     padding: 14px;
 }
-/* ↻ Recheck under the list: a quiet line (recheck-panel.js draws it), not a card that looks like an order */
-.recheckbox {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-}
-.recheckbox .recheck {
-    margin: 0;
-}
-.recheckbox .rhead > button:first-child {
-    border: 0;
-    background: none;
-    padding: 0;
-    color: var(--accent);
-}
 @media (max-width: 860px) {
     .olist g-col-head {
         display: none;

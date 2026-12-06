@@ -1,38 +1,36 @@
 // #/prepare: builds a publish job for a site panel that couldn't read the folders itself, then returns to its tab.
-import { h, clear } from "../core/ui/dom.js";
+// The screen is <g-prepare-screen>; this module runs the job and keeps its state (the reactive `job` it shows).
+import { load } from "../core/ui/component/component.js";
+import { reactive } from "../core/vendor/reactivity.js";
 import { state } from "./state.js";
 import { buildJob } from "../features/publish/job.js";
 import { $view } from "./app.js";
 
-/* ---------- job for a site panel that couldn't read the folders itself ---------- */
+await load(new URL("./components/prepareScreen/prepareScreen.js", import.meta.url));
 
-export async function renderPrepare([site, id, mode, tabId]) {
+export function renderPrepare([site, id, mode, tabId]) {
   const model = state.models.find((m) => m.id === decodeURIComponent(id || ""));
-  const msg = h("p", "Preparing…");
-  const btn = h("button.primary", { hidden: true }, "Allow access and prepare");
-  clear(
-    $view,
-    h(
-      "div.center.card",
-      h("h1", "Preparing for the site panel"),
-      h("p.muted", model ? model.title : "Model not found"),
-      msg,
-      btn,
-    ),
-  );
-  if (!model) return;
-  const go = async () => {
+  const job = reactive({
+    found: Boolean(model),
+    modelId: model?.id || "",
+    modelTitle: model?.title || "",
+    status: "working", // working · access (folder access to allow) · failed · done
+    text: "",
+    run,
+  });
+  $view.replaceChildren(Object.assign(document.createElement("g-prepare-screen"), { job }));
+  if (model) run();
+
+  async function run() {
+    job.status = "working";
+    job.text = "";
     try {
-      await buildJob(state, site, model, { mode, report: (t) => (msg.textContent = t || "Done.") });
-      msg.textContent = "Done – back to the site…";
+      await buildJob(state, site, model, { mode, report: (t) => (job.text = t || "") });
+      job.status = "done";
       setTimeout(() => chrome.runtime.sendMessage({ type: "focusTab", tabId }), 400);
     } catch (e) {
-      if (e.name === "NeedsPermission") {
-        msg.textContent = e.message;
-        btn.hidden = false;
-      } else msg.textContent = `Couldn't prepare it: ${e.message}`;
+      job.status = e.name === "NeedsPermission" ? "access" : "failed";
+      job.text = e.message;
     }
-  };
-  btn.onclick = () => ((btn.hidden = true), go());
-  go();
+  }
 }

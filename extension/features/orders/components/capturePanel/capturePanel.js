@@ -13,6 +13,7 @@ export class CapturePanel extends Component {
 
     get problem() {
         if (this.panel.noIndex) return this.labels.noIndex;
+        if (this.panel.failed) return format(this.labels.couldNotRead, { error: this.panel.failed });
         return this.panel.error || '';
     }
 

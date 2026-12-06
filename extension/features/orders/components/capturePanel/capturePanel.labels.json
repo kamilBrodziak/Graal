@@ -1,5 +1,6 @@
 {
     "en": {
+        "couldNotRead": "Couldn't read the order: {error}",
         "noIndex": "Open MyGrail once (toolbar icon) so this panel knows your games, then try again.",
         "profileNothing": "The site profile found nothing on this page – the default reader was used. Add a fallback layout for this page.",
         "teach": "Teach the reader",
@@ -30,6 +31,7 @@
         "stage_date": "Date"
     },
     "pl": {
+        "couldNotRead": "Nie udało się odczytać zamówienia: {error}",
         "noIndex": "Otwórz raz MyGrail (ikona na pasku), żeby ten panel znał twoje gry, i spróbuj ponownie.",
         "profileNothing": "Profil strony nic tu nie znalazł – użyto domyślnego czytnika. Dodaj układ zapasowy dla tej strony.",
         "teach": "Naucz czytnik",

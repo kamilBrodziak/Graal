@@ -7,19 +7,21 @@
     <button title={labels.newOrderTitle} onclick={newOrder}>{labels.newOrder}</button>
 </div>
 <g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>
-<g-stat-tiles tiles={tiles} cols="4"></g-stat-tiles>
-<p class="tnote small muted" g:if={convNote}>{convNote}</p>
-<div class="toolbar ofind">
-    <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
-    <g-filter-chips chips={chips} ondrop={dropFilter} onclearall={clearFilters}></g-filter-chips>
-    <span class="grow"></span>
-    <button g:if={anyOpen} onclick={collapse}>{labels.collapseAll}</button>
-</div>
-<g-order-new g:if={view.fresh}></g-order-new>
-<div class="olist">
-    <g-col-head cols={cols} sort={view.sort} desc={view.desc} menu={view.menu} onsort={sortBy} onmenu={toggleMenu} onpick={pick}
-                onrange={setRange} onclear={clearColumn} ondone={menuDone}></g-col-head>
-    <g-order-row g:for={rows} g:item="o" key={o.id} order={o} data-id={o.id}></g-order-row>
-    <p class="empty muted" g:if={empty}>{emptyText}</p>
-</div>
-<div class="recheckbox" g:ref="recheck"></div>
+<g-order-recheck g:if={onRecheck}></g-order-recheck>
+<template g:else>
+    <g-stat-tiles tiles={tiles} cols="4"></g-stat-tiles>
+    <p class="tnote small muted" g:if={convNote}>{convNote}</p>
+    <div class="toolbar ofind">
+        <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
+        <g-filter-chips chips={chips} ondrop={dropFilter} onclearall={clearFilters}></g-filter-chips>
+        <span class="grow"></span>
+        <button g:if={anyOpen} onclick={collapse}>{labels.collapseAll}</button>
+    </div>
+    <g-order-new g:if={view.fresh}></g-order-new>
+    <div class="olist">
+        <g-col-head cols={cols} sort={view.sort} desc={view.desc} menu={view.menu} onsort={sortBy} onmenu={toggleMenu} onpick={pick}
+                    onrange={setRange} onclear={clearColumn} ondone={menuDone}></g-col-head>
+        <g-order-row g:for={rows} g:item="o" key={o.id} order={o} data-id={o.id}></g-order-row>
+        <p class="empty muted" g:if={empty}>{emptyText}</p>
+    </div>
+</template>

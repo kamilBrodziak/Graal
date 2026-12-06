@@ -5,14 +5,14 @@ Status: **built** (2026-11-30): the engine is in `extension/core/ui/component/`;
 (`extension/features/models/components/`, 2026-12-01), the Orders page and the capture panel's review
 (`extension/features/orders/components/`, 2026-12-02), Settings (`extension/features/settings/components/`,
 2026-12-02), Plans (`extension/features/models/components/`) and the Log (`extension/features/log/components/`,
-2026-12-02) are components. The other pages still use `h()`
-(core/ui/dom.js). Shared components (`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail),
+2026-12-02) are components; since 2026-12-06 everything else is too (import, sync, setup, prepare, the publish panel,
+the site profile editor, the dialogs) – `h()` is gone. Shared components (`extension/components/`): `tabBar` (looks: boxed, underline, pills, rail),
 `statTiles` (figures, a split bar or a spark line), `foldCard` (a card that opens: head, strips, content – Orders,
 Plans, Log), `confirmBar` (asks before doing something, no dialog), `switchToggle`, `menuButton` (looks: add, button, primary, icon), `trField` (a text with translations;
 field keys and core/ui/marks.js outlines), `richText` (HTML the app made), `langSwitch` (the language pills),
 `findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `checkList` (things to fix
 or translate, each a link), `colHead` (a table's sortable column headers with filter menus), `filterChips` (the
-filters that are on), `suggestField` (a search field with suggestions: core/ui/suggest.js). Read this,
+filters that are on), `suggestField` (a search field with suggestions; `meta` as badge data). Read this,
 CLAUDE.md and `extension/features/games/README.md` before working on components.
 
 ## Why
