@@ -65,16 +65,6 @@ export class GamesPage extends Component {
         return view.open.size > 0;
     }
 
-    constructor() {
-        super();
-        // a click elsewhere closes the View menu and a column's menu (their own clicks stop here)
-        this.listen(document, 'click', e => {
-            const inside = cls => e.composedPath().some(n => n.classList?.contains(cls));
-            if (view.viewMenu && !inside('viewwrap')) view.viewMenu = false;
-            if (view.menu && !inside('colmenu')) view.menu = null;
-        });
-    }
-
     connectedCallback() {
         // through the reactive view: the deep watch (app/reactive-state.js) must see what's added to them later
         const db = rs.bgg;
@@ -87,11 +77,6 @@ export class GamesPage extends Component {
     pickTab(e) {
         view.tab = e.detail;
         view.menu = null;
-    }
-
-    toggleViewMenu(e) {
-        e.stopPropagation();
-        view.viewMenu = !view.viewMenu;
     }
 
     setSwitch(e) {

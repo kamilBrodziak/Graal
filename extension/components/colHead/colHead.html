@@ -2,29 +2,31 @@
     <div g:for={rows} g:item="c" key={c.id} class={c.cls}>
         <template g:if={c.label}>
             <button class={c.sortCls} title={labels.sortTitle} onclick={sortBy}>{c.label}<span class="arr">{c.arrow}</span></button>
-            <button g:if={c.fn} class={c.fnCls} title={c.fnTitle} onclick={toggleMenu}>
-                <template g:if={c.more}>⋯</template>
-                <svg g:else viewBox="0 0 16 16">
-                    <path d="M2 3h12l-4.6 5.4V13l-2.8-1.4V8.4z" fill="currentColor"></path>
-                </svg>
-            </button>
-            <div class="colmenu" g:if={c.open}>
-                <div class="small muted">{c.menuTitle}</div>
-                <label g:for={c.opts} g:item="o" key={o.value}>
-                    <input type={c.inputType} name={c.inputName} checked={o.on} onchange={pick} />
-                    <span class="grow">{o.label}</span><span class="muted small" g:if={o.count}>{o.count}</span>
-                </label>
-                <div class="range" g:if={c.hasRange}>
-                    <input type="date" value={c.range.from} title={labels.from} onchange={setFrom} />
-                    <span>–</span>
-                    <input type="date" value={c.range.to} title={labels.to} onchange={setTo} />
+            <g-popup open={c.open} ontoggle={menuToggled}>
+                <button g:if={c.fn} slot="trigger" class={c.fnCls} title={c.fnTitle}>
+                    <template g:if={c.more}>⋯</template>
+                    <svg g:else viewBox="0 0 16 16">
+                        <path d="M2 3h12l-4.6 5.4V13l-2.8-1.4V8.4z" fill="currentColor"></path>
+                    </svg>
+                </button>
+                <div class="colmenu" g:if={c.open}>
+                    <div class="small muted">{c.menuTitle}</div>
+                    <label g:for={c.opts} g:item="o" key={o.value}>
+                        <input type={c.inputType} name={c.inputName} checked={o.on} onchange={pick} />
+                        <span class="grow">{o.label}</span><span class="muted small" g:if={o.count}>{o.count}</span>
+                    </label>
+                    <div class="range" g:if={c.hasRange}>
+                        <input type="date" value={c.range.from} title={labels.from} onchange={setFrom} />
+                        <span>–</span>
+                        <input type="date" value={c.range.to} title={labels.to} onchange={setTo} />
+                    </div>
+                    <div class="small muted note" g:if={c.menuNote}>{c.menuNote}</div>
+                    <div class="mfoot" g:if={c.foot}>
+                        <button class="link small" onclick={clear}>{labels.clear}</button>
+                        <button class="link small" onclick={done}>{labels.done}</button>
+                    </div>
                 </div>
-                <div class="small muted note" g:if={c.menuNote}>{c.menuNote}</div>
-                <div class="mfoot" g:if={c.foot}>
-                    <button class="link small" onclick={clear}>{labels.clear}</button>
-                    <button class="link small" onclick={done}>{labels.done}</button>
-                </div>
-            </div>
+            </g-popup>
         </template>
     </div>
 </div>

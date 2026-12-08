@@ -4,21 +4,23 @@
             <g-switch-toggle g:if={!up} checked={obj.allIn} label={labels.allIn} hint={allInHint} onchange={setAllIn}>
             </g-switch-toggle>
             <span class="addm">
-                <button type="button" class="add" onclick={toggleMenu}>{labels.add}</button>
-                <div class="menu" g:if={open}>
-                    <input type="text" g:focus value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
-                    <button type="button" class="it all" g:if={owned.length}
-                            onclick={addAllOwned}>{ownedLabel}<small>{labels.addOwnedHint}</small></button>
-                    <button type="button" class="it" g:for={candidates} g:item="c" key={c.id} onclick={pickOne}><span
-                              class="grow">{c.name}</span><span g:for={c.badges} g:item="b" key={b.key}
-                              class={b.cls}>{b.label}</span></button>
-                    <button type="button" class="it" g:if={freeText} onclick={addFree}>{freeText}</button>
-                    <div class="foot" g:if={!up}>
-                        <g-switch-toggle checked={prefs.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint}
-                                         onchange={setOwnedOnly}></g-switch-toggle>
-                        <span class="small muted">{labels.sharedHint}</span>
+                <g-popup>
+                    <button slot="trigger" type="button" class="add" onclick={newSearch}>{labels.add}</button>
+                    <div class="menu">
+                        <input type="text" autofocus value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
+                        <button type="button" class="it all" g:if={owned.length} data-close
+                                onclick={addAllOwned}>{ownedLabel}<small>{labels.addOwnedHint}</small></button>
+                        <button type="button" class="it" g:for={candidates} g:item="c" key={c.id} onclick={pickOne}><span
+                                  class="grow">{c.name}</span><span g:for={c.badges} g:item="b" key={b.key}
+                                  class={b.cls}>{b.label}</span></button>
+                        <button type="button" class="it" g:if={freeText} onclick={addFree}>{freeText}</button>
+                        <div class="foot" g:if={!up}>
+                            <g-switch-toggle checked={prefs.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint}
+                                             onchange={setOwnedOnly}></g-switch-toggle>
+                            <span class="small muted">{labels.sharedHint}</span>
+                        </div>
                     </div>
-                </div>
+                </g-popup>
             </span>
         </div>
     </div>

@@ -36,9 +36,10 @@ export class ColHead extends Component {
         this.dispatch('sort', c.id);
     }
 
-    toggleMenu(e, { c }) {
-        e.stopPropagation(); // the page's "a click elsewhere closes the menu"
-        this.dispatch('menu', c.id);
+    /** the column's <g-popup> opened (its funnel) or closed (a click outside, Esc): the page keeps which one is open */
+    menuToggled(e, { c }) {
+        if (e.detail) this.dispatch('menu', c.id);
+        else if (this.menu === c.id) this.dispatch('done', c.id);
     }
 
     pick(e, { c, o }) {

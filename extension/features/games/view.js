@@ -52,7 +52,6 @@ export const view = reactive({
   filters: { status: [], bought: "", insert: "", total: "" },
   /** the column whose filter / sort menu is open */
   menu: null,
-  viewMenu: false,
   /** open games (row keys) and the inner tab each shows */
   open: new Set(),
   inner: new Map(),

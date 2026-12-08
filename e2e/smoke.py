@@ -515,7 +515,7 @@ def main():
         page.locator(".suggest .sg").first.click()
         page.wait_for_timeout(300)
         prow.locator("g-tr-field textarea").fill("maybe one day")
-        prow.locator("g-model-expansions").first.locator("label.switch").click()
+        prow.locator("g-model-expansions").first.locator(".lab > .r > g-switch-toggle label.switch").click()  # ALL IN (the closed menu has a switch too)
         page.wait_for_timeout(1200)
         plans_ui = {"newRows": page.locator("g-plan-row").count(), "forumLine": deep_text(prow.locator(".fp li.me")), "badges": deep_text(prow.locator(".pmeta"))}
         page.screenshot(path=str(out / "06d-plans.png"), full_page=True)
@@ -678,6 +678,15 @@ def main():
         page.locator(".viewmenu label.switch", has_text="Sleeves").click()
         page.wait_for_timeout(500)
         page.locator("h1", has_text="Games").click()
+        # <g-popup>: a click outside closed the View menu; Escape closes a column's menu
+        page.wait_for_timeout(200)
+        assert not page.locator(".viewmenu").is_visible(), "View menu still open after a click outside"
+        page.locator(".ghead .th", has_text="Bought").locator("button.fn").click()
+        page.wait_for_timeout(200)
+        assert page.locator(".colmenu").count() == 1, "column menu didn't open"
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+        assert page.locator(".colmenu").count() == 0, "Escape didn't close the column menu"
         # the game's Polish name: edit it in the Names tab (saved to games.json)
         inner("Names")
         page.locator(".gnames button", has_text="✎").first.click()
@@ -799,7 +808,7 @@ def main():
             capture["grips"] = shop.locator("div[data-mg-grip]").count()
             shop.screenshot(path=str(out / "06h2-capture-resized.png"))
             # ↺ Reset is in the header's ⋯ menu
-            sframe.locator("g-capture-tools .mb > button").click()
+            sframe.locator("g-capture-tools .mb button[slot=trigger]").click()
             sframe.locator("g-capture-tools .menu button", has_text="Reset").click()
             shop.wait_for_timeout(400)
             fr3 = shop.locator("iframe").last.bounding_box()
@@ -849,7 +858,7 @@ def main():
         if kframe:
             capture["again"] = {"known": deep_text(kframe.locator(".rh-note")) if kframe.locator(".rh-note").count() else None, "list": [x.replace(chr(10), " / ") for x in deep_texts(kframe.locator(".rows .row"))]}
             # "Why?" (the panel's header): the reader's trace, grouped by stage
-            kframe.locator("g-capture-tools .mb > button").click()
+            kframe.locator("g-capture-tools .mb button[slot=trigger]").click()
             kframe.locator("g-capture-tools .menu button", has_text="Why?").click()
             kframe.wait_for_timeout(200)
             capture["why"] = deep_text(kframe.locator(".why"))[:600] if kframe.locator(".why").count() else None
@@ -968,7 +977,7 @@ def main():
         prof = {"panel": bool(pframe)}
         if pframe:
             prof["before"] = deep_text(pframe.locator("g-capture-tools"))
-            pframe.locator("g-capture-tools .mb > button").click()
+            pframe.locator("g-capture-tools .mb button[slot=trigger]").click()
             pframe.locator("g-capture-tools .menu button").nth(2).click()  # the site profile
             shop.wait_for_timeout(300)
 
@@ -1153,10 +1162,10 @@ def main():
         bundle_menu = page.locator(".gopen tr.bundle .menu button").all_inner_texts()
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
-        box.locator("tr:has-text('Metal coins') g-menu-button.more button.add").click()
+        box.locator("tr:not(.bundle):has-text('Metal coins') g-menu-button.more button.add").click()
         page.wait_for_timeout(300)
-        row_menu = box.locator("tr:has-text('Metal coins') .menu button").all_inner_texts()
-        box.locator("tr:has-text('Metal coins') .menu button", has_text="Delete").click()
+        row_menu = box.locator("tr:not(.bundle):has-text('Metal coins') .menu button").all_inner_texts()
+        box.locator("tr:not(.bundle):has-text('Metal coins') .menu button", has_text="Delete").click()
         page.wait_for_timeout(300)
         modal_text = page.locator(".modal").inner_text()
         # g:focus: the dialog's OK has the focus (Enter answers yes)
@@ -1164,29 +1173,29 @@ def main():
         page.locator(".modal button", has_text="Cancel").click()
         page.wait_for_timeout(300)
         # the variant, typed in the row (⋯ › Set the variant…): shown after the name, saved on the item
-        box.locator("tr:has-text('Metal coins') g-menu-button.more button.add").click()
-        box.locator("tr:has-text('Metal coins') .menu button", has_text="variant").click()
+        box.locator("tr:not(.bundle):has-text('Metal coins') g-menu-button.more button.add").click()
+        box.locator("tr:not(.bundle):has-text('Metal coins') .menu button", has_text="variant").click()
         page.wait_for_timeout(300)
         # g:select: the variant field appears focused
         assert page.evaluate(FOCUSED).startswith("INPUT"), f"variant focus: {page.evaluate(FOCUSED)!r}"
         box.locator("input.variant").fill("Polish")
         box.locator("input.variant").press("Enter")
         page.wait_for_timeout(900)
-        capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:has-text('Metal coins')").first)), "saved": page.evaluate("""async () => {
+        capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:not(.bundle):has-text('Metal coins')").first)), "saved": page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
             const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
             return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).filter(x => x.name === 'Metal coins').map(x => x.paid && x.paid.variant);
         }""")}
         # drag and drop: Metal coins' grip onto the bundle puts it in; dragged onto the table's header it's out again
         box = page.locator(".gopen .ptable")
-        box.locator("tr:has-text('Metal coins') .grip").drag_to(box.locator("tr.bundle"))
+        box.locator("tr:not(.bundle):has-text('Metal coins') .grip").drag_to(box.locator("tr.bundle"))
         page.wait_for_timeout(700)
         dragged_in = [first_line(t) for t in deep_texts(box.locator("tr.inb"))]
         box.locator("tr.inb:has-text('Metal coins') .grip").drag_to(box.locator("tr:has(th)"))
         page.wait_for_timeout(700)
         capture["dragDrop"] = {"in": dragged_in, "out": [first_line(t) for t in deep_texts(box.locator("tr.inb"))]}
         capture["bundleMenu"] = {"options": bundle_menu, "closedByEsc": page.locator(".gopen tr.bundle .menu").count() == 0}
-        capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:has-text('Metal coins')").count()}
+        capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:not(.bundle):has-text('Metal coins')").count()}
         # Settings › App language: the Games page in Polish (components' labels), then back to English
         page.goto(base + "#/settings/languages")
         page.wait_for_timeout(500)
