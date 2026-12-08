@@ -4,7 +4,7 @@
 // What the components share is in ../../plans-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { LANGS } from '../../../../core/lang.js';
-import { view, openOf, donePlans, shown, addPlan, suggestions, setWords, forumLang } from '../../plans-data.js';
+import { view, openOf, donePlans, shown, addPlan, suggestions, forumLang } from '../../plans-data.js';
 
 export class PlansPage extends Component {
     view = view;
@@ -47,8 +47,6 @@ export class PlansPage extends Component {
     }
 
     connectedCallback() {
-        const L = this.labels;
-        setWords({ saved: L.saved, cantSave: L.cantSave, unsaved: L.unsaved });
         view.lang = view.lang || forumLang();
     }
 

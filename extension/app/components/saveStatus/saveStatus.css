@@ -1,0 +1,11 @@
+:host {
+    font-size: 12px;
+}
+
+:host([hidden]) {
+    display: none;
+}
+
+.warn {
+    color: var(--warn);
+}

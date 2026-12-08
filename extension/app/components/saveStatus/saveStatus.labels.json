@@ -1,0 +1,22 @@
+{
+    "en": {
+        "unsaved": "Unsaved changes…",
+        "saved": "Saved {time}",
+        "blocked_enterTitle": "Enter a title to save",
+        "blocked_sameId": "Not saved yet: two sections share the id \"{id}\"",
+        "cantSave": "Couldn't save: {error}",
+        "cantSave_plans": "Couldn't save plans: {error}",
+        "cantSave_template": "Couldn't save the template: {error}",
+        "notice_newVersion": "Saved as new version v{v} – models keep their version until you click Upgrade in them"
+    },
+    "pl": {
+        "unsaved": "Niezapisane zmiany…",
+        "saved": "Zapisano {time}",
+        "blocked_enterTitle": "Wpisz tytuł, by zapisać",
+        "blocked_sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”",
+        "cantSave": "Nie udało się zapisać: {error}",
+        "cantSave_plans": "Nie udało się zapisać planów: {error}",
+        "cantSave_template": "Nie udało się zapisać szablonu: {error}",
+        "notice_newVersion": "Zapisano jako nową wersję v{v} – modele zostają przy swojej, dopóki nie klikniesz w nich Uaktualnij"
+    }
+}

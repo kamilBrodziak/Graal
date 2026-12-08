@@ -10,7 +10,8 @@ import { autoTitle, groupParts } from '../../core/text.js';
 import { newId } from '../../core/id.js';
 import { BASE, setTr, tr } from '../../core/lang.js';
 import { fillVars, stripMd } from '../../core/md.js';
-import { toast, debounce } from '../../core/ui/dom.js';
+import { debounce } from '../../core/ui/dom.js';
+import { autosave, saveFailed, watchBurst } from '../../core/data/autosave.js';
 import { marks, reveal, deepAll } from '../../core/ui/marks.js';
 import { SITES } from '../publish/sites.js';
 import { publishModel, labelFor } from './model-actions.js';
@@ -84,11 +85,6 @@ function refreshMarks() {
 
 /* ---------- saving ---------- */
 
-const $status = () => document.getElementById('status');
-const say = text => {
-    const el = $status();
-    if (el) el.textContent = text;
-};
 /** The model without bookkeeping: when only that changed, "last modified" stays. */
 const editSig = m => JSON.stringify(m, (k, v) => (k === 'published' || k === 'updatedLocal' || k === 'updatedAt' ? undefined : v));
 let lastSig = '';
@@ -96,26 +92,29 @@ let stopWatch = null;
 /** an edit (not only bookkeeping) is waiting to be saved */
 let pendingTouch = false;
 
-const persist = debounce(async () => {
-    const m = raw();
-    let touch = pendingTouch;
-    if (m.id.startsWith('new-')) {
-        if (!m.title.trim()) return say(labelsFor().enterTitle);
-        m.id = await newModelId(m.title);
-        history.replaceState(null, '', `#/model/${encodeURIComponent(m.id)}`);
-        touch = true;
-    }
-    pendingTouch = false;
-    try {
+const persist = autosave(
+    async () => {
+        const m = raw();
+        let touch = pendingTouch;
+        if (m.id.startsWith('new-')) {
+            if (!m.title.trim()) return { blocked: 'enterTitle' };
+            m.id = await newModelId(m.title);
+            history.replaceState(null, '', `#/model/${encodeURIComponent(m.id)}`);
+            touch = true;
+        }
+        pendingTouch = false;
         await saveModel(m, { touch });
         mp.dirty = false;
-        say(`${labelsFor().saved} ${new Date().toLocaleTimeString()}`);
         bumpData();
-    } catch (e) {
-        say('');
-        toast(`${labelsFor().cantSave} ${e.message}`, 'error');
-    }
-}, 600);
+    },
+    { delay: 600 }
+);
+
+/** The model is going away (moved to the trash): what wasn't saved yet isn't. */
+export function dropChanges() {
+    persist.cancel();
+    mp.dirty = false;
+}
 
 /** Something changed on the raw model (nothing saw it): save it and redraw what depends on it. */
 export function changed() {
@@ -135,32 +134,22 @@ function afterChange() {
         lastSig = sig;
         pendingTouch = true;
         mp.dirty = true;
-        say(labelsFor().unsaved);
-    }
-    persist();
+        persist();
+    } else persist.quiet(); // bookkeeping only: saved without "Unsaved changes…"
     refreshMarks();
 }
 
-/** One run per burst of changes (the watch runs synchronously in this package). */
-let queued = false;
 const onModelChange = () => {
-    if (queued) return;
-    queued = true;
-    queueMicrotask(() => {
-        queued = false;
-        if (!mp.model) return;
-        mp.rev++;
-        afterChange();
-    });
+    if (!mp.model) return;
+    mp.rev++;
+    afterChange();
 };
-
-// the page's words for the status line (set by <g-model-page> from its labels)
-let words = { enterTitle: 'Enter a title to save', saved: 'Saved', cantSave: "Couldn't save:", unsaved: 'Unsaved changes…' };
-const labelsFor = () => words;
-export const setWords = w => (words = { ...words, ...w });
 
 /** Opens a model on the page: a copy, saved by itself after every change. */
 export function openModel(model, isNew) {
+    // the model shown until now: saved as it is (save() reads it right away), then this one starts clean
+    persist.flush();
+    persist.cancel();
     stopWatch?.();
     marks.invalid.clear();
     marks.untr.clear();
@@ -177,10 +166,9 @@ export function openModel(model, isNew) {
     mp.lang = siteLang(pvSite());
     lastSig = editSig(model);
     pendingTouch = false;
-    const stopModel = watch(() => mp.model, onModelChange, { deep: true });
+    const stopModel = watchBurst(() => mp.model, onModelChange);
     const stopView = watch(() => [mp.lang, ui.pv, mp.issues], refreshMarks);
     stopWatch = () => (stopModel(), stopView());
-    window.__beforeLeave = () => !mp.dirty || confirm(labelsFor().leave || 'Changes are still being saved. Leave anyway?');
     refreshMarks();
 }
 
@@ -301,6 +289,6 @@ export const saveTemplateTr = debounce(async (find, key, value) => {
         });
         changed();
     } catch (e) {
-        toast(`${labelsFor().cantSaveTemplate || "Couldn't save the template:"} ${e.message}`, 'error');
+        saveFailed(e, 'template');
     }
 }, 600);

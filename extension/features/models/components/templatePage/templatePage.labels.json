@@ -35,10 +35,7 @@
         "editingLang": "Editing the {lang} texts.",
         "langBar": "Empty fields use the English text (grey), marked in yellow. Ids, regexes and switches are shared by all languages; saving translations never makes a new version.",
         "noSection": "No section picked: pick one in the list on the left, or add one with + Section.",
-        "saved": "Saved",
-        "cantSave": "Couldn't save the template:",
-        "sameId": "Not saved yet: two sections share the id \"{id}\"",
-        "newVersion": "Saved as new version v{v} – models keep their version until you click Upgrade in them"
+        "sameId": "Not saved yet: two sections share the id \"{id}\""
     },
     "pl": {
         "title": "Szablon opisu",
@@ -76,9 +73,6 @@
         "editingLang": "Edytujesz teksty: {lang}.",
         "langBar": "Puste pola używają tekstu angielskiego (szary), zaznaczone na żółto. Identyfikatory, wyrażenia i przełączniki są wspólne dla wszystkich języków; zapis tłumaczeń nigdy nie tworzy nowej wersji.",
         "noSection": "Nie wybrano sekcji: wybierz ją z listy po lewej albo dodaj przyciskiem + Sekcja.",
-        "saved": "Zapisano",
-        "cantSave": "Nie udało się zapisać szablonu:",
-        "sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”",
-        "newVersion": "Zapisano jako nową wersję v{v} – modele zostają przy swojej, dopóki nie klikniesz w nich Uaktualnij"
+        "sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”"
     }
 }

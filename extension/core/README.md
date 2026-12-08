@@ -16,6 +16,7 @@ data/
   json-file.js  JsonFile: one JSON file – read, merge-safe save, update, lock, check, backup
   merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
   backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)
+  autosave.js   autosave: a page's data saved a moment after it changes; saveStatus (the status line); watchBurst
 ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show a setting found), marks
   component/    components: custom elements with an .html template, .css and a class, re-rendered when data they
                 read changes (docs/component-framework.md): component (define, Component), template (parse -> plan,
@@ -55,6 +56,14 @@ Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
 - **Publish jobs** (IndexedDB): `saveJob` keeps each file under its own key (`jobfile:<site>:<n>`, stored from disk,
   never copied into memory), the job (`job:<site>`) placeholders; `loadJob` puts the files back, `clearJob` forgets
   both.
+- **Saving by itself** (`autosave.js`): a page saves its data with `persist = autosave(save, { delay, what })` and
+  calls `persist()` after a change (or a deep `watchBurst` over the data does: one call per burst of changes);
+  `persist.flush()` saves now (leaving, opening other data), `persist.cancel()` forgets, `persist.state.dirty` is
+  true until it's saved. `save()` may return `{ blocked: reason, …values }` (not saved yet, e.g. a new model without
+  a title) or `{ notice: key, …values }` (news: a new template version). What happened goes to `saveStatus`, which
+  the sidebar's `<g-save-status>` (app/components/saveStatus) words: the status line, and a toast for a failure or
+  news – data modules have no words. `statusNote(text)` puts a note there instead (publishing's progress),
+  `saveFailed(e, what)` reports a failure saved another way.
 - `ConfigStore.log(kind, text, details, { attention })` appends to `logs/activity-YYYY-MM.json` (entries keyed by id, so two tabs
   never lose each other's); `activity(months)` reads it with their ids, `seeLog(entry)` marks one that wanted a look
   as seen (features/log: the #/log page).

@@ -14,10 +14,7 @@
         "suggest": "You own these without an insert:",
         "hide": "Hide",
         "none": "Nothing planned.",
-        "noneDone": "No plan turned into a model yet.",
-        "saved": "Saved",
-        "cantSave": "Couldn't save plans:",
-        "unsaved": "Unsaved changes…"
+        "noneDone": "No plan turned into a model yet."
     },
     "pl": {
         "plans": "Plany",
@@ -34,9 +31,6 @@
         "suggest": "Masz te gry bez insertu:",
         "hide": "Ukryj",
         "none": "Nic nie zaplanowano.",
-        "noneDone": "Żaden plan nie stał się jeszcze modelem.",
-        "saved": "Zapisano",
-        "cantSave": "Nie udało się zapisać planów:",
-        "unsaved": "Niezapisane zmiany…"
+        "noneDone": "Żaden plan nie stał się jeszcze modelem."
     }
 }

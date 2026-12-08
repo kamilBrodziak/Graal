@@ -3,7 +3,7 @@
 // the raw data and read `dataVersion` (app/reactive-state.js), so components showing them re-render after any change.
 import { state, saveBgg, priceConverter, ensureRates } from '../../app/state.js';
 import { rs, dataVersion, bumpData, toRaw, live } from '../../app/reactive-state.js';
-import { toast, debounce } from '../../core/ui/dom.js';
+import { autosave } from '../../core/data/autosave.js';
 import { basesOf, expansionsOf, extrasOf } from './bgg.js';
 import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
 import { shippingShare } from '../orders/data.js';
@@ -180,15 +180,10 @@ export const problems = () => cached('problems', () => dataProblems(raw()));
 /* ---------- saving, rates ---------- */
 
 /** Save bgg.json soon (edits come in bursts); a save's merge changes the raw data, so derived values update. */
-export const persist = debounce(async () => {
-    try {
-        await saveBgg();
-        bumpData();
-        document.getElementById('status').textContent = `Saved ${new Date().toLocaleTimeString()}`;
-    } catch (e) {
-        toast(`Couldn't save: ${e.message}`, 'error');
-    }
-}, 500);
+export const persist = autosave(async () => {
+    await saveBgg();
+    bumpData();
+});
 
 /** The exchange rates' state for the page's note (reactive): '' | 'checking' | 'fetched' (n requests) | 'error'. */
 export const notes = reactive({ rates: '', n: 0, error: '' });

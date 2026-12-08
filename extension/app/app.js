@@ -21,6 +21,8 @@ import { renderSettings } from "../features/settings/settings-page.js";
 import { setLanguage } from "../core/ui/component/labels.js";
 
 await load(new URL("./components/pageError/pageError.js", import.meta.url));
+// the sidebar's status line (core/data/autosave.js: how the last save went)
+await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
