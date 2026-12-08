@@ -178,7 +178,9 @@ export class GameRow extends Component {
   `state.models` aren't reactive). games-data.js `raw()` reads it for you.
 - One lookup index per batch of renders: `renderAround(run => indexed(state.bgg, run))` (features/games/lookup.js).
 - Changes from outside the page (another tab, the capture panel, Sync) still remount the page (app.js re-routes).
-- **Saving**: handlers call `persist()` (games-data.js: debounced `saveBgg()`, then `bumpData()`).
+- **Saving**: handlers call `persist()` (games-data.js: `saveBgg()`, then `bumpData()`), or a deep watch over the
+  page's data does (model, template, plans): `autosave` (core/data/autosave.js, core/README.md) – saved a moment
+  after the last change, and the sidebar's status line says how it went.
 
 ## Open questions (ask the user when they come up)
 

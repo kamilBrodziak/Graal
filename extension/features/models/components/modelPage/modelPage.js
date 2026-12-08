@@ -12,7 +12,7 @@ import { fmtDate } from '../../../../core/ui/dom.js';
 import { latestTemplate, siteLang, trashModel } from '../../../../app/state.js';
 import { modeFor } from '../../../publish/job.js';
 import { publishedAt, siteUpdatedAt, modifiedAt, changedSincePublished } from '../../published.js';
-import { mp, ui, openModel, setLang, publishTo, setWords, upgradeToLatest, template, siteName } from '../../model-data.js';
+import { mp, ui, openModel, setLang, publishTo, dropChanges, upgradeToLatest, template, siteName } from '../../model-data.js';
 
 const SITES = ['printables', 'makerworld', 'forum'];
 const DOT = { printables: 'var(--printables)', makerworld: 'var(--makerworld)', forum: 'var(--info)' };
@@ -109,14 +109,8 @@ export class ModelPage extends Component {
     }
 
     connectedCallback() {
-        setWords({
-            enterTitle: this.labels.enterTitle,
-            saved: this.labels.saved,
-            cantSave: this.labels.cantSave,
-            unsaved: this.labels.unsaved,
-            leave: this.labels.leave,
-            cantSaveTemplate: this.labels.cantSaveTemplate,
-        });
+        // leaving while a change isn't saved (a new model without a title, or still waiting to be saved) asks first
+        window.__beforeLeave = () => !mp.dirty || confirm(this.labels.leave);
     }
 
     pickLang(e) {
@@ -158,7 +152,7 @@ export class ModelPage extends Component {
     async trash() {
         const ok = await confirmModal(format(this.labels.trashAsk, { title: mp.model.title }), { title: this.labels.trashTitle, ok: this.labels.trashOk });
         if (!ok) return;
-        mp.dirty = false;
+        dropChanges();
         await trashModel(mp.model.id);
         location.hash = '#/';
     }

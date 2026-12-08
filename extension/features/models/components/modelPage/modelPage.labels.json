@@ -30,11 +30,6 @@
         "notReady": "Not ready for {site} yet: {n} things to fix – see the list next to the preview",
         "notReadyOne": "Not ready for {site} yet: 1 thing to fix – see the list next to the preview",
         "cantPrepare": "Couldn't prepare the upload: {error}",
-        "enterTitle": "Enter a title to save",
-        "saved": "Saved",
-        "cantSave": "Couldn't save:",
-        "cantSaveTemplate": "Couldn't save the template:",
-        "unsaved": "Unsaved changes…",
         "leave": "Changes are still being saved. Leave anyway?",
         "upgradeTo": "↑ Template v{v} → v{latest}"
     },
@@ -69,11 +64,6 @@
         "notReady": "Jeszcze nie gotowy na {site}: {n} do poprawienia – lista obok podglądu",
         "notReadyOne": "Jeszcze nie gotowy na {site}: 1 rzecz do poprawienia – lista obok podglądu",
         "cantPrepare": "Nie udało się przygotować wysyłki: {error}",
-        "enterTitle": "Wpisz tytuł, by zapisać",
-        "saved": "Zapisano",
-        "cantSave": "Nie udało się zapisać:",
-        "cantSaveTemplate": "Nie udało się zapisać szablonu:",
-        "unsaved": "Niezapisane zmiany…",
         "leave": "Zmiany wciąż się zapisują. Wyjść mimo to?",
         "upgradeTo": "↑ Szablon v{v} → v{latest}"
     }

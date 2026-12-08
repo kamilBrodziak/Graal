@@ -2,7 +2,7 @@
 // the folders (state.js holds their handles, not reactive), saving. The settings themselves are rs.settings
 // (app/reactive-state.js): a component changes them there and calls persist().
 import { reactive } from '../../core/vendor/reactivity.js';
-import { toast, debounce } from '../../core/ui/dom.js';
+import { autosave } from '../../core/data/autosave.js';
 import { state, saveSettings, writeGamesIndex, modelsRootIsConfig } from '../../app/state.js';
 import { rs } from '../../app/reactive-state.js';
 import { applyLanguages } from '../../app/settings.js';
@@ -40,12 +40,10 @@ export async function refreshFolders() {
 export const languagesChanged = () => applyLanguages(rs.settings);
 
 /** Save the settings (a burst of changes once); the order-capture panel gets the currencies and languages. */
-export const persist = debounce(async () => {
-    try {
+export const persist = autosave(
+    async () => {
         await saveSettings();
         writeGamesIndex();
-        document.getElementById('status').textContent = `Saved ${new Date().toLocaleTimeString()}`;
-    } catch (e) {
-        toast(`Couldn't save: ${e.message}`, 'error');
-    }
-}, 300);
+    },
+    { delay: 300 }
+);

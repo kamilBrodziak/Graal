@@ -7,7 +7,7 @@ import { toast } from '../../../../core/ui/dom.js';
 import { BASE, langLabel } from '../../../../core/lang.js';
 import { state, latestTemplate } from '../../../../app/state.js';
 import { SECTION_KINDS, hasForumSections } from '../../template.js';
-import { tp, ui, setWords, setLang, addSection, addForum, openVersion, selected, usedBy, sharedId } from '../../template-data.js';
+import { tp, ui, setLang, addSection, addForum, openVersion, selected, usedBy, sharedId } from '../../template-data.js';
 
 export class TemplatePage extends Component {
     static sheets = ['../page.css'];
@@ -80,10 +80,6 @@ export class TemplatePage extends Component {
 
     get section() {
         return ui.tab === 'sections' ? selected() : null;
-    }
-
-    connectedCallback() {
-        setWords({ saved: this.labels.saved, unsaved: this.labels.unsaved, cantSave: this.labels.cantSave, sameId: this.labels.sameId, newVersion: this.labels.newVersion });
     }
 
     pickVersion(e) {

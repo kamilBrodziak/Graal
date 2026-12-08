@@ -104,7 +104,9 @@ In this order (module constants and helper functions above the class):
 - Pure logic stays in pure modules (`costs.js`, `bgg.js`…) and runs on raw data; a getter that calls it reads
   `dataVersion` (games-data.js `raw()` does). After a change on raw data, `bumpData()`.
 - An array built from reactive data (`filter`, spread) holds proxies: `plain(arr)` before assigning it into the data.
-- Save with the feature's `persist()` after a change; nothing else (no events to tell other components).
+- Save with the feature's `persist()` after a change; nothing else (no events to tell other components). A
+  feature's `persist` is an `autosave` (core/data/autosave.js); `<g-save-status>` says how it went, so a page passes
+  no "Saved" / "Couldn't save" words to its data module.
 
 ## Styles
 

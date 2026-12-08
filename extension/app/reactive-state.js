@@ -5,7 +5,8 @@
 // Totals, filters and stats run on the raw data (pure modules, one lookup index per batch of renders) and so track
 // nothing: they read `dataVersion`, bumped after any change to bgg.json's data or the settings (a deep watch), and
 // by bumpData() after a change made on the raw objects (a save's merge, reloadBgg, new exchange rates).
-import { reactive, ref, watch, toRaw } from '../core/vendor/reactivity.js';
+import { reactive, ref, toRaw } from '../core/vendor/reactivity.js';
+import { watchBurst } from '../core/data/autosave.js';
 import { state } from './state.js';
 
 export const dataVersion = ref(0);
@@ -17,20 +18,8 @@ let watching = null;
 function watchData() {
     if (watching?.bgg === state.bgg && watching?.settings === state.settings) return;
     watching?.stop();
-    let queued = false;
-    const stop = watch([reactive(state.bgg), reactive(state.settings)], bumpData, {
-        deep: true,
-        // one bump per burst of changes (the watch runs synchronously by default in this package)
-        scheduler: (job, first) => {
-            if (first) return job();
-            if (queued) return;
-            queued = true;
-            queueMicrotask(() => {
-                queued = false;
-                job();
-            });
-        },
-    });
+    // one bump per burst of changes
+    const stop = watchBurst([reactive(state.bgg), reactive(state.settings)], bumpData);
     watching = { bgg: state.bgg, settings: state.settings, stop };
 }
 

@@ -4,14 +4,13 @@
 // the app is open), the sample model the preview renders, and jumping to a field.
 // Saving: the first change to a version that models use makes a new version; later changes update that one (no model
 // uses it until you Upgrade one). Changes to translations only are saved in place (app/state.js saveTemplate).
-import { reactive, watch, toRaw } from '../../core/vendor/reactivity.js';
-import { format } from '../../core/ui/component/component.js';
+import { reactive, toRaw } from '../../core/vendor/reactivity.js';
+import { autosave, watchBurst } from '../../core/data/autosave.js';
 import { state, latestTemplate, saveTemplate, siteLang, gameNames } from '../../app/state.js';
 import { untranslated, emptyModel, pvSiteOf, newSection, freeSectionId, addForumSections, showsOn } from './template.js';
 import { autoTitle } from '../../core/text.js';
 import { BASE, LANGS, tr } from '../../core/lang.js';
 import { stripMd } from '../../core/md.js';
-import { toast } from '../../core/ui/dom.js';
 import { marks, reveal } from '../../core/ui/marks.js';
 
 export const TABS = ['titles', 'vars', 'sections', 'translations', 'versions'];
@@ -29,7 +28,10 @@ export const tp = reactive({
     langBefore: null,
     /** bumped after every change and save: what reads raw data (the preview, the versions) reads it */
     rev: 0,
-    dirty: false,
+    /** a change isn't saved yet */
+    get dirty() {
+        return persist.state.dirty;
+    },
 });
 
 /** The template without the proxy: for the pure modules (rendering clones it). Read tp.rev first in a getter. */
@@ -87,21 +89,6 @@ export const untranslatedNow = () => (tp.rev, untranslated(sampleModel(), raw(),
 
 /* ---------- saving ---------- */
 
-// the page's words for the status line and toasts (set by <g-template-page> from its labels)
-let words = {
-    saved: 'Saved',
-    unsaved: 'Unsaved changes…',
-    cantSave: "Couldn't save the template:",
-    sameId: 'Not saved yet: two sections share the id "{id}"',
-    newVersion: 'Saved as new version v{v} – models keep their version until you click Upgrade in them',
-};
-export const setWords = w => (words = { ...words, ...w });
-
-const say = text => {
-    const el = document.getElementById('status');
-    if (el) el.textContent = text;
-};
-
 /** The id two sections share ('' when every id is its own): the template isn't saved until they differ. */
 export function sharedId(t = raw()) {
     const seen = new Set();
@@ -112,43 +99,27 @@ export function sharedId(t = raw()) {
     return '';
 }
 
-let timer = null;
-
-async function saveNow() {
-    clearTimeout(timer);
-    if (!tp.dirty || tp.readOnly) return;
-    const t = raw();
-    const dup = sharedId(t);
-    if (dup) return say(format(words.sameId, { id: dup }));
-    const before = latestTemplate().version;
-    try {
+/** Saves the template on the page (tp.dirty: a change isn't saved yet). */
+const persist = autosave(
+    async () => {
+        const t = raw();
+        const dup = sharedId(t);
+        if (dup) return { blocked: 'sameId', id: dup };
+        const before = latestTemplate().version;
         const saved = await saveTemplate(t);
         t.version = saved.version; // on the raw copy: not an edit
-        tp.dirty = false;
         tp.rev++;
-        say(`${words.saved} ${new Date().toLocaleTimeString()}`);
-        if (saved.version !== before) toast(format(words.newVersion, { v: saved.version }));
-    } catch (e) {
-        toast(`${words.cantSave} ${e.message}`, 'error');
-    }
-}
+        if (saved.version !== before) return { notice: 'newVersion', v: saved.version };
+    },
+    { delay: 900, what: 'template' }
+);
 
-let queued = false;
 let stopWatch = null;
 
-/** One run per burst of changes (the watch runs synchronously in this package). */
 function onChange() {
-    if (queued) return;
-    queued = true;
-    queueMicrotask(() => {
-        queued = false;
-        if (!tp.t || tp.readOnly) return;
-        tp.rev++;
-        tp.dirty = true;
-        say(words.unsaved);
-        clearTimeout(timer);
-        timer = setTimeout(saveNow, 900);
-    });
+    if (!tp.t || tp.readOnly) return;
+    tp.rev++;
+    persist();
 }
 
 /**
@@ -156,7 +127,9 @@ function onChange() {
  * model page asked to show (state.templateFocus), if any.
  */
 export function openTemplate(version) {
-    if (tp.dirty) saveNow();
+    // the version shown until now: saved as it is (save() reads it right away), then this one starts clean
+    persist.flush();
+    persist.cancel();
     stopWatch?.();
     const latest = latestTemplate();
     const old = version && version !== latest.version ? state.templates.find(x => x.version === version) : null;
@@ -166,13 +139,12 @@ export function openTemplate(version) {
     marks.untr.clear();
     tp.t = structuredClone(old || latest);
     tp.readOnly = !!old;
-    tp.dirty = false;
     tp.lang = focus?.lang || siteLang(pvSite());
     tp.langBefore = null;
     if (ui.tab === 'translations') enterTranslations();
     if (!raw().sections.some(s => s.id === ui.sel)) ui.sel = raw().sections[0]?.id || '';
-    stopWatch = watch(() => tp.t, onChange, { deep: true });
-    window.__beforeLeave = () => (saveNow(), true);
+    stopWatch = watchBurst(() => tp.t, onChange);
+    window.__beforeLeave = () => (persist.flush(), true);
     return focus?.key || '';
 }
 

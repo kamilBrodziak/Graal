@@ -36,7 +36,8 @@ searches them all. The Description section you're on (`mp.sec`: picked in the ou
 you type in) is outlined in the preview, which scrolls to it.
 
 - The model is `mp.model` (model-data.js): a reactive copy. A component writes through it; a deep watch then bumps
-  `mp.rev` (what derived values read: preview, checks), keeps the generated title in step and saves (debounced). A
+  `mp.rev` (what derived values read: preview, checks), keeps the generated title in step and saves (`autosave`; a new model
+  without a title waits for one, and leaving asks first). A
   change to only `published` (links, dates, numbers) saves without moving "last modified". After a change made on
   the raw model (a state.js call given `toRaw`), call `changed()`.
 - Translatable texts are the shared `<g-tr-field>`; field keys (`data-fkey`, the checks' keys: "title",
@@ -54,7 +55,7 @@ tab – `templateTitles`, `templateVars`, `templateSection` (+ `templateItems` f
 picks it).
 
 - The template is `tp.t` (template-data.js): a reactive copy of a version. A deep watch bumps `tp.rev` (what the
-  preview and the versions read) and saves it (debounced, `saveTemplate`): the first change to a version models use
+  preview and the versions read) and saves it (`autosave`, `saveTemplate`): the first change to a version models use
   makes a new version. Two sections with one id aren't saved until they differ.
 - Translations edits a language besides English: opening it switches English to the first other language (a
   language picked already stays); leaving it brings back the one you had. Its rows are `templateTexts()` (pure,

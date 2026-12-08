@@ -1,6 +1,7 @@
 // The model page's actions that need no page state: section labels, copying the description, publishing,
 // photo thumbnails.
 import { toast } from "../../core/ui/dom.js";
+import { statusNote } from "../../core/data/autosave.js";
 import { renderDescription, renderBBCode } from "./template.js";
 import { thumbnailOf } from "./files.js";
 import { SITES } from "../publish/sites.js";
@@ -40,8 +41,8 @@ export async function copyDescription(model, template, ctx, opts) {
  */
 export async function publishModel(data, site, model, lang) {
   const mode = modeFor(site, model);
-  const status = document.getElementById("status");
-  const job = await buildJob(data, site, model, { lang, mode, report: (t) => (status.textContent = t) });
+  // its progress in the sidebar's status line
+  const job = await buildJob(data, site, model, { lang, mode, report: statusNote });
   // the folder changed since its files were read: the description would name the old ones
   if (job.staleFiles) {
     const { added, removed } = job.staleFiles;

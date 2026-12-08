@@ -110,10 +110,6 @@ a {
   padding: 10px 6px 0;
   border-top: 1px solid var(--line);
 }
-#status {
-  font-size: 12px;
-}
-#status:empty,
 #lastSync:empty {
   display: none;
 }

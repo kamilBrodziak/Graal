@@ -3,10 +3,10 @@
 // acts on the plans (plans.json, reactive: a change anywhere re-renders what shows it and is saved by itself) – adding,
 // moving, removing, the forum lines, and turning a plan into a model: Create model (a new insert) or Update model (an
 // update of a model you have), after which the plan is done.
-import { reactive, watch, toRaw } from '../../core/vendor/reactivity.js';
+import { reactive, toRaw } from '../../core/vendor/reactivity.js';
 import { state, savePlans, saveModel, newModelId, latestTemplate, templateFor, ctxFor, gameNames, siteLang } from '../../app/state.js';
 import { dataVersion } from '../../app/reactive-state.js';
-import { toast, debounce } from '../../core/ui/dom.js';
+import { autosave, watchBurst } from '../../core/data/autosave.js';
 import { newId } from '../../core/id.js';
 import { BASE, setTr, tr } from '../../core/lang.js';
 import { inline } from '../../core/md.js';
@@ -36,23 +36,7 @@ const raw = () => (dataVersion.value, state.bgg);
 
 /* ---------- saving ---------- */
 
-// the page's words for the status line (set by <g-plans-page> from its labels)
-let words = { saved: 'Saved', cantSave: "Couldn't save plans:", unsaved: 'Unsaved changes…' };
-export const setWords = w => (words = w);
-const say = text => {
-    const el = document.getElementById('status');
-    if (el) el.textContent = text;
-};
-
-const persist = debounce(async () => {
-    try {
-        await savePlans();
-        say(`${words.saved} ${new Date().toLocaleTimeString()}`);
-    } catch (e) {
-        say('');
-        toast(`${words.cantSave} ${e.message}`, 'error');
-    }
-}, 500);
+const persist = autosave(() => savePlans(), { what: 'plans' });
 
 let watching = null;
 let stopWatch = null;
@@ -61,14 +45,7 @@ function watchPlans() {
     if (watching === state.plans) return;
     stopWatch?.();
     state.plans.items = state.plans.items || [];
-    stopWatch = watch(
-        reactive(state.plans),
-        () => {
-            say(words.unsaved);
-            persist();
-        },
-        { deep: true }
-    );
+    stopWatch = watchBurst(reactive(state.plans), persist);
     watching = state.plans;
 }
 
