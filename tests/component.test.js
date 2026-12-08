@@ -152,3 +152,43 @@ test('compile: text at the edges of an inline element keeps its space when forma
     assert.deepEqual(div.kids[0].kids[0].parts, [' · ', { not: false, path: ['variant'], src: '{variant}' }]);
     assert.deepEqual(div.kids[1].kids, [], 'whitespace alone at the edges still goes');
 });
+
+test('compile: g:switch on an element or <template> is an if chain of its g:case / g:default children', () => {
+    const [div] = planOf(`<div class="body" g:switch={sec.kind}>
+        <p g:case="text">t</p>
+        <!-- a comment between cases -->
+        <template g:case="list"><b>l</b></template>
+        <p g:default>other</p>
+    </div>`);
+    assert.equal(div.tag, 'div');
+    assert.deepEqual(div.attrs, [['class', 'body']], 'g:switch is no attribute of the element');
+    const [chain] = div.kids;
+    assert.equal(chain.k, 'if');
+    assert.deepEqual(
+        chain.branches.map(b => b.expr && b.expr.eq),
+        ['text', 'list', null]
+    );
+    assert.deepEqual(chain.branches[0].node.attrs, [], 'nor g:case of its child');
+    assert.equal(chain.branches[1].node.k, 'frag');
+    const [frag] = planOf(`<template g:switch={pp.view}><p g:case="loading">…</p></template>`);
+    assert.equal(frag.k, 'frag');
+    assert.equal(frag.kids[0].k, 'if');
+});
+
+test('evaluate: a g:case is on while the value, as text, is its value', () => {
+    const [{ kids }] = planOf(`<div g:switch={v}><p g:case="a">a</p><p g:case="2">2</p></div>`);
+    const [a, two] = kids[0].branches.map(b => b.expr);
+    const on = (e, v) => evaluate(e, { vm: { v }, locals: null });
+    assert.deepEqual([on(a, 'a'), on(a, 'b'), on(a, undefined), on(a, null)], [true, false, false, false]);
+    assert.deepEqual([on(two, 2), on(two, '2')], [true, true]);
+});
+
+test('compile: g:switch mistakes are errors naming the file', () => {
+    assert.throws(() => planOf(`<div g:switch={!x}><p g:case="a"></p></div>`, 'a.html'), /a\.html:1: g:switch="\{!x\}" must be one \{path\}/);
+    assert.throws(() => planOf(`<div g:switch={x}><p>no case</p></div>`), /needs g:case="value" or g:default/);
+    assert.throws(() => planOf(`<div g:switch={x}>text<p g:case="a"></p></div>`), /right in a g:switch/);
+    assert.throws(() => planOf(`<div g:switch={x}><p g:default></p><p g:case="a"></p></div>`), /g:default must be the last/);
+    assert.throws(() => planOf(`<div g:switch={x}><p g:case="{y}"></p></div>`), /fixed value/);
+    assert.throws(() => planOf(`<div g:switch={x}><p g:case="a" g:if={y}></p></div>`), /can't have g:if \/ g:for too/);
+    assert.throws(() => planOf(`<div g:switch={x}></div>`), /without a g:case/);
+});

@@ -69,10 +69,6 @@ export class TemplateSection extends Component {
         return !!this.sec.spoiler;
     }
 
-    get isText() {
-        return this.sec.kind === 'text';
-    }
-
     get textKey() {
         return `sec:${this.sec.id}:text`;
     }
@@ -88,14 +84,6 @@ export class TemplateSection extends Component {
 
     get suggestionsPlaceholder() {
         return tp.lang === BASE ? '' : (this.sec.suggestions || []).join('\n');
-    }
-
-    get isList() {
-        return this.sec.kind === 'list';
-    }
-
-    get isPlans() {
-        return this.sec.kind === 'plans';
     }
 
     get planFilter() {

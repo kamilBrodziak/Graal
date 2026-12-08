@@ -3,26 +3,28 @@
     <p g:if={missing}>{labels.notFound}</p>
     <template g:else>
         <p>{labels.preparing} <strong>{job.modelTitle}</strong></p>
-        <template g:if={working}>
-            <div class="progress"><span></span></div>
-            <p class="small muted">{stepText}</p>
-        </template>
-        <template g:elseif={needsAccess}>
-            <span class="mark warn"></span>
-            <p>{job.text}</p>
-            <button class="primary" onclick={allow}>{labels.allow}</button>
-        </template>
-        <template g:elseif={failed}>
-            <span class="mark bad"></span>
-            <p>{failedText}</p>
-            <div class="row">
-                <a class="btn" href={modelHref}>{labels.openModel}</a>
-                <button class="primary" onclick={retry}>{labels.tryAgain}</button>
-            </div>
-        </template>
-        <template g:else>
-            <span class="mark ok"></span>
-            <p>{labels.done}</p>
+        <template g:switch={job.status}>
+            <template g:case="working">
+                <div class="progress"><span></span></div>
+                <p class="small muted">{stepText}</p>
+            </template>
+            <template g:case="access">
+                <span class="mark warn"></span>
+                <p>{job.text}</p>
+                <button class="primary" onclick={allow}>{labels.allow}</button>
+            </template>
+            <template g:case="failed">
+                <span class="mark bad"></span>
+                <p>{failedText}</p>
+                <div class="row">
+                    <a class="btn" href={modelHref}>{labels.openModel}</a>
+                    <button class="primary" onclick={retry}>{labels.tryAgain}</button>
+                </div>
+            </template>
+            <template g:default>
+                <span class="mark ok"></span>
+                <p>{labels.done}</p>
+            </template>
         </template>
     </template>
 </div>

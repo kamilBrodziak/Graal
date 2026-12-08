@@ -9,16 +9,17 @@
 //     kids }                                  an element (comp: a g-* component; its attributes set its props)
 //   { k: "text", value } / { k: "tpl", parts }  text, static or with {bindings} (parts: strings and expressions)
 //   { k: "frag", kids }                        a <template> without directives
-//   { k: "if", branches: [{ expr, node }] }    a g:if / g:elseif / g:else chain (expr null: the else)
+//   { k: "if", branches: [{ expr, node }] }    a g:if / g:elseif / g:else chain (expr null: the else); a
+//                                             g:switch's g:case / g:default too (their expr has eq)
 //   { k: "for", list, item, index, key, node } a g:for list (key: an expression on the item, required)
-// Expressions: { not, path: ["g", "name"], src: "{!g.name}" }.
+// Expressions: { not, path: ["g", "name"], src: "{!g.name}" }; a g:case's also has eq: its value, as text.
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0', hellip: '\u2026', times: '\u00d7' };
 const EXPR = /^\{(!?)([A-Za-z_$][\w$]*(?:\.[\w$]+)*)\}$/;
 const IN_TEXT = /\{(!?[A-Za-z_$][\w$]*(?:\.[\w$]+)*)\}/g;
 
-/** @typedef {{ not: boolean, path: string[], src: string }} Expr */
+/** @typedef {{ not: boolean, path: string[], src: string, eq?: string }} Expr */
 /** @typedef {(string | Expr)[]} Parts */
 /** @typedef {{ type: "el", tag: string, attrs: [string, string][], kids: Node[], line: number } | { type: "text", value: string } | { type: "comment" }} Node */
 
@@ -173,11 +174,12 @@ export function compile(tree, file = 'template') {
     /** One element, its directives already taken off (for / if handled by the caller). */
     function element(n, svg, pre) {
         svg = svg || n.tag === 'svg';
-        if (n.tag === 'template') return { k: 'frag', kids: list(n.kids, svg, pre, false) };
+        const switched = attr(n, 'g:switch') !== undefined;
+        if (n.tag === 'template') return { k: 'frag', kids: switched ? [cases(n, svg, pre)] : list(n.kids, svg, pre, false) };
         const comp = n.tag.startsWith('g-');
         const node = { k: 'el', tag: n.tag, svg, comp, attrs: [], binds: [], events: [], ref: null, kids: [] };
         for (const [name, value] of n.attrs) {
-            if (/^(g:(if|elseif|else|for|item|index)|key)$/.test(name)) continue;
+            if (/^(g:(if|elseif|else|for|item|index|switch|case|default)|key)$/.test(name)) continue;
             if (name === 'g:ref') node.ref = value;
             else if (/^on[a-z]/.test(name)) {
                 const e = parseExpr(value);
@@ -190,8 +192,31 @@ export function compile(tree, file = 'template') {
         }
         // an inline element's text keeps a space at its start / end (" · Polish" in a <span>): formatting may move it
         // onto its own line, and the browser still shows it
-        node.kids = list(n.kids, svg, pre || n.tag === 'pre' || n.tag === 'textarea', !inline(n));
+        node.kids = switched ? [cases(n, svg, pre)] : list(n.kids, svg, pre || n.tag === 'pre' || n.tag === 'textarea', !inline(n));
         return node;
+    }
+
+    /**
+     * g:switch={path} on an element or <template>: its children are g:case="value" (shown while the path's value is
+     * that text) and at most one g:default, last – an if chain (branches tried in order) over one value.
+     */
+    function cases(n, svg, pre) {
+        const on = expr(n, 'g:switch');
+        if (!on || on.not) throw new Error(`${where(n)}: g:switch="${attr(n, 'g:switch')}" must be one {path} without "!"`);
+        const branches = [];
+        for (const c of n.kids) {
+            if (c.type === 'comment' || (c.type === 'text' && /^\s*$/.test(c.value))) continue;
+            if (c.type === 'text') throw new Error(`${where(n)}: text "${c.value.trim()}" right in a g:switch: put it in a g:case`);
+            const is = attr(c, 'g:case');
+            const fallback = attr(c, 'g:default') !== undefined;
+            if (is === undefined && !fallback) throw new Error(`${where(c)}: <${c.tag}> in a g:switch needs g:case="value" or g:default`);
+            if (branches.some(b => !b.expr)) throw new Error(`${where(c)}: g:default must be the last child of a g:switch`);
+            if (is?.includes('{')) throw new Error(`${where(c)}: g:case="${is}" is a fixed value, not an {expression}`);
+            if (c.attrs.some(a => /^g:(if|elseif|else|for)$/.test(a[0]))) throw new Error(`${where(c)}: a g:case can't have g:if / g:for too: put them on an element inside it`);
+            branches.push({ expr: fallback ? null : { ...on, eq: is, src: `${on.src} == '${is}'` }, node: element(c, svg, pre) });
+        }
+        if (!branches.length) throw new Error(`${where(n)}: a g:switch without a g:case`);
+        return { k: 'if', branches };
     }
     // a component's attributes are its props (row-key -> rowKey), except the ones every element has
     const propName = name => (/^(class|style|id|title|hidden|slot|role|data-.*|aria-.*)$/.test(name) ? name : camel(name));
@@ -274,6 +299,7 @@ export function evaluate(e, scope) {
     const [first, ...rest] = e.path;
     let v = unref(scope.locals && first in scope.locals ? scope.locals[first] : scope.vm[first]);
     for (const p of rest) v = v == null ? undefined : unref(v[p]);
+    if (e.eq !== undefined) return v != null && String(v) === e.eq;
     return e.not ? !v : v;
 }
 

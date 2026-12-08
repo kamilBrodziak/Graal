@@ -84,6 +84,8 @@ In this order (module constants and helper functions above the class):
   with a name that says what it is (`boughtWarn`, `hasInsert`).
 - `g:if` / `g:elseif` / `g:else` instead of hiding with CSS; `hidden={x}` only where the element must stay (a menu
   that keeps its scroll, an input that keeps its text).
+- What shows by one value (a section's kind, a screen's state) is `g:switch={x}` with `g:case="value"` children, not
+  a chain of `isText` / `isList` getters comparing it.
 - Every `g:for` has a `key` from the data (`{x.id}`), never the index unless the rows have no identity (sleeve rows).
 - A table stays in one component; its rows are `g:for` over row objects the class builds (`rows` getter), each with
   a `key` and what the row shows.
