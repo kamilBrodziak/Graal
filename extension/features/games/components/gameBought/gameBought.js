@@ -26,7 +26,6 @@ export class GameBought extends Component {
     /** the row whose expansion is being moved to another game / whose variant is being typed */
     movingKey = '';
     variantKey = '';
-    focusVariant = false;
 
     get game() {
         return this.kind === 'game';
@@ -60,14 +59,6 @@ export class GameBought extends Component {
         return rows;
     }
 
-    renderedCallback() {
-        if (this.focusVariant && this.refs.variant) {
-            this.focusVariant = false;
-            this.refs.variant.focus();
-            this.refs.variant.select();
-        }
-    }
-
     /** The row's ⋯ menu: move to another game, back to BGG's game, the variant, delete. */
     act(e, { r }) {
         if (e.detail === 'move') this.movingKey = r.key;
@@ -76,7 +67,6 @@ export class GameBought extends Component {
             persist();
         } else if (e.detail === 'variant') {
             this.variantKey = r.key;
-            this.focusVariant = true;
         } else if (e.detail === 'delete') this.removeExtra(r);
         else if (e.detail === 'deleteBundle') this.removeBundle(r);
     }

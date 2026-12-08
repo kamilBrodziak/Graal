@@ -6,7 +6,7 @@
 //
 // Plan nodes:
 //   { k: "el", tag, svg, comp, attrs: [[name, value]], binds: [{ name, parts }], events: [{ type, expr }], ref,
-//     kids }                                  an element (comp: a g-* component; its attributes set its props)
+//     focus: { expr, select } | null, kids }  (focus: g:focus / g:select; expr null: when it appears)                                  an element (comp: a g-* component; its attributes set its props)
 //   { k: "text", value } / { k: "tpl", parts }  text, static or with {bindings} (parts: strings and expressions)
 //   { k: "frag", kids }                        a <template> without directives
 //   { k: "if", branches: [{ expr, node }] }    a g:if / g:elseif / g:else chain (expr null: the else); a
@@ -177,11 +177,16 @@ export function compile(tree, file = 'template') {
         const switched = attr(n, 'g:switch') !== undefined;
         if (n.tag === 'template') return { k: 'frag', kids: switched ? [cases(n, svg, pre)] : list(n.kids, svg, pre, false) };
         const comp = n.tag.startsWith('g-');
-        const node = { k: 'el', tag: n.tag, svg, comp, attrs: [], binds: [], events: [], ref: null, kids: [] };
+        const node = { k: 'el', tag: n.tag, svg, comp, attrs: [], binds: [], events: [], ref: null, focus: null, kids: [] };
         for (const [name, value] of n.attrs) {
             if (/^(g:(if|elseif|else|for|item|index|switch|case|default)|key)$/.test(name)) continue;
             if (name === 'g:ref') node.ref = value;
-            else if (/^on[a-z]/.test(name)) {
+            else if (name === 'g:focus' || name === 'g:select') {
+                if (node.focus) throw new Error(`${where(n)}: g:focus and g:select together: g:select focuses too`);
+                const e = value ? parseExpr(value) : null;
+                if (value && !e) throw new Error(`${where(n)}: ${name}="${value}" must be one {expression} (or nothing: when it appears)`);
+                node.focus = { expr: e, select: name === 'g:select' };
+            } else if (/^on[a-z]/.test(name)) {
                 const e = parseExpr(value);
                 if (!e || e.not) throw new Error(`${where(n)}: ${name}="${value}" must name a method: {handler}`);
                 node.events.push({ type: name.slice(2), expr: e });

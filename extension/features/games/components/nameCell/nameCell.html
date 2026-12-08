@@ -1,5 +1,5 @@
 <span class="gname-l">
-    <input g:if={editing} g:ref="input" value={shown} placeholder={placeholder} title={inputTitle} onkeydown={key} onblur={done} />
+    <input g:if={editing} g:select value={shown} placeholder={placeholder} title={inputTitle} onkeydown={key} onblur={done} />
     <template g:else>
         <span g:if={shown} title={shownTitle}>{shown}</span>
         <span g:else class="muted">{labels.sameAsEnglish}</span>

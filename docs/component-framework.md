@@ -50,7 +50,7 @@ extension/features/<feature>/components/<name>/<name>.{js,html,css}   a feature'
 - **Tags**: `g-` + the file name in kebab-case: `gameBought/gameBought.js` -> `<g-game-bought>`. Names are global to
   the page, so a feature's components start with what they're about (`games…`, `game…`).
 - **Directives** are ours, in the `g:` namespace: `g:if`, `g:elseif`, `g:else`, `g:for`, `g:item`, `g:index`, `g:ref`,
-  `g:switch`, `g:case`, `g:default`, plus `key`.
+  `g:switch`, `g:case`, `g:default`, `g:focus`, `g:select`, plus `key`.
 - A component may not use an element's own names (`remove`, `click`, `focus`, `title`, `hidden`, `lang`…) for a method,
   getter, prop or field: loading it throws (a handler called `remove` broke taking the element out of the page).
 - Formatting (`.prettierrc.json` overrides): the framework and components use 4 spaces, 200 columns, single quotes;
@@ -98,6 +98,14 @@ export class GameRow extends Component {
   with `g:for` (cells may hold components: `<td><g-paid-cell …>`).
 - Lifecycle: `connectedCallback` (fields have become reactive; the first render follows), `renderedCallback()` after
   every render, `disconnectedCallback`. A component moved by `g:for` keeps its render effect; one taken out stops it.
+  Like LWC, `renderedCallback` runs once the components inside it have rendered too (at the end of the batch of
+  renders, deepest first; for a page just mounted, once its whole tree is drawn), so the DOM under it is ready.
+- **Waiting for the page to show a change**: renders run in one microtask, queued when the data changes; code that
+  changes data and then needs the result on screen (scroll to it, flash it) does `await Promise.resolve()` first – no
+  `requestAnimationFrame` / `setTimeout`.
+- **Focus**: `g:focus={x}` focuses the element when `x` turns true, or when it appears with `x` true; a bare `g:focus`
+  when it appears (a dialog's OK, an input inside a `g:if`). `g:select` the same, and selects its text (an edit
+  field). No focus flags and `renderedCallback` for it.
 - `this.refs.<name>` for elements with `g:ref="name"` – for imperative widgets (`suggestInput`) until they're
   components. `this.listen(target, type, fn)` – a listener on document / window while the component is on the page.
   `this.dispatch(name, detail)` – a real event (rarely needed with shared reactive data).

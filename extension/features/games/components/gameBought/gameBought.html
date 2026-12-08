@@ -15,7 +15,7 @@
                     <a g:if={r.url} class="plain" href={r.url} target="_blank" rel="noopener" title={labels.openOnBgg}>{r.name}</a><template
                               g:else>{r.name}</template><span class="muted" g:if={r.year}> ({r.year})</span><span class="muted"
                           g:if={r.showVariant} title={labels.variant}> · {r.variant}</span>
-                    <input g:if={r.editVariant} g:ref="variant" class="variant" value={r.variant} placeholder={labels.variantPlaceholder}
+                    <input g:if={r.editVariant} g:select class="variant" value={r.variant} placeholder={labels.variantPlaceholder}
                            title={labels.variantTitle} onkeydown={variantKeydown} onblur={variantDone} />
                     <span g:for={r.badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
                 </div>

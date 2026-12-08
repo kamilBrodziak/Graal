@@ -6,7 +6,7 @@
             <span class="addm">
                 <button type="button" class="add" onclick={toggleMenu}>{labels.add}</button>
                 <div class="menu" g:if={open}>
-                    <input type="text" g:ref="q" value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
+                    <input type="text" g:focus value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
                     <button type="button" class="it all" g:if={owned.length}
                             onclick={addAllOwned}>{ownedLabel}<small>{labels.addOwnedHint}</small></button>
                     <button type="button" class="it" g:for={candidates} g:item="c" key={c.id} onclick={pickOne}><span
