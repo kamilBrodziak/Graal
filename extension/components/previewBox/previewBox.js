@@ -19,8 +19,8 @@ export class PreviewBox extends Component {
         const at = this.current && !this.code ? `${this.look}|${this.current}` : '';
         if (at === this.shownAt) return;
         this.shownAt = at;
-        // after the body has drawn the new text
-        if (at) requestAnimationFrame(() => this.showCurrent());
+        // the body (<g-rich-text>) has drawn the new text: its renderedCallback ran before this one
+        if (at) this.showCurrent();
     }
 
     copy() {

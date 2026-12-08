@@ -35,10 +35,11 @@ export class SettingsPage extends Component {
         if (scrollY > top) scrollTo({ top: Math.max(0, top) });
     }
 
-    pickFound(e) {
+    async pickFound(e) {
         const it = e.detail;
         setTab(it.tab);
-        if (it.target) requestAnimationFrame(() => flash(it.target));
+        await Promise.resolve(); // the tab drawn
+        if (it.target) flash(it.target);
     }
 
     /** Everything Find a setting can find: the tabs, then the sections, field labels and switches on them. */

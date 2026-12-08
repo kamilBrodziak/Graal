@@ -1127,6 +1127,13 @@ def main():
         page.wait_for_timeout(400)
         capture["noInsert"] = page.locator(".gtable .grow-row:not(.ghead)").count()
         page.locator(".fchip").first.click()
+        # "#/games?show=bgg:4" (the Orders page's "Saves as" links): that row open on its tab, scrolled into view
+        page.goto(base + "#/games?show=bgg:4")
+        page.wait_for_timeout(600)
+        shown_row = page.locator(".gopen", has_text="Ricochet Robots")
+        assert shown_row.count() == 1, "?show= didn't open the row"
+        in_view = shown_row.first.evaluate("el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }")
+        assert in_view, "?show= didn't scroll the row into view"
         # the bundle's "+" (a shared menu button) lists what can join it; × asks in the app's own dialog (Cancel keeps it)
         page.goto(base + "#/games")
         page.wait_for_timeout(800)

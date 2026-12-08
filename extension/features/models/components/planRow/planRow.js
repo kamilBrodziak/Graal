@@ -237,11 +237,12 @@ export class PlanRow extends Component {
     }
 
     /** ↑ / ↓ on ⋮⋮: one place up or down */
-    gripKey(e) {
+    async gripKey(e) {
         if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
         e.preventDefault();
         moveBy(this.p, e.key === 'ArrowUp' ? -1 : 1);
-        requestAnimationFrame(() => this.refs.grip?.focus());
+        await Promise.resolve(); // the row drawn in its new place
+        this.refs.grip?.focus();
     }
 
     reopen() {

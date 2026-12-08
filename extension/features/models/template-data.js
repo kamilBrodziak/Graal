@@ -255,9 +255,10 @@ export function placeOf(key) {
 }
 
 /** Shows a field: its tab and section, then scrolls to it and flashes it. */
-export function goToKey(key) {
+export async function goToKey(key) {
     const at = placeOf(key);
     setTab(at.tab);
     if (at.sel) ui.sel = at.sel;
-    requestAnimationFrame(() => requestAnimationFrame(() => reveal(key)));
+    await Promise.resolve(); // the components drawn (one batch of renders, renderedCallbacks included)
+    reveal(key);
 }
