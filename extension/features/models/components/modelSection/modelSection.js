@@ -71,10 +71,6 @@ export class ModelSection extends Component {
 
     /* ---------- text ---------- */
 
-    get isText() {
-        return this.sec.kind === 'text';
-    }
-
     get textKey() {
         return `sec:${this.sec.id}:text`;
     }
@@ -107,10 +103,6 @@ export class ModelSection extends Component {
     }
 
     /* ---------- list ---------- */
-
-    get isList() {
-        return this.sec.kind === 'list';
-    }
 
     get items() {
         mp.rev;
@@ -171,22 +163,6 @@ export class ModelSection extends Component {
     }
 
     /* ---------- links, plans ---------- */
-
-    get isLinks() {
-        return this.sec.kind === 'links';
-    }
-
-    get isPlans() {
-        return this.sec.kind === 'plans';
-    }
-
-    get isFeatures() {
-        return this.sec.kind === 'features';
-    }
-
-    get isUpdates() {
-        return this.sec.kind === 'updates';
-    }
 
     get plans() {
         mp.rev;

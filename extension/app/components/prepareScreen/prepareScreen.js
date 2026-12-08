@@ -10,18 +10,6 @@ export class PrepareScreen extends Component {
         return !this.job.found;
     }
 
-    get working() {
-        return this.job.status === 'working';
-    }
-
-    get needsAccess() {
-        return this.job.status === 'access';
-    }
-
-    get failed() {
-        return this.job.status === 'failed';
-    }
-
     get failedText() {
         return format(this.labels.couldNot, { why: this.job.text });
     }

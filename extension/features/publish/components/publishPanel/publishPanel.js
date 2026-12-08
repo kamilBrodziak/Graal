@@ -13,34 +13,6 @@ const COPIES = ['title', 'message', 'description', 'tags', 'summary'];
 export class PublishPanel extends Component {
     pp = pp;
 
-    get loading() {
-        return this.pp.view === 'loading';
-    }
-
-    get noIndex() {
-        return this.pp.view === 'noIndex';
-    }
-
-    get failed() {
-        return this.pp.view === 'failed';
-    }
-
-    get picking() {
-        return this.pp.view === 'pick';
-    }
-
-    get listing() {
-        return this.pp.view === 'list';
-    }
-
-    get preparing() {
-        return this.pp.view === 'preparing';
-    }
-
-    get hasJob() {
-        return this.pp.view === 'job' && Boolean(this.pp.job);
-    }
-
     get onForum() {
         return this.pp.site === 'forum';
     }

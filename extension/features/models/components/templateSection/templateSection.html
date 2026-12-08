@@ -33,29 +33,31 @@
         </g-switch-toggle>
     </div>
     <p class="hint warn" g:if={nowhere}>{labels.nowhere}</p>
-    <template g:if={isText}>
-        <div class="fld">
-            <span class="lab"><span>{labels.text}</span></span>
-            <g-tr-field obj={sec} field="text" text-lang={tp.lang} multiline rows="3" field-key={textKey} readonly={tp.readOnly}>
-            </g-tr-field>
-            <p class="hint">{labels.textHint}</p>
-        </div>
-        <div class="fld">
-            <span class="lab"><span>{suggestionsLabel}</span></span>
-            <textarea rows="2" value={suggestions} placeholder={suggestionsPlaceholder} readonly={tp.readOnly}
-                      onchange={setSuggestions}></textarea>
-            <p class="hint">{labels.suggestionsHint}</p>
+    <template g:switch={sec.kind}>
+        <template g:case="text">
+            <div class="fld">
+                <span class="lab"><span>{labels.text}</span></span>
+                <g-tr-field obj={sec} field="text" text-lang={tp.lang} multiline rows="3" field-key={textKey} readonly={tp.readOnly}>
+                </g-tr-field>
+                <p class="hint">{labels.textHint}</p>
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{suggestionsLabel}</span></span>
+                <textarea rows="2" value={suggestions} placeholder={suggestionsPlaceholder} readonly={tp.readOnly}
+                          onchange={setSuggestions}></textarea>
+                <p class="hint">{labels.suggestionsHint}</p>
+            </div>
+        </template>
+        <g-template-items g:case="list" sec={sec}></g-template-items>
+        <div class="fld" g:case="plans">
+            <span class="lab"><span>{labels.whichPlans}</span></span>
+            <select value={planFilter} disabled={tp.readOnly} onchange={setPlanFilter}>
+                <option value="update">{labels.plansUpdate}</option>
+                <option value="new">{labels.plansNew}</option>
+                <option value="all">{labels.plansAll}</option>
+            </select>
         </div>
     </template>
-    <g-template-items g:elseif={isList} sec={sec}></g-template-items>
-    <div class="fld" g:elseif={isPlans}>
-        <span class="lab"><span>{labels.whichPlans}</span></span>
-        <select value={planFilter} disabled={tp.readOnly} onchange={setPlanFilter}>
-            <option value="update">{labels.plansUpdate}</option>
-            <option value="new">{labels.plansNew}</option>
-            <option value="all">{labels.plansAll}</option>
-        </select>
-    </div>
     <div class="fld" g:if={formatLabel}>
         <span class="lab"><span>{formatLabel}</span></span>
         <g-tr-field obj={sec} field="itemFormat" text-lang={tp.lang} field-key={formatKey} placeholder={formatPlaceholder}

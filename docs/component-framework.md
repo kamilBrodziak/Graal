@@ -50,7 +50,7 @@ extension/features/<feature>/components/<name>/<name>.{js,html,css}   a feature'
 - **Tags**: `g-` + the file name in kebab-case: `gameBought/gameBought.js` -> `<g-game-bought>`. Names are global to
   the page, so a feature's components start with what they're about (`games…`, `game…`).
 - **Directives** are ours, in the `g:` namespace: `g:if`, `g:elseif`, `g:else`, `g:for`, `g:item`, `g:index`, `g:ref`,
-  plus `key`.
+  `g:switch`, `g:case`, `g:default`, plus `key`.
 - A component may not use an element's own names (`remove`, `click`, `focus`, `title`, `hidden`, `lang`…) for a method,
   getter, prop or field: loading it throws (a handler called `remove` broke taking the element out of the page).
 - Formatting (`.prettierrc.json` overrides): the framework and components use 4 spaces, 200 columns, single quotes;
@@ -135,6 +135,11 @@ export class GameRow extends Component {
 - **Conditions**: `g:if` / `g:elseif` / `g:else` on any element or `<template>`; a chain is consecutive siblings
   (whitespace / comments between them ignored). An `elseif` / `else` without an `if` before it throws when the
   template is parsed. The same branch still winning is patched in place (inputs keep focus); another one is rebuilt.
+- **One value, several looks**: `g:switch={path}` on an element or `<template>` (a `<template>` adds nothing to the
+  page); each child is `g:case="value"` (on while the path's value, as text, is that value) or one `g:default`, last.
+  It's a `g:if` chain over that value, so it behaves the same, without a getter per case:
+  `<template g:switch={pp.view}><p g:case="loading">…</p><template g:case="list">…</template></template>`. A case
+  is a fixed value; a `g:if` / `g:for` goes on an element inside it.
 - **Lists**: `g:for={list}` + `g:item="x"` (+ `g:index="i"`) + `key={x.id}` (required) on an element or `<template>`;
   a `g:if` on the same element applies per row. Rows are reused by key and moved, not rebuilt.
 - **Child components**: a `g-*` tag; its attributes (kebab-case) set its props (`row-key={k}` -> `rowKey`), except

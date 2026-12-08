@@ -6,8 +6,8 @@
     </h3>
     <div class="ttr" g:if={headingTr}><span class="small muted">{trTitle}</span><input type="text" placeholder={headingTr.base}
                title={labels.trHint} data-fkey={headingTr.key} oninput={translateHeading} /></div>
-    <div class="body" hidden={!on}>
-        <template g:if={isText}>
+    <div class="body" hidden={!on} g:switch={sec.kind}>
+        <template g:case="text">
             <template g:if={ownText}>
                 <g-tr-field obj={st} field="text" text-lang={mp.lang} multiline rows="3" field-key={textKey} placeholder={labels.writeText}>
                 </g-tr-field>
@@ -29,7 +29,7 @@
                 </div>
             </template>
         </template>
-        <template g:elseif={isList}>
+        <template g:case="list">
             <template g:for={items} g:item="it" key={it.key}>
                 <div class="own" g:if={it.custom}>
                     <span class="k2">{labels.ownItems}</span>
@@ -79,10 +79,10 @@
                 </div>
             </template>
         </template>
-        <g-model-features g:elseif={isFeatures} sec={sec}></g-model-features>
-        <g-model-updates g:elseif={isUpdates}></g-model-updates>
-        <p g:elseif={isLinks} class="hint">{labels.links}</p>
-        <template g:elseif={isPlans}>
+        <g-model-features g:case="features" sec={sec}></g-model-features>
+        <g-model-updates g:case="updates"></g-model-updates>
+        <p g:case="links" class="hint">{labels.links}</p>
+        <template g:case="plans">
             <ul class="small" g:if={plans.length}>
                 <li g:for={plans} g:item="p" key={p.key}><strong>{p.game}</strong>{p.text}</li>
             </ul>
