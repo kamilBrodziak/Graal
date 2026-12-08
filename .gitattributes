@@ -1,0 +1,15 @@
+# Line endings: LF in the repo and on disk, on every machine (whatever core.autocrlf says), matching Prettier
+# (.prettierrc.json: endOfLine "lf") – so `npm run format` doesn't make files look modified and a fresh checkout
+# passes `npm run verify`.
+* text=auto eol=lf
+
+# binary: never converted
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.3mf binary
+*.stl binary
