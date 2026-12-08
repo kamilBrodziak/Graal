@@ -6,6 +6,7 @@ import { toast } from "../core/ui/dom.js";
 import { permissionOf } from "../core/data/store.js";
 import { state, reconnect, pickConfigFolder, pickModelsRoot } from "./state.js";
 import { $view, markReady, route } from "./app.js";
+import { busy } from "../core/async.js";
 
 await load(new URL("./components/setupScreen/setupScreen.js", import.meta.url));
 
@@ -47,13 +48,10 @@ async function readAccess() {
 
 /** Runs a click's work; the buttons wait meanwhile. A closed folder picker isn't an error. */
 async function busyWith(work) {
-  setup.busy = true;
   try {
-    await work();
+    await busy(setup, "busy", work);
   } catch (e) {
     if (e.name !== "AbortError") toast(e.message, "error");
-  } finally {
-    setup.busy = false;
   }
 }
 

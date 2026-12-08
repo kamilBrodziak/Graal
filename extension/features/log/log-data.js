@@ -4,6 +4,7 @@
 import { reactive, toRaw } from '../../core/vendor/reactivity.js';
 import { state } from '../../app/state.js';
 import { orderKey, ordersOf } from '../orders/data.js';
+import { busy } from '../../core/async.js';
 
 /** The kinds the app logs, in the order the page lists them. */
 export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'publish'];
@@ -19,14 +20,20 @@ export const view = reactive({
     open: new Set(),
     entries: [],
     loading: true,
+    /** reading the log failed: its message */
+    error: '',
 });
 
 /** Reads the period's entries (newest first). */
 export async function loadLog() {
-    view.loading = true;
-    view.entries = await state.store.activity(view.months);
-    view.loading = false;
-    showBadge(view.entries);
+    view.error = '';
+    try {
+        view.entries = await busy(view, 'loading', () => state.store.activity(view.months));
+        showBadge(view.entries);
+    } catch (e) {
+        console.error(e);
+        view.error = e.message;
+    }
 }
 
 /* ---------- the lists ---------- */

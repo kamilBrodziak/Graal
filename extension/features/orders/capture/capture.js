@@ -27,6 +27,7 @@ import {
   addToRules,
   practicePage,
 } from "./teach.js";
+import { busy } from "../../../core/async.js";
 
 const params = new URLSearchParams(location.search);
 const href = params.get("href") || "";
@@ -218,16 +219,17 @@ async function main() {
       ed.open.add(s.lines[r.line]);
       return;
     }
-    ed.busy = true;
     ed.status = { kind: "saving" };
-    // straight into the config folder; else queued for the app (direct-save.js says why)
-    const direct = await saveDirect(r.record, index).catch((e) => ({ ok: false, why: e.message }));
-    if (direct.ok) ed.status = { kind: "saved", n: direct.applied, m: r.record.lines.length };
-    else {
-      await chrome.storage.local.set({ [`purchase:${Date.now()}`]: r.record });
-      ed.status = { kind: "queued", n: r.record.lines.length, why: direct.why };
-    }
-    ed.busy = false;
+    const direct = await busy(ed, "busy", async () => {
+      // straight into the config folder; else queued for the app (direct-save.js says why)
+      const d = await saveDirect(r.record, index).catch((e) => ({ ok: false, why: e.message }));
+      if (d.ok) ed.status = { kind: "saved", n: d.applied, m: r.record.lines.length };
+      else {
+        await chrome.storage.local.set({ [`purchase:${Date.now()}`]: r.record });
+        ed.status = { kind: "queued", n: r.record.lines.length, why: d.why };
+      }
+      return d;
+    });
     ed.saved = true;
     // a practice page for the reader's tests (training/ in the config folder; no personal details)
     savePractice(practicePage(snap, href, s), direct.ok).catch((e) => console.warn("MyGrail: practice page", e));

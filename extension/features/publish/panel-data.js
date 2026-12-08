@@ -6,6 +6,7 @@ import { reactive, markRaw } from "../../core/vendor/reactivity.js";
 import { loadJob, clearJob } from "../../core/data/store.js";
 import { SITES, stepsFor } from "./sites.js";
 import { pageInfo, modelForPage, editUrl, matchPosts } from "../models/published.js";
+import { busy } from "../../core/async.js";
 
 const params = new URLSearchParams(location.search);
 export const site = params.get("site") || "";
@@ -130,9 +131,7 @@ export const openUrl = (url) => tell("navigate", { url });
 /** Forum: posts on this page that link to your models' pages, saved as results for MyGrail to apply. */
 export async function findPosts() {
   const f = pp.forum;
-  f.busy = true;
-  const r = await send("scanPosts");
-  f.busy = false;
+  const r = await busy(f, "busy", () => send("scanPosts"));
   if (!r.ok) return Object.assign(f, { error: r.detail, found: [], posts: 0 });
   const found = matchPosts(await index(), r.posts || []);
   for (const x of found)
@@ -307,22 +306,22 @@ export function showJob(job, onNewPage = onNew) {
 // Steps are safe to run again: files already attached in this tab, filled text, existing tags and chosen
 // options are skipped (reload the site's page to start over).
 export async function runStep(step) {
-  step.busy = true;
   step.lines = [];
   let ok = true;
-  for (const c of step.cmds) {
-    const r = await send(c.cmd, c.args);
-    ok &&= r.ok;
-    step.lines.push({ key: step.lines.length, ok: r.ok, detail: r.detail });
-  }
-  Object.assign(step, { busy: false, ran: true, ok });
+  await busy(step, "busy", async () => {
+    for (const c of step.cmds) {
+      const r = await send(c.cmd, c.args);
+      ok &&= r.ok;
+      step.lines.push({ key: step.lines.length, ok: r.ok, detail: r.detail });
+    }
+  });
+  Object.assign(step, { ran: true, ok });
   return ok;
 }
 
 // lanes run in parallel, each one step at a time: uploads (slow, no typing) next to the form steps
 // (typing needs the focus). A step can pick its lane (`lane`) and wait for other steps (`after`).
 export async function runScreen(screen) {
-  screen.busy = true;
   const done = new Map();
   const waits = new Map();
   for (const r of screen.steps) {
@@ -341,8 +340,7 @@ export async function runScreen(screen) {
     }
   };
   const lanes = [...new Set(screen.steps.map((r) => r.lane))];
-  await Promise.all(lanes.map((name) => lane(screen.steps.filter((r) => r.lane === name))));
-  screen.busy = false;
+  await busy(screen, "busy", () => Promise.all(lanes.map((name) => lane(screen.steps.filter((r) => r.lane === name)))));
 }
 
 /** Untick / tick a changed file: it leaves / rejoins the uploads. */

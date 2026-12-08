@@ -9,6 +9,7 @@ import { modelFromListing } from "./importer.js";
 import { listEntries, resolvePath } from "../../core/data/store.js";
 import { scanFolder, suggestMain, thumbnailOf } from "./files.js";
 import { fetchTimeout } from "../../core/net.js";
+import { busy } from "../../core/async.js";
 
 /** A MakerWorld match at least this alike by title is taken as sure; below it the row asks you to check it. */
 export const SURE = 0.8;
@@ -47,39 +48,42 @@ export async function fetchListings() {
   s.makerworldHandle = imp.makerworld.trim().replace(/^@/, "");
   await saveSettings();
   if (!s.printablesUserId) return toast("Enter your Printables user id", "error");
-  imp.busy = true;
   imp.result = "";
   try {
-    const p = await printablesModels(s.printablesUserId, (t) => (imp.progress = t));
-    let m = [];
-    if (s.makerworldHandle) {
-      try {
-        m = await makerworldModels(s.makerworldHandle, (t) => (imp.progress = t));
-      } catch (e) {
-        toast(`MakerWorld: ${e.message} – importing Printables only`, "error");
-      }
-    }
-    const folders = state.modelsRoot ? (await listEntries(state.modelsRoot)).dirs.map((d) => d.name) : [];
-    imp.folders = folders;
-    imp.mwAll = m;
-    imp.rows = p.map((x) => {
-      const mw = bestMatch(x.title, m);
-      const folder = bestMatch(
-        x.title,
-        folders.map((f) => ({ title: f })),
-        (c) => c.title,
-        0.99,
-      )?.title;
-      // imported before: the model linked to this listing (a model that only shares the title is another one)
-      const existing = state.models.find((mm) => mm.published?.printables?.id === x.id) || null;
-      return { p: x, mw, score: scoreOf(x, mw), folder: folder || "", existing, selected: !existing };
-    });
+    await busy(imp, "busy", () => readListings(s));
   } catch (e) {
     toast(e.message, "error");
   } finally {
-    imp.busy = false;
     imp.progress = "";
   }
+}
+
+/** Both sites' listings, matched to each other and to the models folder's folders: the rows to pick from. */
+async function readListings(s) {
+  const p = await printablesModels(s.printablesUserId, (t) => (imp.progress = t));
+  let m = [];
+  if (s.makerworldHandle) {
+    try {
+      m = await makerworldModels(s.makerworldHandle, (t) => (imp.progress = t));
+    } catch (e) {
+      toast(`MakerWorld: ${e.message} – importing Printables only`, "error");
+    }
+  }
+  const folders = state.modelsRoot ? (await listEntries(state.modelsRoot)).dirs.map((d) => d.name) : [];
+  imp.folders = folders;
+  imp.mwAll = m;
+  imp.rows = p.map((x) => {
+    const mw = bestMatch(x.title, m);
+    const folder = bestMatch(
+      x.title,
+      folders.map((f) => ({ title: f })),
+      (c) => c.title,
+      0.99,
+    )?.title;
+    // imported before: the model linked to this listing (a model that only shares the title is another one)
+    const existing = state.models.find((mm) => mm.published?.printables?.id === x.id) || null;
+    return { p: x, mw, score: scoreOf(x, mw), folder: folder || "", existing, selected: !existing };
+  });
 }
 
 /** Picks another MakerWorld listing for a row ("" = none). */
@@ -97,20 +101,20 @@ export async function runImport() {
     !(await confirmModal("Some selected models were imported before. Overwrite them?", { ok: "Overwrite" }))
   )
     return;
-  imp.busy = true;
   const t = latestTemplate();
   let n = 0;
-  for (const r of sel) {
-    imp.progress = `${++n}/${sel.length}: ${r.p.title}`;
-    try {
-      r.existing = await importOne(r, t);
-      r.selected = false;
-    } catch (e) {
-      console.error(e);
-      toast(`${r.p.title}: ${e.message}`, "error");
+  await busy(imp, "busy", async () => {
+    for (const r of sel) {
+      imp.progress = `${++n}/${sel.length}: ${r.p.title}`;
+      try {
+        r.existing = await importOne(r, t);
+        r.selected = false;
+      } catch (e) {
+        console.error(e);
+        toast(`${r.p.title}: ${e.message}`, "error");
+      }
     }
-  }
-  imp.busy = false;
+  });
   imp.progress = "";
   imp.result = String(sel.length);
 }
