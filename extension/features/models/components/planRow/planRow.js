@@ -9,6 +9,7 @@ import { BASE, LANGS, tr } from '../../../../core/lang.js';
 import { statusBadgeList, gameSuggestMeta } from '../../../games/badges.js';
 import { state, setGameName } from '../../../../app/state.js';
 import { view, plans, gameOf, findGames, modelsFor, targetOf, hadOf, addingOf, tickedOf, forumOf, nextVersionOf, removePlan, movePlan, moveBy, createModel, updateModel } from '../../plans-data.js';
+import { busy } from '../../../../core/async.js';
 
 /** A plan by its id (the one being dragged). */
 const findPlan = id => plans().items.find(p => p.id === id);
@@ -265,13 +266,8 @@ export class PlanRow extends Component {
         removePlan(this.p);
     }
 
-    async confirmConvert() {
-        this.busy = true;
-        try {
-            await (this.isUpdate ? updateModel(this.p) : createModel(this.p));
-        } finally {
-            this.busy = false;
-        }
+    confirmConvert() {
+        return busy(this, 'busy', () => (this.isUpdate ? updateModel(this.p) : createModel(this.p)));
     }
 
     pickGame(e) {

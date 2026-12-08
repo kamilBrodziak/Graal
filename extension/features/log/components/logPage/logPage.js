@@ -71,6 +71,10 @@ export class LogPage extends Component {
         return view.entries.length ? this.labels.noMatch : this.labels.nothing;
     }
 
+    get cantRead() {
+        return format(this.labels.cantRead, { error: view.error });
+    }
+
     search(e) {
         view.q = e.currentTarget.value;
     }

@@ -5,7 +5,7 @@ Knows no feature (features import core, never the other way round).
 ```
 lang.js, md.js, bbcode.js, text.js   languages, markdown subset, BBCode, names / titles / part files
 search.js       searching by name in any language (norm, searchByName)
-async.js        debounceAsync
+async.js        debounceAsync; busy(obj, key, fn): a busy / loading flag on while fn runs, off however it ends
 net.js          fetchTimeout: every network request (Sync, BGG, NBP, imports) fails after 30 s instead of hanging
 id.js           newId(prefix): ids for new records (time + random: two pages never collide)
 storage.js      entriesWithPrefix: chrome.storage entries by key prefix (the queues) without reading everything

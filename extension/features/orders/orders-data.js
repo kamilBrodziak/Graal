@@ -14,6 +14,7 @@ import { Catalog } from "./capture/catalog.js";
 import { readOrder, rulesFor, textSnapshot } from "./reader/index.js";
 import { appSession, readingOfOrder, readingWithItem } from "./review.js";
 import { makeEditor } from "./editor.js";
+import { busy } from "../../core/async.js";
 
 /** bgg.json's data, raw (for pure modules); a render that reads it re-renders after any change (dataVersion). */
 export const raw = () => (dataVersion.value, state.bgg);
@@ -265,7 +266,6 @@ export async function saveEditor(ed) {
   }
   const id = ed.orderId;
   r.record.order = { ...r.record.order, ...(id ? { id } : { fresh: true }) };
-  ed.busy = true;
   const db = state.bgg;
   let made = null;
   const apply = async () => {
@@ -289,15 +289,13 @@ export async function saveEditor(ed) {
     syncPaid(db);
     await saveBgg();
   };
-  try {
+  await busy(ed, "busy", async () => {
     await (navigator.locks ? navigator.locks.request("mg-apply-purchases", apply) : apply());
     await state.store.log("purchase", id ? "Order edited on the Orders page" : "Order added on the Orders page", {
       url: r.record.order.url || "",
       lines: r.record.lines.length,
     });
-  } finally {
-    ed.busy = false;
-  }
+  });
   bumpData();
   if (id) delete view.edit[id];
   else (view.fresh = null), (view.paste = false);

@@ -88,7 +88,8 @@ e2e/smoke.py  the browser test
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through
   `newId` (core/id.js), a page's saving through `autosave` (core/data/autosave.js: the sidebar's status line words
-  how it went – no status text or save toasts in data modules). A page draw that looks up orders / bundles / expansions per row runs inside
+  how it went – no status text or save toasts in data modules), a busy / loading flag through `busy(obj, key, fn)`
+  (core/async.js: turned off however fn ends). A page draw that looks up orders / bundles / expansions per row runs inside
   `indexed(db, draw)` (features/games/lookup.js): one index per draw instead of a scan per row.
 - **Vocabulary and thresholds go in JSON, logic in JS**: the order reader's phrases and matching thresholds are in
   `features/orders/rules/*.json`. Add a phrase before adding code; the user's own rules (rules/orders.json in the

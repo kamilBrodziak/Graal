@@ -7,6 +7,7 @@
 </div>
 <p class="hint top">{labels.hint}</p>
 <p class="muted" g:if={view.loading}>{labels.reading}</p>
+<div class="warnbox error" g:elseif={view.error}>{cantRead}</div>
 <template g:else>
     <g-stat-tiles g:if={hasTiles} tiles={tiles} cols={tileCols}></g-stat-tiles>
     <template g:if={hasLooks}>
