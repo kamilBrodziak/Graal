@@ -10,7 +10,6 @@ export class ConfirmDialog extends Component {
     ok = prop('');
     cancel = prop('');
     danger = prop(true);
-    focused = false;
     onKey = null;
 
     get headingText() {
@@ -32,12 +31,6 @@ export class ConfirmDialog extends Component {
     connectedCallback() {
         this.onKey = e => e.key === 'Escape' && this.answer(false);
         document.addEventListener('keydown', this.onKey);
-    }
-
-    renderedCallback() {
-        if (this.focused || !this.refs.ok) return;
-        this.focused = true;
-        this.refs.ok.focus();
     }
 
     disconnectedCallback() {

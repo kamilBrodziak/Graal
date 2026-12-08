@@ -1,6 +1,6 @@
 <div class="suggest-wrap" data-v={value}>
-    <input g:ref="input" placeholder={placeholder} autocomplete="off" spellcheck="false" oninput={typed} onfocus={search} onblur={closeList}
-           onkeydown={keys} onchange={commit} />
+    <input g:ref="input" g:focus={focusFirst} placeholder={placeholder} autocomplete="off" spellcheck="false" oninput={typed}
+           onfocus={search} onblur={closeList} onkeydown={keys} onchange={commit} />
     <div class={listCls} role="listbox" hidden={!shown} onmousedown={keepFocus}>
         <div g:for={rows} g:item="r" key={r.key} class={r.cls} role="option" onmousedown={pickRow} onmouseover={hoverRow}>
             <img g:if={r.thumb} src={r.thumb} alt="" loading="lazy" />

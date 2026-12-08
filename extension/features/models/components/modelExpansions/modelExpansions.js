@@ -126,10 +126,6 @@ export class ModelExpansions extends Component {
         });
     }
 
-    renderedCallback() {
-        if (this.open) this.refs.q?.focus();
-    }
-
     setAllIn(e) {
         this.obj.allIn = e.detail;
     }

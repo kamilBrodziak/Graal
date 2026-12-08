@@ -183,6 +183,20 @@ test('evaluate: a g:case is on while the value, as text, is its value', () => {
     assert.deepEqual([on(two, 2), on(two, '2')], [true, true]);
 });
 
+test('compile: g:focus / g:select: an expression, or bare (when the element appears); not attributes', () => {
+    const [on] = planOf(`<input g:focus={editing}>`);
+    assert.deepEqual(on.focus, { expr: { not: false, path: ['editing'], src: '{editing}' }, select: false });
+    assert.deepEqual(on.attrs, []);
+    const [bare] = planOf(`<button g:focus>OK</button>`);
+    assert.deepEqual(bare.focus, { expr: null, select: false });
+    const [sel] = planOf(`<input g:select={!done}>`);
+    assert.equal(sel.focus.select, true);
+    assert.equal(sel.focus.expr.not, true);
+    assert.equal(planOf(`<input>`)[0].focus, null);
+    assert.throws(() => planOf(`<input g:focus="yes">`, 'a.html'), /a\.html:1: g:focus="yes" must be one \{expression\}/);
+    assert.throws(() => planOf(`<input g:focus g:select>`), /g:focus and g:select together/);
+});
+
 test('compile: g:switch mistakes are errors naming the file', () => {
     assert.throws(() => planOf(`<div g:switch={!x}><p g:case="a"></p></div>`, 'a.html'), /a\.html:1: g:switch="\{!x\}" must be one \{path\}/);
     assert.throws(() => planOf(`<div g:switch={x}><p>no case</p></div>`), /needs g:case="value" or g:default/);

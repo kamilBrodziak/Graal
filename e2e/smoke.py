@@ -199,6 +199,11 @@ DEEP_TEXT = r"""el => {
 }"""
 
 
+# the element with the focus, through shadow roots: "TAG:its text"
+FOCUSED = """() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a ? a.tagName + ":" + (a.textContent || "").trim() : ""; }"""
+
+
 def deep_text(locator):
     return locator.evaluate(DEEP_TEXT)
 
@@ -1154,12 +1159,16 @@ def main():
         box.locator("tr:has-text('Metal coins') .menu button", has_text="Delete").click()
         page.wait_for_timeout(300)
         modal_text = page.locator(".modal").inner_text()
+        # g:focus: the dialog's OK has the focus (Enter answers yes)
+        assert page.evaluate(FOCUSED) == "BUTTON:Delete", f"dialog focus: {page.evaluate(FOCUSED)!r}"
         page.locator(".modal button", has_text="Cancel").click()
         page.wait_for_timeout(300)
         # the variant, typed in the row (⋯ › Set the variant…): shown after the name, saved on the item
         box.locator("tr:has-text('Metal coins') g-menu-button.more button.add").click()
         box.locator("tr:has-text('Metal coins') .menu button", has_text="variant").click()
         page.wait_for_timeout(300)
+        # g:select: the variant field appears focused
+        assert page.evaluate(FOCUSED).startswith("INPUT"), f"variant focus: {page.evaluate(FOCUSED)!r}"
         box.locator("input.variant").fill("Polish")
         box.locator("input.variant").press("Enter")
         page.wait_for_timeout(900)

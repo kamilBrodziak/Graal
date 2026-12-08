@@ -13,7 +13,6 @@ export class NameCell extends Component {
     kind = prop();
     base = prop();
     editing = false;
-    focusNext = false;
 
     /** Yours (games.json isn't reactive: dataVersion is bumped after setGameName). */
     get own() {
@@ -51,17 +50,8 @@ export class NameCell extends Component {
         return format(this.labels.edit, { lang: this.language.label });
     }
 
-    renderedCallback() {
-        if (this.editing && this.focusNext && this.refs.input) {
-            this.focusNext = false;
-            this.refs.input.focus();
-            this.refs.input.select();
-        }
-    }
-
     edit() {
         this.editing = true;
-        this.focusNext = true;
     }
 
     key(e) {

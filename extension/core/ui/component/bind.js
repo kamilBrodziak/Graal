@@ -89,7 +89,22 @@ function element(node, scope) {
             set(el, node, b.name, v, classes);
         }
     };
+    // g:focus / g:select: when its value turns true (or the element appears with it true), once the batch of renders
+    // is done (a microtask: the element is in the page and drawn)
+    let focused = false;
+    const focus = s => {
+        if (!node.focus) return;
+        const on = !node.focus.expr || !!evaluate(node.focus.expr, s);
+        if (on && !focused)
+            queueMicrotask(() => {
+                if (!el.isConnected) return;
+                el.focus();
+                if (node.focus.select) el.select?.();
+            });
+        focused = on;
+    };
     apply(scope);
+    focus(scope);
     if (node.ref) vm.refs[node.ref] = el;
     return {
         nodes: () => [el],
@@ -97,6 +112,7 @@ function element(node, scope) {
             cur = s;
             kids.update(s);
             apply(s);
+            focus(s);
         },
         drop(dom) {
             if (dom) detach(el);
