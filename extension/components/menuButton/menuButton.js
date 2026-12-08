@@ -12,7 +12,6 @@ export class MenuButton extends Component {
     align = prop('left');
     look = prop('add');
     heading = prop('');
-    open = false;
 
     get menuCls() {
         return this.align === 'right' ? 'menu right' : 'menu';
@@ -30,22 +29,7 @@ export class MenuButton extends Component {
         return (this.items || []).map(it => ({ ...it, cls: it.danger ? 'danger' : '', dotStyle: it.dot ? { background: it.dot } : null }));
     }
 
-    constructor() {
-        super();
-        this.listen(document, 'click', e => {
-            if (this.open && !e.composedPath().includes(this)) this.open = false;
-        });
-        this.listen(document, 'keydown', e => {
-            if (e.key === 'Escape') this.open = false;
-        });
-    }
-
-    toggle() {
-        this.open = !this.open;
-    }
-
     pick(e, { it }) {
-        this.open = false;
         this.dispatch('pick', it.key);
     }
 }

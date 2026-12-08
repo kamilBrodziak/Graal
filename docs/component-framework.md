@@ -106,6 +106,15 @@ export class GameRow extends Component {
 - **Focus**: `g:focus={x}` focuses the element when `x` turns true, or when it appears with `x` true; a bare `g:focus`
   when it appears (a dialog's OK, an input inside a `g:if`). `g:select` the same, and selects its text (an edit
   field). No focus flags and `renderedCallback` for it.
+- **Dropdowns**: `<g-popup>` (components/popup) keeps its own state, like `<details>`: its `slot="trigger"` button
+  opens and closes it, the menu (its other children) shows while open; a click outside, Escape or a click on anything
+  inside marked `data-close` closes it; `autofocus` inside gets the focus when it opens. No state, handlers or
+  document listeners in the parent:
+  `<g-popup><button slot="trigger">View</button><div class="menu">…<button data-close onclick={pick}>…</div></g-popup>`.
+  From code: `this.refs.x.show()` / `hide()` / `toggle()`, `this.refs.x.open`. A parent that must know (the column
+  menus: only the open one's options are worked out) binds `open={…}` and keeps it in step with `ontoggle`.
+- **A child's methods**: a parent may call a child component's public methods through a ref (LWC's `@api` methods):
+  `this.refs.field.focusField()`, `this.refs.add.hide()` – when asking is simpler than passing state and events.
 - `this.refs.<name>` for elements with `g:ref="name"` – for imperative widgets (`suggestInput`) until they're
   components. `this.listen(target, type, fn)` – a listener on document / window while the component is on the page.
   `this.dispatch(name, detail)` – a real event (rarely needed with shared reactive data).

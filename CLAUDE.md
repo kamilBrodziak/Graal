@@ -47,7 +47,7 @@ extension/
               data/ (store, json-file, merge, backups), ui/ (dom, tabs, component/: the component
               framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
-              headers, filter chips, search field, fold card, confirm bar): knows no feature
+              headers, filter chips, search field, fold card, confirm bar, popup): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck

@@ -174,10 +174,6 @@ export class OrdersPage extends Component {
 
     constructor() {
         super();
-        // a click elsewhere closes a column's menu (its own clicks stop there)
-        this.listen(document, 'click', e => {
-            if (view.menu && !e.composedPath().some(n => n.classList?.contains('colmenu'))) view.menu = null;
-        });
         // in an order being edited: Ctrl+Enter saves it, Esc leaves it (not while a search shows its suggestions)
         this.listen(document, 'keydown', e => {
             const path = e.composedPath();

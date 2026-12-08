@@ -19,4 +19,5 @@ export const SHARED = [
     'confirmBar',
     'confirmDialog',
     'toastHost',
+    'popup',
 ];

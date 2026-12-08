@@ -24,7 +24,6 @@ export class ModelExpansions extends Component {
     had = prop([]);
     rev = prop(0);
     prefs = prefs;
-    open = false;
     q = '';
     /** bumped after this component changed the game's list (games.json) */
     listRev = 0;
@@ -119,20 +118,11 @@ export class ModelExpansions extends Component {
         return this.q.trim() && !this.candidates.some(c => c.name.toLowerCase() === this.q.trim().toLowerCase()) ? format(this.labels.addOwn, { name: this.q.trim() }) : '';
     }
 
-    constructor() {
-        super();
-        this.listen(document, 'click', e => {
-            if (this.open && !e.composedPath().some(n => n.classList?.contains('addm'))) this.open = false;
-        });
-    }
-
     setAllIn(e) {
         this.obj.allIn = e.detail;
     }
 
-    toggleMenu(e) {
-        e.stopPropagation();
-        this.open = !this.open;
+    newSearch() {
         this.q = '';
     }
 
@@ -141,7 +131,6 @@ export class ModelExpansions extends Component {
     }
 
     keyed(e) {
-        if (e.key === 'Escape') this.open = false;
         if (e.key !== 'Enter' || !this.q.trim()) return;
         e.preventDefault();
         const first = this.candidates[0];
@@ -150,7 +139,6 @@ export class ModelExpansions extends Component {
 
     async addAllOwned() {
         for (const it of this.owned) await this.add(this.label(it), false);
-        this.open = false;
         this.listChanged();
     }
 

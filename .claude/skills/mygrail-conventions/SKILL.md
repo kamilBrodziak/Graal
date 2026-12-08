@@ -88,6 +88,8 @@ In this order (module constants and helper functions above the class):
   a chain of `isText` / `isList` getters comparing it.
 - Focus is `g:focus` / `g:select` in the template, not a flag plus `renderedCallback`. Code that needs a change on
   screen first awaits `Promise.resolve()`, never `requestAnimationFrame` / `setTimeout`.
+- A dropdown (a menu, a picker that opens) is a `<g-popup>` with a `slot="trigger"` button; it keeps its own state
+  (`data-close` on items that close it). No `listen(document, 'click')` of its own.
 - Every `g:for` has a `key` from the data (`{x.id}`), never the index unless the rows have no identity (sleeve rows).
 - A table stays in one component; its rows are `g:for` over row objects the class builds (`rows` getter), each with
   a `key` and what the row shows.
