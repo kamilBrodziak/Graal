@@ -62,10 +62,11 @@ export class ModelRail extends Component {
         pickSection(o.id, { scroll: true });
     }
 
-    pickFound(e) {
+    async pickFound(e) {
         const it = e.detail;
         ui.tab = it.tab;
-        requestAnimationFrame(() => flash(it.target));
+        await Promise.resolve(); // the tab drawn
+        flash(it.target);
     }
 
     /** Everything Find a setting can find: section headings, field labels, switches, item texts – on every tab. */

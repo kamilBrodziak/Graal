@@ -219,11 +219,12 @@ export function sectionHeading(sec) {
 }
 
 /** Picks a Description section: the preview outlines it; `scroll` also brings it into view in the form. */
-export function pickSection(id, { scroll = false } = {}) {
+export async function pickSection(id, { scroll = false } = {}) {
     mp.sec = id;
     if (ui.tab !== 'description') ui.tab = 'description';
     if (!scroll) return;
-    requestAnimationFrame(() => deepAll(document, `g-model-section[data-sid="${CSS.escape(id)}"]`)[0]?.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    await Promise.resolve(); // the components drawn (one batch of renders, renderedCallbacks included)
+    deepAll(document, `g-model-section[data-sid="${CSS.escape(id)}"]`)[0]?.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 /* ---------- jumping to a field ---------- */
@@ -237,7 +238,7 @@ export function tabOfKey(key) {
 }
 
 /** Show a field (switching tabs), or open the template / plans page when the text is theirs. */
-export function goTo(it) {
+export async function goTo(it) {
     if (it.scope === 'plan') {
         state.focusKey = it.key;
         location.hash = '#/plans';
@@ -245,15 +246,12 @@ export function goTo(it) {
     }
     const tab = tabOfKey(it.key);
     ui.tab = tab;
-    requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-            if (reveal(it.key)) return;
-            if (it.scope === 'template') {
-                state.templateFocus = { key: it.key, lang: mp.lang };
-                location.hash = '#/template';
-            }
-        })
-    );
+    await Promise.resolve(); // the components drawn (one batch of renders, renderedCallbacks included)
+    if (reveal(it.key)) return;
+    if (it.scope === 'template') {
+        state.templateFocus = { key: it.key, lang: mp.lang };
+        location.hash = '#/template';
+    }
 }
 
 /* ---------- publishing ---------- */

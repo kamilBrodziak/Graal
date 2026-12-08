@@ -10,7 +10,7 @@ import { view, plans } from "./plans-data.js";
 
 await load(new URL("./components/plansPage/plansPage.js", import.meta.url));
 
-export function renderPlans($view) {
+export async function renderPlans($view) {
   const key = state.focusKey?.startsWith("plan:") ? state.focusKey : "";
   delete state.focusKey;
   const p = key && plans().items.find((x) => `plan:${x.id}` === key);
@@ -19,5 +19,7 @@ export function renderPlans($view) {
     if (!p.done) view.open.add(p.id);
   }
   $view.replaceChildren(document.createElement("g-plans-page"));
-  if (p) requestAnimationFrame(() => requestAnimationFrame(() => reveal(key)));
+  if (!p) return;
+  await Promise.resolve(); // the page drawn (one batch of renders, renderedCallbacks included)
+  reveal(key);
 }

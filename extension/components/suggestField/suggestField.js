@@ -51,7 +51,7 @@ export class SuggestField extends Component {
             input.value = this.value || '';
             this.picked = input.value.trim();
             if (this.fkey) input.dataset.fkey = this.fkey;
-            if (this.focusFirst) requestAnimationFrame(() => input.focus());
+            if (this.focusFirst) input.focus(); // in the page by now: renderedCallback runs once the whole new tree is drawn
             return;
         }
         if (!this.typing() && input.value !== (this.value || '')) input.value = this.value || '';

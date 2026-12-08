@@ -21,7 +21,7 @@
 // Nothing registers a component by hand: load(url) loads one with every component its template uses (by tag: a
 // sibling folder, or extension/components/ for the shared ones listed in components/index.js), so a page loads its
 // top component and renders it. Lifecycle: fields become reactive when the element is made; connectedCallback (the
-// first render right after it), renderedCallback (after every render), disconnectedCallback. Renders are batched: one per
+// first render right after it), renderedCallback (after every render, once the components inside it have rendered too – like LWC), disconnectedCallback. Renders are batched: one per
 // microtask per component, parents before children; renderAround(fn) wraps them (games: one lookup index per batch).
 import { ReactiveEffect, reactive, shallowReactive, pauseTracking, resetTracking } from '../../vendor/reactivity.js';
 import { planOf } from './template.js';
@@ -307,7 +307,15 @@ function start(vm, plan, sheets) {
     s.scope = { vm, locals: null };
     s.effect = new ReactiveEffect(() => draw(vm, plan));
     s.effect.scheduler = () => schedule(vm);
-    around(() => s.effect.run());
+    // a first render is now (the components inside it render as they're added); outside a batch of renders (a page
+    // mounted) the renderedCallbacks run once the outermost one is done – the whole new tree drawn
+    starting++;
+    try {
+        around(() => s.effect.run());
+    } finally {
+        starting--;
+    }
+    if (!starting && !flushing) renderedNow();
 }
 
 function draw(vm, plan) {
@@ -321,7 +329,8 @@ function draw(vm, plan) {
     } catch (e) {
         console.error(`<${vm.localName}> render failed:`, e);
     }
-    untracked(() => vm.renderedCallback());
+    // like LWC: after the components inside it have rendered too (renderedNow, at the end of the batch)
+    rendered.add(vm);
 }
 
 function stop(vm) {
@@ -330,10 +339,16 @@ function stop(vm) {
     s.effect?.stop();
     s.effect = null;
     queue.delete(vm);
+    rendered.delete(vm);
 }
 
 const queue = new Set();
+/** rendered, their renderedCallback not run yet */
+const rendered = new Set();
 let pending = false;
+let flushing = false;
+/** first renders under way (start() inside start(): components inside a new one) */
+let starting = 0;
 
 function schedule(vm) {
     vm[S].dirty = true;
@@ -351,19 +366,44 @@ function flush() {
     }
 }
 function flushNow() {
-    around(() => {
-        for (let pass = 0; queue.size; pass++) {
-            if (pass > 50) {
-                console.error(
-                    'Components keep re-rendering each other: stopped',
-                    [...queue].map(v => v.localName)
-                );
+    flushing = true;
+    try {
+        around(() => {
+            // renders until none is left, then the renderedCallbacks; renders they cause go round again
+            for (let pass = 0; queue.size || rendered.size; pass++) {
+                if (pass > 50) {
+                    console.error(
+                        'Components keep re-rendering each other: stopped',
+                        [...queue, ...rendered].map(v => v.localName)
+                    );
+                    queue.clear();
+                    rendered.clear();
+                    break;
+                }
+                if (!queue.size) {
+                    renderedNow();
+                    continue;
+                }
+                const list = [...queue].sort((a, b) => a[S].depth - b[S].depth);
                 queue.clear();
-                break;
+                for (const vm of list) if (vm[S].dirty && vm[S].effect) vm[S].effect.run();
             }
-            const list = [...queue].sort((a, b) => a[S].depth - b[S].depth);
-            queue.clear();
-            for (const vm of list) if (vm[S].dirty && vm[S].effect) vm[S].effect.run();
+        });
+    } finally {
+        flushing = false;
+    }
+}
+
+/** The renderedCallbacks waiting: deepest first, so a component's runs after the components inside it. */
+function renderedNow() {
+    const list = [...rendered].sort((a, b) => b[S].depth - a[S].depth);
+    rendered.clear();
+    for (const vm of list) {
+        if (!vm.isConnected) continue;
+        try {
+            untracked(() => vm.renderedCallback());
+        } catch (e) {
+            console.error(`<${vm.localName}> renderedCallback failed:`, e);
         }
-    });
+    }
 }
