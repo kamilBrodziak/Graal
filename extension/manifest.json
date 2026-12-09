@@ -54,8 +54,7 @@
       "resources": [
         "features/publish/panel.html",
         "features/models/published.js",
-        "features/sync/sources.js",
-        "core/net.js",
+        "features/sync/similar.js",
         "core/search.js"
       ],
       "matches": [

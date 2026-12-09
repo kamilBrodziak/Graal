@@ -1,0 +1,8 @@
+{
+  "en": {
+    "http": "NBP returned HTTP {status}"
+  },
+  "pl": {
+    "http": "NBP zwrócił HTTP {status}"
+  }
+}

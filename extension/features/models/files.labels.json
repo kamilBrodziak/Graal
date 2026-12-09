@@ -1,0 +1,20 @@
+{
+  "en": {
+    "measuring": "Measuring {name} ({n}/{total})",
+    "no3mf": "The selected 3MF file wasn't found in the folder.",
+    "reading": "Reading {name}",
+    "couldntRead": "Couldn't read {name}: {error}",
+    "notIn3mf": "{name}: STL files not in the 3MF: {list}",
+    "noStl": "{name}: 3MF objects without a matching STL: {list}",
+    "rotated": "The biggest part is {len} mm long, more than the {bed} mm printer bed in the 3MF, so it's printed rotated. The minimum bed below assumes it lies straight – enter the real size by hand, or slice that plate once and re-read so the 3MF holds plate data."
+  },
+  "pl": {
+    "measuring": "Mierzę {name} ({n}/{total})",
+    "no3mf": "Wybranego pliku 3MF nie ma w folderze.",
+    "reading": "Czytam {name}",
+    "couldntRead": "Nie udało się odczytać {name}: {error}",
+    "notIn3mf": "{name}: pliki STL, których nie ma w 3MF: {list}",
+    "noStl": "{name}: obiekty 3MF bez pasującego STL: {list}",
+    "rotated": "Największa część ma {len} mm długości, więcej niż stół drukarki {bed} mm w 3MF, więc drukuje się obrócona. Minimalny stół poniżej zakłada, że leży prosto – wpisz prawdziwy rozmiar ręcznie albo pokrój raz ten stół i odczytaj ponownie, żeby 3MF miał dane stołu."
+  }
+}

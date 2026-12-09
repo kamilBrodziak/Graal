@@ -3,6 +3,9 @@
 import { listEntries, resolvePath } from "../../core/data/store.js";
 import { read3mf, stlGeometry, estimateGrams } from "./threemf.js";
 import { minBed, diagonalSquare, partCount, parsePart } from "../../core/text.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export const IMAGE_RE = /\.(jpe?g|png|webp|gif)$/i;
 export const MODEL_RE = /\.(stl|step|stp|obj)$/i;
@@ -142,7 +145,7 @@ export async function analyze(dir, files, onProgress = () => {}) {
   // all printed parts (copies counted, optional ones not): for the filament estimate
   const geo = { volume: 0, area: 0 };
   for (const f of stls) {
-    onProgress(`Measuring ${f.name} (${++i}/${stls.length})`);
+    onProgress(format(labels.measuring, { name: f.name, n: ++i, total: stls.length }));
     if (!/\.stl$/i.test(f.name)) continue;
     try {
       const g = await stlGeometry(await f.handle.getFile());
@@ -154,16 +157,15 @@ export async function analyze(dir, files, onProgress = () => {}) {
         geo.area += g.area * copies;
       }
     } catch (e) {
-      res.warnings.push(`Couldn't read ${f.name}: ${e.message}`);
+      res.warnings.push(format(labels.couldntRead, { name: f.name, error: e.message }));
     }
   }
   res.parts = partCount(res.stlNames);
 
   const tmfs = await threeMfFiles(dir, files.threeMf);
-  if ((files.threeMf || []).length && !tmfs.length)
-    res.warnings.push("The selected 3MF file wasn't found in the folder.");
+  if ((files.threeMf || []).length && !tmfs.length) res.warnings.push(labels.no3mf);
   for (const [idx, f] of tmfs.entries()) {
-    onProgress(`Reading ${f.name}`);
+    onProgress(format(labels.reading, { name: f.name }));
     try {
       const info = await read3mf(await f.handle.getFile());
       if (idx === 0) {
@@ -182,8 +184,8 @@ export async function analyze(dir, files, onProgress = () => {}) {
         const in3mf = new Set(info.objects.map(norm));
         const missing = [...inStl].filter((n) => !in3mf.has(n));
         const extra = [...in3mf].filter((n) => !inStl.has(n));
-        if (missing.length) res.warnings.push(`${f.name}: STL files not in the 3MF: ${missing.join(", ")}`);
-        if (extra.length) res.warnings.push(`${f.name}: 3MF objects without a matching STL: ${extra.join(", ")}`);
+        if (missing.length) res.warnings.push(format(labels.notIn3mf, { name: f.name, list: missing.join(", ") }));
+        if (extra.length) res.warnings.push(format(labels.noStl, { name: f.name, list: extra.join(", ") }));
       }
       // plate footprints fill in parts we couldn't measure, and win when the part is rotated on
       // the plate to fit (its longest side on the plate is clearly shorter than the STL's)
@@ -198,7 +200,7 @@ export async function analyze(dir, files, onProgress = () => {}) {
         }
       }
     } catch (e) {
-      res.warnings.push(`Couldn't read ${f.name}: ${e.message}`);
+      res.warnings.push(format(labels.couldntRead, { name: f.name, error: e.message }));
     }
   }
   if (!res.filamentGrams && geo.volume > 0) res.filamentEstimate = estimateGrams(geo, res.settings) || null;
@@ -206,10 +208,7 @@ export async function analyze(dir, files, onProgress = () => {}) {
   const fps = Object.values(res.footprints);
   res.bed = minBed(fps);
   if (res.bed && res.printerBed && res.bed[0] > Math.max(...res.printerBed)) {
-    res.warnings.push(
-      `The biggest part is ${res.bed[0]} mm long, more than the ${res.printerBed.join(" × ")} mm printer bed in the 3MF, so it's printed rotated. ` +
-        "The minimum bed below assumes it lies straight – enter the real size by hand, or slice that plate once and re-read so the 3MF holds plate data.",
-    );
+    res.warnings.push(format(labels.rotated, { len: res.bed[0], bed: res.printerBed.join(" × ") }));
   }
   res.diagonal = fps.length ? diagonalSquare(fps) : null;
   if (res.bed) {

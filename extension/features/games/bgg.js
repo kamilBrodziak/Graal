@@ -21,19 +21,22 @@
 import { norm, searchByName } from "../../core/search.js";
 import { fetchTimeout } from "../../core/net.js";
 import { lookup } from "./lookup.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export const XML_API = "https://boardgamegeek.com/xmlapi2";
 
 /** Status flags in display order: [key, label, colour class]. */
 export const STATUSES = [
-  ["own", "Owned", "ok"],
-  ["preordered", "Preordered", "accent"],
-  ["prevowned", "Previously owned", "muted"],
-  ["fortrade", "For trade", "warn"],
-  ["wishlist", "Wishlist", "info"],
-  ["wanttobuy", "Want to buy", "info"],
-  ["want", "Want in trade", "info"],
-  ["wanttoplay", "Want to play", "info"],
+  ["own", "ok"],
+  ["preordered", "accent"],
+  ["prevowned", "muted"],
+  ["fortrade", "warn"],
+  ["wishlist", "info"],
+  ["wanttobuy", "info"],
+  ["want", "info"],
+  ["wanttoplay", "info"],
 ];
 const STATUS_KEYS = STATUSES.map((s) => s[0]);
 
@@ -218,10 +221,9 @@ export function parseCsv(text) {
  */
 export function parseCollectionCsv(text) {
   const [head, ...rows] = parseCsv(text);
-  if (!head) throw new Error("The file is empty.");
+  if (!head) throw new Error(labels.emptyFile);
   const col = Object.fromEntries(head.map((h, i) => [h.trim().toLowerCase(), i]));
-  if (col.objectid === undefined || col.objectname === undefined)
-    throw new Error("This doesn't look like a BGG collection export (no objectid / objectname columns).");
+  if (col.objectid === undefined || col.objectname === undefined) throw new Error(labels.notExport);
   const get = (r, k) => (col[k] === undefined ? "" : (r[col[k]] ?? "").trim());
   const typeCol = ["itemtype", "subtype", "objecttype"].find((k) => col[k] !== undefined);
   return rows
@@ -422,16 +424,16 @@ export function linkByName(db) {
 }
 
 export function statusList(it) {
-  return STATUSES.filter(([k]) => it.status?.[k]).map(([k, label, cls]) => ({ key: k, label, cls }));
+  return STATUSES.filter(([k]) => it.status?.[k]).map(([k, cls]) => ({ key: k, label: labels[k], cls }));
 }
 
 /** Main status for badges and sorting: { key, label, cls, rank } (lower rank = closer to owning it). */
 export function mainStatus(it) {
   const i = STATUSES.findIndex(([k]) => it.status?.[k]);
-  if (i >= 0) return { key: STATUSES[i][0], label: STATUSES[i][1], cls: STATUSES[i][2], rank: i };
+  if (i >= 0) return { key: STATUSES[i][0], label: labels[STATUSES[i][0]], cls: STATUSES[i][1], rank: i };
   return it.inCollection
-    ? { key: "collection", label: "In collection", cls: "muted", rank: 50 }
-    : { key: "none", label: "Not in collection", cls: "muted", rank: 99 };
+    ? { key: "collection", label: labels.collection, cls: "muted", rank: 50 }
+    : { key: "none", label: labels.none, cls: "muted", rank: 99 };
 }
 
 export const isOwned = (it) => !!(it.status?.own || it.status?.preordered);
@@ -498,17 +500,17 @@ async function getXml(url, token, report, fetchFn) {
     const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
     if (res.status === 202) {
       // BGG queues collection requests and asks to come back later
-      report("BGG is preparing your collection, retrying…");
+      report(labels.preparing);
       await sleep(Math.min(3000 + attempt * 2000, 15000));
       continue;
     }
     if (res.status === 429 || res.status === 503) {
-      report("BGG asks to slow down, waiting…");
+      report(labels.slowDown);
       await sleep(10000 + attempt * 5000);
       continue;
     }
-    if (res.status === 401 || res.status === 403) throw new Error("BGG rejected the API token. Check it in Settings.");
-    if (!res.ok) throw new Error(`BGG returned HTTP ${res.status}`);
+    if (res.status === 401 || res.status === 403) throw new Error(labels.badToken);
+    if (!res.ok) throw new Error(format(labels.http, { status: res.status }));
     const text = await res.text();
     const err = xmlError(text);
     if (err && !/<item\b/.test(text)) {
@@ -520,14 +522,14 @@ async function getXml(url, token, report, fetchFn) {
     }
     return text;
   }
-  throw new Error("BGG didn't answer in time. Try again in a minute.");
+  throw new Error(labels.noAnswer);
 }
 
 /** The user's whole collection: base games and expansions (two requests, so expansions are labelled right). */
 /** @param {string} username @param {string} token @param {(text: string) => void} [report] @param {typeof fetch} [fetchFn] */
 export async function fetchCollection(username, token, report = () => {}, fetchFn = fetchTimeout) {
   const u = encodeURIComponent(username);
-  report("Fetching your BGG collection (games)…");
+  report(labels.fetchingGames);
   // version=1: your edition (its language, for the local name); showprivate=1: price paid, when BGG allows it
   const extra = "&version=1&showprivate=1";
   const games = parseCollectionXml(
@@ -540,7 +542,7 @@ export async function fetchCollection(username, token, report = () => {}, fetchF
     "game",
   );
   await sleep(2500);
-  report("Fetching your BGG collection (expansions)…");
+  report(labels.fetchingExpansions);
   const exps = parseCollectionXml(
     await getXml(`${XML_API}/collection?username=${u}&subtype=boardgameexpansion${extra}`, token, report, fetchFn),
     "expansion",
@@ -556,7 +558,7 @@ export async function fetchCollection(username, token, report = () => {}, fetchF
 export async function fetchDetails(ids, token, report = () => {}, onBatch = () => {}, fetchFn = fetchTimeout) {
   for (let i = 0; i < ids.length; i += 20) {
     const batch = ids.slice(i, i + 20);
-    report(`Reading game details from BGG ${Math.min(i + 20, ids.length)}/${ids.length}…`);
+    report(format(labels.readingDetails, { n: Math.min(i + 20, ids.length), total: ids.length }));
     const details = parseThingXml(await getXml(`${XML_API}/thing?id=${batch.join(",")}`, token, report, fetchFn));
     await onBatch(details);
     if (i + 20 < ids.length) await sleep(5000);

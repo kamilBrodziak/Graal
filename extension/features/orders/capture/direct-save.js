@@ -6,6 +6,9 @@
 import { kvGet, ConfigStore } from "../../../core/data/store.js";
 import { checkBgg } from "../../games/validate.js";
 import { applyPurchase, gamesIndex } from "../purchases.js";
+import { moduleLabels, format } from "../../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 /**
  * The config folder from the panel (asking for access needs your click: call it from one), or why not.
@@ -16,9 +19,9 @@ export async function openConfigStore() {
   try {
     handle = await kvGet("configDir");
   } catch (e) {
-    return { store: null, why: `no access to MyGrail's storage here (${e.message})` };
+    return { store: null, why: format(labels.noStorage, { error: e.message }) };
   }
-  if (!handle) return { store: null, why: "MyGrail's config folder isn't known here" };
+  if (!handle) return { store: null, why: labels.noConfig };
   try {
     const opts = { mode: "readwrite" };
     let perm = await handle.queryPermission(opts);

@@ -7,6 +7,9 @@
 // rates.json: { source, days: { "2024-05-02": { EUR: 4.3323, USD: 4.0474, … } },
 //               asked: { "2024-05-04": "2024-05-02" } }  (requested date -> the working day whose rates apply)
 import { fetchTimeout } from "../../core/net.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export const NBP_API = "https://api.nbp.pl/api/exchangerates";
 export const ALL_CURRENCIES = [
@@ -95,7 +98,7 @@ export async function fetchRates(db, dates, fetchFn = fetchTimeout) {
     });
     requests++;
     if (res.status === 404) continue; // no table in that range (e.g. before 2002)
-    if (!res.ok) throw new Error(`NBP returned HTTP ${res.status}`);
+    if (!res.ok) throw new Error(format(labels.http, { status: res.status }));
     addTables(db, await res.json());
   }
   resolveAsked(db, todo);

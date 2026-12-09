@@ -1,0 +1,10 @@
+{
+  "en": {
+    "notZip": "Not a ZIP/3MF file",
+    "compression": "Unsupported compression in {name}"
+  },
+  "pl": {
+    "notZip": "To nie jest plik ZIP/3MF",
+    "compression": "Nieobsługiwana kompresja w {name}"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "en": {
+    "summary": "{added} new, {updated} updated",
+    "summaryRemoved": ", {removed} no longer in your collection",
+    "noAccount": "Set your BGG username and API token in Settings first (or import a CSV export on the Games page).",
+    "detailsRead": ", details read for {n}",
+    "csvImport": "CSV import: {summary}"
+  },
+  "pl": {
+    "summary": "nowe: {added}, zaktualizowane: {updated}",
+    "summaryRemoved": ", już nie w Twojej kolekcji: {removed}",
+    "noAccount": "Najpierw ustaw nazwę użytkownika BGG i token API w Ustawieniach (albo zaimportuj eksport CSV na stronie Gry).",
+    "detailsRead": ", szczegóły pobrane dla: {n}",
+    "csvImport": "Import CSV: {summary}"
+  }
+}

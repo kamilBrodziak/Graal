@@ -1,0 +1,12 @@
+{
+  "en": {
+    "unknownFolder": "The folder \"{folder}\" isn't known in this browser. Choose it again with Browse…",
+    "needsOk": "Chrome needs your OK to read \"{folder}\" again.",
+    "noModelsRoot": "\"{folder}\" is inside the models folder, which isn't set. Set it in Settings or choose the folder again with Browse…"
+  },
+  "pl": {
+    "unknownFolder": "Ta przeglądarka nie zna folderu „{folder}”. Wybierz go ponownie przyciskiem Przeglądaj…",
+    "needsOk": "Chrome potrzebuje Twojej zgody, żeby znów odczytać „{folder}”.",
+    "noModelsRoot": "„{folder}” jest w folderze modeli, który nie jest ustawiony. Ustaw go w Ustawieniach albo wybierz folder ponownie przyciskiem Przeglądaj…"
+  }
+}

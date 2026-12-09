@@ -22,6 +22,9 @@ import { applySiteResults as applySiteResultsTo } from "../features/publish/resu
 import { newId } from "../core/id.js";
 import { syncPaid } from "../features/orders/data.js";
 import { slugify } from "../core/text.js";
+import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export { DEFAULT_SETTINGS } from "./settings.js";
 
@@ -55,10 +58,9 @@ export async function init() {
 
 export async function reconnect() {
   // must run inside a click handler
-  if ((await permissionOf(state.configHandle, true)) !== "granted")
-    throw new Error("Access to the config folder was not granted.");
+  if ((await permissionOf(state.configHandle, true)) !== "granted") throw new Error(labels.configNotGranted);
   if (state.modelsRoot && (await permissionOf(state.modelsRoot, true)) !== "granted")
-    throw new Error("Access to the models folder was not granted.");
+    throw new Error(labels.modelsNotGranted);
   await load();
 }
 
@@ -91,9 +93,8 @@ export async function setModelDir(files, handle) {
     delete files.folderRef;
     return;
   }
-  if (path && !path.length) throw new Error("That's the models folder itself. Pick the folder of this one model.");
-  if (state.configHandle && (await state.configHandle.isSameEntry(handle)))
-    throw new Error("That's the MyGrail config folder. Pick the folder with this model's photos, STL and 3MF files.");
+  if (path && !path.length) throw new Error(labels.isModelsRoot);
+  if (state.configHandle && (await state.configHandle.isSameEntry(handle))) throw new Error(labels.isConfigFolder);
   const ref = newId("d");
   await kvSet(`dir:${ref}`, handle);
   files.folder = handle.name;
@@ -136,16 +137,17 @@ async function load() {
   }
   revokeThumbs();
   // what the panels left for the app: one that fails (stays queued for next time) doesn't stop the app opening
+  setLanguage(state.settings.uiLanguage); // (the texts below, and the components' labels)
   for (const [what, step] of [
-    ["publish results", applySiteResults],
-    ["captured orders", applyPurchases],
-    ["site profiles", () => syncShopProfiles(state.store)],
-    ["queued rules", applyQueued],
-    ["order rules", syncOrderRules],
+    [labels.publishResults, applySiteResults],
+    [labels.capturedOrders, applyPurchases],
+    [labels.siteProfiles, () => syncShopProfiles(state.store)],
+    [labels.queuedRules, applyQueued],
+    [labels.orderRules, syncOrderRules],
   ])
     await step().catch((e) => {
       console.error(`MyGrail: ${what}`, e);
-      state.loadErrors.push(`Couldn't apply the ${what}: ${e.message}`);
+      state.loadErrors.push(format(labels.couldntApply, { what, error: e.message }));
     });
   writeModelIndex();
   writeGamesIndex();

@@ -1,0 +1,22 @@
+{
+  "en": {
+    "printablesHttp": "Printables API returned HTTP {status}",
+    "listingPrintables": "Listing Printables models…",
+    "readingModel": "Reading Printables model {n}/{total}…",
+    "readingDates": "Reading Printables dates {n}/{total}…",
+    "makerworldHttp": "MakerWorld API returned HTTP {status} for {path}",
+    "lookingUp": "Looking up MakerWorld user…",
+    "noUser": "Couldn't find MakerWorld user @{handle}",
+    "noModel": "Printables model {id} not found"
+  },
+  "pl": {
+    "printablesHttp": "API Printables zwróciło HTTP {status}",
+    "listingPrintables": "Pobieram listę modeli z Printables…",
+    "readingModel": "Czytam model z Printables {n}/{total}…",
+    "readingDates": "Czytam daty z Printables {n}/{total}…",
+    "makerworldHttp": "API MakerWorld zwróciło HTTP {status} dla {path}",
+    "lookingUp": "Szukam użytkownika MakerWorld…",
+    "noUser": "Nie znaleziono użytkownika MakerWorld @{handle}",
+    "noModel": "Nie znaleziono modelu Printables {id}"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "collecting": "Collecting files…",
+    "readingSite": "Reading the files on {site}…",
+    "couldntRead": "Couldn't read the files on {site} ({error}), so every file is offered.",
+    "noSiteId": "No site id for this model, so every file is offered (↻ Sync links it)."
+  },
+  "pl": {
+    "collecting": "Zbieram pliki…",
+    "readingSite": "Czytam pliki na {site}…",
+    "couldntRead": "Nie udało się odczytać plików na {site} ({error}), więc proponowane są wszystkie pliki.",
+    "noSiteId": "Ten model nie ma id na stronie, więc proponowane są wszystkie pliki (↻ Synchronizacja go połączy)."
+  }
+}

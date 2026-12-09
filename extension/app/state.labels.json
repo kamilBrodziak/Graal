@@ -1,0 +1,26 @@
+{
+  "en": {
+    "configNotGranted": "Access to the config folder was not granted.",
+    "modelsNotGranted": "Access to the models folder was not granted.",
+    "isModelsRoot": "That's the models folder itself. Pick the folder of this one model.",
+    "isConfigFolder": "That's the MyGrail config folder. Pick the folder with this model's photos, STL and 3MF files.",
+    "publishResults": "publish results",
+    "capturedOrders": "captured orders",
+    "siteProfiles": "site profiles",
+    "queuedRules": "queued rules",
+    "orderRules": "order rules",
+    "couldntApply": "Couldn't apply the {what}: {error}"
+  },
+  "pl": {
+    "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
+    "modelsNotGranted": "Nie udzielono dostępu do folderu modeli.",
+    "isModelsRoot": "To sam folder modeli. Wybierz folder tego jednego modelu.",
+    "isConfigFolder": "To folder konfiguracji MyGrail. Wybierz folder ze zdjęciami, plikami STL i 3MF tego modelu.",
+    "publishResults": "wyniki publikacji",
+    "capturedOrders": "przechwycone zamówienia",
+    "siteProfiles": "profile stron",
+    "queuedRules": "reguły w kolejce",
+    "orderRules": "reguły zamówień",
+    "couldntApply": "Nie udało się zastosować: {what} ({error})"
+  }
+}

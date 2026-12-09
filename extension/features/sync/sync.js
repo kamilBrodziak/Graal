@@ -13,6 +13,9 @@ import { printablesDates, makerworldModels, makerworldFiles } from "./sources.js
 import { matchListings } from "../models/published.js";
 import { applyStats } from "../models/stats.js";
 import { syncDue, SYNC_EVERY } from "./sync-schedule.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export { syncDue, SYNC_EVERY };
 
@@ -69,26 +72,26 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
   const s = state.settings;
   try {
     // 1. games
-    const games = line("games", "BoardGameGeek collection");
+    const games = line("games", labels.games);
     try {
       if (s.bggUsername && (await app.bggToken())) {
         games.done(true, await refreshBgg(app, games.progress));
       } else {
         const file = auto ? null : await askCsv();
         if (file) games.done(true, await importBggCsv(app, file));
-        else games.done(null, "Skipped.");
+        else games.done(null, labels.skipped);
       }
     } catch (e) {
       games.done(false, e.message);
     }
 
     // 2. models and plans picked by a local game name
-    const names = line("names", "Game names in models and plans");
+    const names = line("names", labels.names);
     try {
       const changed = await fixGameNames(app);
       names.done(
         true,
-        changed.length ? `${changed.length} switched to BGG's English name` : "All match BGG.",
+        changed.length ? format(labels.namesChanged, { n: changed.length }) : labels.namesMatch,
         changed.map((c, i) => ({
           key: `n${i}`,
           kind: "ok",
@@ -104,7 +107,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
     }
 
     // 3. links and dates from the sites
-    const sites = line("sites", "Printables and MakerWorld");
+    const sites = line("sites", labels.sites);
     try {
       await applySiteResults();
       const listings = [];
@@ -174,8 +177,11 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
       sites.done(
         skipped ? null : listings.length > 0,
         skipped
-          ? "Skipped – no Printables user id or MakerWorld handle in Settings."
-          : `${sum.listings} listings read, ${sum.updated} models updated${sum.counted ? `, numbers for ${sum.counted}` : ""}${sum.unmatched ? `, ${sum.unmatched} not matched` : ""}.`,
+          ? labels.sitesSkipped
+          : format(labels.sitesRead, sum) +
+              (sum.counted ? format(labels.sitesCounted, sum) : "") +
+              (sum.unmatched ? format(labels.sitesUnmatched, sum) : "") +
+              ".",
         skipped ? [] : rows,
         skipped ? null : sum,
       );
@@ -193,8 +199,8 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
       const failed = report.steps.filter((o) => o.ok === false);
       toast(
         failed.length
-          ? `Automatic sync: ${failed.map((o) => `${o.title} – ${o.text}`).join(" · ")}`
-          : `Automatic sync done: ${report.steps.map((o) => o.text).join(" · ")}`,
+          ? format(labels.autoFailed, { steps: failed.map((o) => `${o.title} – ${o.text}`).join(" · ") })
+          : format(labels.autoDone, { steps: report.steps.map((o) => o.text).join(" · ") }),
         failed.length ? "error" : undefined,
       );
     } else await new Promise((r) => (closed = r));

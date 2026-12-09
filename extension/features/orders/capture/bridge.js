@@ -6,6 +6,10 @@
 //   itemRule / memberRule / fieldRule / applyLayout   site profiles (../profiles.js)
 //   close, resetRect, dragStart / dragMove / dragEnd    the panel's frame (no answer)
 
+import { moduleLabels } from "../../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
+
 const parentOrigin = location.ancestorOrigins?.[0] || "*";
 let seq = 0;
 const pending = new Map();
@@ -37,8 +41,7 @@ export const snapshot = (args = {}) =>
       setTimeout(
         () =>
           r({
-            __error:
-              "The page didn't answer. Reload the extension (chrome://extensions) and this page, then capture again.",
+            __error: labels.noAnswer,
           }),
         20000,
       ),

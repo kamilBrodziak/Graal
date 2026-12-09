@@ -6,7 +6,7 @@
 // Manifest: { stl|threeMf|photos: [{ name, size, hash }] } – recorded when you publish / update through the
 // panel (or with "Mark as published" in the model), compared with the folder's files on the next update.
 // Pure: no DOM / fetch (hashing uses WebCrypto, which Node has too).
-import { bestMatch } from "../sync/sources.js";
+import { bestMatch } from "../sync/similar.js";
 
 export const SITE_IDS = ["printables", "makerworld"];
 const time = (iso) => (iso ? Date.parse(iso) || 0 : 0);

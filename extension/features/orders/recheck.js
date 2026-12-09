@@ -3,6 +3,9 @@
 // was saved from it. Pure: the Orders page does the tabs, this says what differs.
 import { cleanName, taxOnTop } from "./reader/index.js";
 import { similar, overlapScore } from "./capture/catalog.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 const r2 = (x) => Math.round(Number(x) * 100) / 100;
 const nameScore = (line, s) =>
@@ -77,16 +80,14 @@ export function unreadableReason(snap, url, finalUrl) {
     const b = new URL(finalUrl || url);
     host = a.hostname.replace(/^www\./, "");
     moved = a.hostname !== b.hostname || a.pathname.replace(/\/+$/, "") !== b.pathname.replace(/\/+$/, "");
-    if (SIGN_IN.test(b.pathname + b.search))
-      return { kind: "signin", text: `Sign in to ${host} in this browser, then retry.` };
+    if (SIGN_IN.test(b.pathname + b.search)) return { kind: "signin", text: format(labels.signIn, { host }) };
   } catch {}
-  if (SIGN_IN.test(text) && text.length < 6000)
-    return { kind: "signin", text: `It showed a sign-in page: sign in to ${host} in this browser, then retry.` };
-  if (GONE.test(text)) return { kind: "gone", text: "The page doesn't exist any more (the shop removed old orders?)." };
+  if (SIGN_IN.test(text) && text.length < 6000) return { kind: "signin", text: format(labels.signInPage, { host }) };
+  if (GONE.test(text)) return { kind: "gone", text: labels.gone };
   if (moved)
     return {
       kind: "moved",
-      text: `The link now opens another page (${String(finalUrl).slice(0, 80)}): the shop may have moved its orders; open it to find the order.`,
+      text: format(labels.moved, { url: String(finalUrl).slice(0, 80) }),
     };
-  return { kind: "unknown", text: "Nothing to read on it: open it to see what's there (is it still an order page?)." };
+  return { kind: "unknown", text: labels.unknown };
 }

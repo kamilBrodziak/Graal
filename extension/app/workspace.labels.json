@@ -1,0 +1,10 @@
+{
+  "en": {
+    "configNeedsOk": "Access to the config folder needs your OK",
+    "modelsNeedsOk": "Access to the models folder needs your OK"
+  },
+  "pl": {
+    "configNeedsOk": "Dostęp do folderu konfiguracji wymaga Twojej zgody",
+    "modelsNeedsOk": "Dostęp do folderu modeli wymaga Twojej zgody"
+  }
+}

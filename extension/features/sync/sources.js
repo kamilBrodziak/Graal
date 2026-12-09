@@ -3,7 +3,10 @@
 // Printables: public GraphQL (no key). MakerWorld: public /api/v1 (pages are behind Cloudflare, the API isn't).
 
 import { fetchTimeout } from "../../core/net.js";
-import { norm } from "../../core/search.js";
+export { similarity, bestMatch } from "./similar.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 // the counts on a Printables model (likes, downloads, makes, views): asked for with the dates, left out when the
 // API refuses them (the field names were read off the site, not from a schema: introspection is off)
@@ -26,7 +29,7 @@ async function gql(query) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ query }),
   });
-  if (!res.ok) throw new Error(`Printables API returned HTTP ${res.status}`);
+  if (!res.ok) throw new Error(format(labels.printablesHttp, { status: res.status }));
   const j = await res.json();
   if (j.errors?.length) throw new Error(`Printables API: ${j.errors[0].message}`);
   return j.data;
@@ -55,7 +58,7 @@ async function userModels(userId, fields, report = () => {}) {
       paged.push(...(r.items || []));
       if (!r.cursor || r.cursor === cursor || (r.items || []).length < LIMIT) break;
       cursor = r.cursor;
-      report(`Listing Printables models… ${paged.length}`);
+      report(`${labels.listingPrintables} ${paged.length}`);
     }
   } catch {
     paged = null;
@@ -69,11 +72,11 @@ async function userModels(userId, fields, report = () => {}) {
 
 /** @param {string} userId @param {(text: string) => void} [report] */
 export async function printablesModels(userId, report = () => {}) {
-  report("Listing Printables models…");
+  report(labels.listingPrintables);
   const items = await userModels(userId, "id slug name", report);
   const out = [];
   for (const [i, it] of items.entries()) {
-    report(`Reading Printables model ${i + 1}/${items.length}…`);
+    report(format(labels.readingModel, { n: i + 1, total: items.length }));
     const d = await gql(
       `query { print(id: ${JSON.stringify(String(it.id))}) { id slug name summary description firstPublish datePublished tags { name } images { filePath } } }`,
     );
@@ -100,7 +103,7 @@ export async function printablesModels(userId, report = () => {}) {
  */
 /** @param {string} userId @param {(text: string) => void} [report] */
 export async function printablesDates(userId, report = () => {}) {
-  report("Listing Printables models…");
+  report(labels.listingPrintables);
   let items;
   try {
     items = await userModels(userId, `id slug name firstPublish datePublished ${PRINTABLES_COUNTS}`, report);
@@ -117,7 +120,7 @@ export async function printablesDates(userId, report = () => {}) {
     const list = await userModels(userId, "id slug name", report);
     items = [];
     for (const [i, it] of list.entries()) {
-      report(`Reading Printables dates ${i + 1}/${list.length}…`);
+      report(format(labels.readingDates, { n: i + 1, total: list.length }));
       const p = (
         await gql(`query { print(id: ${JSON.stringify(String(it.id))}) { id slug name firstPublish datePublished } }`)
       ).print;
@@ -138,7 +141,7 @@ export async function printablesDates(userId, report = () => {}) {
 async function mwGet(path, params = {}) {
   const qs = new URLSearchParams(params).toString();
   const res = await fetchTimeout(`${MW_API}${path}${qs ? "?" + qs : ""}`);
-  if (!res.ok) throw new Error(`MakerWorld API returned HTTP ${res.status} for ${path}`);
+  if (!res.ok) throw new Error(format(labels.makerworldHttp, { status: res.status, path }));
   return res.json();
 }
 
@@ -175,10 +178,10 @@ function pickDate(o, keys) {
 
 /** @param {string} handle @param {(text: string) => void} [report] */
 export async function makerworldModels(handle, report = () => {}) {
-  report("Looking up MakerWorld user…");
+  report(labels.lookingUp);
   const hits = (await mwGet("/search-service/search/user", { keyword: handle, limit: 20, offset: 0 })).hits || [];
   const user = hits.find((h) => (h.handle || "").toLowerCase() === String(handle).toLowerCase());
-  if (!user) throw new Error(`Couldn't find MakerWorld user @${handle}`);
+  if (!user) throw new Error(format(labels.noUser, { handle }));
   const designs = [];
   for (let offset = 0; ; ) {
     const page = await mwGet(`/design-service/published/${user.uid}/design`, { limit: 50, offset });
@@ -208,37 +211,6 @@ export async function makerworldModels(handle, report = () => {}) {
       ...(d.readCount ? { views: d.readCount } : {}),
     }),
   }));
-}
-
-/** Loose title similarity (0..1) used to pair listings and folders. */
-export function similarity(a, b) {
-  const words = (s) =>
-    new Set(
-      // accents dropped like search does ("Wsiąść do pociągu" -> wsiasc do pociagu), so Polish titles keep their words
-      norm(String(s).replace(/ł/gi, "l"))
-        .split(" ")
-        .filter(
-          (w) =>
-            w.length > 1 &&
-            !["insert", "organizer", "organiser", "board", "game", "all", "in", "the", "of"].includes(w),
-        ),
-    );
-  const A = words(a);
-  const B = words(b);
-  if (!A.size || !B.size) return 0;
-  let inter = 0;
-  for (const w of A) if (B.has(w)) inter++;
-  return inter / Math.min(A.size, B.size);
-}
-
-export function bestMatch(title, candidates, key = (c) => c.title, min = 0.6) {
-  let best = null;
-  let score = 0;
-  for (const c of candidates) {
-    const s = similarity(title, key(c));
-    if (s > score) (best = c), (score = s);
-  }
-  return score >= min ? best : null;
 }
 
 /* ---------- the files a published model has on the site (for the first update of older models) ---------- */
@@ -272,7 +244,7 @@ export async function printablesFiles(id) {
   const d = await gql(
     `query { print(id: ${JSON.stringify(String(id))}) { stls { name fileSize created folder } images { filePath } } }`,
   );
-  if (!d.print) throw new Error(`Printables model ${id} not found`);
+  if (!d.print) throw new Error(format(labels.noModel, { id }));
   return parsePrintablesFiles(d.print);
 }
 

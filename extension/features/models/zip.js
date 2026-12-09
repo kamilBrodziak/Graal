@@ -1,6 +1,10 @@
 // @ts-check
 // Minimal read-only ZIP reader (3MF files are ZIPs). Works on any Blob/File; reads only what's asked.
 
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
+
 async function bytes(blob, start, end) {
   return new Uint8Array(await blob.slice(start, end).arrayBuffer());
 }
@@ -23,7 +27,7 @@ export async function openZip(blob) {
       break;
     }
   }
-  if (eocd < 0) throw new Error("Not a ZIP/3MF file");
+  if (eocd < 0) throw new Error(labels.notZip);
   let count = u16(tail, eocd + 10);
   let cdSize = u32(tail, eocd + 12);
   let cdOffset = u32(tail, eocd + 16);
@@ -78,7 +82,7 @@ export async function openZip(blob) {
     const start = ent.localOffset + 30 + u16(lh, 26) + u16(lh, 28);
     const raw = blob.slice(start, start + ent.compSize);
     if (ent.method === 0) return new Uint8Array(await raw.arrayBuffer());
-    if (ent.method !== 8) throw new Error(`Unsupported compression in ${name}`);
+    if (ent.method !== 8) throw new Error(format(labels.compression, { name }));
     const stream = raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return new Uint8Array(await new Response(stream).arrayBuffer());
   }

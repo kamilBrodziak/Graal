@@ -22,6 +22,7 @@ export const currentLanguage = () => language.value;
  * there; "[key]" when English has none either – structure.test.js keeps that from happening).
  * @param {Record<string, Record<string, string>>} data the labels file
  * @param {string} file named in a warning about a missing label
+ * @returns {Record<string, string>}
  */
 export function labelsOf(data, file) {
     return new Proxy(
@@ -45,12 +46,13 @@ export function labelsOf(data, file) {
  * the same format, following the app language the same way. At the top of the module:
  * `const labels = await moduleLabels(import.meta.url);`, then labels.key / format(labels.key, { … }).
  * @param {string} url the module's import.meta.url
+ * @returns {Promise<Record<string, string>>}
  */
 export async function moduleLabels(url) {
-    const file = new URL(url.replace(/\.js$/, '.labels.json'));
-    const r = await fetch(file);
-    if (!r.ok) throw new Error(`${file}: ${r.status}`);
-    return labelsOf(await r.json(), file.pathname.split('/').pop() || '');
+    const file = url.replace(/\.js$/, '.labels.json');
+    // a JSON module: the same in the extension's pages and in Node (the unit tests import pure modules with labels)
+    const { default: data } = await import(file, { with: { type: 'json' } });
+    return labelsOf(data, file.split('/').pop() || '');
 }
 
 /**
