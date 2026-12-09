@@ -8,12 +8,4 @@ export class RichText extends Component {
     static css = false;
     html = prop('');
     look = prop('');
-    shown = null;
-
-    renderedCallback() {
-        const box = this.refs.box;
-        if (!box || this.shown === this.html) return;
-        this.shown = this.html;
-        box.innerHTML = this.html || '';
-    }
 }

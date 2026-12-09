@@ -84,7 +84,8 @@ function element(node, scope) {
                 } else if (el[b.name] !== !!v) el[b.name] = !!v;
                 continue;
             }
-            if (last.has(b.name) && last.get(b.name) === v && typeof v !== 'object') continue;
+            // a child component's prop: only a value that changed (an accessor prop's setter runs once per change)
+            if (last.has(b.name) && last.get(b.name) === v && (typeof v !== 'object' || (node.comp && !ATTR.test(b.name)))) continue;
             last.set(b.name, v);
             set(el, node, b.name, v, classes);
         }
@@ -103,7 +104,16 @@ function element(node, scope) {
             });
         focused = on;
     };
+    // g:html: markup the app made itself (only <g-rich-text>'s template: structure.test.js)
+    let html;
+    const markup = s => {
+        if (!node.html) return;
+        const h = evaluate(node.html, s);
+        const t = h == null ? '' : String(h);
+        if (t !== html) el.innerHTML = html = t;
+    };
     apply(scope);
+    markup(scope);
     focus(scope);
     if (node.ref) vm.refs[node.ref] = el;
     return {
@@ -112,6 +122,7 @@ function element(node, scope) {
             cur = s;
             kids.update(s);
             apply(s);
+            markup(s);
             focus(s);
         },
         drop(dom) {

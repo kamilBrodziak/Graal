@@ -43,13 +43,16 @@ export class ModelPhotos extends Component {
         });
     }
 
-    renderedCallback() {
-        const f = this.files;
-        const want = this.noFolder ? '' : `${f.folderRef || f.folder}/${f.photosDir}`;
-        if (want !== this.loadedFor) {
-            this.loadedFor = want;
-            this.read(want);
-        }
+    connectedCallback() {
+        // the photos folder: read on opening and whenever it changes
+        this.watch(
+            () => (this.noFolder ? '' : `${this.files.folderRef || this.files.folder}/${this.files.photosDir}`),
+            want => {
+                this.loadedFor = want;
+                this.read(want);
+            },
+            { now: true }
+        );
     }
 
     toggleOut(e, { t }) {

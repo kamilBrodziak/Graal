@@ -197,6 +197,17 @@ test('compile: g:focus / g:select: an expression, or bare (when the element appe
     assert.throws(() => planOf(`<input g:focus g:select>`), /g:focus and g:select together/);
 });
 
+test('compile: g:html: one expression, on an element with no children of its own', () => {
+    const [box] = planOf(`<div class={look} g:html={html}></div>`);
+    assert.deepEqual(box.html, { not: false, path: ['html'], src: '{html}' });
+    assert.deepEqual(
+        box.binds.map(b => b.name),
+        ['class']
+    );
+    assert.throws(() => planOf(`<div g:html="x"></div>`, 'a.html'), /a.html:1: g:html="x" must be one {expression}/);
+    assert.throws(() => planOf(`<div g:html={h}><b>x</b></div>`), /no children of its own/);
+});
+
 test('compile: g:switch mistakes are errors naming the file', () => {
     assert.throws(() => planOf(`<div g:switch={!x}><p g:case="a"></p></div>`, 'a.html'), /a\.html:1: g:switch="\{!x\}" must be one \{path\}/);
     assert.throws(() => planOf(`<div g:switch={x}><p>no case</p></div>`), /needs g:case="value" or g:default/);
