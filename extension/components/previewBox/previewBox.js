@@ -10,17 +10,33 @@ export class PreviewBox extends Component {
     what = prop('');
     dot = prop('');
     text = prop('');
-    look = prop('pv');
     code = prop(false);
-    current = prop('');
-    shownAt = '';
+    static api = ['look', 'current'];
+    _look = 'pv';
+    _current = '';
 
-    renderedCallback() {
-        const at = this.current && !this.code ? `${this.look}|${this.current}` : '';
-        if (at === this.shownAt) return;
-        this.shownAt = at;
-        // the body (<g-rich-text>) has drawn the new text: its renderedCallback ran before this one
-        if (at) this.showCurrent();
+    get look() {
+        return this._look;
+    }
+
+    set look(v) {
+        this._look = v;
+        this.followCurrent();
+    }
+
+    get current() {
+        return this._current;
+    }
+
+    set current(v) {
+        this._current = v;
+        this.followCurrent();
+    }
+
+    /** The current block or the look changed: once the body has drawn (this batch of renders), it's scrolled to. */
+    async followCurrent() {
+        await Promise.resolve();
+        if (this.current && !this.code) this.showCurrent();
     }
 
     copy() {

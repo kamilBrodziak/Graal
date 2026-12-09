@@ -23,7 +23,6 @@ export class ModelFiles extends Component {
     problem = null;
     progress = '';
     /** the game the folder was last looked for (a new model gets its folder once the game is picked) */
-    lookedFor = null;
 
     get files() {
         return mp.model.files;
@@ -85,11 +84,15 @@ export class ModelFiles extends Component {
         return (this.files.analysis?.warnings || []).map((w, i) => ({ key: i, text: w }));
     }
 
-    renderedCallback() {
-        if (this.lookedFor === this.game) return;
-        const first = this.lookedFor === null;
-        this.lookedFor = this.game;
-        if (first || !this.files.folder) this.load();
+    connectedCallback() {
+        // on opening, and when the game changes while no folder is picked yet (the folder matching it is found)
+        this.watch(
+            () => this.game,
+            (game, old) => {
+                if (old === undefined || !this.files.folder) this.load();
+            },
+            { now: true }
+        );
     }
 
     async pickFolder(e) {

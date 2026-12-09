@@ -2,6 +2,7 @@
 // game's other models ("use for the cost" picks one), and "+ New model for this game".
 import { Component, prop, track, format } from '../../../../core/ui/component/component.js';
 import { state, thumbUrl } from '../../../../app/state.js';
+import { dataVersion } from '../../../../app/reactive-state.js';
 import { formatMoney, filamentCost } from '../../costs.js';
 import { SITE_IDS, publishedAt } from '../../../models/published.js';
 import { modelsFor, niceDate } from '../../view.js';
@@ -59,12 +60,19 @@ export class GameInsert extends Component {
         return m ? SITE_IDS.filter(s => m.published?.[s]).map(s => ({ id: s, name: SITE_NAMES[s], url: m.published[s].url || '#' })) : [];
     }
 
-    renderedCallback() {
-        for (const m of this.models)
-            if (!(m.id in this.pics)) {
-                this.pics[m.id] = '';
-                thumbUrl(m.id).then(u => u && (this.pics[m.id] = u));
-            }
+    connectedCallback() {
+        // each model's picture, once: on opening and when a model for the game is added (raw data: dataVersion)
+        this.watch(
+            () => (dataVersion.value, this.models.map(m => m.id).join('|')),
+            () => {
+                for (const m of this.models)
+                    if (!(m.id in this.pics)) {
+                        this.pics[m.id] = '';
+                        thumbUrl(m.id).then(u => u && (this.pics[m.id] = u));
+                    }
+            },
+            { now: true }
+        );
     }
 
     newModel() {

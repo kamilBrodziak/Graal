@@ -86,6 +86,8 @@ In this order (module constants and helper functions above the class):
   that keeps its scroll, an input that keeps its text).
 - What shows by one value (a section's kind, a screen's state) is `g:switch={x}` with `g:case="value"` children, not
   a chain of `isText` / `isList` getters comparing it.
+- Reacting to a change: a prop from the parent → an accessor prop (`static api`, get / set, like LWC's `@api`);
+  shared data → `this.watch()` in `connectedCallback`. Not a "last seen" field compared in `renderedCallback`.
 - Focus is `g:focus` / `g:select` in the template, not a flag plus `renderedCallback`. Code that needs a change on
   screen first awaits `Promise.resolve()`, never `requestAnimationFrame` / `setTimeout`.
 - A dropdown (a menu, a picker that opens) is a `<g-popup>` with a `slot="trigger"` button; it keeps its own state

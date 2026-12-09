@@ -297,6 +297,13 @@ test("every component template parses", async () => {
   assert.deepEqual(bad, []);
 });
 
+// g:html puts markup on the page as it is: only <g-rich-text> does that (HTML the app made itself), so what may go
+// in is decided in one place
+test("only <g-rich-text> uses g:html", () => {
+  const using = componentFiles("html").filter((f) => /\bg:html=/.test(fs.readFileSync(path.join(EXT, f), "utf8")));
+  assert.deepEqual(using, ["components/richText/richText.html"]);
+});
+
 // UI text lives in the components' labels files (core/ui/component/labels.js), so it can be translated: templates
 // hold no words of their own, every label used exists in English, and translations only translate English's keys
 test("component templates have no text of their own; every label used exists", async () => {

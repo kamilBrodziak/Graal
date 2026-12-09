@@ -23,7 +23,7 @@
 // top component and renders it. Lifecycle: fields become reactive when the element is made; connectedCallback (the
 // first render right after it), renderedCallback (after every render, once the components inside it have rendered too – like LWC), disconnectedCallback. Renders are batched: one per
 // microtask per component, parents before children; renderAround(fn) wraps them (games: one lookup index per batch).
-import { ReactiveEffect, reactive, shallowReactive, pauseTracking, resetTracking } from '../../vendor/reactivity.js';
+import { ReactiveEffect, reactive, shallowReactive, pauseTracking, resetTracking, watch } from '../../vendor/reactivity.js';
 import { planOf } from './template.js';
 import { instantiate } from './bind.js';
 import { pageSheet, baseSheet, sheetOf } from './styles.js';
@@ -56,7 +56,7 @@ export class Component extends HTMLElement {
             delete this[k];
         }
         Object.defineProperty(this, S, {
-            value: { props: shallowReactive({}), pre, effect: null, block: null, depth: 0, dirty: false, listeners: [] },
+            value: { props: shallowReactive({}), pre, effect: null, block: null, depth: 0, dirty: false, listeners: [], watches: [], moved: false },
         });
         /** Elements with g:ref="name" in the template. */
         Object.defineProperty(this, 'refs', { value: {}, writable: true });
@@ -85,6 +85,35 @@ export class Component extends HTMLElement {
         const l = [target, type, fn];
         this[S].listeners.push(l);
         if (this.isConnected) target.addEventListener(type, fn);
+    }
+
+    /**
+     * Calls fn(value, old) when what source() returns changes – shared data (mp.model, rs.bgg) or anything else
+     * reactive, read or not by the template; once per burst of changes (after the code making them). { now: true }:
+     * also right away (old undefined); { deep: true }: changes inside the value count. Call it in connectedCallback;
+     * it stops when the component leaves the page. A prop the parent sets: an accessor prop's setter instead
+     * (static api).
+     * @returns a function that stops it sooner
+     */
+    watch(source, fn, { now = false, deep = false } = {}) {
+        const s = this[S];
+        if (s.moved) return () => {}; // connected again after a g:for move: its watches still run
+        let queued = false;
+        const stop = watch(source, (v, old) => untracked(() => fn.call(this, v, old)), {
+            immediate: now,
+            deep,
+            scheduler: (job, first) => {
+                if (first) return job();
+                if (queued) return;
+                queued = true;
+                queueMicrotask(() => {
+                    queued = false;
+                    if (s.effect) job();
+                });
+            },
+        });
+        s.watches.push(stop);
+        return stop;
     }
 
     /** Re-render now (after a change made on raw data, which nothing tracks). */
@@ -216,7 +245,10 @@ function register(tag, Cls, plan, sheets) {
         }
 
         connectedCallback() {
+            // moved by g:for (disconnected and connected again at once): still running, its watches too
+            this[S].moved = !!this[S].effect;
             untracked(() => super.connectedCallback());
+            this[S].moved = false;
             start(this, plan, sheets);
         }
 
@@ -280,6 +312,23 @@ function fields(vm) {
             configurable: true,
         });
     }
+    // accessor props (static api = ['name'] with get / set name, like LWC's @api): the parent's value goes through
+    // the setter; one set before the class was defined too
+    for (const k of vm.constructor.api || []) {
+        const d = accessorOf(vm, k);
+        if (!d?.set || !d?.get) throw new Error(`<${vm.localName}>: "${k}" is in static api but has no get and set ${k}`);
+        props.add(k);
+        if (k in s.pre) vm[k] = s.pre[k];
+    }
+}
+
+/** A get / set pair on the component's class (or one it extends). */
+function accessorOf(vm, k) {
+    for (let p = Object.getPrototypeOf(vm); p && p !== Component.prototype; p = Object.getPrototypeOf(p)) {
+        const d = Object.getOwnPropertyDescriptor(p, k);
+        if (d) return d;
+    }
+    return null;
 }
 
 /* ---------- rendering ---------- */
@@ -336,6 +385,7 @@ function draw(vm, plan) {
 function stop(vm) {
     const s = vm[S];
     for (const [t, type, fn] of s.listeners) t.removeEventListener(type, fn);
+    for (const w of s.watches.splice(0)) w();
     s.effect?.stop();
     s.effect = null;
     queue.delete(vm);
