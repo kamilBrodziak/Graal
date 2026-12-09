@@ -1,0 +1,13 @@
+<div class="mhd">
+    <h1>{labels.title}</h1>
+</div>
+<div class="msub"><span>{labels.sub}</span></div>
+<div class="tiles">
+    <a g:for={tiles} g:item="t" key={t.id} class="tile" href={t.href} data-tile={t.id}>
+        <span class="ic">{t.icon}</span>
+        <strong class="nm">{t.name}</strong>
+        <span class="tx">{t.text}</span>
+        <span class="facts"><span g:for={t.facts} g:item="f" key={f} class="badge">{f}</span></span>
+        <span class="open">{labels.open}</span>
+    </a>
+</div>

@@ -1,0 +1,125 @@
+<header onmousedown={grab}>
+    <strong>{labels.title}</strong>
+    <span class="pname">{portalName}</span>
+    <button type="button" class="hb" title={labels.close} onclick={closePanel}>×</button>
+</header>
+<main>
+    <p g:if={tp.none} class="muted">{labels.none}</p>
+    <template g:if={tp.ready}>
+        <p class="hint lead">{labels.intro}</p>
+        <div class="screens">
+            <button type="button" g:for={screens} g:item="s" key={s.id} class={s.cls} onclick={goTo}>{s.name}</button>
+            <button type="button" class="link" title={labels.addScreenHint} onclick={addScreen}>{labels.addScreen}</button>
+            <span class="grow"></span>
+            <button type="button" g:if={canDropScreen} class="link danger" onclick={removeScreen}>{labels.removeScreen}</button>
+        </div>
+        <p class="hint">{screenHint}</p>
+
+        <h4>{labels.onScreen}</h4>
+        <p g:if={noFields} class="hint">{labels.noneOnScreen}</p>
+        <div class="fld" g:for={fields} g:item="r" key={r.id}>
+            <div class="fh">
+                <span class={r.hereCls} title={r.hereTitle}>{r.hereMark}</span>
+                <span class="nm">{r.name}</span>
+                <span class="badge">{r.control}</span>
+                <span class="grow"></span>
+                <button type="button" class="icon" title={labels.up} disabled={r.first} onclick={up}>↑</button>
+                <button type="button" class="icon" title={labels.down} disabled={r.last} onclick={down}>↓</button>
+                <button type="button" title={labels.pickAgainHint} onclick={pickIt}>{labels.pickAgain}</button>
+                <button type="button" title={labels.tryHint} onclick={tryIt}>{labels.try}</button>
+                <button type="button" class="icon" title={labels.showHint} onclick={showIt}>◎</button>
+                <button type="button" class="icon danger" title={labels.forget} onclick={forgetIt}>×</button>
+            </div>
+            <p class="hint">{r.where}</p>
+            <div g:if={r.canRead} class="opts">
+                <button type="button" title={labels.readOptionsHint} onclick={readIt}>{labels.readOptions}</button>
+                <span class="hint">{r.factNote}</span>
+            </div>
+            <template g:if={r.ask}>
+                <input type="text" class={r.askCls} value={r.answer} placeholder={r.answerHint} list={r.listId} onchange={answer} />
+                <datalist id={r.listId}>
+                    <option g:for={r.options} g:item="o" key={o.k} value={o.o}></option>
+                </datalist>
+            </template>
+        </div>
+
+        <h4>{labels.toPick}</h4>
+        <p g:if={nothingToPick} class="hint">{labels.allPicked}</p>
+        <div class="tp" g:for={toPick} g:item="r" key={r.id}>
+            <div class="tpn">
+                <span class="nm">{r.name}</span>
+                <span g:if={r.need} class="badge warn">{labels.needed}</span>
+                <p class="hint">{r.hint}</p>
+            </div>
+            <button type="button" class="pickb" onclick={pickIt}>{r.pickLabel}</button>
+            <button type="button" g:if={r.own} class="icon danger" title={labels.forget} onclick={dropOwnIt}>×</button>
+        </div>
+        <h4>{labels.factsHead}</h4>
+        <p class="hint">{labels.factsHint}</p>
+        <p g:if={noFactsToPick} class="hint">{labels.allPicked}</p>
+        <div class="tp" g:for={factsToPick} g:item="r" key={r.id}>
+            <div class="tpn">
+                <span class="nm">{r.name}</span>
+                <p class="hint">{r.hint}</p>
+            </div>
+            <button type="button" class="pickb" onclick={pickIt}>{r.pickLabel}</button>
+        </div>
+
+        <h4>{labels.ownHead}</h4>
+        <div class="own">
+            <input type="text" value={ownName} placeholder={labels.ownName} oninput={typeOwn} />
+            <select value={ownKind} onchange={setOwnKind}>
+                <option g:for={kinds} g:item="k" key={k.id} value={k.id}>{k.label}</option>
+            </select>
+            <button type="button" disabled={!canAddOwn} onclick={addOwnField}>{labels.addOwn}</button>
+        </div>
+        <p class="hint">{labels.ownHint}</p>
+
+        <h4>{labels.buttons}</h4>
+        <div class="brow">
+            <div class="tpn">
+                <span class="nm">{nextLabel}</span>
+                <p class="hint">{nextText}</p>
+            </div>
+            <button type="button" class="pickb" onclick={pickNext}>{nextPick}</button>
+            <template g:if={next}>
+                <button type="button" class="icon" title={labels.showHint} onclick={showNext}>◎</button>
+                <button type="button" class="icon danger" title={labels.forget} onclick={forgetNext}>×</button>
+            </template>
+        </div>
+        <div class="brow">
+            <div class="tpn">
+                <span class="nm">{labels.final}</span>
+                <p class="hint">{finalText}</p>
+            </div>
+            <button type="button" class="pickb" onclick={pickFinal}>{finalPick}</button>
+            <template g:if={final}>
+                <button type="button" class="icon" title={labels.showHint} onclick={showFinal}>◎</button>
+                <button type="button" class="icon danger" title={labels.forget} onclick={forgetFinal}>×</button>
+            </template>
+        </div>
+        <p class="hint">{labels.finalHint}</p>
+        <div class="brow">
+            <div class="tpn">
+                <span class="nm">{labels.startOver}</span>
+                <p class="hint">{startOverText}</p>
+            </div>
+            <button type="button" class="pickb" onclick={pickStartOver}>{startOverPick}</button>
+            <template g:if={startOver}>
+                <button type="button" class="icon" title={labels.showHint} onclick={showStartOver}>◎</button>
+                <button type="button" class="icon danger" title={labels.forget} onclick={forgetStartOver}>×</button>
+            </template>
+        </div>
+        <p class="hint">{labels.startOverHint}</p>
+    </template>
+</main>
+<footer g:if={tp.ready}>
+    <p g:if={noteText} class={noteCls}>{noteText}</p>
+    <ul g:if={!complete} class="miss">
+        <li g:for={missingLines} g:item="m" key={m.k}>{m.t}</li>
+    </ul>
+    <div class="sb">
+        <button type="button" class="primary" onclick={saveIt}>{labels.save}</button>
+        <span class="hint">{savedText}</span>
+    </div>
+</footer>

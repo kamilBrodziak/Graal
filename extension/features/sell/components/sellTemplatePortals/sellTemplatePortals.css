@@ -1,0 +1,13 @@
+.style {
+    display: grid;
+    grid-template-columns: 220px auto auto;
+    gap: 14px 20px;
+    align-items: end;
+    margin: 8px 0 18px;
+}
+
+.secs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 12px 20px;
+}

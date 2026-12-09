@@ -1,0 +1,19 @@
+/* the sell template's editors (Titles, Variables, a section, its items, Portals): room between a field, its hint and
+   the next field, so the toggles, inputs and their descriptions read apart */
+.fld {
+    gap: 7px;
+    margin-bottom: 22px;
+}
+.fld > .hint {
+    margin: 0;
+}
+.hint {
+    line-height: 1.55;
+}
+p.hint {
+    margin: 4px 0 18px;
+}
+.k2 {
+    display: block;
+    margin: 22px 0 10px;
+}

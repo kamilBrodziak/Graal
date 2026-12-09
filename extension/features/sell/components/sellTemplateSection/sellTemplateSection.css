@@ -1,0 +1,20 @@
+.hrow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px 150px;
+    gap: 16px;
+}
+.icn {
+    text-align: center;
+}
+/* the portals that get the section: a box of their own, apart from the fields */
+.showon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    padding: 12px 14px;
+    margin: 0 0 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}

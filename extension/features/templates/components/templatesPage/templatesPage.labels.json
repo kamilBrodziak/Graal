@@ -1,0 +1,28 @@
+{
+    "en": {
+        "title": "Templates",
+        "sub": "What your listings and offers are written from: change a template once, every new one follows.",
+        "modelName": "Model template",
+        "modelText": "The description of your inserts on Printables, MakerWorld and the forum: titles, sections, translations.",
+        "sellName": "Sell template",
+        "sellText": "What your offers on sale portals say: what's included, sleeves, the insert, condition, price, delivery, exchanges.",
+        "version": "Version {v}",
+        "sections": "{n} sections",
+        "models": "Used by {n} models",
+        "portals": "{n} portals on",
+        "open": "Open →"
+    },
+    "pl": {
+        "title": "Szablony",
+        "sub": "Z nich powstają opisy i ogłoszenia: zmień szablon raz, każde nowe za nim pójdzie.",
+        "modelName": "Szablon modelu",
+        "modelText": "Opis twoich insertów na Printables, MakerWorld i forum: tytuły, sekcje, tłumaczenia.",
+        "sellName": "Szablon sprzedaży",
+        "sellText": "Co mówią twoje ogłoszenia na portalach sprzedażowych: zawartość, koszulki, insert, stan, cena, wysyłka, wymiana.",
+        "version": "Wersja {v}",
+        "sections": "Sekcje: {n}",
+        "models": "Modele, które go używają: {n}",
+        "portals": "Włączone portale: {n}",
+        "open": "Otwórz →"
+    }
+}

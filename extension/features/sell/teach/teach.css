@@ -1,0 +1,15 @@
+/* The teaching panel's frame (an iframe on a sale portal's page). The colours, buttons and fields are the app's
+   (app/app.css, linked first); the panel is <g-sell-teach-panel>. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-size: 14px;
+}
+g-sell-teach-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

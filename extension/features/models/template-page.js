@@ -1,4 +1,4 @@
-// Template page (#/template): the description template – titles, variables, sections, translations, versions – with
+// Template page (#/templates/model): the description template – titles, variables, sections, translations, versions – with
 // a preview on sample data. Built from components (components/, docs/component-framework.md): <g-template-page> and
 // the components it uses; what they share is template-data.js. Opened from a model's "translate in the template"
 // link, it shows that field (state.templateFocus).

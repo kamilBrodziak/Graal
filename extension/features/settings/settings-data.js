@@ -3,11 +3,11 @@
 // (app/reactive-state.js): a component changes them there and calls persist().
 import { reactive } from '../../core/vendor/reactivity.js';
 import { autosave } from '../../core/data/autosave.js';
-import { state, saveSettings, writeGamesIndex, modelsRootIsConfig } from '../../app/state.js';
+import { state, saveSettings, savePortals, writeGamesIndex, modelsRootIsConfig } from '../../app/state.js';
 import { rs } from '../../app/reactive-state.js';
 import { applyLanguages } from '../../app/settings.js';
 
-export const TABS = ['folders', 'accounts', 'publish', 'languages', 'prices', 'materials', 'sync'];
+export const TABS = ['folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync'];
 
 // kept while the app is open: the tab; the folders' names (and the models folder set inside the config folder: a mistake)
 export const ui = reactive({ tab: 'folders', configName: '', modelsName: '', modelsInConfig: false });
@@ -47,3 +47,6 @@ export const persist = autosave(
     },
     { delay: 300 }
 );
+
+/** Save portals.json (Settings › Portals: your changes to the sale portals, your own portals). */
+export const persistPortals = autosave(() => savePortals(), { delay: 300, what: 'portals' });

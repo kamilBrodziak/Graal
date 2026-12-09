@@ -22,6 +22,7 @@
         "kind_recheck": "Rechecks",
         "kind_fix": "Fixes",
         "kind_rules": "Rules taught",
+        "kind_portal": "Portals taught",
         "kind_publish": "Publishing",
         "cantRead": "Couldn't read the log: {error}"
     },
@@ -48,6 +49,7 @@
         "kind_recheck": "Ponowne sprawdzenia",
         "kind_fix": "Poprawki",
         "kind_rules": "Nauczone reguły",
+        "kind_portal": "Nauczone portale",
         "kind_publish": "Publikowanie",
         "cantRead": "Nie udało się odczytać dziennika: {error}"
     }

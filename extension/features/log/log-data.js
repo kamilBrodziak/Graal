@@ -7,7 +7,7 @@ import { orderKey, ordersOf } from '../orders/data.js';
 import { busy } from '../../core/async.js';
 
 /** The kinds the app logs, in the order the page lists them. */
-export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'publish'];
+export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'publish'];
 /** How far back the page reads (months). */
 export const PERIODS = [3, 12, 60];
 const DAY = 86400000;

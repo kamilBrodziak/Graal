@@ -12,7 +12,7 @@ components/        the pages' components (docs/component-framework.md); model.cs
 template.js        the public entry for template/ (pure): defaults (the default template), model (items,
                    variables), render (markdown / HTML / BBCode, titles), translations (untranslated), expansions,
                    upgrade (lint, upgrading models), copies (translation-only changes)
-template-page.js   #/template: mounts <g-template-page> (opens a copy of the latest version: template-data.js
+template-page.js   #/templates/model: mounts <g-template-page> (opens a copy of the latest version: template-data.js
                    openTemplate); template-data.js: the template on the page (reactive, saved by itself), the
                    language, the tab and the section picked, the sample model the preview renders
 importer.js        a published listing's HTML -> a model; import-page.js (#/import, opened from Settings: <g-import-page>,
@@ -92,7 +92,8 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
 
 ## Templates and languages
 
-- Versioned `templates/vN.json`: saving one that models use creates vN+1 (later changes overwrite it until a model
+- Versioned `templates/model/vN.json` (store.js `templates()`; older config folders' `templates/vN.json` are moved
+  there when the app loads: `moveOldTemplates`): saving one that models use creates vN+1 (later changes overwrite it until a model
   upgrades); translation-only changes stay in place (`onlyTranslationsDiffer`, `copyTranslations`).
 - Sections: `sites` limits where one renders (none = everywhere); `spoiler: true` wraps it for BBCode; kinds `links`
   and `plans`. `renderBlocks` -> `blocksToHtml` / `blocksToBBCode`.

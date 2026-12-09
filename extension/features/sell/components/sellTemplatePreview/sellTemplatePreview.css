@@ -1,0 +1,27 @@
+:host {
+    position: sticky;
+    top: 12px;
+    display: grid;
+    gap: 10px;
+    --gTabBarGap: 0;
+    --gTabBarLine: var(--text);
+}
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ttl {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-size: 13.5px;
+}
+.warnbox {
+    margin: 0;
+}
+.hint {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 0;
+}

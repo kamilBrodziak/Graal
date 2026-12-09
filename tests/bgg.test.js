@@ -55,6 +55,12 @@ const THING = `<items termsofuse="https://boardgamegeek.com/xmlapi/termsofuse">
     <name type="primary" sortindex="1" value="Puerto Rico" />
     <name type="alternate" sortindex="1" value="Puerto Rico Deluxe" />
     <yearpublished value="2002" />
+    <minplayers value="3" />
+    <maxplayers value="5" />
+    <playingtime value="150" />
+    <minplaytime value="90" />
+    <maxplaytime value="150" />
+    <minage value="12" />
     <link type="boardgamecategory" id="1" value="Economic" />
     <link type="boardgameexpansion" id="4000" value="Puerto Rico: Expansion I – New Buildings" />
     <link type="boardgameexpansion" id="4001" value="Puerto Rico: Expansion II – The Nobles" />
@@ -94,6 +100,12 @@ test("thing XML gives designers, publishers and expansion links both ways", () =
   assert.equal(pr.name, "Puerto Rico");
   assert.deepEqual(pr.designers, ["Andreas Seyfarth"]);
   assert.deepEqual(pr.publishers, ["alea", "Rio Grande Games"]);
+  // the facts a sale portal asks for
+  assert.deepEqual(
+    [pr.minPlayers, pr.maxPlayers, pr.minPlayTime, pr.maxPlayTime, pr.minAge, pr.categories],
+    [3, 5, 90, 150, 12, ["Economic"]],
+  );
+  assert.equal(ex.minAge, null);
   assert.deepEqual(
     pr.expansionLinks.map((l) => l.id),
     ["4000", "4001"],

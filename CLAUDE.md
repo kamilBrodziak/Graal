@@ -10,12 +10,12 @@ README.md. Planned work: ROADMAP.md. The component framework (the Games page is 
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, publish, sync, settings), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, publish, sync, settings, sell), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their config folder (`D:\3dPrints\_MyGrail_` on their machine): bgg.json, models/,
-   orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
+   templates/ (model/, sell/), portals.json, orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
 ## Commands
@@ -44,8 +44,8 @@ extension/
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               components/ (the app's own screens: prepare-screen)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
-              data/ (store, json-file, merge, backups), ui/ (dom, tabs, component/: the component
-              framework), vendor/ (@vue/reactivity)
+              data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
+              tabs, component/: the component framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
               headers, filter chips, search field, fold card, confirm bar, popup): knows no feature
   features/
@@ -61,6 +61,11 @@ extension/
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
     log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
+    templates/ Templates page (#/templates): a tile for the model template and the sell template
+    sell/     selling: the sell offer template (#/templates/sell: template/, sell-template-data, components/), the
+              sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
+              teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), facts (a game's BGG facts
+              to a portal's own options)
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
 e2e/smoke.py  the browser test
@@ -105,7 +110,8 @@ e2e/smoke.py  the browser test
   to pick up another page's change use `reloadBgg()` / `JsonFile.refresh`, not `state.x = await store.x()`.
 - **Messages** between the app, panels, page scripts and background, and the chrome.storage keys, are listed in
   core/messages.js; structure.test.js checks the handlers exist, every import resolves and every imported name is
-  exported. Page scripts (features/orders/page, features/publish/page) are classic scripts: no imports; the publish
+  exported. Page scripts (core/page, features/orders/page, features/publish/page, features/sell/page) are classic
+  scripts: no imports (a panel injected on demand: core/messages.js PAGE_SCRIPTS, its frame and picker first); the publish
   ones share `globalThis.__mgPublish` and load in the manifest's order.
 - **Locks**: `mg-apply-purchases` (applying captured orders: the app's tabs and the capture panel), `mg-file:<path>`
   (each file's saves).

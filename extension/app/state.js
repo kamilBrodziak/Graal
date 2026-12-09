@@ -23,6 +23,7 @@ import { newId } from "../core/id.js";
 import { syncPaid } from "../features/orders/data.js";
 import { slugify } from "../core/text.js";
 import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.js";
+import { applyTaught } from "../features/sell/teach-sync.js";
 
 const labels = await moduleLabels(import.meta.url);
 
@@ -34,6 +35,8 @@ export const state = {
   modelsRoot: null,
   settings: {},
   templates: [],
+  sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
+  portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   games: {},
   models: [],
   thumbUrls: new Map(),
@@ -125,9 +128,14 @@ async function load() {
     // checked before every save: bad data never reaches the file (features/games/validate.js)
     validators: VALIDATORS,
   });
+  const moved = await state.store.moveOldTemplates();
+  if (moved.length) await state.store.log("migration", "Model templates moved to templates/model/", { files: moved });
   const fresh = !(await state.store.templates()).length;
+  const freshSell = !(await state.store.templates("sell")).length;
   Object.assign(state, await loadData(state.store));
-  if (fresh) await state.store.saveTemplate(state.templates[0]); // the default template, the first time
+  // the default templates, the first time
+  if (fresh) await state.store.saveTemplate(state.templates[0]);
+  if (freshSell) await state.store.saveTemplate(state.sellTemplates[0], "sell");
   // data clean-ups (app/migrations.js), saved when one changed something
   const { changed, recorded } = runMigrations({ bgg: state.bgg });
   if (changed.length || recorded) await state.store.saveBgg(state.bgg);
@@ -144,6 +152,7 @@ async function load() {
     [labels.siteProfiles, () => syncShopProfiles(state.store)],
     [labels.queuedRules, applyQueued],
     [labels.orderRules, syncOrderRules],
+    [labels.taughtPortals, () => applyTaughtPortals()],
   ])
     await step().catch((e) => {
       console.error(`MyGrail: ${what}`, e);
@@ -307,6 +316,47 @@ export async function saveTemplate(t) {
   state.templates = await state.store.templates();
   return next;
 }
+
+/** The sell offer template's latest version. */
+export const latestSellTemplate = () => state.sellTemplates[state.sellTemplates.length - 1];
+
+/**
+ * Save the sell template: the latest version, in place. Offers will record the version they were made from (the
+ * Sell page); a version they use then gets a new one, as the description template does. newSellVersion() starts a
+ * new one by hand (to compare how two versions do).
+ */
+export async function saveSellTemplate(t) {
+  const next = structuredClone(t);
+  next.version = latestSellTemplate().version;
+  next.savedAt = new Date().toISOString();
+  await state.store.saveTemplate(next, "sell");
+  state.sellTemplates = await state.store.templates("sell");
+  return next;
+}
+
+/** A new version of the sell template: a copy of `t` as the next version. */
+export async function newSellVersion(t) {
+  const next = structuredClone(t);
+  next.version = latestSellTemplate().version + 1;
+  next.savedAt = new Date().toISOString();
+  await state.store.saveTemplate(next, "sell");
+  state.sellTemplates = await state.store.templates("sell");
+  return next;
+}
+
+/** Save portals.json (your sale portals). */
+export const savePortals = () => state.store.file("portals.json").save(state.portals);
+
+/**
+ * What the teaching panel saved on a portal's page (`portalTaught:<portal>`) -> portals.json. `portals`: the object
+ * to change – the app's own (state.portals), or its reactive view when pages are showing it. -> the portals' names
+ */
+export const applyTaughtPortals = (portals = state.portals) =>
+  applyTaught({
+    portals,
+    save: savePortals,
+    log: (text, details) => state.store.log("portal", text, details),
+  });
 
 /** Change one template version's translation from a model editor (applies to every version with the same English). */
 export async function translateTemplate(version, mutate) {

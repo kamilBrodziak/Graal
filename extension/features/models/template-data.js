@@ -1,4 +1,4 @@
-// What the template page's components share (#/template): the template being edited (`tp.t`, a reactive copy: a
+// What the template page's components share (#/templates/model): the template being edited (`tp.t`, a reactive copy: a
 // change anywhere re-renders what shows it and is saved by itself), the version shown (an older one is read-only),
 // the language its texts are edited in, the tab, the section picked in the outline and the preview tab (kept while
 // the app is open), the sample model the preview renders, and jumping to a field.

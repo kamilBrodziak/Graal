@@ -1,0 +1,57 @@
+.portal {
+    margin-top: 8px;
+}
+.portal.off .nm {
+    color: var(--muted);
+}
+.ph {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+}
+.tog {
+    width: 12px;
+    color: var(--muted);
+}
+.grow {
+    flex: 1;
+}
+.pb {
+    display: grid;
+    gap: 10px;
+    padding: 12px 16px 14px;
+}
+.checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    align-items: center;
+}
+.checks label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.teach {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+}
+.acts {
+    display: flex;
+    gap: 14px;
+}
+.addrow {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    max-width: 480px;
+}
+.tmiss {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--warn);
+}

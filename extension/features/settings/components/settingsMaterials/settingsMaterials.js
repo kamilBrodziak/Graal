@@ -1,5 +1,6 @@
 // <g-settings-materials>: Settings › Materials – what a game's total adds besides what you paid (the Games page): the
-// filament price per kg (times your insert model's grams) and the sleeve products (the share of packs a game uses),
+// filament price per kg (times your insert model's grams) and the sleeve products (brand, name, size, thickness in
+// microns; the share of packs a game uses),
 // in the default currency.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal } from '../../../../core/ui/dom.js';
@@ -57,7 +58,8 @@ export class SettingsMaterials extends Component {
 
     addSleeve() {
         const list = this.s.sleeves;
-        list.push({ id: newId('sl'), brand: list.at(-1)?.brand || '', name: '', size: '', perPack: 100, packPrice: null });
+        const last = list.at(-1);
+        list.push({ id: newId('sl'), brand: last?.brand || '', name: '', size: '', microns: last?.microns ?? null, perPack: 100, packPrice: null });
         persist();
     }
 }

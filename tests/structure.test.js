@@ -33,13 +33,21 @@ test("paths the extension loads by name exist (getURL, executeScript, import(get
   const broken = [];
   for (const f of files.filter((x) => x.endsWith(".js"))) {
     const s = fs.readFileSync(f, "utf8");
-    for (const m of s.matchAll(/getURL\(\s*[`"']([^`"'$?#]+\.(?:html|js|css))/g))
+    for (const m of s.matchAll(/(?:getURL\(|src:)\s*[`"']([^`"'$?#]+\.(?:html|js|css))/g))
       if (!exists(path.join(EXT, m[1]))) broken.push(`${rel(f)}: ${m[1]}`);
     for (const m of s.matchAll(/files:\s*\[([^\]]+)\]/g))
       for (const p of m[1].matchAll(/["']([^"']+\.js)["']/g))
         if (!exists(path.join(EXT, p[1]))) broken.push(`${rel(f)}: ${p[1]}`);
   }
   assert.deepEqual(broken, []);
+});
+
+test("the page scripts injected for a panel exist (core/messages.js PAGE_SCRIPTS)", async () => {
+  const { PAGE_SCRIPTS } = await import("../extension/core/messages.js");
+  const missing = Object.values(PAGE_SCRIPTS)
+    .flat()
+    .filter((p) => !exists(path.join(EXT, p)));
+  assert.deepEqual(missing, []);
 });
 
 test("the manifest's files exist", () => {
@@ -102,14 +110,23 @@ test("every imported name is exported by its module", () => {
 
 // core/messages.js lists every command; the page scripts that handle them can't import it, so check by name
 test("every listed message is handled where it goes", async () => {
-  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL } = await import("../extension/core/messages.js");
+  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL, TEACH_PANEL } = await import("../extension/core/messages.js");
   const src = (p) => fs.readFileSync(path.join(EXT, p), "utf8");
   // the publish page scripts, in the manifest's order
   const content = ["dom", "fill", "attach", "choose", "main"]
     .map((f) => src(`features/publish/page/${f}.js`))
     .join("\n");
-  const shop = src("features/orders/page/shop.js");
+  // the panels' frame (core/page/panel-frame.js) handles close / drag / resize; the page script the rest
+  const frame = src("core/page/panel-frame.js");
+  const shop = src("features/orders/page/shop.js") + frame;
+  const teach = src("features/sell/page/teach.js") + frame;
   const bg = src("background.js");
+  // a command in the script's `const COMMANDS = { … }` or compared by name
+  const commands = (s) => {
+    const at = s.indexOf("const COMMANDS = {");
+    return at < 0 ? "" : s.slice(at, s.indexOf("\n  };", at));
+  };
+  const handles = (s, c) => s.includes(`cmd === "${c}"`) || new RegExp(String.raw`\b${c}\b`).test(commands(s));
   const missing = [
     ...Object.keys(RUNTIME)
       .filter((t) => !bg.includes(`msg?.type === "${t}"`))
@@ -122,8 +139,11 @@ test("every listed message is handled where it goes", async () => {
       )
       .map((c) => `publish page scripts: ${c}`),
     ...Object.keys(CAPTURE_PANEL)
-      .filter((c) => !shop.includes(`cmd === "${c}"`))
+      .filter((c) => !handles(shop, c))
       .map((c) => `shop.js: ${c}`),
+    ...Object.keys(TEACH_PANEL)
+      .filter((c) => !handles(teach, c))
+      .map((c) => `sell/page/teach.js: ${c}`),
   ];
   assert.deepEqual(missing, []);
 });
@@ -177,7 +197,8 @@ test("web_accessible_resources are exactly what the page scripts load", () => {
     const s = fs.readFileSync(f, "utf8");
     for (const g of s.matchAll(/import\(\s*chrome\.runtime\.getURL\(\s*["']([^"']+\.js)["']/g))
       for (const x of moduleGraph(g[1])) needed.add(x);
-    for (const g of s.matchAll(/getURL\(\s*[`"']([^`"'$?#]+\.html)/g)) needed.add(g[1]);
+    // a panel's page: chrome.runtime.getURL("…html"), or `src:` given to core/page/panel-frame.js
+    for (const g of s.matchAll(/(?:getURL\(|src:)\s*[`"']([^`"'$?#]+\.html)/g)) needed.add(g[1]);
   }
   assert.deepEqual([...listed].sort(), [...needed].sort());
 });
@@ -239,6 +260,20 @@ test("the publish page scripts never press the site's final button", () => {
   const press = choose.slice(choose.indexOf("function press("), choose.indexOf(".click()"));
   assert.match(press, /if \(MG\.finalButton\(el\)\)\s*throw/);
   assert.match(src("features/publish/page/dom.js"), /FINAL_BUTTON =\s*\/\^\(publish\|/);
+});
+
+// teaching a sale portal: the shared page scripts never click; teach.js's only click is its press(), which refuses a
+// button that looks like the form's final one (and presses nothing without the final words to check against)
+test("the teaching page script never presses the form's final button", () => {
+  const src = (p) => fs.readFileSync(path.join(EXT, p), "utf8");
+  const clicks = (s) => [
+    ...s.matchAll(/\.click\(\)|dispatchEvent\(new (Mouse|Pointer)Event\(["'](click|mousedown|pointerdown)/g),
+  ];
+  for (const f of ["core/page/panel-frame.js", "core/page/picker.js"]) assert.deepEqual(clicks(src(f)), [], f);
+  const teach = src("features/sell/page/teach.js");
+  assert.equal(clicks(teach).length, 1, "one click in teach.js");
+  const press = teach.slice(teach.indexOf("function press("), teach.indexOf(".click()"));
+  assert.match(press, /if \(!finalWords \|\| finalWords\.test\(text\)\) throw/);
 });
 
 // a component (core/ui/component) is a folder: name/name.js exporting class Name extends Component, name.html next

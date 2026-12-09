@@ -1,8 +1,9 @@
-// The config folder's data, read: settings, templates, games.json, plans, rates, bgg.json, models. The app
+// The config folder's data, read: settings, templates (descriptions, sell offers), sale portals, games.json, plans, rates, bgg.json, models. The app
 // (state.js) loads it and then does its start-up work (migrations, the panels' queues); a site panel opens it
 // read-only to build a publish job (openWorkspace) – no start-up work, nothing written.
 import { ConfigStore, kvGet, permissionOf } from "../core/data/store.js";
 import { defaultTemplate } from "../features/models/template.js";
+import { defaultSellTemplate } from "../features/sell/template/defaults.js";
 import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
 import { checkBgg } from "../features/games/validate.js";
@@ -22,6 +23,7 @@ export const VALIDATORS = { "bgg.json": checkBgg };
 export async function loadData(store, { modelId } = {}) {
   const settings = withDefaults(await store.settings());
   const templates = await store.templates();
+  const sellTemplates = await store.templates("sell");
   const plans = await store.plans();
   plans.items ||= [];
   const bgg = (await store.bgg()) || emptyDb();
@@ -30,6 +32,8 @@ export async function loadData(store, { modelId } = {}) {
   return {
     settings,
     templates: templates.length ? templates : [defaultTemplate()],
+    sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
+    portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
     games: await store.games(),
     plans,
     rates: (await store.rates()) || emptyRates(),

@@ -1,0 +1,70 @@
+<div class="sec">
+    <h3>{labels.portals}</h3>
+    <p class="hint">{labels.hint}</p>
+    <g-fold-card g:for={rows} g:item="r" key={r.id} class="portal {r.cls}" open={r.open} onfold={toggle} data-portal={r.id}>
+        <div slot="head" class="ph">
+            <span class="tog">{r.arrow}</span>
+            <g-switch-toggle checked={r.p.on} hint={labels.onHint} onchange={setOn}></g-switch-toggle>
+            <strong class="nm">{r.p.name}</strong>
+            <span class="small muted grow">{r.summary}</span>
+            <span class={r.teachCls}>{r.teachState}</span>
+        </div>
+        <div class="pb" g:if={r.open}>
+            <div class="f3">
+                <label class="fld"><span class="lab"><span>{labels.name}</span></span><input type="text" value={r.p.name} data-field="name"
+                           onchange={setText} /></label>
+                <label class="fld"><span class="lab"><span>{labels.country}</span></span><input type="text" value={r.p.country}
+                           data-field="country" placeholder={labels.countryPlaceholder} onchange={setText} /></label>
+                <label class="fld"><span class="lab"><span>{labels.format}</span></span><select value={r.p.format} onchange={setFormat}>
+                        <option g:for={formats} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                    </select></label>
+            </div>
+            <label class="fld"><span class="lab"><span>{labels.url}</span></span><input type="url" value={r.p.url} data-field="url"
+                       placeholder={labels.urlPlaceholder} onchange={setText} /></label>
+            <div class="fld">
+                <span class="lab"><span>{labels.langs}</span></span>
+                <div class="checks"><label g:for={r.langs} g:item="l" key={l.id}><input type="checkbox" checked={l.on} onchange={setLang} />
+                        {l.label}</label></div>
+                <p class="hint">{labels.langsHint}</p>
+            </div>
+            <div class="f3">
+                <label class="fld"><span class="lab"><span>{labels.titleMax}</span></span><input type="number" min="0" value={r.p.titleMax}
+                           data-field="titleMax" onchange={setNumber} /></label>
+                <label class="fld"><span class="lab"><span>{labels.textMax}</span></span><input type="number" min="0" value={r.p.textMax}
+                           data-field="textMax" onchange={setNumber} /></label>
+                <label class="fld"><span class="lab"><span>{labels.delivery}</span></span><select value={r.p.delivery}
+                            onchange={setDelivery}>
+                        <option g:for={deliveries} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                    </select></label>
+            </div>
+            <p class="hint">{labels.limitsHint}</p>
+            <div class="fld">
+                <span class="lab"><span>{labels.fields}</span></span>
+                <div class="checks">
+                    <g-switch-toggle g:for={r.fields} g:item="f" key={f.id} checked={f.on} label={f.label} onchange={setField}>
+                    </g-switch-toggle>
+                </div>
+                <p class="hint">{labels.fieldsHint}</p>
+            </div>
+            <div class="teach">
+                <span class="k2">{labels.teaching}</span>
+                <span class={r.teachCls}>{r.teachState}</span>
+                <span class="grow"></span>
+                <button type="button" class="link danger" g:if={r.taught} onclick={forgetTaught}>{labels.forgetTaught}</button>
+                <button type="button" class="teachb" disabled={!r.p.url} title={r.teachTitle} onclick={teachIt}>{labels.teach}</button>
+            </div>
+            <ul g:if={r.teachMissing.length} class="hint tmiss">
+                <li g:for={r.teachMissing} g:item="m" key={m.k}>{m.t}</li>
+            </ul>
+            <p class="hint">{r.teachHint}</p>
+            <div class="acts">
+                <button type="button" class="link" g:if={r.changed} onclick={reset}>{labels.reset}</button>
+                <button type="button" class="link danger" g:if={r.own} onclick={removePortal}>{labels.remove}</button>
+            </div>
+        </div>
+    </g-fold-card>
+    <div class="addrow">
+        <input type="text" value={newName} placeholder={labels.newPlaceholder} oninput={typeName} />
+        <button type="button" disabled={!canAdd} onclick={addPortal}>{labels.add}</button>
+    </div>
+</div>

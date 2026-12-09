@@ -1,0 +1,14 @@
+<div class="sec">
+    <h3><span class="grow">{labels.versions}</span><button type="button" class="newver" g:if={canStart}
+                onclick={startVersion}>{labels.newVersion}</button></h3>
+    <p class="hint">{labels.hint}</p>
+    <div class="ver" g:for={rows} g:item="v" key={v.id}>
+        <div>
+            <strong>{v.name}</strong> <span class="badge accent" g:if={v.latest}>{labels.latest}</span> <span class="badge"
+                  g:if={v.shown}>{labels.shown}</span>
+            <div class="small muted">{v.facts}</div>
+        </div>
+        <span></span>
+        <button type="button" g:if={!v.shown} onclick={openIt}>{v.openText}</button>
+    </div>
+</div>

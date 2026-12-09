@@ -1,0 +1,48 @@
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    max-width: 980px;
+}
+.tile {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-height: 220px;
+    padding: 26px 28px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s;
+}
+.tile:hover {
+    border-color: var(--accent);
+    box-shadow: 0 2px 14px rgb(0 0 0 / 8%);
+}
+.ic {
+    font-size: 34px;
+    line-height: 1;
+}
+.nm {
+    font-size: 21px;
+    letter-spacing: -0.01em;
+}
+.tx {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
+}
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.open {
+    margin-top: 6px;
+    color: var(--accent);
+    font-weight: 500;
+}

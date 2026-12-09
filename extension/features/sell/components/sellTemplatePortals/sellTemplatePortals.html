@@ -1,0 +1,47 @@
+<div class="sec">
+    <h3>{labels.style}</h3>
+    <p class="hint">{labels.styleHint}</p>
+    <div class="style">
+        <label class="fld"><span class="lab"><span>{labels.headings}</span></span><select value={main.headings} disabled={sp.readOnly}
+                    onchange={setHeadings}>
+                <option g:for={headingStyles} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+            </select></label>
+        <div class="fld"><span class="lab"><span>{labels.bullet}</span></span>
+            <g-tab-bar look="pills" tabs={bullets} active={main.bullet} onpick={setBullet}></g-tab-bar>
+        </div>
+        <g-switch-toggle checked={main.icons} label={labels.icons} hint={labels.iconsHint} disabled={sp.readOnly} onchange={setIcons}>
+        </g-switch-toggle>
+    </div>
+</div>
+<p class="hint" g:if={noPortals}>{labels.noPortals} <a href="#/settings/portals">{labels.settings}</a></p>
+<div class="sec portal" g:for={cards} g:item="c" key={c.id} data-portal={c.id}>
+    <h3><span class="grow">{c.name}</span><a class="small" href="#/settings/portals">{labels.edit}</a></h3>
+    <p class="hint">{c.facts}</p>
+    <template g:if={c.plain}>
+        <g-switch-toggle checked={c.ownStyle} label={labels.ownStyle} hint={labels.ownStyleHint} disabled={sp.readOnly}
+                         onchange={setOwnStyle}>
+        </g-switch-toggle>
+        <div class="style" g:if={c.style}>
+            <label class="fld"><span class="lab"><span>{labels.headings}</span></span><select value={c.style.headings}
+                        disabled={sp.readOnly} onchange={setPortalHeadings}>
+                    <option g:for={headingStyles} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                </select></label>
+            <div class="fld"><span class="lab"><span>{labels.bullet}</span></span>
+                <g-tab-bar look="pills" tabs={bullets} active={c.style.bullet} onpick={setPortalBullet}></g-tab-bar>
+            </div>
+            <g-switch-toggle checked={c.style.icons} label={labels.icons} disabled={sp.readOnly} onchange={setPortalIcons}>
+            </g-switch-toggle>
+        </div>
+    </template>
+    <div class="k2">{labels.titles}</div>
+    <div class="fld" g:for={c.titles} g:item="t" key={t.id}>
+        <span class="lab"><span>{t.label}</span></span>
+        <g-tr-field obj={c.own} field={t.field} text-lang={sp.lang} field-key={t.key} placeholder={t.placeholder} readonly={sp.readOnly}>
+        </g-tr-field>
+    </div>
+    <div class="k2">{labels.sections}</div>
+    <div class="secs">
+        <g-switch-toggle g:for={c.sections} g:item="s" key={s.key} checked={s.on} label={s.name} hint={s.hint} disabled={s.locked}
+                         onchange={setSection}></g-switch-toggle>
+    </div>
+</div>

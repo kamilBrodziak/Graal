@@ -17,6 +17,9 @@ data/
   merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
   backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)
   autosave.js   autosave: a page's data saved a moment after it changes; saveStatus (the status line); watchBurst
+page/           classic scripts injected into a site's page before a panel's own page script (no imports):
+  panel-frame.js  a panel there: its iframe, dragging, resizing, the remembered place, the panel <-> page messages
+  picker.js       picking an element by clicking it (the click never reaches the page), selectors that find it again
 ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show a setting found), marks
   component/    components: custom elements with an .html template, .css and a class, re-rendered when data they
                 read changes (docs/component-framework.md): component (define, Component), template (parse -> plan,

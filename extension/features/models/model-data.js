@@ -250,7 +250,7 @@ export async function goTo(it) {
     if (reveal(it.key)) return;
     if (it.scope === 'template') {
         state.templateFocus = { key: it.key, lang: mp.lang };
-        location.hash = '#/template';
+        location.hash = '#/templates/model';
     }
 }
 

@@ -9,7 +9,8 @@
     "siteProfiles": "site profiles",
     "queuedRules": "queued rules",
     "orderRules": "order rules",
-    "couldntApply": "Couldn't apply the {what}: {error}"
+    "couldntApply": "Couldn't apply the {what}: {error}",
+    "taughtPortals": "portals taught"
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -21,6 +22,7 @@
     "siteProfiles": "profile stron",
     "queuedRules": "reguły w kolejce",
     "orderRules": "reguły zamówień",
-    "couldntApply": "Nie udało się zastosować: {what} ({error})"
+    "couldntApply": "Nie udało się zastosować: {what} ({error})",
+    "taughtPortals": "nauczone portale"
   }
 }
