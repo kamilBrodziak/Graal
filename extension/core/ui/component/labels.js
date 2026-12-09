@@ -28,8 +28,9 @@ export function labelsOf(data, file) {
         {},
         {
             get(_, key) {
-                // (symbols, and the framework's own checks such as the templates' "__v_isRef": not labels)
-                if (typeof key !== 'string' || key.startsWith('__')) return undefined;
+                // (symbols, the framework's own checks such as the templates' "__v_isRef", and "then", which `await`
+                // looks for (moduleLabels returns the labels from an async function): not labels)
+                if (typeof key !== 'string' || key.startsWith('__') || key === 'then') return undefined;
                 const text = data[language.value]?.[key] ?? data.en?.[key];
                 if (text !== undefined) return text;
                 console.warn(`${file}: no label "${key}"`);
@@ -37,6 +38,19 @@ export function labelsOf(data, file) {
             },
         }
     );
+}
+
+/**
+ * The labels of a module that isn't a component but shows text (a toast, a confirm): <module>.labels.json next to it,
+ * the same format, following the app language the same way. At the top of the module:
+ * `const labels = await moduleLabels(import.meta.url);`, then labels.key / format(labels.key, { … }).
+ * @param {string} url the module's import.meta.url
+ */
+export async function moduleLabels(url) {
+    const file = new URL(url.replace(/\.js$/, '.labels.json'));
+    const r = await fetch(file);
+    if (!r.ok) throw new Error(`${file}: ${r.status}`);
+    return labelsOf(await r.json(), file.pathname.split('/').pop() || '');
 }
 
 /**

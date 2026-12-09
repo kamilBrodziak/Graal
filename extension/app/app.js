@@ -18,8 +18,10 @@ import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
 import { renderModels } from "../features/models/models-page.js";
 import { renderSettings } from "../features/settings/settings-page.js";
-import { setLanguage } from "../core/ui/component/labels.js";
+import { setLanguage, moduleLabels, format } from "../core/ui/component/labels.js";
 
+// the toasts' words (app.labels.json)
+const labels = await moduleLabels(import.meta.url);
 await load(new URL("./components/pageError/pageError.js", import.meta.url));
 // the sidebar's status line (core/data/autosave.js: how the last save went)
 await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
@@ -105,7 +107,7 @@ chrome.storage.onChanged.addListener((ch, area) => {
     .then(() => onPanelChange(ch))
     .catch((e) => {
       console.error(e);
-      toast(`Couldn't apply what a panel saved: ${e.message}`, "error");
+      toast(format(labels.cantApplyPanel, { error: e.message }), "error");
     });
 });
 let panelWork = Promise.resolve();
@@ -118,20 +120,20 @@ async function onPanelChange(ch) {
   // the capture panel saved an order straight into bgg.json: read it again (and redraw unless you're typing)
   if (ch.bggChangedAt?.newValue) {
     await reloadBgg();
-    toast("An order captured on a shop was added");
+    toast(labels.orderAdded);
     if (!typing() && /^#\/(games|orders)/.test(location.hash || "")) route();
   }
   // purchases saved by the order-capture panel on a shop's page
   if (Object.keys(ch).some((k) => k.startsWith("purchase:") && ch[k].newValue)) {
     const n = await applyPurchases();
     if (n) {
-      toast(`Added ${n} purchase${n === 1 ? "" : "s"} from the shop`);
+      toast(format(labels.purchasesAdded, { n }));
       if ((location.hash || "").startsWith("#/games")) route();
     }
   }
   if (!Object.keys(ch).some((k) => k.startsWith("result:") && ch[k].newValue)) return;
   const done = await applySiteResults();
-  if (done.length) toast(`Recorded on ${done.map((m) => m.title).join(", ")}`);
+  if (done.length) toast(format(labels.recordedOn, { models: done.map((m) => m.title).join(", ") }));
 }
 
 // a config file had changed elsewhere (another app tab, an edit by hand): the save merged it in, so show it

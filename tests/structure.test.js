@@ -351,3 +351,34 @@ test("component templates have no text of their own; every label used exists", a
   }
   assert.deepEqual(bad, []);
 });
+
+// Modules outside components show text through their own labels (moduleLabels: <module>.labels.json): no toast or
+// confirm with English written in the code, and every label a module uses exists in English
+test("modules' toasts and confirms use labels; every module label used exists", () => {
+  const bad = [];
+  const isComponent = (f) => /(^|\/)components\/([^/]+)\/\2\.js$/.test(f);
+  // page scripts run on the sites (no app language there)
+  const scripts = files
+    .map(rel)
+    .filter((f) => f.endsWith(".js") && !isComponent(f) && !f.includes("/page/") && !f.includes("vendor/"));
+  for (const f of scripts) {
+    const js = fs.readFileSync(path.join(EXT, f), "utf8");
+    for (const m of js.matchAll(/\b(toast|confirmModal)\(\s*[`"'][^`"']*[A-Za-z]{2}/g))
+      bad.push(`${f}: ${m[1]}() with text written in the code (a label: moduleLabels)`);
+    // (labels.js itself shows the call in its doc)
+    if (f === "core/ui/component/labels.js" || !/=\s*await moduleLabels\(import\.meta\.url\)/.test(js)) continue;
+    const file = path.join(EXT, f.replace(/\.js$/, ".labels.json"));
+    if (!fs.existsSync(file)) {
+      bad.push(`${f}: moduleLabels without ${path.basename(file)}`);
+      continue;
+    }
+    const labels = JSON.parse(fs.readFileSync(file, "utf8"));
+    // (not "app.labels.json" in a comment)
+    for (const m of js.matchAll(/(?<![\w./])labels\.(\w+)/g))
+      if (!(m[1] in (labels.en || {}))) bad.push(`${f}: no English "${m[1]}" in ${path.basename(file)}`);
+    for (const [lang, set] of Object.entries(labels))
+      for (const k of Object.keys(set))
+        if (!(k in labels.en)) bad.push(`${path.basename(file)}: ${lang} "${k}" isn't in English`);
+  }
+  assert.deepEqual(bad, []);
+});

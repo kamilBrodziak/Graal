@@ -1,0 +1,22 @@
+{
+  "en": {
+    "forumCopied": "Forum post (BBCode) copied – paste it into the forum's message box",
+    "descriptionCopied": "Description copied – paste it into the site's editor",
+    "clipboardBlocked": "Clipboard blocked: {error}",
+    "filesChanged": "The model's files changed since they were read ({what}). Click \"Re-read files\" (Files & photos), check the text, then publish.",
+    "filesNew": "new: {files}",
+    "filesGone": "gone: {files}",
+    "opened": "Opened {site} – use the MyGrail panel in the bottom-right corner",
+    "openedEdit": "Opened {site} (edit page) – use the MyGrail panel in the bottom-right corner"
+  },
+  "pl": {
+    "forumCopied": "Skopiowano post na forum (BBCode) – wklej go w pole wiadomości na forum",
+    "descriptionCopied": "Skopiowano opis – wklej go w edytorze na stronie",
+    "clipboardBlocked": "Schowek zablokowany: {error}",
+    "filesChanged": "Pliki modelu zmieniły się, odkąd zostały odczytane ({what}). Kliknij „Wczytaj pliki ponownie” (Pliki i zdjęcia), sprawdź tekst i opublikuj.",
+    "filesNew": "nowe: {files}",
+    "filesGone": "usunięte: {files}",
+    "opened": "Otwarto {site} – użyj panelu MyGrail w prawym dolnym rogu",
+    "openedEdit": "Otwarto {site} (strona edycji) – użyj panelu MyGrail w prawym dolnym rogu"
+  }
+}
