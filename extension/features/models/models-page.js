@@ -5,6 +5,4 @@ import { load } from "../../core/ui/component/component.js";
 
 await load(new URL("./components/modelsPage/modelsPage.js", import.meta.url));
 
-export function renderModels($view) {
-  $view.replaceChildren(document.createElement("g-models-page"));
-}
+export const page = { tag: "g-models-page" };

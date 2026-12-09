@@ -9,17 +9,20 @@ import { state } from "../../app/state.js";
 
 await load(new URL("./components/ordersPage/ordersPage.js", import.meta.url));
 
-export async function renderOrders($view) {
-  const q = new URLSearchParams((location.hash.split("?")[1] || "").trim());
-  if (q.get("add")) startNew(q.get("add"));
-  const want = q.get("open");
-  if (want && state.bgg.orders?.[want]) view.open.add(want);
-  if (q.toString()) history.replaceState(null, "", "#/orders");
-  $view.replaceChildren(document.createElement("g-orders-page"));
-  if (!want) return;
-  await Promise.resolve(); // the page drawn (one batch of renders, renderedCallbacks included)
-  $view
-    .querySelector("g-orders-page")
-    ?.shadowRoot?.querySelector(`g-order-row[data-id="${CSS.escape(want)}"]`)
-    ?.scrollIntoView({ block: "center" });
-}
+export const page = {
+  tag: "g-orders-page",
+  open({ query }) {
+    if (query.get("add")) startNew(query.get("add"));
+    const want = query.get("open");
+    if (want && state.bgg.orders?.[want]) view.open.add(want);
+    if (query.toString()) history.replaceState(null, "", "#/orders");
+    if (!want) return;
+    return {
+      after: ($view) =>
+        $view
+          .querySelector("g-orders-page")
+          ?.shadowRoot?.querySelector(`g-order-row[data-id="${CSS.escape(want)}"]`)
+          ?.scrollIntoView({ block: "center" }),
+    };
+  },
+};

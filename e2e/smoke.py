@@ -813,9 +813,16 @@ def main():
             shop.wait_for_timeout(400)
             fr3 = shop.locator("iframe").last.bounding_box()
             capture["afterReset"] = [round(fr3["width"]), round(fr3["height"]), sw.evaluate("async () => !!(await chrome.storage.local.get('shopPanelRect')).shopPanelRect")]
+            # the app tab on the Games page, its page element marked: the order the panel saves shows in place
+            page.goto(base + "#/games")
+            page.wait_for_timeout(800)
+            page.evaluate("document.querySelector('#view > g-games-page').__kept = true")
             sframe.locator(".savebar button.save").click()
             shop.wait_for_timeout(2000)
             capture["status"] = deep_text(sframe.locator(".savebar .status"))
+            page.wait_for_timeout(800)
+            kept = page.evaluate("!!document.querySelector('#view > g-games-page')?.__kept")
+            assert kept, "the Games page was drawn anew after the panel's save (should refresh in place)"
             # the save left a practice page (teaching) in the config folder's training/<host>/, without personal details
             shop.wait_for_timeout(800)
             capture["practice"] = page.evaluate("""async () => {

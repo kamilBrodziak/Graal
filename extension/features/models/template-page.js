@@ -7,8 +7,10 @@ import { openTemplate, goToKey } from "./template-data.js";
 
 await load(new URL("./components/templatePage/templatePage.js", import.meta.url));
 
-export function renderTemplatePage($view) {
-  const focus = openTemplate();
-  $view.replaceChildren(document.createElement("g-template-page"));
-  if (focus) goToKey(focus);
-}
+export const page = {
+  tag: "g-template-page",
+  open() {
+    const focus = openTemplate();
+    if (focus) return { after: () => goToKey(focus) };
+  },
+};

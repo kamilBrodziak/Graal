@@ -5,7 +5,4 @@ import { openImport } from "./import-data.js";
 
 await load(new URL("./components/importPage/importPage.js", import.meta.url));
 
-export function renderImport($view) {
-  openImport();
-  $view.replaceChildren(document.createElement("g-import-page"));
-}
+export const page = { tag: "g-import-page", open: openImport };

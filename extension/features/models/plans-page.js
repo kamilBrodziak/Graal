@@ -10,16 +10,15 @@ import { view, plans } from "./plans-data.js";
 
 await load(new URL("./components/plansPage/plansPage.js", import.meta.url));
 
-export async function renderPlans($view) {
-  const key = state.focusKey?.startsWith("plan:") ? state.focusKey : "";
-  delete state.focusKey;
-  const p = key && plans().items.find((x) => `plan:${x.id}` === key);
-  if (p) {
+export const page = {
+  tag: "g-plans-page",
+  open() {
+    const key = state.focusKey?.startsWith("plan:") ? state.focusKey : "";
+    delete state.focusKey;
+    const p = key && plans().items.find((x) => `plan:${x.id}` === key);
+    if (!p) return;
     view.tab = p.done ? "done" : p.kind;
     if (!p.done) view.open.add(p.id);
-  }
-  $view.replaceChildren(document.createElement("g-plans-page"));
-  if (!p) return;
-  await Promise.resolve(); // the page drawn (one batch of renders, renderedCallbacks included)
-  reveal(key);
-}
+    return { after: () => reveal(key) };
+  },
+};
