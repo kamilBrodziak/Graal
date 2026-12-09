@@ -7,6 +7,9 @@ import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
 import { checkBgg } from "../features/games/validate.js";
 import { withDefaults } from "./settings.js";
+import { moduleLabels } from "../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 /** The checks every page saving the config folder runs (bgg.json's shape). */
 export const VALIDATORS = { "bgg.json": checkBgg };
@@ -43,7 +46,9 @@ export async function openWorkspace({ modelId } = {}) {
   const configHandle = await kvGet("configDir");
   const modelsRoot = (await kvGet("modelsRoot")) || null;
   const needs = (what) =>
-    Object.assign(new Error(`Access to the ${what} folder needs your OK`), { name: "NeedsPermission" });
+    Object.assign(new Error(what === "config" ? labels.configNeedsOk : labels.modelsNeedsOk), {
+      name: "NeedsPermission",
+    });
   if ((await permissionOf(configHandle)) !== "granted") throw needs("config");
   if (modelsRoot && (await permissionOf(modelsRoot)) !== "granted") throw needs("models");
   const store = new ConfigStore(configHandle, { validators: VALIDATORS });

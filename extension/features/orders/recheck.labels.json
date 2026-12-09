@@ -1,0 +1,16 @@
+{
+  "en": {
+    "signIn": "Sign in to {host} in this browser, then retry.",
+    "signInPage": "It showed a sign-in page: sign in to {host} in this browser, then retry.",
+    "gone": "The page doesn't exist any more (the shop removed old orders?).",
+    "moved": "The link now opens another page ({url}): the shop may have moved its orders; open it to find the order.",
+    "unknown": "Nothing to read on it: open it to see what's there (is it still an order page?)."
+  },
+  "pl": {
+    "signIn": "Zaloguj się do {host} w tej przeglądarce, potem spróbuj ponownie.",
+    "signInPage": "Pokazała się strona logowania: zaloguj się do {host} w tej przeglądarce, potem spróbuj ponownie.",
+    "gone": "Strona już nie istnieje (sklep usunął stare zamówienia?).",
+    "moved": "Link otwiera teraz inną stronę ({url}): sklep mógł przenieść zamówienia; otwórz go, żeby znaleźć zamówienie.",
+    "unknown": "Nie ma tu nic do odczytania: otwórz, żeby zobaczyć, co tam jest (czy to wciąż strona zamówienia?)."
+  }
+}

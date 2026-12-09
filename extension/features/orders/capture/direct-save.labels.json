@@ -1,0 +1,10 @@
+{
+  "en": {
+    "noStorage": "no access to MyGrail's storage here ({error})",
+    "noConfig": "MyGrail's config folder isn't known here"
+  },
+  "pl": {
+    "noStorage": "brak dostępu do pamięci MyGrail tutaj ({error})",
+    "noConfig": "folder konfiguracji MyGrail nie jest tu znany"
+  }
+}

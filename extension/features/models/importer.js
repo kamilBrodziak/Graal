@@ -2,6 +2,9 @@
 // Turn an already published description (Printables/MakerWorld HTML) into a model config.
 import { gameFromTitle, parseDate, slugify } from "../../core/text.js";
 import { emptyModel } from "./template.js";
+import { moduleLabels } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 /* ---------- tiny HTML tree (enough for TipTap-style descriptions) ---------- */
 
@@ -265,8 +268,7 @@ export function modelFromListing(src, template, id) {
     // presets that weren't in the old description are off
     for (const it of sec.items || []) if (!it.id.startsWith("@") && !(it.id in st.items)) st.items[it.id] = false;
   }
-  if (leftovers.length)
-    model.privateNotes = `Imported sections that didn't map to the template:\n\n${leftovers.join("\n\n")}`;
+  if (leftovers.length) model.privateNotes = `${labels.leftovers}\n\n${leftovers.join("\n\n")}`;
   model.tags.extra = (src.tags || []).map((t) => String(t).toLowerCase().replace(/_/g, " "));
   return model;
 }

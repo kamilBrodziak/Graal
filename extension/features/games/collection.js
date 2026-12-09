@@ -12,6 +12,9 @@ import {
   norm,
 } from "./bgg.js";
 import { mergeGameEntry } from "../models/games-json.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export { mergeGameEntry };
 
@@ -21,8 +24,7 @@ export { mergeGameEntry };
  *   savePlans: () => Promise<any>, saveModel: (m: any, o?: any) => Promise<void> }} App
  */
 
-export const summary = (r) =>
-  `${r.added} new, ${r.updated} updated${r.removed ? `, ${r.removed} no longer in your collection` : ""}`;
+export const summary = (r) => format(labels.summary, r) + (r.removed ? format(labels.summaryRemoved, r) : "");
 
 /** Collection + missing details from the XML API. report(text) shows progress. Returns a summary line. */
 /** @param {App} app @param {(text: string) => void} [report] */
@@ -30,10 +32,7 @@ export async function refreshBgg(app, report = () => {}) {
   const { state, saveBgg } = app;
   const user = (state.settings.bggUsername || "").trim();
   const token = await app.bggToken();
-  if (!user || !token)
-    throw new Error(
-      "Set your BGG username and API token in Settings first (or import a CSV export on the Games page).",
-    );
+  if (!user || !token) throw new Error(labels.noAccount);
   const items = await fetchCollection(user, token, report); // the whole collection: the Games tabs sort it
   const r = mergeCollection(state.bgg, items, "api");
   linkByName(state.bgg);
@@ -46,7 +45,7 @@ export async function refreshBgg(app, report = () => {}) {
     });
   }
   report("");
-  return `BGG: ${summary(r)}${ids.length ? `, details read for ${ids.length}` : ""}`;
+  return `BGG: ${summary(r)}${ids.length ? format(labels.detailsRead, { n: ids.length }) : ""}`;
 }
 
 /** Merge a BGG collection CSV export. Returns a summary line. */
@@ -57,7 +56,7 @@ export async function importBggCsv(app, file) {
   const r = mergeCollection(state.bgg, items, "csv");
   linkByName(state.bgg);
   await saveBgg();
-  return `CSV import: ${summary(r)}`;
+  return format(labels.csvImport, { summary: summary(r) });
 }
 
 /**

@@ -7,6 +7,9 @@ import { loadJob, clearJob } from "../../core/data/store.js";
 import { SITES, stepsFor } from "./sites.js";
 import { pageInfo, modelForPage, editUrl, matchPosts } from "../models/published.js";
 import { busy } from "../../core/async.js";
+import { moduleLabels } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 const params = new URLSearchParams(location.search);
 export const site = params.get("site") || "";
@@ -45,11 +48,7 @@ export function send(cmd, args) {
   return new Promise((resolve) => {
     pending.set(id, resolve);
     parent.postMessage({ modelMaker: true, id, cmd, args }, parentOrigin);
-    setTimeout(
-      () =>
-        pending.has(id) && (pending.delete(id), resolve({ ok: false, detail: "No answer from the page (reload it?)" })),
-      timeout,
-    );
+    setTimeout(() => pending.has(id) && (pending.delete(id), resolve({ ok: false, detail: labels.noAnswer })), timeout);
   });
 }
 
@@ -172,7 +171,7 @@ export async function prepare(m, mode) {
     const { openWorkspace } = await import("../../app/workspace.js");
     const data = await openWorkspace({ modelId: m.id }); // only this model's file, not all of them
     const full = data.models.find((x) => x.id === m.id);
-    if (!full) throw new Error("Model not found – open MyGrail and ↻ Sync");
+    if (!full) throw new Error(labels.notFound);
     const { buildJob } = await import("./job.js");
     const job = await buildJob(data, site, full, { mode, report: (t) => t && (pp.prep.text = t) });
     waiting = null;

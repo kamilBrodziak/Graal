@@ -101,8 +101,10 @@ In this order (module constants and helper functions above the class):
   `this.labels` and `format()` for text with values (docs/component-framework.md › Labels). Add the key to the
   component's `<name>.labels.json` in English and Polish. Keys are camelCase and say what the text is (`noInsert`,
   `importCsvTitle`); a family of keys shares a prefix (`tab_own`, `opt_total_over`). Pure modules return data and
-  the component words it. A module outside components that toasts or asks has `<module>.labels.json` and
-  `const labels = await moduleLabels(import.meta.url)`. structure.test.js checks templates, keys and toasts.
+  the component words it. A module outside components that makes text itself (a toast, a confirm, an error it throws, a progress line, a
+  warning) has `<module>.labels.json` and `const labels = await moduleLabels(import.meta.url)`; read a label when
+  the text is made, not into a constant at load (the language can change). Modules the sites' page scripts load
+  (models/published.js, sync/similar.js) stay without labels. structure.test.js checks templates, keys and toasts.
 
 ## Data in components
 

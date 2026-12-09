@@ -1,0 +1,8 @@
+{
+  "en": {
+    "noAnswer": "The page didn't answer. Reload the extension (chrome://extensions) and this page, then capture again."
+  },
+  "pl": {
+    "noAnswer": "Strona nie odpowiedziała. Przeładuj rozszerzenie (chrome://extensions) i tę stronę, potem przechwyć ponownie."
+  }
+}

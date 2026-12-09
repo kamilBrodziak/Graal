@@ -1,0 +1,8 @@
+{
+  "en": {
+    "timeout": "{host} didn't answer in {s} s"
+  },
+  "pl": {
+    "timeout": "{host} nie odpowiedział w {s} s"
+  }
+}

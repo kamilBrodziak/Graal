@@ -1,0 +1,10 @@
+{
+  "en": {
+    "hidden": "{section}: \"{item}\" is hidden because {vars} is empty",
+    "noTitle": "Title is empty"
+  },
+  "pl": {
+    "hidden": "{section}: „{item}” jest ukryte, bo {vars} jest puste",
+    "noTitle": "Tytuł jest pusty"
+  }
+}

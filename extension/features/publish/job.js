@@ -15,6 +15,9 @@ import { SITES } from "./sites.js";
 import { editUrl, profileEditUrl, fileEntry, hashDiff, siteDiff } from "../models/published.js";
 import { siteFiles } from "../sync/sources.js";
 import { tr } from "../../core/lang.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 export function htmlToText(html) {
   const d = document.createElement("div");
@@ -45,7 +48,7 @@ async function collectFiles(data, site, model, report) {
     for (const x of xs) out.push(await toFile(x));
     return out;
   };
-  report("Collecting files…");
+  report(labels.collecting);
   const ph = orderPhotos(await photoFiles(root, f.photosDir), f.photoOrder, f.photoExcluded).filter((p) => !p.excluded);
   const max = SITES[site].photoMax || ph.length;
   out.photos = await toFiles(ph.slice(0, max));
@@ -112,20 +115,20 @@ export async function planUpdate(site, model, files, manifest, report = () => {}
   if (had) return { source: "hash", groups: Object.fromEntries(GROUPS.map((g) => [g, hashDiff(manifest[g], had[g])])) };
   let list = null;
   try {
-    report(`Reading the files on ${SITES[site].name}…`);
+    report(format(labels.readingSite, { site: SITES[site].name }));
     list = await siteFiles(site, model.published?.[site]);
   } catch (e) {
     return {
       source: "none",
       groups: {},
-      warning: `Couldn't read the files on ${SITES[site].name} (${e.message}), so every file is offered.`,
+      warning: format(labels.couldntRead, { site: SITES[site].name, error: e.message }),
     };
   }
   if (!list)
     return {
       source: "none",
       groups: {},
-      warning: "No site id for this model, so every file is offered (↻ Sync links it).",
+      warning: labels.noSiteId,
     };
   const entry = (f, folder) => ({ name: f.name, size: f.size, time: f.lastModified, folder });
   const extraOf = (re) =>

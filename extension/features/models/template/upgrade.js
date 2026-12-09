@@ -2,6 +2,9 @@
 // Description templates · checking a model and upgrading it to a newer template version.
 import { fillVars, varsUsed } from "../../../core/md.js";
 import { buildVars, itemOn, itemSource } from "./model.js";
+import { moduleLabels, format } from "../../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 /** Warnings shown in the editor (missing vars of enabled items, etc). */
 export function lintModel(model, template, ctx = {}) {
@@ -16,11 +19,11 @@ export function lintModel(model, template, ctx = {}) {
         const missing = varsUsed(src).filter(
           (k) => !String(vars[k] ?? "").trim() && !new RegExp(`\\{\\{\\s*${k}\\?`).test(src),
         );
-        warn.push(`${sec.heading || sec.id}: "${it.id}" is hidden because ${missing.join(", ")} is empty`);
+        warn.push(format(labels.hidden, { section: sec.heading || sec.id, item: it.id, vars: missing.join(", ") }));
       }
     }
   }
-  if (!model.title) warn.push("Title is empty");
+  if (!model.title) warn.push(labels.noTitle);
   return warn;
 }
 

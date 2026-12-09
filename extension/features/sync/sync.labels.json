@@ -1,0 +1,30 @@
+{
+  "en": {
+    "games": "BoardGameGeek collection",
+    "skipped": "Skipped.",
+    "names": "Game names in models and plans",
+    "namesChanged": "{n} switched to BGG's English name",
+    "namesMatch": "All match BGG.",
+    "sites": "Printables and MakerWorld",
+    "sitesSkipped": "Skipped – no Printables user id or MakerWorld handle in Settings.",
+    "sitesRead": "{listings} listings read, {updated} models updated",
+    "sitesCounted": ", numbers for {counted}",
+    "sitesUnmatched": ", {unmatched} not matched",
+    "autoFailed": "Automatic sync: {steps}",
+    "autoDone": "Automatic sync done: {steps}"
+  },
+  "pl": {
+    "games": "Kolekcja BoardGameGeek",
+    "skipped": "Pominięto.",
+    "names": "Nazwy gier w modelach i planach",
+    "namesChanged": "Zmienione na angielską nazwę z BGG: {n}",
+    "namesMatch": "Wszystkie zgodne z BGG.",
+    "sites": "Printables i MakerWorld",
+    "sitesSkipped": "Pominięto – brak id użytkownika Printables lub nazwy na MakerWorld w Ustawieniach.",
+    "sitesRead": "odczytane oferty: {listings}, zaktualizowane modele: {updated}",
+    "sitesCounted": ", liczby dla: {counted}",
+    "sitesUnmatched": ", niedopasowane: {unmatched}",
+    "autoFailed": "Automatyczna synchronizacja: {steps}",
+    "autoDone": "Automatyczna synchronizacja zakończona: {steps}"
+  }
+}

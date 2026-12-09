@@ -2,6 +2,9 @@
 // What's wrong in your data and how to fix it (pure): entries that don't show on the Games page because what they
 // point at is gone, and orders that don't add up. The Games page's "⚠ Problems" tab and the Orders page use it.
 import { priced, effectivePrice } from "./costs.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+const labels = await moduleLabels(import.meta.url);
 
 /** @typedef {{ id: string, kind: string, text: string, fix?: { label: string, apply: (db: any) => void } }} Problem */
 
@@ -18,8 +21,8 @@ export function dataProblems(db) {
       out.push({
         id: `extra-game:${x.id}`,
         kind: "extra-without-game",
-        text: `${x.name} (your ${x.kind}): its game isn't in your BGG data any more, so it isn't listed.`,
-        fix: { label: "Make it a universal upgrade", apply: (d) => (d.extras[x.id].baseId = null) },
+        text: format(labels.extraNoGame, { name: x.name, kind: labels[x.kind] || x.kind }),
+        fix: { label: labels.makeUniversal, apply: (d) => (d.extras[x.id].baseId = null) },
       });
   for (const b of Object.values(db.bundles || {})) {
     for (const m of b.items || [])
@@ -27,9 +30,12 @@ export function dataProblems(db) {
         out.push({
           id: `bundle-item:${b.id}:${m.kind}:${m.id}`,
           kind: "bundle-missing-item",
-          text: `${b.name} (bundle) lists ${m.kind === "new" ? `"${m.name}", never created` : `an item that doesn't exist (${m.kind} ${m.id})`}.`,
+          text:
+            m.kind === "new"
+              ? format(labels.bundleNeverCreated, { name: b.name, item: m.name })
+              : format(labels.bundleMissing, { name: b.name, item: `${m.kind} ${m.id}` }),
           fix: {
-            label: "Remove it from the bundle",
+            label: labels.removeFromBundle,
             apply: (d) =>
               (d.bundles[b.id].items = d.bundles[b.id].items.filter(
                 (i) => i !== m && !(i.kind === m.kind && i.id === m.id && i.name === m.name),
@@ -40,7 +46,7 @@ export function dataProblems(db) {
       out.push({
         id: `bundle-game:${b.id}`,
         kind: "bundle-without-game",
-        text: `${b.name} (bundle): its game isn't in your BGG data any more, so it isn't listed.`,
+        text: format(labels.bundleNoGame, { name: b.name }),
       });
   }
   const seen = new Map();
@@ -51,9 +57,9 @@ export function dataProblems(db) {
         out.push({
           id: `order-item:${o.id}:${key}`,
           kind: "order-missing-item",
-          text: `The order from ${o.shop || "a shop"}${o.date ? ` (${o.date})` : ""} lists an item that doesn't exist (${key}).`,
+          text: format(labels.orderMissing, { order: `${o.shop || labels.aShop}${o.date ? ` (${o.date})` : ""}`, key }),
           fix: {
-            label: "Remove it from the order",
+            label: labels.removeFromOrder,
             apply: (d) => (d.orders[o.id].items = d.orders[o.id].items.filter((i) => `${i.kind}:${i.id}` !== key)),
           },
         });
@@ -62,9 +68,13 @@ export function dataProblems(db) {
         out.push({
           id: `two-orders:${key}`,
           kind: "item-in-two-orders",
-          text: `${nameOf(db, m)} is in two orders (${first.shop || "?"} ${first.date || ""}, ${o.shop || "?"} ${o.date || ""}): its shipping counts twice.`,
+          text: format(labels.twoOrders, {
+            name: nameOf(db, m),
+            a: `${first.shop || "?"} ${first.date || ""}`.trim(),
+            b: `${o.shop || "?"} ${o.date || ""}`.trim(),
+          }),
           fix: {
-            label: "Keep it in the order its price was saved with",
+            label: labels.keepInOrder,
             apply: (d) => {
               const keep = refOf(d, m)?.paid?.orderId || first.id;
               for (const x of Object.values(d.orders))
@@ -84,8 +94,8 @@ export function dataProblems(db) {
         out.push({
           id: `paid-order:${what}:${it.id}`,
           kind: "missing-order",
-          text: `${it.name}: its order was deleted.`,
-          fix: { label: "Forget the order", apply: (d) => delete d[what][it.id].paid.orderId },
+          text: format(labels.orderDeleted, { name: it.name }),
+          fix: { label: labels.forgetOrder, apply: (d) => delete d[what][it.id].paid.orderId },
         });
   return out;
 }
@@ -97,16 +107,16 @@ export function dataProblems(db) {
 export function orderProblems(db, o) {
   const out = [];
   const items = (o.items || []).map((m) => refOf(db, m)).filter(Boolean);
-  if (!o.date) out.push("no date");
-  if (o.shippingUnset) out.push("shipping not set (it was split from another order)");
+  if (!o.date) out.push(labels.noDate);
+  if (o.shippingUnset) out.push(labels.shippingUnset);
   const unpriced = items.filter((it) => !priced(it.paid));
-  if (unpriced.length) out.push(`no price: ${unpriced.map((it) => it.name).join(", ")}`);
+  if (unpriced.length) out.push(format(labels.noPrice, { names: unpriced.map((it) => it.name).join(", ") }));
   const cur = (o.currency || "").toUpperCase();
   const other = items.filter((it) => it.paid?.currency && cur && it.paid.currency.toUpperCase() !== cur);
-  if (other.length) out.push(`in another currency than the order (${cur}): ${other.map((it) => it.name).join(", ")}`);
+  if (other.length) out.push(format(labels.otherCurrency, { cur, names: other.map((it) => it.name).join(", ") }));
   if (o.total != null && !unpriced.length) {
     const sum = r2(items.reduce((a, it) => a + effectivePrice(it.paid).total, 0) + (Number(o.shipping) || 0));
-    if (Math.abs(sum - Number(o.total)) > 0.05) out.push(`products + shipping = ${sum}, the shop says ${o.total}`);
+    if (Math.abs(sum - Number(o.total)) > 0.05) out.push(format(labels.sumDiffers, { sum, total: o.total }));
   }
   return out;
 }
