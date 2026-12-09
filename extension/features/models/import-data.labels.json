@@ -1,0 +1,18 @@
+{
+  "en": {
+    "enterPrintablesId": "Enter your Printables user id",
+    "makerworldFailed": "MakerWorld: {error} – importing Printables only",
+    "nothingSelected": "Nothing selected",
+    "overwriteAsk": "Some selected models were imported before. Overwrite them?",
+    "overwrite": "Overwrite",
+    "rowFailed": "{title}: {error}"
+  },
+  "pl": {
+    "enterPrintablesId": "Wpisz swój identyfikator użytkownika Printables",
+    "makerworldFailed": "MakerWorld: {error} – importuję tylko Printables",
+    "nothingSelected": "Nic nie zaznaczono",
+    "overwriteAsk": "Niektóre zaznaczone modele zostały już zaimportowane. Nadpisać je?",
+    "overwrite": "Nadpisz",
+    "rowFailed": "{title}: {error}"
+  }
+}

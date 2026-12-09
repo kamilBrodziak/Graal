@@ -1,11 +1,15 @@
 // The model page's actions that need no page state: section labels, copying the description, publishing,
 // photo thumbnails.
 import { toast } from "../../core/ui/dom.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { statusNote } from "../../core/data/autosave.js";
 import { renderDescription, renderBBCode } from "./template.js";
 import { thumbnailOf } from "./files.js";
 import { SITES } from "../publish/sites.js";
 import { buildJob, modeFor, openUrl, htmlToText } from "../publish/job.js";
+
+// the toasts' words (model-actions.labels.json)
+const labels = await moduleLabels(import.meta.url);
 
 export function labelFor(sec) {
   return { intro: "Intro", closing: "Closing", future: "What's next" }[sec.id] || sec.id;
@@ -19,7 +23,7 @@ export async function copyDescription(model, template, ctx, opts) {
   try {
     if (opts.site === "forum") {
       await navigator.clipboard.writeText(renderBBCode(model, template, ctx, opts));
-      toast("Forum post (BBCode) copied – paste it into the forum's message box");
+      toast(labels.forumCopied);
       return;
     }
     const html = renderDescription(model, template, ctx, opts);
@@ -29,9 +33,9 @@ export async function copyDescription(model, template, ctx, opts) {
         "text/plain": new Blob([htmlToText(html)], { type: "text/plain" }),
       }),
     ]);
-    toast("Description copied – paste it into the site's editor");
+    toast(labels.descriptionCopied);
   } catch (e) {
-    toast(`Clipboard blocked: ${e.message}`, "error");
+    toast(format(labels.clipboardBlocked, { error: e.message }), "error");
   }
 }
 
@@ -46,15 +50,14 @@ export async function publishModel(data, site, model, lang) {
   // the folder changed since its files were read: the description would name the old ones
   if (job.staleFiles) {
     const { added, removed } = job.staleFiles;
-    return toast(
-      `The model's files changed since they were read (${[added.length && `new: ${added.join(", ")}`, removed.length && `gone: ${removed.join(", ")}`].filter(Boolean).join("; ")}). Click "Re-read files" (Files), check the text, then publish.`,
-      "error",
-    );
+    const what = [
+      added.length && format(labels.filesNew, { files: added.join(", ") }),
+      removed.length && format(labels.filesGone, { files: removed.join(", ") }),
+    ];
+    return toast(format(labels.filesChanged, { what: what.filter(Boolean).join("; ") }), "error");
   }
   await chrome.tabs.create({ url: openUrl(data, site, model, mode) });
-  toast(
-    `Opened ${SITES[site].name}${mode === "update" ? " (edit page)" : ""} – use the MyGrail panel in the bottom-right corner`,
-  );
+  toast(format(mode === "update" ? labels.openedEdit : labels.opened, { site: SITES[site].name }));
 }
 
 /* thumbnails of photos for the grid (cached per session) */

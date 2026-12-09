@@ -10,6 +10,10 @@ import { listEntries, resolvePath } from "../../core/data/store.js";
 import { scanFolder, suggestMain, thumbnailOf } from "./files.js";
 import { fetchTimeout } from "../../core/net.js";
 import { busy } from "../../core/async.js";
+import { moduleLabels, format } from "../../core/ui/component/labels.js";
+
+// the toasts' and the question's words (import-data.labels.json)
+const labels = await moduleLabels(import.meta.url);
 
 /** A MakerWorld match at least this alike by title is taken as sure; below it the row asks you to check it. */
 export const SURE = 0.8;
@@ -47,7 +51,7 @@ export async function fetchListings() {
   s.printablesUserId = imp.printablesId.trim();
   s.makerworldHandle = imp.makerworld.trim().replace(/^@/, "");
   await saveSettings();
-  if (!s.printablesUserId) return toast("Enter your Printables user id", "error");
+  if (!s.printablesUserId) return toast(labels.enterPrintablesId, "error");
   imp.result = "";
   try {
     await busy(imp, "busy", () => readListings(s));
@@ -66,7 +70,7 @@ async function readListings(s) {
     try {
       m = await makerworldModels(s.makerworldHandle, (t) => (imp.progress = t));
     } catch (e) {
-      toast(`MakerWorld: ${e.message} – importing Printables only`, "error");
+      toast(format(labels.makerworldFailed, { error: e.message }), "error");
     }
   }
   const folders = state.modelsRoot ? (await listEntries(state.modelsRoot)).dirs.map((d) => d.name) : [];
@@ -95,12 +99,8 @@ export function setMakerWorld(row, id) {
 /** Imports the ticked rows as models (asks first when some were imported before: their models are overwritten). */
 export async function runImport() {
   const sel = imp.rows.filter((r) => r.selected);
-  if (!sel.length) return toast("Nothing selected");
-  if (
-    sel.some((r) => r.existing) &&
-    !(await confirmModal("Some selected models were imported before. Overwrite them?", { ok: "Overwrite" }))
-  )
-    return;
+  if (!sel.length) return toast(labels.nothingSelected);
+  if (sel.some((r) => r.existing) && !(await confirmModal(labels.overwriteAsk, { ok: labels.overwrite }))) return;
   const t = latestTemplate();
   let n = 0;
   await busy(imp, "busy", async () => {
@@ -111,7 +111,7 @@ export async function runImport() {
         r.selected = false;
       } catch (e) {
         console.error(e);
-        toast(`${r.p.title}: ${e.message}`, "error");
+        toast(format(labels.rowFailed, { title: r.p.title, error: e.message }), "error");
       }
     }
   });

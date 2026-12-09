@@ -1,0 +1,14 @@
+{
+  "en": {
+    "cantApplyPanel": "Couldn't apply what a panel saved: {error}",
+    "orderAdded": "An order captured on a shop was added",
+    "purchasesAdded": "Purchases added from the shop: {n}",
+    "recordedOn": "Recorded on {models}"
+  },
+  "pl": {
+    "cantApplyPanel": "Nie udało się zastosować tego, co zapisał panel: {error}",
+    "orderAdded": "Dodano zamówienie zapisane w sklepie",
+    "purchasesAdded": "Dodane zakupy ze sklepu: {n}",
+    "recordedOn": "Zapisano w: {models}"
+  }
+}

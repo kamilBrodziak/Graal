@@ -194,6 +194,10 @@ export class GameRow extends Component {
 - The language is Settings › App language (`settings.uiLanguage`, `setLanguage()` in core/ui/component/labels.js,
   `UI_LANGUAGES` lists the offered ones); changing it re-renders every component showing labels.
 - Labels belong to their component (no global keys): two components showing the same words each have them.
+- A module that isn't a component but shows text (a toast, a confirm: app.js, model-actions.js, import-data.js) has
+  its own `<module>.labels.json` next to it, loaded at its top: `const labels = await moduleLabels(import.meta.url);`
+  (core/ui/component/labels.js), then `labels.x` / `format(labels.x, { … })` – it follows the app language like a
+  component's. structure.test.js fails on a `toast()` / `confirmModal()` with words written in the code.
 - Pure modules return data, not words (`notes.rates = 'fetched'`, `kindKey()`, `converted().exact`); the component
   words it. Still English: BGG's status names (bgg.js), the ⚠ Problems texts (problems.js), the activity log.
 - structure.test.js: templates hold no words of their own (titles, placeholders and text are labels), every label
