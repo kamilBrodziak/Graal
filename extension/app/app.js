@@ -1,23 +1,22 @@
-// The MyGrail tab: the router (#/…) and app-wide listeners. Pages:
-//   app/setup.js (first start, reconnect) · app/prepare.js (#/prepare) · features/settings/settings-page.js (#/settings/<tab>)
-//   features/models/models-page.js (#/) · model-page.js (#/model/…) · template-page.js · import-page.js · plans-page.js
-//   features/games/games-page.js (#/games) · features/orders/orders-page.js (#/orders) · features/log/log-page.js (#/log)
+// The MyGrail tab: the router (#/…) and app-wide listeners. The pages are app/routes.js (each loaded the first time
+// it's opened); first start and reconnect: app/setup.js. A page module exports `page`:
+//   { tag: "g-…-page",
+//     open?(at)  – before it's drawn; at = { params (the pattern's :names), query (?…), redraw (draw it again) };
+//                  returns nothing, or { element } (drawn instead of <tag>: "not found") and / or { after($view) }
+//                  (once it's drawn: scroll to a row, reveal a field),
+//     refresh?() – data changed elsewhere, beyond what drawing it again shows (the model page's own copy) }
+// Data changed elsewhere (Sync, the capture panel, another tab) is shown in place (refresh): every component draws
+// again, so open rows, the scroll position and your field stay.
 import { toast } from "../core/ui/dom.js";
-import { load } from "../core/ui/component/component.js";
+import { load, renderAll } from "../core/ui/component/component.js";
+import { matchRoute } from "../core/ui/router.js";
+import { ROUTES } from "./routes.js";
 import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
+import { bumpData } from "./reactive-state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
-import { renderModel, newModel } from "../features/models/model-page.js";
-import { renderTemplatePage } from "../features/models/template-page.js";
-import { renderImport } from "../features/models/import-page.js";
-import { renderGames } from "../features/games/games-page.js";
-import { renderPlans } from "../features/models/plans-page.js";
-import { renderOrders } from "../features/orders/orders-page.js";
-import { renderLog, refreshBadge } from "../features/log/log-page.js";
+import { refreshBadge } from "../features/log/log-data.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
-import { renderPrepare } from "./prepare.js";
 import { renderSetup, renderReconnect } from "./setup.js";
-import { renderModels } from "../features/models/models-page.js";
-import { renderSettings } from "../features/settings/settings-page.js";
 import { setLanguage, moduleLabels, format } from "../core/ui/component/labels.js";
 
 // the toasts' words (app.labels.json)
@@ -62,41 +61,67 @@ export async function route() {
     setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
     showLastSync();
-    // Settings › Sync: by itself when it's due (no dialog; a toast says what it did)
-    // when it ends, the page is redrawn with what it found – unless you're typing (the form would lose your place)
-    if (syncDue(state.settings)) runSync(() => !typing() && route(), { auto: true });
+    // Settings › Sync: by itself when it's due (no dialog; a toast says what it did), then shown in place
+    if (syncDue(state.settings)) runSync(refresh, { auto: true });
   }
   // the sidebar's count of log entries that want a look
   refreshBadge();
-  // "?…" after a page: its parameters (the Orders page's "?add=" / "?open="), not part of its name
-  const [, page, arg] = hash.split("?")[0].split("/");
+  // an address no route has: the models
+  const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, "#/");
   try {
-    if (!page) return renderModels($view);
-    if (page === "model" && arg === "new") return newModel($view);
-    if (page === "model") return renderModel($view, decodeURIComponent(arg));
-    if (page === "template") return renderTemplatePage($view);
-    if (page === "import") return renderImport($view);
-    if (page === "games") return renderGames($view);
-    if (page === "plans") return renderPlans($view);
-    if (page === "orders") return renderOrders($view);
-    if (page === "log") return renderLog($view);
-    if (page === "prepare") return renderPrepare(hash.split("/").slice(2));
-    if (page === "settings") return renderSettings($view, arg);
-    renderModels($view);
+    const { page } = await to.route();
+    // another address while the page loaded: that one is drawn instead
+    if ((location.hash || "#/") !== hash) return;
+    const r = page.open?.({ params: to.params, query: to.query, redraw: route }) || {};
+    $view.replaceChildren(r.element || document.createElement(page.tag));
+    current = page;
+    if (!r.after) return;
+    await Promise.resolve(); // the page drawn (one batch of renders, renderedCallbacks included)
+    r.after($view);
   } catch (e) {
     console.error(e);
+    current = null;
     $view.replaceChildren(Object.assign(document.createElement("g-page-error"), { error: e.message }));
   }
 }
 
-document.getElementById("sync").addEventListener("click", () => ready && runSync(() => route()));
+/** the page shown (its module's `page`) */
+let current = null;
+let refreshing = false;
+
+/**
+ * Data changed elsewhere (Sync, the capture panel, a site's results, another tab): the page shows it in place –
+ * every component draws again (and the page's own refresh), so open rows, the scroll position and your place stay.
+ * While you're in a field it waits until you leave it (a redraw would put back the value you're changing).
+ */
+function refresh() {
+  if (refreshing || !ready) return;
+  refreshing = true;
+  const run = () => {
+    if (typing()) return void document.addEventListener("focusout", () => setTimeout(run), { once: true });
+    refreshing = false;
+    bumpData();
+    renderAll();
+    current?.refresh?.();
+  };
+  run();
+}
+
+document.getElementById("sync").addEventListener("click", () => ready && runSync(refresh));
 
 /** "Last synced: 30 Nov, 15:40" next to ↻ Sync. */
 function showLastSync() {
   const at = state.settings.lastSync;
   document.getElementById("lastSync").textContent = at
-    ? `Last synced: ${new Date(at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
-    : "Not synced yet";
+    ? format(labels.lastSynced, {
+        at: new Date(at).toLocaleString(undefined, {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+      })
+    : labels.notSynced;
 }
 window.addEventListener("mg:synced", showLastSync);
 // publish results recorded on the sites while the app is open
@@ -117,35 +142,33 @@ async function onPanelChange(ch) {
   // rules taught / practice pages saved in the capture panel that it couldn't write itself
   if (Object.keys(ch).some((k) => (k.startsWith("ruleChange:") || k.startsWith("training:")) && ch[k].newValue))
     await applyQueued();
-  // the capture panel saved an order straight into bgg.json: read it again (and redraw unless you're typing)
+  // the capture panel saved an order straight into bgg.json: read it again and show it
   if (ch.bggChangedAt?.newValue) {
     await reloadBgg();
     toast(labels.orderAdded);
-    if (!typing() && /^#\/(games|orders)/.test(location.hash || "")) route();
+    refresh();
   }
   // purchases saved by the order-capture panel on a shop's page
   if (Object.keys(ch).some((k) => k.startsWith("purchase:") && ch[k].newValue)) {
     const n = await applyPurchases();
     if (n) {
       toast(format(labels.purchasesAdded, { n }));
-      if ((location.hash || "").startsWith("#/games")) route();
+      refresh();
     }
   }
   if (!Object.keys(ch).some((k) => k.startsWith("result:") && ch[k].newValue)) return;
   const done = await applySiteResults();
-  if (done.length) toast(format(labels.recordedOn, { models: done.map((m) => m.title).join(", ") }));
+  if (!done.length) return;
+  toast(format(labels.recordedOn, { models: done.map((m) => m.title).join(", ") }));
+  refresh();
 }
 
 // a config file had changed elsewhere (another app tab, an edit by hand): the save merged it in, so show it
 window.addEventListener("mg:file-merged", (e) => {
   const { path, conflicts = [] } = e.detail || {};
   const n = conflicts.length;
-  toast(
-    n
-      ? `${path} was changed elsewhere too: merged (${n} value${n > 1 ? "s" : ""} changed in both places: kept this tab's)`
-      : `${path} was changed elsewhere too: merged`,
-  );
-  if (!typing()) route();
+  toast(n ? format(labels.mergedBoth, { path, n }) : format(labels.merged, { path }));
+  refresh();
 });
 
 window.addEventListener("hashchange", (e) => {

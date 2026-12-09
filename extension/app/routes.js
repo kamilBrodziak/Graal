@@ -1,0 +1,15 @@
+// The MyGrail tab's pages (#/…): pattern -> the page's module, loaded the first time it's opened (with the components
+// it uses). Patterns: core/ui/router.js ("model/:id", "settings/:tab?"). Each module exports `page`
+// (app/app.js › route): { tag, open?(at), refresh?() } – structure.test.js checks every one.
+export const ROUTES = {
+  "": () => import("../features/models/models-page.js"),
+  "model/:id": () => import("../features/models/model-page.js"),
+  template: () => import("../features/models/template-page.js"),
+  import: () => import("../features/models/import-page.js"),
+  plans: () => import("../features/models/plans-page.js"),
+  games: () => import("../features/games/games-page.js"),
+  orders: () => import("../features/orders/orders-page.js"),
+  log: () => import("../features/log/log-page.js"),
+  "settings/:tab?": () => import("../features/settings/settings-page.js"),
+  "prepare/:site/:id/:mode?/:tabId?": () => import("./prepare.js"),
+};

@@ -7,9 +7,13 @@ import { loadLog } from "./log-data.js";
 
 await load(new URL("./components/logPage/logPage.js", import.meta.url));
 
-export { refreshBadge } from "./log-data.js";
-
-export function renderLog($view) {
-  $view.replaceChildren(document.createElement("g-log-page"));
-  loadLog();
-}
+export const page = {
+  tag: "g-log-page",
+  open() {
+    loadLog();
+  },
+  /** new entries (a purchase applied, a merge): read again */
+  refresh() {
+    loadLog();
+  },
+};

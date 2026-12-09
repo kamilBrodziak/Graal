@@ -83,8 +83,9 @@ export class GameRow extends Component {
 - **Nothing registers a component by hand.** A module exports the class named after its file. `load(url)`
   (component.js) imports it, fetches its `.html` / `.css` once, loads every component its template uses (by tag: a
   sibling folder `../gameDetail/gameDetail.js`, or `extension/components/<name>/` for a shared one listed in
-  `components/index.js`) and registers it. A page loads its top component once (`await load(…)` in games-page.js)
-  and creates the element; children never import each other.
+  `components/index.js`) and registers it. A page module loads its top component once (`await load(…)` in games-page.js)
+  and names it in its `page` export (`{ tag, open?, refresh? }`, app/app.js); the router creates the element; children
+  never import each other.
 - Order and spacing of a class's members: `.claude/skills/mygrail-conventions/SKILL.md`.
 - **Props without decorators**: `@public item` is a syntax error in Chrome (no decorators, checked on Chromium 159), and
   with no build step and MV3's CSP (no eval, no blob: modules) nothing can rewrite the source. So a field's initializer
@@ -216,7 +217,13 @@ export class GameRow extends Component {
   `bumpData()` after a change on raw data (a save's merge, `reloadBgg`, new rates, `setGameName` – games.json and
   `state.models` aren't reactive). games-data.js `raw()` reads it for you.
 - One lookup index per batch of renders: `renderAround(run => indexed(state.bgg, run))` (features/games/lookup.js).
-- Changes from outside the page (another tab, the capture panel, Sync) still remount the page (app.js re-routes).
+- **Pages and the router**: app/routes.js maps patterns like Next.js's folders (`"model/:id"`, `"settings/:tab?"`,
+  core/ui/router.js) to page modules, each loaded the first time it's opened. A page module exports `page`: `tag`,
+  `open({ params, query, redraw })` before it's drawn (may return `{ element }` instead of the tag, `{ after($view) }`
+  once drawn), `refresh()` (optional). structure.test.js checks every route's `page`.
+- Changes from outside the page (another tab, the capture panel, Sync) are shown in place: `bumpData()`, then
+  `renderAll()` (core/ui/component/component.js: every component draws again, patched, so open rows, scroll and focus
+  stay) and the page's `refresh()`. It waits while you're in a field.
 - **Saving**: handlers call `persist()` (games-data.js: `saveBgg()`, then `bumpData()`), or a deep watch over the
   page's data does (model, template, plans): `autosave` (core/data/autosave.js, core/README.md) – saved a moment
   after the last change, and the sidebar's status line says how it went.

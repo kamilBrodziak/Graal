@@ -6,8 +6,11 @@ import { openSettings, onRedraw } from "./settings-data.js";
 
 await load(new URL("./components/settingsPage/settingsPage.js", import.meta.url));
 
-export function renderSettings($view, tab) {
-  onRedraw(() => renderSettings($view));
-  openSettings(tab);
-  $view.replaceChildren(document.createElement("g-settings-page"));
-}
+export const page = {
+  tag: "g-settings-page",
+  /** another config folder picked: the page is opened again from it (redraw) */
+  open({ params, redraw }) {
+    onRedraw(redraw);
+    openSettings(params.tab);
+  },
+};

@@ -297,6 +297,25 @@ test("every component template parses", async () => {
   assert.deepEqual(bad, []);
 });
 
+// app/routes.js: every route's module exports `page` with the tag of a component that exists (what Next.js's
+// file-based routing guarantees by itself)
+test("every route's module exports a page with a real component's tag", () => {
+  const src = fs.readFileSync(path.join(EXT, "app/routes.js"), "utf8");
+  const mods = [...src.matchAll(/import\("([^"]+)"\)/g)].map((m) => path.join(EXT, "app", m[1]));
+  assert.ok(mods.length >= 9, "the table is read");
+  const tags = new Set(
+    componentFiles("js").map((f) => `g-${path.basename(f, ".js").replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`),
+  );
+  const bad = [];
+  for (const m of mods) {
+    const js = fs.readFileSync(m, "utf8");
+    const tag = /export const page = \{\s*tag: "([^"]+)"/.exec(js)?.[1];
+    if (!tag) bad.push(`${rel(m)}: no \`export const page = { tag: "g-…", … }\``);
+    else if (!tags.has(tag)) bad.push(`${rel(m)}: <${tag}> isn't a component`);
+  }
+  assert.deepEqual(bad, []);
+});
+
 // g:html puts markup on the page as it is: only <g-rich-text> does that (HTML the app made itself), so what may go
 // in is decided in one place
 test("only <g-rich-text> uses g:html", () => {

@@ -4,12 +4,19 @@ import { load } from "../core/ui/component/component.js";
 import { reactive } from "../core/vendor/reactivity.js";
 import { state } from "./state.js";
 import { buildJob } from "../features/publish/job.js";
-import { $view } from "./app.js";
 
 await load(new URL("./components/prepareScreen/prepareScreen.js", import.meta.url));
 
-export function renderPrepare([site, id, mode, tabId]) {
-  const model = state.models.find((m) => m.id === decodeURIComponent(id || ""));
+export const page = {
+  tag: "g-prepare-screen",
+  /** #/prepare/<site>/<model id>/<mode>/<the panel's tab id> */
+  open({ params }) {
+    return { element: prepare(params) };
+  },
+};
+
+function prepare({ site, id, mode, tabId }) {
+  const model = state.models.find((m) => m.id === id);
   const job = reactive({
     found: Boolean(model),
     modelId: model?.id || "",
@@ -18,7 +25,6 @@ export function renderPrepare([site, id, mode, tabId]) {
     text: "",
     run,
   });
-  $view.replaceChildren(Object.assign(document.createElement("g-prepare-screen"), { job }));
   if (model) run();
 
   async function run() {
@@ -33,4 +39,5 @@ export function renderPrepare([site, id, mode, tabId]) {
       job.text = e.message;
     }
   }
+  return Object.assign(document.createElement("g-prepare-screen"), { job });
 }

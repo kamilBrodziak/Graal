@@ -348,6 +348,7 @@ function start(vm, plan, sheets) {
     const s = vm[S];
     for (const [t, type, fn] of s.listeners) t.addEventListener(type, fn);
     if (s.effect) return; // moved, never stopped
+    live.add(vm);
     if (!vm.shadowRoot) {
         vm.attachShadow({ mode: 'open' });
         vm.shadowRoot.adoptedStyleSheets = [pageSheet(), baseSheet, ...sheets];
@@ -384,6 +385,7 @@ function draw(vm, plan) {
 
 function stop(vm) {
     const s = vm[S];
+    live.delete(vm);
     for (const [t, type, fn] of s.listeners) t.removeEventListener(type, fn);
     for (const w of s.watches.splice(0)) w();
     s.effect?.stop();
@@ -393,6 +395,16 @@ function stop(vm) {
 }
 
 const queue = new Set();
+/** the components on the page (started, not stopped) */
+const live = new Set();
+
+/**
+ * Every component on the page draws again (patched in place: open rows, scroll and focus stay) – after data changed
+ * that reactivity can't see (a file reloaded or merged into the objects held, raw).
+ */
+export function renderAll() {
+    for (const vm of live) schedule(vm);
+}
 /** rendered, their renderedCallback not run yet */
 const rendered = new Set();
 let pending = false;

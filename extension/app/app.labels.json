@@ -3,12 +3,20 @@
     "cantApplyPanel": "Couldn't apply what a panel saved: {error}",
     "orderAdded": "An order captured on a shop was added",
     "purchasesAdded": "Purchases added from the shop: {n}",
-    "recordedOn": "Recorded on {models}"
+    "recordedOn": "Recorded on {models}",
+    "lastSynced": "Last synced: {at}",
+    "notSynced": "Not synced yet",
+    "merged": "{path} was changed elsewhere too: merged",
+    "mergedBoth": "{path} was changed elsewhere too: merged (values changed in both places: {n}, this tab's kept)"
   },
   "pl": {
     "cantApplyPanel": "Nie udało się zastosować tego, co zapisał panel: {error}",
     "orderAdded": "Dodano zamówienie zapisane w sklepie",
     "purchasesAdded": "Dodane zakupy ze sklepu: {n}",
-    "recordedOn": "Zapisano w: {models}"
+    "recordedOn": "Zapisano w: {models}",
+    "lastSynced": "Ostatnia synchronizacja: {at}",
+    "notSynced": "Jeszcze nie zsynchronizowano",
+    "merged": "{path} zmieniono też gdzie indziej: scalono",
+    "mergedBoth": "{path} zmieniono też gdzie indziej: scalono (wartości zmienione w obu miejscach: {n}, zostały te z tej karty)"
   }
 }

@@ -6,7 +6,8 @@ then writes an entry: `state.store.log(kind, text, details, { attention })` (cor
 
 ## Files
 
-- `log-page.js` – mounts `<g-log-page>` and reads the entries; `refreshBadge()` (app.js calls it as pages change)
+- `log-page.js` – the page (`<g-log-page>`): reads the entries when opened and when data changes elsewhere;
+  `refreshBadge()` (log-data.js: app.js calls it as pages change)
   counts the entries that want a look for the sidebar's Log item (`#logBadge`).
 - `log-data.js` – what the components share: the entries of the period read (3, 12 or 60 months), the search, the
   kind shown, open entries; `lastMonth()` (each kind's count per day, the last 30 days), `factsOf(details)` (an

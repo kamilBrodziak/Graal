@@ -39,7 +39,7 @@ README.md. Planned work: ROADMAP.md. The component framework (the Games page is 
 ```
 extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
-  app/        the MyGrail tab: app.js (router), state.js (the tab's singleton: loaded data, saving, start-up
+  app/        the MyGrail tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               components/ (the app's own screens: prepare-screen)
