@@ -562,6 +562,19 @@ label.check {
 .pv.forum .blk + .blk {
   margin-top: 1em;
 }
+/* the sell template's preview: a portal that takes plain text shows it as the portal will (line breaks kept) */
+.pv.plain .txt {
+  white-space: pre-wrap;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.pv.plain .blk + .blk {
+  margin-top: 1.4em;
+}
+.pv .pv-sep {
+  margin: 1.4em 0 1em;
+  color: var(--muted);
+}
 
 table.list {
   width: 100%;

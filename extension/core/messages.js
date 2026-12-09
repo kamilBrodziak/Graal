@@ -3,11 +3,25 @@
 // features/orders/page/shop.js) are classic scripts and can't import this; tests/structure.test.js checks that each
 // command listed here is handled there.
 
+/** The page scripts injected into a tab for a panel, in order (core/page: the panel's frame and the picker first). */
+export const PAGE_SCRIPTS = {
+  capture: [
+    "core/page/panel-frame.js",
+    "core/page/picker.js",
+    "features/orders/page/snapshot.js",
+    "features/orders/page/shop.js",
+  ],
+  teach: ["core/page/panel-frame.js", "core/page/picker.js", "features/sell/page/teach.js"],
+};
+
 /** chrome.runtime messages to background.js: { type, … } */
 export const RUNTIME = {
   prepare: "the site panel asks the app to build a publish job (needs folder access): { site, modelId, mode }",
   focusTab: "the app is done preparing: back to the site's tab { tabId } and close the app tab",
   navigate: "open a URL in the sender's tab { url } (https only)",
+  teachPortal:
+    "the app starts teaching a sale portal: open { url } in a new tab with the teaching panel { teach } (portalTeach)",
+  teachClosed: "the teaching panel was closed: stop putting it in again at each page of that tab",
 };
 
 /** The publish panel (features/publish/panel.js, an iframe) -> the site page (features/publish/page/main.js). */
@@ -45,6 +59,24 @@ export const CAPTURE_PANEL = {
   applyLayout: "site profile: read the page with a layout -> raw texts",
 };
 
+/** The sale portal teaching panel (features/sell/teach, an iframe) -> the portal's page (features/sell/page/teach.js). */
+export const TEACH_PANEL = {
+  close: "remove the panel (it isn't put in again)",
+  dragStart: "the header was grabbed at { cx, cy } (in the panel): the page moves the panel",
+  dragMove: "the pointer moved to { cx, cy } in the panel while dragging its header",
+  dragEnd: "the header was let go: the place is saved",
+  resizeStart: "a corner grip was grabbed { x, y, side }",
+  resetRect: "forget the panel's size and place",
+  pickField:
+    "-> the field you click { kind: text | file | choice | check, minWords } as a rule, { error }, or null (Esc)",
+  pickButton: "-> the button you click { final: the final buttons' words } as { sel, text, looksFinal }",
+  tryField: "a taught field tried { rule, value }: text typed in, a made-up picture handed to the photos",
+  showField: "scroll to a taught field and mark it { sel, drop } -> { found }",
+  check: "which taught selectors find something now { sels: { key: sel } } -> { key: bool }",
+  readOptions: "-> { options } of the list you opened on the page (the site's own lists exist only while open)",
+  where: "-> { url, title } of the page",
+};
+
 /** chrome.storage.local keys shared between the app, the panels and the page scripts. */
 export const STORAGE = {
   "job:<site>":
@@ -62,5 +94,9 @@ export const STORAGE = {
   orderRules: "your order reader rules (config folder rules/orders.json, copied by the app)",
   shopProfiles: "site profiles taught in the capture panel (also the config folder's shops.json)",
   shopPanelRect: "the capture panel's size and place",
+  portalTeach:
+    "teaching a sale portal: { portal, draft (what's picked so far), lang, tabId } (features/sell/teach-sync.js)",
+  "portalTaught:<portal>": "what the teaching panel saved, waiting for the app (portals.json `taught`)",
+  teachPanelRect: "the teaching panel's size and place",
   bggToken: "your BGG API token (never in the config folder)",
 };

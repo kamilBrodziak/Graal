@@ -1,0 +1,176 @@
+// The sell offer template (features/sell): portals merged with your changes, an offer rendered for a portal (its
+// format, languages, what its form asks for, delivery it handles), titles shortened to a portal's limit, the texts
+// to translate.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { setLanguages } from "../extension/core/lang.js";
+import { portalList, activePortals, newPortalId, portalAsks } from "../extension/features/sell/portals.js";
+import {
+  defaultSellTemplate,
+  sampleOffer,
+  sellBlocks,
+  sellTitle,
+  renderOffer,
+  blocksToText,
+  plainInline,
+  sellTemplateTexts,
+  newSellSection,
+  SELL_KINDS,
+  ITEM_KINDS,
+} from "../extension/features/sell/template.js";
+
+setLanguages([{ id: "pl", label: "Polski" }]);
+const have = ["en", "pl"];
+const portal = (id, own = {}) => portalList({ portals: own }, have).find((p) => p.id === id);
+const textPortal = (extra = {}) => ({ ...portal("facebook"), langs: ["en"], ...extra });
+
+test("portals: built-in ones with your changes, your own after them; languages you don't have fall back to English", () => {
+  const list = portalList(
+    { portals: { olx: { titleMax: 70, fields: { price: false } }, myShop: { name: "My shop" } } },
+    have,
+  );
+  const olx = list.find((p) => p.id === "olx");
+  assert.equal(olx.titleMax, 70);
+  assert.equal(olx.fields.price, false);
+  assert.equal(olx.fields.condition, true, "a field you didn't change keeps the built-in value");
+  const mine = list.at(-1);
+  assert.deepEqual([mine.id, mine.name, mine.builtIn, mine.format], ["myShop", "My shop", false, "text"]);
+  assert.deepEqual(portalList({}, ["en"]).find((p) => p.id === "olx").langs, ["en"]);
+  assert.equal(
+    activePortals({ portals: { olx: { on: false } } }, have).some((p) => p.id === "olx"),
+    false,
+  );
+  assert.equal(newPortalId({ portals: { myShop: {} } }, "My shop"), "myShop2");
+  assert.equal(portalAsks("price", olx), false);
+  assert.equal(portalAsks("condition", olx), true);
+  assert.equal(portalAsks("delivery", olx), false);
+});
+
+test("every section kind can be added and renders without throwing", () => {
+  const t = defaultSellTemplate();
+  t.sections = SELL_KINDS.map((k, i) => newSellSection(k, `s${i}`));
+  for (const s of t.sections) if (ITEM_KINDS.includes(s.kind)) s.items[0].text = "Line";
+  const blocks = sellBlocks(sampleOffer("game"), t);
+  assert.ok(blocks.length >= 5);
+});
+
+test("a game offer: the game, its expansions and upgrades grouped under it; sleeves, the insert with its link", () => {
+  const blocks = sellBlocks(sampleOffer("game"), defaultSellTemplate(), { portal: textPortal() });
+  const contents = blocks.find((b) => b.sid === "contents");
+  assert.deepEqual(contents.parts[0].list, [
+    "**Example Game** (PL)",
+    "Expansions:\n- **Example Expansion**\n- **Second Expansion** – unpunched",
+    "Upgrades:\n- **Metal coins**",
+  ]);
+  assert.equal(contents.parts[1].p, "Sold only as a set.");
+  assert.deepEqual(blocks.find((b) => b.sid === "sleeves").parts[0].list, ["220× Sloyca 63.5 × 88 mm, 70 µm"]);
+  assert.match(blocks.find((b) => b.sid === "insert").parts[0].list[0], /\n- Model: https:\/\/www\.printables\.com/);
+  // sleeves without a thickness: the comma before it goes too
+  const offer = { ...sampleOffer("game"), sleeves: [{ count: "100", brand: "Sloyca", size: "41 × 63 mm" }] };
+  const sleeves = sellBlocks(offer, defaultSellTemplate(), { portal: textPortal() }).find((b) => b.sid === "sleeves");
+  assert.deepEqual(sleeves.parts[0].list, ["100× Sloyca 41 × 63 mm"]);
+});
+
+test("accessories only: one line each with its price; an insert only: no contents, no sleeves", () => {
+  const acc = sellBlocks(sampleOffer("accessories"), defaultSellTemplate(), { portal: textPortal() });
+  assert.deepEqual(acc.find((b) => b.sid === "contents").parts[0].list, [
+    "**Metal coins** – 60 zł",
+    "**Neoprene playmat** – 90 zł",
+  ]);
+  assert.equal(acc.find((b) => b.sid === "contents").parts[1].p, "Items can be bought separately.");
+  const ins = sellBlocks(sampleOffer("insert"), defaultSellTemplate(), { portal: textPortal() }).map((b) => b.sid);
+  assert.ok(!ins.includes("contents") && !ins.includes("sleeves") && ins.includes("insert"));
+});
+
+test("a portal's form decides: no price section where it has a price field, delivery by each method's rule", () => {
+  const t = defaultSellTemplate();
+  const offer = sampleOffer("game");
+  offer.vars = { city: "Kraków" };
+  const own = sellBlocks(offer, t, { portal: textPortal() });
+  assert.ok(own.some((b) => b.sid === "price"));
+  assert.deepEqual(own.find((b) => b.sid === "delivery").parts[0].list, [
+    "InPost parcel locker – 15 zł",
+    "Personal pickup\n- Kraków",
+  ]);
+  const vinted = sellBlocks(offer, t, { portal: { ...portal("vinted"), langs: ["en"] } });
+  assert.ok(!vinted.some((b) => b.sid === "price" || b.sid === "condition"));
+  assert.deepEqual(vinted.find((b) => b.sid === "delivery").parts[0].list, ["Personal pickup\n- Kraków"]);
+  t.sections.find((s) => s.id === "delivery").items[0].controlled = "noPrice";
+  const noPrice = sellBlocks(offer, t, { portal: { ...portal("vinted"), langs: ["en"] } });
+  assert.equal(noPrice.find((b) => b.sid === "delivery").parts[0].list[0], "InPost parcel locker");
+});
+
+test("a section left out on a portal, or switched off in the offer, isn't there", () => {
+  const t = defaultSellTemplate();
+  t.sections.find((s) => s.id === "payment").off = ["facebook"];
+  const offer = sampleOffer("game");
+  offer.sections.about = { off: true };
+  const sids = sellBlocks(offer, t, { portal: textPortal() }).map((b) => b.sid);
+  assert.ok(!sids.includes("payment") && !sids.includes("about"));
+  assert.ok(sellBlocks(offer, t, { portal: { ...portal("olx"), langs: ["en"] } }).some((b) => b.sid === "payment"));
+});
+
+test("plain text: headings in capitals with their icon, bullets, the lines under an item indented, links kept", () => {
+  const blocks = [
+    {
+      sid: "a",
+      heading: "What's **included**",
+      icon: "📦",
+      parts: [{ list: ["**Game**", "Expansions:\n- One\n- Two"] }],
+    },
+    { sid: "b", heading: "", icon: "", parts: [{ p: "See [the model](https://example.com/m)" }] },
+  ];
+  assert.equal(
+    blocksToText(blocks, { headings: "upper", icons: true, bullet: "•" }),
+    "📦 WHAT'S INCLUDED\n• Game\n• Expansions:\n    – One\n    – Two\n\nSee the model: https://example.com/m",
+  );
+  assert.equal(
+    blocksToText(blocks.slice(0, 1), { headings: "line", icons: false, bullet: "–" }).split("\n")[1].startsWith("━"),
+    true,
+  );
+  assert.equal(plainInline("[https://x.y](https://x.y)"), "https://x.y");
+});
+
+test("a portal in two languages: the description once per language, the separator before each; the title in the first", () => {
+  const t = defaultSellTemplate();
+  const r = renderOffer(sampleOffer("game"), t, { ...portal("olx"), langs: ["pl", "en"] });
+  assert.match(r.text, /^— Polski —\n\n📦 W ZESTAWIE/);
+  assert.match(r.text, /\n\n— English —\n\n📦 WHAT'S INCLUDED/);
+  assert.match(r.title, /koszulki$/);
+  const forum = renderOffer(sampleOffer("game"), t, portal("gryPlanszowe"));
+  assert.match(forum.text, /^\[b\]📦 W zestawie\[\/b\]\n\[list\]/);
+});
+
+test("titles: per offer type, a portal's own pattern, shortened to its limit", () => {
+  const t = defaultSellTemplate();
+  assert.equal(
+    sellTitle(sampleOffer("game"), t),
+    "Example Game + Example Expansion + Second Expansion + insert + sleeves",
+  );
+  assert.equal(sellTitle(sampleOffer("insert"), t), "Insert / organizer for Example Game");
+  assert.equal(sellTitle(sampleOffer("accessories"), t), "Metal coins, Neoprene playmat – Example Game");
+  const short = sellTitle(sampleOffer("game"), t, { portal: { ...portal("olx"), titleMax: 35 } });
+  assert.equal(short, "Example Game + 2 exp. + insert");
+  const cut = sellTitle(sampleOffer("game"), t, { portal: { ...portal("olx"), titleMax: 10 } });
+  assert.equal([...cut].length, 10);
+  assert.ok(cut.endsWith("…"));
+  t.portals = { olx: { titleGame: "Sprzedam {{game}}" } };
+  assert.equal(sellTitle(sampleOffer("game"), t, { portal: portal("olx") }), "Sprzedam Example Game");
+});
+
+test("texts to translate: titles, headings, each kind's fields, items, variables, a portal's own titles", () => {
+  const t = defaultSellTemplate();
+  t.portals = { olx: { titleGame: "Sell {{game}}" } };
+  const groups = sellTemplateTexts(t);
+  const keys = groups.flatMap((g) => g.rows.map((r) => r.key));
+  for (const k of [
+    "title:titleInsert",
+    "heading:contents",
+    "field:contents:setOnly",
+    "item:condition:played",
+    "field:exchange:textNo",
+    "ptitle:olx:titleGame",
+  ])
+    assert.ok(keys.includes(k), k);
+  assert.ok(!keys.includes("title:titleGame"), "a pattern without words isn't asked for");
+});

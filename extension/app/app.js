@@ -11,8 +11,8 @@ import { toast } from "../core/ui/dom.js";
 import { load, renderAll } from "../core/ui/component/component.js";
 import { matchRoute } from "../core/ui/router.js";
 import { ROUTES } from "./routes.js";
-import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued } from "./state.js";
-import { bumpData } from "./reactive-state.js";
+import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued, applyTaughtPortals } from "./state.js";
+import { bumpData, rs } from "./reactive-state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { refreshBadge } from "../features/log/log-data.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
@@ -50,6 +50,7 @@ export async function route() {
         "active",
         hash === a.getAttribute("href") ||
           (a.dataset.nav === "library" && hash.startsWith("#/model")) ||
+          (a.dataset.nav === "templates" && hash.startsWith("#/templates")) ||
           (a.dataset.nav === "settings" && /^#\/(settings|import)/.test(hash)),
       ),
     );
@@ -155,6 +156,11 @@ async function onPanelChange(ch) {
       toast(format(labels.purchasesAdded, { n }));
       refresh();
     }
+  }
+  // a portal taught in the teaching panel: into portals.json (Settings › Portals shows it)
+  if (Object.keys(ch).some((k) => k.startsWith("portalTaught:") && ch[k].newValue)) {
+    const names = await applyTaughtPortals(rs.portals);
+    if (names.length) toast(format(labels.portalTaught, { portals: names.join(", ") }));
   }
   if (!Object.keys(ch).some((k) => k.startsWith("result:") && ch[k].newValue)) return;
   const done = await applySiteResults();

@@ -18,10 +18,12 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token |
 | Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user      |
 | Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language  |
+| Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields  |
 | Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates    |
 | Materials  | `settingsMaterials` | filament per kg, sleeve products                                 |
 | Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                  |
 
-Components read and write `rs.settings` (app/reactive-state.js) and call `persist()` after a change. A new setting:
+Components read and write `rs.settings` (app/reactive-state.js) and call `persist()` after a change; Portals writes
+`rs.portals` (portals.json, features/sell/portals.js) and calls `persistPortals()`. A new setting:
 its default in `app/settings.js`, its field in the tab it belongs to (with a `.fld` / `.lab` label, so Find a setting
 finds it), its text in that component's labels file.

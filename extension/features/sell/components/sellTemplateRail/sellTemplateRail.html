@@ -1,0 +1,13 @@
+<g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+<div class="outline" g:if={onSections}>
+    <button g:for={rows} g:item="o" key={o.key} type="button" class={o.cls} draggable={dragOn} title={o.hint} onclick={pick}
+            ondragstart={dragStart} ondragover={dragOver} ondragleave={dragLeave} ondrop={drop} ondragend={dragEnd}><span class="grip"
+              g:if={canEdit}>⠿</span><span class="ic">{o.icon}</span><span class="nm">{o.name}</span><span class="skip"
+              g:if={o.skipped}>{o.skipped}</span></button>
+</div>
+<g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
+<div class="sites">
+    <span class="k2">{labels.shownOn}</span>
+    <p class="hint" g:if={noPortals}>{labels.noPortals} <a href="#/settings/portals">{labels.settings}</a></p>
+    <div class="rs" g:for={portalRows} g:item="p" key={p.id}><span class="nm">{p.name}</span><span class="n">{p.n}</span></div>
+</div>

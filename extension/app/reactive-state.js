@@ -33,6 +33,10 @@ export const rs = {
         watchData();
         return reactive(state.settings);
     },
+    /** portals.json: your changes to the sale portals (features/sell/portals.js portalList merges them) */
+    get portals() {
+        return reactive(state.portals);
+    },
 };
 
 /** An object as components should hold it (reactive); other values as they are. */

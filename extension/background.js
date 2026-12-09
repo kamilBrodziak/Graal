@@ -1,4 +1,5 @@
 import { kvGet, clearJob } from "./core/data/store.js";
+import { PAGE_SCRIPTS } from "./core/messages.js";
 
 // Clicking the toolbar icon opens (or focuses) the MyGrail app tab.
 chrome.action.onClicked.addListener(async () => {
@@ -25,6 +26,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (sender.tab) chrome.tabs.remove(sender.tab.id);
   } else if (msg?.type === "navigate" && sender.tab && /^https:\/\//.test(msg.url)) {
     chrome.tabs.update(sender.tab.id, { url: msg.url });
+  } else if (msg?.type === "teachPortal" && /^https?:\/\//.test(msg.url)) {
+    openTeaching(msg, sender.tab);
+  } else if (msg?.type === "teachClosed") {
+    chrome.storage.local.get("portalTeach").then(({ portalTeach: t }) => {
+      if (t && (!sender.tab || t.tabId === sender.tab.id))
+        chrome.storage.local.set({ portalTeach: { ...t, tabId: null } });
+    });
   }
   reply?.({ ok: true });
 });
@@ -52,7 +60,7 @@ async function capture(tab) {
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },
-      files: ["features/orders/page/snapshot.js", "features/orders/page/shop.js"],
+      files: PAGE_SCRIPTS.capture,
     });
   } catch (e) {
     console.warn("MyGrail: can't open the order panel here:", e.message);
@@ -62,6 +70,30 @@ chrome.contextMenus.onClicked.addListener((info, tab) => String(info.menuItemId)
 chrome.commands.onCommand.addListener(async (cmd, tab) => {
   if (cmd !== "capture-order") return;
   capture(tab || (await chrome.tabs.query({ active: true, currentWindow: true }))[0]);
+});
+
+// Teaching a sale portal (Settings › Portals › Teach…): its "new offer" page in a new tab, and the teaching panel put
+// in at every page load of that tab – a form of several pages, a login first – until the panel or the tab is closed.
+// The app asked for access to the portal's pages with your click (features/sell/teach-sync.js).
+async function openTeaching(msg, from) {
+  const tab = await chrome.tabs.create({ url: msg.url, ...(from ? { index: from.index + 1 } : {}) });
+  await chrome.storage.local.set({ portalTeach: { ...msg.teach, tabId: tab.id } });
+  // the page may have loaded before its tab was noted
+  if ((await chrome.tabs.get(tab.id)).status === "complete") await teachIn(tab.id);
+}
+chrome.tabs.onUpdated.addListener((tabId, info) => info.status === "complete" && teachIn(tabId));
+async function teachIn(tabId) {
+  const { portalTeach: t } = await chrome.storage.local.get("portalTeach");
+  if (!t?.tabId || t.tabId !== tabId) return;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.teach });
+  } catch (e) {
+    console.warn("MyGrail: can't open the teaching panel here:", e.message);
+  }
+}
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const { portalTeach: t } = await chrome.storage.local.get("portalTeach");
+  if (t?.tabId === tabId) await chrome.storage.local.set({ portalTeach: { ...t, tabId: null } });
 });
 
 // A publish recorded on a site (`result:<site>:<model>`, page/main.js): its job is done, so the job's stored files

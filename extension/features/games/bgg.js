@@ -8,7 +8,8 @@
 // Item:
 //   { id, name, type: "game" | "expansion", year (your edition's, from the collection; the first release's when
 //     only details know it), yearFirst (the first release's, from /thing details; null when BGG has none),
-//     image, thumbnail, designers[], publishers[],
+//     image, thumbnail, designers[], publishers[], categories[] (BGG's: "Card Game", "Economic"…),
+//     minPlayers, maxPlayers, minPlayTime, maxPlayTime (minutes), minAge (from /thing details; null when BGG has none),
 //     status: { own, prevowned, preordered, wishlist, wanttobuy, want, wanttoplay, fortrade },
 //     names: { pl: "Zaginiona wyspa Arnak" } (your edition's name per language; `name` is BGG's English one),
 //     paid: { price, currency, date, variant? } (what you paid, from the CSV export or typed on the Games page;
@@ -169,6 +170,8 @@ export function parseThingXml(xml) {
     const links = childAttrs(body, "link");
     const of = (t) => links.filter((l) => l.type === t);
     const exp = of("boardgameexpansion");
+    // a number BGG gives as <minplayers value="1"/>; 0 (not known) is null
+    const val = (tag) => num((childAttrs(body, tag)[0] || {}).value) || null;
     return {
       id: String(a.id),
       type: a.type === "boardgameexpansion" ? "expansion" : "game",
@@ -180,6 +183,12 @@ export function parseThingXml(xml) {
         .map((l) => l.value)
         .filter((v) => v !== "(Uncredited)"),
       publishers: of("boardgamepublisher").map((l) => l.value),
+      categories: of("boardgamecategory").map((l) => l.value),
+      minPlayers: val("minplayers"),
+      maxPlayers: val("maxplayers"),
+      minPlayTime: val("minplaytime") ?? val("playingtime"),
+      maxPlayTime: val("maxplaytime") ?? val("playingtime"),
+      minAge: val("minage"),
       // on an expansion, inbound links point to its base game(s); on a base game, outbound ones list its expansions
       baseLinks: exp.filter((l) => l.inbound === "true").map((l) => ({ id: String(l.id), name: l.value })),
       expansionLinks: exp.filter((l) => l.inbound !== "true").map((l) => ({ id: String(l.id), name: l.value })),
@@ -309,6 +318,8 @@ export function mergeDetails(db, details) {
     setIf(t, "thumbnail", d.thumbnail);
     t.designers = d.designers;
     t.publishers = d.publishers;
+    t.categories = d.categories || [];
+    for (const k of ["minPlayers", "maxPlayers", "minPlayTime", "maxPlayTime", "minAge"]) t[k] = d[k] ?? null;
     if (d.type === "expansion") {
       t.baseIds = d.baseLinks.map((l) => l.id);
       t.baseNames = Object.fromEntries(d.baseLinks.map((l) => [l.id, l.name]));
@@ -320,9 +331,16 @@ export function mergeDetails(db, details) {
 /** Ids of collection entries without details yet (or older than maxAgeDays). */
 export function needsDetails(db, maxAgeDays = 180) {
   const old = Date.now() - maxAgeDays * 864e5;
-  return Object.values(db.items)
-    .filter((it) => it.inCollection && (!it.detailsAt || !("yearFirst" in it) || Date.parse(it.detailsAt) < old))
-    .map((it) => it.id);
+  return (
+    Object.values(db.items)
+      // read again: details from before a field was kept (yearFirst; the facts a sale portal asks for: minAge)
+      .filter(
+        (it) =>
+          it.inCollection &&
+          (!it.detailsAt || !("yearFirst" in it) || !("minAge" in it) || Date.parse(it.detailsAt) < old),
+      )
+      .map((it) => it.id)
+  );
 }
 
 /** "2024" or "2024, original 2016" (your edition's year, and the first release's when it differs). */

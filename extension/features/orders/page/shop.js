@@ -9,18 +9,14 @@
     try {
       window.__mgShop.dispose?.();
     } catch {}
-    document.querySelectorAll("iframe[data-mg-shop], div[data-mg-grip]").forEach((e) => e.remove());
   }
   // an amount with a currency: snapshot.js's, with the currencies the panel passed (rules/money.json)
   const MONEY = { test: (t) => (globalThis.__mgMoney?.() || /\d/).test(t) };
-  let frame = null;
-
-  const visible = (el) => {
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none";
-  };
-  const ours = (el) => frame && (el === frame || frame.contains(el));
+  // the panel's frame (core/page/panel-frame.js) and picking on the page (core/page/picker.js), injected before this
+  let panel = null;
+  const ours = (el) => !!panel?.ours(el);
+  const P = globalThis.__mgPicker(ours);
+  const { visible, pick, pickEl, elOf, sig, pathOf, general, lca, textOf, bare, query } = P;
   const linesOf = (el) =>
     (el.innerText || "")
       .split(/[\n\t]+/)
@@ -29,128 +25,7 @@
 
   // the page reading itself is in snapshot.js (injected before this file): globalThis.__mgSnapshot()
 
-  /* ---------- picking a value by clicking it ---------- */
-  let picking = null;
-  let lastPicked = null;
-  const box = document.createElement("div");
-  box.dataset.mgUi = "1";
-  Object.assign(box.style, {
-    position: "fixed",
-    pointerEvents: "none",
-    border: "2px solid #1f6f5c",
-    background: "rgba(31,111,92,.12)",
-    zIndex: "2147483645",
-    borderRadius: "4px",
-    display: "none",
-  });
-  function onMove(e) {
-    const t = e.target;
-    if (ours(t)) return (box.style.display = "none");
-    const r = t.getBoundingClientRect();
-    Object.assign(box.style, {
-      display: "block",
-      left: `${r.left}px`,
-      top: `${r.top}px`,
-      width: `${r.width}px`,
-      height: `${r.height}px`,
-    });
-  }
-  function stopPick(value) {
-    document.removeEventListener("mousemove", onMove, true);
-    document.removeEventListener("click", onClick, true);
-    document.removeEventListener("keydown", onKey, true);
-    box.style.display = "none";
-    const p = picking;
-    picking = null;
-    p?.(value);
-  }
-  function onClick(e) {
-    if (ours(e.target)) return;
-    e.preventDefault();
-    e.stopPropagation();
-    lastPicked = e.target;
-    stopPick((e.target.innerText || e.target.textContent || "").trim().slice(0, 300));
-  }
-  const onKey = (e) => e.key === "Escape" && stopPick(null);
-  function pick() {
-    return new Promise((resolve) => {
-      if (picking) stopPick(null);
-      picking = resolve;
-      document.documentElement.appendChild(box);
-      document.addEventListener("mousemove", onMove, true);
-      document.addEventListener("click", onClick, true);
-      document.addEventListener("keydown", onKey, true);
-    });
-  }
-
-  /* ---------- site profiles: where this shop puts each value (taught by picking, see lib/profile.js) ---------- */
-  // picked elements by token, while the page is open (the panel keeps the tokens until the profile is saved)
-  const tokens = new Map();
-  let tokenSeq = 0;
-  async function pickEl() {
-    const text = await pick();
-    if (text == null || !lastPicked) return null;
-    const token = `t${++tokenSeq}`;
-    tokens.set(token, lastPicked);
-    return { token, text };
-  }
-  const elOf = (t) => (t ? tokens.get(t) || null : null);
-
-  // one step of a selector: an id that isn't generated, else the tag with up to 3 plain classes (+ its position
-  // among its siblings when they look the same)
-  const plainClass = (c) => /^[A-Za-z_-][\w-]*$/.test(c) && !/\d{3,}/.test(c) && c.length < 40;
-  function sig(e) {
-    if (e.id && /^[A-Za-z][\w-]*$/.test(e.id) && !/\d{3,}/.test(e.id)) return `#${CSS.escape(e.id)}`;
-    return (
-      e.tagName.toLowerCase() +
-      [...e.classList]
-        .filter(plainClass)
-        .slice(0, 3)
-        .map((c) => `.${CSS.escape(c)}`)
-        .join("")
-    );
-  }
-  const matches = (e, s) => {
-    try {
-      return e.matches(s);
-    } catch {
-      return false;
-    }
-  };
-  function step(e) {
-    const s = sig(e);
-    const p = e.parentElement;
-    if (s.startsWith("#") || !p) return s;
-    const kids = [...p.children];
-    if (kids.filter((c) => matches(c, s)).length < 2) return s;
-    return `${s}:nth-of-type(${kids.filter((c) => c.tagName === e.tagName).indexOf(e) + 1})`;
-  }
-  /** The shortest selector for el inside root (":scope …"); "" when el is root. */
-  function pathOf(el, root) {
-    if (el === root) return "";
-    const parts = [];
-    for (let e = el; e && e !== root; e = e.parentElement) {
-      parts.unshift(step(e));
-      const sel = `:scope ${parts.join(" > ")}`;
-      try {
-        const found = root.querySelectorAll(sel);
-        if (found.length === 1 && found[0] === el) return sel;
-      } catch {}
-    }
-    return `:scope > ${parts.join(" > ")}`;
-  }
-  // the same selector without the last step's position: all the blocks that repeat like this one
-  const general = (sel) => sel.replace(/:nth-of-type\(\d+\)$/, "");
-  function lca(els) {
-    const list = els.filter(Boolean);
-    if (!list.length) return null;
-    let a = list[0];
-    for (const b of list.slice(1)) while (a && !a.contains(b)) a = a.parentElement;
-    return a;
-  }
-  const textOf = (e) => (e ? (e.innerText || e.textContent || "").trim().slice(0, 400) : null);
-  const bare = (sel) => String(sel || "").replace(/^:scope\s*>?\s*/, "");
-
+  /* ---------- site profiles: where this shop puts each value (taught by picking, see ../profiles.js) ---------- */
   /**
    * Products: the block that holds the picked name and price (with a second product's name picked, the
    * repeating block is the one under their common parent), plus where each part sits inside it.
@@ -233,13 +108,6 @@
     return "";
   }
 
-  const query = (root, sel, all = false) => {
-    try {
-      return all ? [...root.querySelectorAll(sel)] : root.querySelector(sel);
-    } catch {
-      return all ? [] : null;
-    }
-  };
   /** A layout applied to this page: the raw texts (lib/profile.js readWithProfile parses them). */
   function applyLayout(layout) {
     const it = layout?.item || {};
@@ -277,234 +145,31 @@
   }
 
   /* ---------- panel ---------- */
-  function show() {
-    if (frame && document.documentElement.contains(frame)) return;
-    frame = document.createElement("iframe");
-    frame.dataset.mgShop = "1";
-    frame.src = chrome.runtime.getURL(`features/orders/capture/capture.html?href=${encodeURIComponent(location.href)}`);
-    Object.assign(frame.style, {
-      position: "fixed",
-      border: "1px solid #3b3641",
-      borderRadius: "14px",
-      boxShadow: "0 10px 40px rgba(0,0,0,.45)",
-      zIndex: "2147483646",
-      background: "#17151a",
-      colorScheme: "normal",
-    });
-    placeDefault();
-    document.documentElement.appendChild(frame);
-    addGrips();
-    // the size and place you left it at (every shop: the extension's storage, not the page's)
-    chrome.storage.local
-      .get(RECT_KEY)
-      .then((x) => x[RECT_KEY] && place(x[RECT_KEY]))
-      .catch(() => {});
-  }
-
-  /* ---------- where the panel is and how big: drag the header, resize from the corner, ↺ resets ---------- */
-  const RECT_KEY = "shopPanelRect";
-  const MIN_W = 440;
-  const MIN_H = 420;
-  function placeDefault() {
-    Object.assign(frame.style, {
-      left: "auto",
-      top: "auto",
-      // in the window's bottom-right corner, no gap
-      right: "0",
-      bottom: "0",
-      width: "min(520px, calc(100vw - 2px))",
-      height: "min(920px, calc(100vh - 2px))",
-      maxHeight: "none",
-    });
-    moveGrips();
-  }
-  /* resize grips in the page, over the panel's bottom corners (left and right) */
-  const grips = [];
-  function addGrips() {
-    for (const side of ["left", "right"]) {
-      const g = document.createElement("div");
-      g.dataset.mgGrip = side;
-      g.title = "Drag to resize (remembered)";
-      const line = "rgba(173,165,181,.85)";
-      Object.assign(g.style, {
-        position: "fixed",
-        width: "18px",
-        height: "18px",
-        zIndex: "2147483647",
-        cursor: side === "left" ? "nesw-resize" : "nwse-resize",
-        background: `linear-gradient(${side === "left" ? "225deg" : "135deg"}, transparent 50%, ${line} 50%, ${line} 56%, transparent 56%, transparent 68%, ${line} 68%, ${line} 74%, transparent 74%)`,
-      });
-      g.addEventListener("mousedown", (e) => {
-        e.preventDefault();
-        startResize({ x: e.clientX, y: e.clientY, side });
-      });
-      document.documentElement.appendChild(g);
-      grips.push(g);
-    }
-    moveGrips();
-  }
-  function moveGrips() {
-    if (!frame || !grips.length) return;
-    const r = frame.getBoundingClientRect();
-    const [l, rt] = grips;
-    Object.assign(l.style, { left: `${r.left + 4}px`, top: `${r.bottom - 22}px` });
-    Object.assign(rt.style, { left: `${r.right - 22}px`, top: `${r.bottom - 22}px` });
-  }
-  const removeGrips = () => grips.splice(0).forEach((g) => g.remove());
-  /**
-   * Your size and place: its distance from the window's bottom-right corner (as the default), so a window that changes
-   * – the dev tools opened, zoomed in or out – keeps it in its corner and on screen. null: the default.
-   */
-  let saved = null;
-  addEventListener("resize", () => {
-    if (frame && saved) place(saved);
-    else moveGrips();
-  });
-  /** A saved rectangle ({ right, bottom, width, height }; an older { left, top, … } too), kept on screen. */
-  function place(r) {
-    const width = Math.max(MIN_W, Math.min(Number(r.width) || 0, innerWidth - 16));
-    const height = Math.max(MIN_H, Math.min(Number(r.height) || 0, innerHeight - 16));
-    const right = r.right != null ? Number(r.right) : innerWidth - (Number(r.left) || 0) - width;
-    const bottom = r.bottom != null ? Number(r.bottom) : innerHeight - (Number(r.top) || 0) - height;
-    saved = { right, bottom, width: Number(r.width) || width, height: Number(r.height) || height };
-    Object.assign(frame.style, {
-      left: "auto",
-      top: "auto",
-      // kept on screen with its border
-      right: `${Math.min(Math.max(0, right || 0), Math.max(0, innerWidth - width - 2 * frame.clientLeft))}px`,
-      bottom: `${Math.min(Math.max(0, bottom || 0), Math.max(0, innerHeight - height - 2 * frame.clientLeft))}px`,
-      width: `${width}px`,
-      height: `${height}px`,
-    });
-    moveGrips();
-  }
-  /** After a drag or a resize: remembered (every shop), and anchored to the corner again. */
-  function saveRect() {
-    if (!frame) return;
-    const r = frame.getBoundingClientRect();
-    // its size without the border (the frame's width and height don't count it)
-    const border = 2 * frame.clientLeft;
-    const rect = {
-      right: Math.round(innerWidth - r.right),
-      bottom: Math.round(innerHeight - r.bottom),
-      width: Math.round(r.width - border),
-      height: Math.round(r.height - border),
-    };
-    place(rect);
-    chrome.storage.local.set({ [RECT_KEY]: rect }).catch(() => {});
-  }
-  function resetRect() {
-    saved = null;
-    chrome.storage.local.remove(RECT_KEY).catch(() => {});
-    placeDefault();
-  }
-  /** Resize from a bottom corner (side: left | right): a cover over the page follows the mouse until it's released. */
-  /** x, y: where the press was, in the page's pixels (screen pixels differ when the page is zoomed) */
-  function startResize({ x = null, y = null, side = "right" }) {
-    const r = frame.getBoundingClientRect();
-    Object.assign(frame.style, { left: `${r.left}px`, top: `${r.top}px`, right: "auto", bottom: "auto" });
-    const cover = document.createElement("div");
-    Object.assign(cover.style, { position: "fixed", inset: "0", zIndex: "2147483647", cursor: "nwse-resize" });
-    document.documentElement.appendChild(cover);
-    cover.style.cursor = side === "left" ? "nesw-resize" : "nwse-resize";
-    cover.addEventListener("mousemove", (ev) => {
-      if (x === null) [x, y] = [ev.clientX, ev.clientY];
-      const dx = ev.clientX - x;
-      const height = Math.max(MIN_H, Math.min(r.height + ev.clientY - y, innerHeight - r.top - 4));
-      if (side === "left") {
-        // the right edge stays: the left edge follows the mouse
-        const width = Math.max(MIN_W, Math.min(r.width - dx, r.right - 4));
-        Object.assign(frame.style, { left: `${r.right - width}px`, width: `${width}px`, height: `${height}px` });
-      } else {
-        const width = Math.max(MIN_W, Math.min(r.width + dx, innerWidth - r.left - 4));
-        Object.assign(frame.style, { width: `${width}px`, height: `${height}px` });
-      }
-      moveGrips();
-    });
-    cover.addEventListener("mouseup", () => (cover.remove(), saveRect()));
-  }
-
-  window.addEventListener("message", async (e) => {
-    if (!frame || e.source !== frame.contentWindow || !e.data?.modelMakerShop) return;
-    const { id, cmd } = e.data;
-    if (cmd === "close") {
-      stopPick(null);
-      frame.remove();
-      frame = null;
-      removeGrips();
-      return;
-    }
-    if (cmd === "dragStart") return startDrag(e.data.args);
-    if (cmd === "dragMove") return dragMove(e.data.args);
-    if (cmd === "dragEnd") return endDrag();
-    if (cmd === "resizeStart") return startResize(e.data.args);
-    if (cmd === "resetRect") return resetRect();
-    const a = e.data.args || {};
-    // a failure goes back to the panel (it shows it) instead of leaving it waiting
-    let result;
-    try {
-      if (cmd === "snapshot" && typeof globalThis.__mgSnapshot !== "function")
+  const COMMANDS = {
+    snapshot: (a) => {
+      if (typeof globalThis.__mgSnapshot !== "function")
         throw new Error(
           "The page reader isn't loaded: reload the extension (chrome://extensions) and this page, then capture again.",
         );
-      result =
-        cmd === "snapshot"
-          ? await globalThis.__mgSnapshot(a)
-          : cmd === "pick"
-            ? await pick()
-            : cmd === "pickEl"
-              ? await pickEl()
-              : cmd === "itemRule"
-                ? itemRule(a)
-                : cmd === "memberRule"
-                  ? memberRule(a)
-                  : cmd === "fieldRule"
-                    ? fieldRule(a)
-                    : cmd === "applyLayout"
-                      ? applyLayout(a)
-                      : null;
-    } catch (err) {
-      result = { __error: err?.message || String(err) };
-    }
-    frame?.contentWindow?.postMessage({ modelMakerShop: true, id, result }, new URL(chrome.runtime.getURL("")).origin);
-  });
-
-  /** Move the panel: a see-through cover over the page follows the mouse until it's released. */
-  /**
-   * Dragging the header: the press and the moves come from the panel's frame (it keeps the mouse while the button is
-   * down) as points inside it; a cover over the page takes the moves that reach the page. Either way the panel's
-   * corner follows the pointer at the spot you pressed – in the page's pixels, so zoom doesn't matter.
-   */
-  let drag = null;
-  function startDrag({ cx = 0, cy = 0 } = {}) {
-    const r = frame.getBoundingClientRect();
-    Object.assign(frame.style, { left: `${r.left}px`, top: `${r.top}px`, right: "auto", bottom: "auto" });
-    const cover = document.createElement("div");
-    Object.assign(cover.style, { position: "fixed", inset: "0", zIndex: "2147483647", cursor: "move" });
-    document.documentElement.appendChild(cover);
-    const border = frame.clientLeft;
-    drag = { cx, cy, cover };
-    cover.addEventListener("mousemove", (ev) => dragTo(ev.clientX - border - cx, ev.clientY - border - cy));
-    cover.addEventListener("mouseup", endDrag);
-  }
-  /** a move inside the panel's frame: the pointer is at (cx, cy) in it, so its corner moves by what that differs */
-  function dragMove({ cx, cy }) {
-    if (!drag) return;
-    const r = frame.getBoundingClientRect();
-    dragTo(r.left + cx - drag.cx, r.top + cy - drag.cy);
-  }
-  function dragTo(left, top) {
-    Object.assign(frame.style, {
-      left: `${Math.min(Math.max(0, left), innerWidth - 60)}px`,
-      top: `${Math.min(Math.max(0, top), innerHeight - 40)}px`,
+      return globalThis.__mgSnapshot(a);
+    },
+    pick: () => pick(),
+    pickEl: () => pickEl(),
+    itemRule,
+    memberRule,
+    fieldRule,
+    applyLayout,
+  };
+  function show() {
+    if (panel?.frame() && document.documentElement.contains(panel.frame())) return;
+    panel = globalThis.__mgPanelFrame({
+      src: `features/orders/capture/capture.html?href=${encodeURIComponent(location.href)}`,
+      mark: "modelMakerShop",
+      name: "shop",
+      rectKey: "shopPanelRect",
+      onCommand: (cmd, a) => (COMMANDS[cmd] ? COMMANDS[cmd](a) : null),
+      onClose: () => P.stop(),
     });
-    moveGrips();
-  }
-  function endDrag() {
-    if (!drag) return;
-    drag.cover.remove();
-    drag = null;
-    saveRect();
   }
 
   window.__mgShop = {
@@ -512,10 +177,9 @@
     // false once the extension was reloaded (this copy can't talk to it any more)
     ok: () => !!chrome.runtime?.id,
     dispose: () => {
-      stopPick(null);
-      frame?.remove();
-      frame = null;
-      removeGrips();
+      P.stop();
+      panel?.close();
+      panel = null;
     },
   };
   show();

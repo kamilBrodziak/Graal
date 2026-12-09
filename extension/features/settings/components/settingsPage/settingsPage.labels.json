@@ -9,6 +9,7 @@
         "tab_accounts": "Accounts",
         "tab_publish": "Publishing",
         "tab_languages": "Languages",
+        "tab_portals": "Portals",
         "tab_prices": "Currencies",
         "tab_materials": "Materials",
         "tab_sync": "Sync",
@@ -16,6 +17,7 @@
         "tabHint_accounts": "Your Printables, MakerWorld and BoardGameGeek accounts",
         "tabHint_publish": "The pages Publish opens on each site",
         "tabHint_languages": "The app's language, your texts' languages and each site's",
+        "tabHint_portals": "The sale portals you sell on: what their forms ask for, their languages",
         "tabHint_prices": "Your currencies, exchange rates and tax on shipping",
         "tabHint_materials": "Filament and sleeves, for the games' totals",
         "tabHint_sync": "When ↻ Sync runs by itself"
@@ -30,6 +32,7 @@
         "tab_accounts": "Konta",
         "tab_publish": "Publikowanie",
         "tab_languages": "Języki",
+        "tab_portals": "Portale",
         "tab_prices": "Waluty",
         "tab_materials": "Materiały",
         "tab_sync": "Synchronizacja",
@@ -37,6 +40,7 @@
         "tabHint_accounts": "Twoje konta na Printables, MakerWorld i BoardGameGeek",
         "tabHint_publish": "Strony, które Publikuj otwiera na każdej stronie",
         "tabHint_languages": "Język aplikacji, języki Twoich tekstów i język każdej strony",
+        "tabHint_portals": "Portale sprzedażowe, na których sprzedajesz: o co pytają ich formularze, ich języki",
         "tabHint_prices": "Twoje waluty, kursy i podatek od wysyłki",
         "tabHint_materials": "Filament i koszulki, do sum gier",
         "tabHint_sync": "Kiedy ↻ Synchronizacja działa sama"

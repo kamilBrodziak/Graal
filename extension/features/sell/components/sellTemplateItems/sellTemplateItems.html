@@ -1,0 +1,32 @@
+<div class="items">
+    <div class="k2">{heading}</div>
+    <template g:if={isDelivery}>
+        <div class="method" g:for={rows} g:item="r" key={r.key}>
+            <div class="mrow">
+                <g-switch-toggle checked={r.on} hint={labels.onHint} disabled={sp.readOnly} onchange={setOn}></g-switch-toggle>
+                <g-tr-field obj={r.it} field="text" text-lang={sp.lang} field-key={r.fieldKey} placeholder={labels.methodPlaceholder}
+                            readonly={sp.readOnly}></g-tr-field>
+                <input type="text" class="price" value={r.it.price} placeholder={labels.pricePlaceholder} title={labels.priceHint}
+                       readonly={sp.readOnly} onchange={setPrice} />
+                <button g:if={canEdit} type="button" class="x" title={labels.removeHint} onclick={removeItem}>×</button>
+            </div>
+            <div class="mrow2">
+                <label class="fld"><span class="lab"><span>{placesLabel}</span></span><textarea rows="2" value={r.places}
+                              placeholder={r.placesBase} readonly={sp.readOnly} onchange={setPlaces}></textarea></label>
+                <label class="fld"><span class="lab"><span>{labels.controlled}</span></span><select value={r.rule} disabled={sp.readOnly}
+                            onchange={setRule}>
+                        <option g:for={rules} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                    </select></label>
+            </div>
+        </div>
+    </template>
+    <template g:else>
+        <div class="it {itemLook}" g:for={rows} g:item="r" key={r.key}>
+            <g-switch-toggle g:if={ticks} checked={r.on} hint={labels.onHint} disabled={sp.readOnly} onchange={setOn}></g-switch-toggle>
+            <g-tr-field obj={r.it} field="text" text-lang={sp.lang} field-key={r.fieldKey} readonly={sp.readOnly}></g-tr-field>
+            <input type="text" class="iid" value={r.it.id} title={labels.idHint} readonly={sp.readOnly} oninput={rename} />
+            <button g:if={canEdit} type="button" class="x" title={labels.removeHint} onclick={removeItem}>×</button>
+        </div>
+    </template>
+    <button g:if={canEdit} type="button" class="add" onclick={addItem}>{addText}</button>
+</div>

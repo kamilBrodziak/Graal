@@ -7,7 +7,9 @@
 //   bgg.json                   BoardGameGeek collection (games, expansions, statuses, details, what you paid)
 //   orders.json                { "<order id>": order } your orders (shop, shipping, items); in memory bgg's `orders`
 //   games.json                 { "<game>": { expansions: ["..."] } }
-//   templates/v1.json, v2.json ...
+//   templates/model/v1.json …  the description template's versions
+//   templates/sell/v1.json …   the sell offer template's versions
+//   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
 //   models/<id>.json
 //   thumbs/<id>.jpg
 //   trash/<id>.json            deleted models (never hard-deleted)
@@ -320,16 +322,46 @@ export class ConfigStore {
     return this.file("games.json").save(g);
   }
 
-  async templates() {
-    const d = await dir(this.root, "templates");
-    const out = [];
-    for await (const [name, h] of d.entries()) {
-      if (h.kind === "file" && /^v\d+\.json$/.test(name)) out.push(await this.file(`templates/${name}`).read());
-    }
-    return out.sort((a, b) => a.version - b.version);
+  /**
+   * Every version of a template, oldest first. `kind`: "model" (the description template) or "sell" (sell offers).
+   * Model templates from before templates/model/ (templates/vN.json) are read until moveOldTemplates() moves them.
+   */
+  async templates(kind = "model") {
+    const read = async (path) => {
+      const out = [];
+      /** @type {any} the folder (lib.dom has no entries() on it) */
+      let d = this.root;
+      for (const seg of path.split("/")) d = await dir(d, seg);
+      for await (const [name, h] of d.entries()) {
+        if (h.kind === "file" && /^v\d+\.json$/.test(name)) out.push(await this.file(`${path}/${name}`).read());
+      }
+      return out.sort((a, b) => a.version - b.version);
+    };
+    const own = await read(`templates/${kind}`);
+    return own.length || kind !== "model" ? own : read("templates");
   }
-  saveTemplate(t) {
-    return this.file(`templates/v${t.version}.json`).save(t);
+  saveTemplate(t, kind = "model") {
+    return this.file(`templates/${kind}/v${t.version}.json`).save(t);
+  }
+  /** Moves model templates kept as templates/vN.json into templates/model/. -> the names moved. */
+  async moveOldTemplates() {
+    const root = await dir(this.root, "templates");
+    const model = await dir(root, "model");
+    const moved = [];
+    for await (const [name, h] of root.entries()) {
+      if (h.kind !== "file" || !/^v\d+\.json$/.test(name)) continue;
+      const there = await model.getFileHandle(name).then(
+        () => true,
+        () => false,
+      );
+      if (!there) await writeFile(model, name, await (await /** @type {FileSystemFileHandle} */ (h).getFile()).text());
+      moved.push(name);
+    }
+    for (const name of moved) {
+      await root.removeEntry(name);
+      this.files.delete(`templates/${name}`);
+    }
+    return moved;
   }
 
   /** Every model; files are read 8 at a time (a broken one is skipped with a warning). */

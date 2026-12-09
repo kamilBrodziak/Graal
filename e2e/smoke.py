@@ -7,6 +7,7 @@ Usage (the project's .venv with Playwright: README.md › Development):
 The real folder is only read. Screenshots and a console log go to <out dir>.
 """
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -204,6 +205,32 @@ FOCUSED = """() => { let a = document.activeElement; while (a && a.shadowRoot &&
     return a ? a.tagName + ":" + (a.textContent || "").trim() : ""; }"""
 
 
+# a sale portal's "new offer" form on two screens (one page: "Dalej" shows the second), for teaching a portal
+STUB_SALE = """<html><body style="font-family:sans-serif;max-width:560px;padding:20px">
+<div id="resume">Masz niedokończone ogłoszenie. <button id="cont" type="button">Tak, chcę kontynuować</button>
+<button id="fresh" type="button" onclick="window.__fresh=true">Nie, zaczynam od nowa</button></div>
+<section id="s1"><h2>Nowe ogłoszenie</h2>
+<label>Tytuł ogłoszenia <input id="title" name="title" maxlength="70" style="width:400px"></label><br><br>
+<label>Kategoria <select id="cat"><option></option><option>Gry planszowe</option><option>Puzzle</option></select></label><br><br>
+<button id="next" type="button" onclick="document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false">Dalej</button></section>
+<section id="s2" hidden><h2>Szczegóły</h2>
+<div id="drop" style="border:2px dashed #999;padding:30px">Dodaj zdjęcia
+<input type="file" id="photos" multiple accept="image/*" style="display:none"
+ onchange="document.getElementById('photocount').textContent=this.files.length"></div>
+<p>Zdjęcia: <span id="photocount">0</span></p>
+<label>Opis <textarea id="desc" name="description" maxlength="9000" rows="4" cols="50"></textarea></label><br><br>
+<label>Cena <input id="price" name="price"></label><br><br>
+<label>Rozmiar paczki <select id="size"><option>S</option><option>M</option><option>L</option></select></label><br><br>
+<p>Stan</p><div id="state"><button type="button" id="used" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true')">Używane</button><button
+ type="button" id="new" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true')">Nowe</button></div><br>
+<p>Liczba graczy</p><div id="players"><input id="playersIn" placeholder="Wybierz" readonly
+ onclick="document.getElementById('plist').hidden=false"><ul role="listbox" id="plist" hidden>
+<li role="option">1 gracz (solo)</li><li role="option">2 graczy</li><li role="option">2-4 graczy</li><li role="option">Inna</li></ul></div><br>
+<script>document.getElementById('plist').onclick=(e)=>{document.getElementById('playersIn').value=e.target.textContent;document.getElementById('plist').hidden=true}</script>
+<button id="publish" type="button" onclick="window.__submitted=true">Dodaj ogłoszenie</button></section>
+</body></html>"""
+
+
 def deep_text(locator):
     return locator.evaluate(DEEP_TEXT)
 
@@ -231,6 +258,9 @@ def main():
 
     errors = ERRORS  # printed if the run fails (page errors usually say why)
     with sync_playwright() as p:
+        # a fresh browser profile each run: a kept one can keep running an older background.js (Chrome caches the
+        # extension's service worker), so a change there wouldn't be tested
+        shutil.rmtree(out / "profile", ignore_errors=True)
         ctx = p.chromium.launch_persistent_context(
             str(out / "profile"), channel="chromium", headless=True,
             args=[f"--disable-extensions-except={EXT}", f"--load-extension={EXT}"],
@@ -238,6 +268,8 @@ def main():
         )
         sw = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker", timeout=15000)
         ext_id = sw.url.split("/")[2]
+        # the background's warnings (a panel it couldn't put in…) are printed with the page errors
+        sw.on("console", lambda m: m.type in ("error", "warning") and errors.append(f"[background {m.type}] {m.text}"))
         page = ctx.new_page()
         page.on("console", lambda m: m.type in ("error", "warning") and errors.append(f"[{m.type}] {m.text}"))
         page.on("pageerror", lambda e: errors.append(f"[pageerror] {e}"))
@@ -453,7 +485,7 @@ def main():
 
         # ---- forum: add the forum sections to the old template (a new version), upgrade the model ----
         model_url = page.url
-        page.goto(base + "#/template")
+        page.goto(base + "#/templates/model")
         page.wait_for_timeout(600)
         page.locator("g-template-page .addsec button.primary").click()
         page.locator("g-template-page .addsec .menu button", has_text="Forum sections").click()
@@ -492,7 +524,7 @@ def main():
         page.wait_for_timeout(1500)
         forum_check["templateHeadingPl"] = page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
-            const d = await (await root.getDirectoryHandle('config')).getDirectoryHandle('templates');
+            const d = await (await (await root.getDirectoryHandle('config')).getDirectoryHandle('templates')).getDirectoryHandle('model');
             const out = [];
             for await (const [n, h] of d.entries()) out.push(JSON.parse(await (await h.getFile()).text()));
             return out.map(t => t.sections.find(s => s.id === 'supports')?.i18n?.pl?.heading);
@@ -749,7 +781,7 @@ def main():
         # what the right-click menu / shortcut does (automation can't click Chrome's menu)
         sw.evaluate("""async () => {
             const [t] = await chrome.tabs.query({ url: 'https://www.printables.com/shop-order-test' });
-            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
+            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['core/page/panel-frame.js', 'core/page/picker.js', 'features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
         }""")
         shop.wait_for_timeout(2500)
         sframe = next((f for f in shop.frames if "capture.html" in f.url), None)
@@ -858,7 +890,7 @@ def main():
         shop.wait_for_timeout(1500)
         sw.evaluate("""async () => {
             const [t] = await chrome.tabs.query({ url: 'https://www.printables.com/shop-order-test' });
-            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
+            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['core/page/panel-frame.js', 'core/page/picker.js', 'features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
         }""")
         shop.wait_for_timeout(2500)
         kframe = next((f for f in shop.frames if "capture.html" in f.url), None)
@@ -878,7 +910,7 @@ def main():
         shop.wait_for_timeout(1500)
         sw.evaluate("""async () => {
             const [t] = await chrome.tabs.query({ url: 'https://www.printables.com/shop-bundle-test' });
-            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
+            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['core/page/panel-frame.js', 'core/page/picker.js', 'features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
         }""")
         shop.wait_for_timeout(2500)
         bframe = next((f for f in shop.frames if "capture.html" in f.url), None)
@@ -977,7 +1009,7 @@ def main():
         sw.evaluate("async () => chrome.storage.local.set({ shopPanelRect: { left: 560, top: 20, width: 900, height: 860 } })")
         sw.evaluate("""async () => {
             const [t] = await chrome.tabs.query({ url: 'https://www.printables.com/shop-profile-test' });
-            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
+            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['core/page/panel-frame.js', 'core/page/picker.js', 'features/orders/page/snapshot.js', 'features/orders/page/shop.js'] });
         }""")
         shop.wait_for_timeout(2500)
         pframe = next((f for f in shop.frames if "capture.html" in f.url), None)
@@ -1046,7 +1078,7 @@ def main():
         page.wait_for_timeout(300)
         library = deep_text(page.locator(".mgrid"))[:500]
         page.screenshot(path=str(out / "07-library.png"))
-        page.goto(base + "#/template")
+        page.goto(base + "#/templates/model")
         page.wait_for_timeout(800)
         page.screenshot(path=str(out / "08-template.png"), full_page=True)
         page.locator("g-template-preview .itabs button", has_text="Forum").click()
@@ -1093,6 +1125,209 @@ def main():
         tpl_tab("Versions")
         tr_check["versions"] = page.locator("g-template-versions .ver").count()
         tpl_forum["translations"] = tr_check
+
+        # ---- Templates: the landing page's two tiles; the sell template, its preview per portal; Settings › Portals ----
+        page.goto(base + "#/templates")
+        page.wait_for_selector("g-templates-page .tile", timeout=10000)
+        assert page.locator("g-templates-page .tile").count() == 2, "the Templates page should have two tiles"
+        # the model templates seeded as templates/v1.json were moved to templates/model/
+        tpl_files = page.evaluate("""async () => {
+            const t = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('config')).getDirectoryHandle('templates');
+            const out = [];
+            for await (const [n, h] of t.entries()) out.push(h.kind === 'directory' ? n + '/' : n);
+            return out.sort();
+        }""")
+        assert tpl_files == ["model/", "sell/"], f"templates folder: {tpl_files}"
+        page.locator("g-templates-page .tile[data-tile='sell']").click()
+        page.wait_for_selector("g-sell-template-preview g-preview-box", timeout=10000)
+        page.wait_for_timeout(500)
+        sell = {"portals": deep_texts(page.locator("g-sell-template-preview .itabs button"))}
+        assert len(sell["portals"]) >= 5, f"sell preview portal tabs: {sell['portals']}"
+        page.locator("g-sell-template-preview .itabs button", has_text="OLX").click()
+        page.wait_for_timeout(400)
+        sell["olx"] = deep_text(page.locator("g-sell-template-preview .pv"))[:500]
+        assert "W ZESTAWIE" in sell["olx"] and "CENA" not in sell["olx"], f"OLX preview: {sell['olx']!r}"
+        page.screenshot(path=str(out / "08e-sell-template.png"), full_page=True)
+        # a section picked in the outline: edited, outlined in the preview, saved to templates/sell/
+        page.locator("g-sell-template-page .langs .seg button", has_text="EN").click()
+        page.wait_for_timeout(200)
+        page.locator("g-sell-template-rail .oi", has_text="Sleeves").first.click()
+        page.wait_for_timeout(300)
+        page.locator("g-sell-template-section g-tr-field input").first.fill("Sleeves included")
+        page.wait_for_timeout(1600)
+        sell["saved"] = page.evaluate("""async () => {
+            const d = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('config')).getDirectoryHandle('templates')).getDirectoryHandle('sell');
+            const t = JSON.parse(await (await (await d.getFileHandle('v1.json')).getFile()).text());
+            return t.sections.find(s => s.id === 'sleeves').heading;
+        }""")
+        assert sell["saved"] == "Sleeves included", f"sell template heading saved: {sell['saved']!r}"
+        for name in ["Titles", "Variables", "Portals", "Translations", "Versions"]:
+            page.locator("g-sell-template-rail .vtabs button", has_text=name).first.click()
+            page.wait_for_timeout(250)
+        page.locator("g-sell-template-versions .newver").click()
+        page.wait_for_timeout(800)
+        sell["versions"] = page.locator("g-sell-template-versions .ver").count()
+        assert sell["versions"] == 2, f"sell template versions after New version: {sell['versions']}"
+        # Settings › Portals: switching OLX off takes it out of the sell preview; saved to portals.json
+        page.goto(base + "#/settings/portals")
+        page.wait_for_selector("g-settings-portals .portal", timeout=10000)
+        page.locator("g-settings-portals .portal[data-portal='olx'] .ph label.switch").first.click()
+        page.wait_for_timeout(900)
+        sell["portalsJson"] = page.evaluate("""async () => {
+            const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+            return JSON.parse(await (await (await c.getFileHandle('portals.json')).getFile()).text());
+        }""")
+        assert sell["portalsJson"]["portals"]["olx"]["on"] is False, f"portals.json: {sell['portalsJson']}"
+        page.locator("g-settings-portals .portal[data-portal='olx'] .ph .nm").click()
+        page.wait_for_timeout(300)
+        assert page.locator("g-settings-portals .portal[data-portal='olx'] .pb").count() == 1, "the portal didn't open"
+        page.screenshot(path=str(out / "08f-settings-portals.png"), full_page=True)
+        page.goto(base + "#/templates/sell")
+        page.wait_for_selector("g-sell-template-rail", timeout=10000)
+        # the page keeps the tab you were on (Versions: no preview)
+        page.locator("g-sell-template-rail .vtabs button", has_text="Sections").first.click()
+        page.wait_for_selector("g-sell-template-preview g-preview-box", timeout=10000)
+        assert "OLX" not in deep_texts(page.locator("g-sell-template-preview .itabs button")), "OLX still in the sell preview"
+        print("SELL", json.dumps(sell)[:600], flush=True)
+        # ---- teaching a sale portal: the panel on a stub two-screen form; fields, buttons, tries, saved to portals.json ----
+        sale = ctx.new_page()
+        sale.route("**/*", lambda r: r.fulfill(status=200, body=STUB_SALE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
+        sale.goto("https://www.printables.com/sale-form-test")
+        sale.wait_for_timeout(1000)
+        # what Settings › Portals › Teach… does (the permission prompt and the new tab can't be automated): the
+        # teaching noted for this tab, the panel put in
+        sw.evaluate("""async () => {
+            const [t] = await chrome.tabs.query({ url: 'https://www.printables.com/sale-form-test' });
+            await chrome.storage.local.set({ portalTeach: { portal: { id: 'olx', name: 'OLX', url: 'https://www.printables.com/sale-form-test', fields: { price: true, condition: true } },
+                draft: { screens: [{ id: 's1', url: '', fields: [], next: null }], final: null, url: '', own: [] }, lang: 'en', tabId: t.id } });
+            await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['core/page/panel-frame.js', 'core/page/picker.js', 'features/sell/page/teach.js'] });
+        }""")
+        sale.wait_for_timeout(2000)
+        tframe = next((f for f in sale.frames if "teach.html" in f.url), None)
+        assert tframe, "the teaching panel didn't open"
+        tp = tframe.locator("g-sell-teach-panel")
+        tp.locator(".tp", has_text="Title").first.wait_for(timeout=10000)
+        teach = {}
+
+        def pick_on_page(row, sel):
+            tp.locator(".tp", has_text=row).first.locator("button.pickb").click()
+            sale.wait_for_timeout(200)
+            sale.locator(sel).click()
+            sale.wait_for_timeout(500)
+
+        # an unfinished offer offered first (OLX): its "start over" button, recorded – never pressed while teaching
+        tp.locator(".brow").nth(2).locator("button.pickb").click()
+        sale.wait_for_timeout(200)
+        sale.locator("#fresh").click()
+        sale.wait_for_timeout(400)
+        teach["startOver"] = deep_text(tp.locator(".brow").nth(2).locator("p.hint"))
+        assert "zaczynam od nowa" in teach["startOver"], f"start over: {teach['startOver']!r}"
+        assert not sale.evaluate("window.__fresh === true"), "picking the start-over button pressed it"
+        # screen 1: the category (answered), the title (tried: typed into the page)
+        pick_on_page("Category", "#cat")
+        tp.locator(".fld", has_text="Category").locator("input.answer").fill("Gry planszowe")
+        tp.locator(".fld", has_text="Category").locator("input.answer").press("Tab")
+        pick_on_page("Title", "#title")
+        tp.locator(".fld", has_text="Title").locator("button", has_text="Try").click()
+        sale.wait_for_timeout(400)
+        teach["titleTried"] = sale.locator("#title").input_value()
+        assert "MyGrail test" in teach["titleTried"], f"Try didn't type the title: {teach['titleTried']!r}"
+        # its "next" button: picked (the click doesn't reach the page), screen 2 added
+        tp.locator(".brow").first.locator("button.pickb").click()
+        sale.wait_for_timeout(200)
+        sale.locator("#next").click()
+        sale.wait_for_timeout(500)
+        teach["screens"] = tp.locator(".screens button:not(.link)").count()
+        assert teach["screens"] == 2, f"screens after picking Next: {teach['screens']}"
+        assert sale.locator("#s2").is_hidden(), "picking the Next button pressed it"
+        # you press it yourself, then go on in the panel
+        sale.locator("#next").click()
+        tp.locator(".screens button", has_text="Screen 2").click()
+        sale.wait_for_timeout(300)
+        # screen 2: the photos (a hidden file field in the drop area; Try hands it a made-up picture), the description, the price
+        pick_on_page("Photos", "#drop")
+        tp.locator(".fld", has_text="Photos").locator("button", has_text="Try").click()
+        sale.wait_for_timeout(800)
+        teach["photos"] = sale.locator("#photocount").inner_text()
+        assert teach["photos"] == "1", f"the test picture didn't reach the file field: {teach['photos']}"
+        pick_on_page("Description", "#desc")
+        pick_on_page("Price", "#price")
+        # your own field: a parcel size, chosen from a list
+        tp.locator(".own input").fill("Parcel size")
+        tp.locator(".own select").select_option("choice")
+        tp.locator(".own button").click()
+        pick_on_page("Parcel size", "#size")
+        tp.locator(".fld", has_text="Parcel size").locator("input.answer").fill("M")
+        tp.locator(".fld", has_text="Parcel size").locator("input.answer").press("Tab")
+        # the page's name for it: its label, without the list's options
+        teach["sizeName"] = deep_text(tp.locator(".fld", has_text="Parcel size").locator("p.hint"))
+        assert teach["sizeName"].startswith('The page calls it "Rozmiar paczki"'), f"the field's name: {teach['sizeName']!r}"
+        # the condition: a row of buttons (OLX: Używane / Nowe), its buttons the options
+        pick_on_page("Condition", "#used")
+        teach["condition"] = deep_text(tp.locator(".fld", has_text="Condition").locator(".badge"))
+        # a game fact: the site's own list, its options read once you open it; what a made-up game would get
+        pick_on_page("Number of players", "#playersIn")
+        sale.locator("#playersIn").click()
+        sale.wait_for_timeout(300)
+        tp.locator(".fld", has_text="Number of players").locator(".opts button").click()
+        sale.wait_for_timeout(500)
+        teach["players"] = deep_text(tp.locator(".fld", has_text="Number of players").locator(".opts .hint"))
+        assert teach["players"].endswith("2-4 graczy"), f"the game fact's choice: {teach['players']!r}"
+        # Try chooses: the made-up game's option in the site's own list (opened, then clicked), a row's button
+        tp.locator(".fld", has_text="Number of players").locator("button", has_text="Try").click()
+        sale.wait_for_timeout(1500)
+        teach["playersTried"] = sale.locator("#playersIn").input_value()
+        assert teach["playersTried"] == "2-4 graczy", f"Try on the players: {teach['playersTried']!r}"
+        tp.locator(".fld", has_text="Condition").locator("button", has_text="Try").click()
+        sale.wait_for_timeout(800)
+        assert sale.locator("#used").get_attribute("aria-pressed") == "true", "Try didn't choose the condition"
+        assert not sale.evaluate("window.__submitted === true"), "a try pressed the publish button"
+        # the publish button refused as "next", then recorded as the final one – never pressed
+        tp.locator(".brow").first.locator("button.pickb").click()
+        sale.wait_for_timeout(200)
+        sale.locator("#publish").click()
+        sale.wait_for_timeout(400)
+        teach["refused"] = deep_text(tp.locator("footer .note"))
+        assert "publishes" in teach["refused"], f"the publish button was taken as Next: {teach['refused']!r}"
+        tp.locator(".brow").nth(1).locator("button.pickb").click()
+        sale.wait_for_timeout(200)
+        sale.locator("#publish").click()
+        sale.wait_for_timeout(400)
+        assert not sale.evaluate("window.__submitted === true"), "picking the publish button pressed it"
+        teach["missing"] = tp.locator("footer .miss li").count()
+        sale.screenshot(path=str(out / "08g-teach-portal.png"))
+        tp.locator("footer button.primary").click()
+        sale.wait_for_timeout(1500)
+        taught = page.evaluate("""async () => {
+            const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+            return JSON.parse(await (await (await c.getFileHandle('portals.json')).getFile()).text()).portals.olx;
+        }""")
+        teach["saved"] = [[f["id"] for f in s["fields"]] for s in (taught.get("taught") or {}).get("screens", [])]
+        teach["titleMax"] = taught.get("titleMax")
+        assert teach["saved"][0] == ["category", "title"] and teach["saved"][1][:3] == ["photos", "description", "price"] and teach["saved"][1][-2:] == ["condition", "players"], f"taught: {teach['saved']}"
+        t2 = taught["taught"]["screens"][1]["fields"]
+        assert t2[-2]["options"] == ["Używane", "Nowe"] and t2[-1]["options"][-1] == "Inna", f"options: {t2[-2:]}"
+        assert taught["taught"]["startOver"]["text"] == "Nie, zaczynam od nowa", f"start over: {taught['taught'].get('startOver')}"
+        assert taught["taught"]["screens"][0]["next"]["text"] == "Dalej" and taught["taught"]["final"]["text"] == "Dodaj ogłoszenie", f"buttons: {taught['taught']}"
+        assert teach["titleMax"] == 70, f"the title's limit from the form: {teach['titleMax']}"
+        # a page load in the teaching tab: the panel comes back with what's picked (background.js)
+        sale.reload()
+        tframe = None
+        for _ in range(20):
+            sale.wait_for_timeout(500)
+            tframe = next((f for f in sale.frames if "teach.html" in f.url), None)
+            if tframe:
+                break
+        if tframe:
+            tframe.locator("g-sell-teach-panel .screens").wait_for(timeout=8000)
+        teach["afterReload"] = tframe.locator("g-sell-teach-panel .screens button:not(.link)").count() if tframe else None
+        assert teach["afterReload"] == 2, f"the panel after a page load: {teach['afterReload']}"
+        sale.close()
+        page.goto(base + "#/settings/portals")
+        page.wait_for_selector("g-settings-portals .portal", timeout=10000)
+        teach["badge"] = deep_text(page.locator("g-settings-portals .portal[data-portal='olx'] .ph .badge"))
+        assert teach["badge"].startswith("Taught"), f"Settings › Portals: {teach['badge']!r}"
+        print("TEACH", json.dumps(teach), flush=True)
         page.goto(base + "#/games")
         page.wait_for_timeout(800)
         games_text = deep_text(page.locator(".glist"))
@@ -1118,7 +1353,7 @@ def main():
         settings_report["languages"] = deep_texts(page.locator("g-settings-languages .lrow .badge"))
         settings_report["hashAfter"] = page.evaluate("location.hash")
         page.screenshot(path=str(out / "09-settings.png"), full_page=True)
-        page.goto(base + "#/template")
+        page.goto(base + "#/templates/model")
         page.wait_for_timeout(700)
         lang_switch = page.locator("g-template-page .langs .seg").inner_text()
         if import_id:

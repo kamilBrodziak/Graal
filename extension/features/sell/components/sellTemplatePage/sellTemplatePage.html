@@ -1,0 +1,37 @@
+<div class="mhd">
+    <h1>{heading}</h1>
+    <div class="acts">
+        <select class="ver" value={version} title={labels.versionHint} onchange={pickVersion}>
+            <option g:for={versions} g:item="v" key={v.id} value={v.id}>{v.label}</option>
+        </select>
+        <span class="small muted">{labels.textsIn}</span>
+        <g-lang-switch class="langs" active={sp.lang} no-base={onTranslations} onpick={pickLang}></g-lang-switch>
+        <g-menu-button g:if={canEdit} class="addsec" look="primary" label={labels.addSection} heading={labels.addHeading} items={addItems}
+                       align="right" onpick={add}></g-menu-button>
+    </div>
+</div>
+<div class="msub">
+    <a href="#/templates">{labels.back}</a>
+    <span g:for={facts} g:item="f" key={f}>{f}</span>
+    <span g:if={sp.dirty} class="badge warn">{labels.unsaved}</span>
+</div>
+<div class="warnbox" g:if={sp.readOnly}>{readOnlyNote} <button onclick={openLatest}>{labels.openLatest}</button></div>
+<div class="warnbox error" g:if={sameIdNote}>{sameIdNote}</div>
+<div class="lay">
+    <g-sell-template-rail></g-sell-template-rail>
+    <div class="content">
+        <div class="langbar" g:if={showLangBar}><strong>{langNote}</strong> {labels.langBar}</div>
+        <g-sell-template-versions g:if={on.versions}></g-sell-template-versions>
+        <div class="fp" g:else>
+            <div class="form">
+                <g-sell-template-titles g:if={on.titles}></g-sell-template-titles>
+                <g-sell-template-vars g:elseif={on.vars}></g-sell-template-vars>
+                <g-sell-template-portals g:elseif={on.portals}></g-sell-template-portals>
+                <g-sell-template-translations g:elseif={on.translations}></g-sell-template-translations>
+                <g-sell-template-section g:elseif={section} sec={section}></g-sell-template-section>
+                <p class="hint" g:else>{labels.noSection}</p>
+            </div>
+            <g-sell-template-preview></g-sell-template-preview>
+        </div>
+    </div>
+</div>

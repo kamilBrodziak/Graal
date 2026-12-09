@@ -1,0 +1,147 @@
+/* the panel: its header (drags it), the work (scrolls), the save bar at the bottom */
+header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    cursor: move;
+    user-select: none;
+}
+.pname {
+    flex: 1;
+    min-width: 0;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.hb {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 4px;
+}
+main {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 14px 18px;
+}
+h4 {
+    margin: 22px 0 10px;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+.hint {
+    line-height: 1.5;
+    margin: 4px 0 0;
+}
+.lead {
+    margin: 0 0 14px;
+}
+.grow {
+    flex: 1;
+}
+.screens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.screens button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent, #fff);
+}
+.fld,
+.tp,
+.brow {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.fh {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.nm {
+    font-weight: 600;
+}
+.here {
+    width: 16px;
+    color: var(--muted);
+    text-align: center;
+}
+.here.yes {
+    color: var(--accent);
+}
+.answer {
+    width: 100%;
+    margin-top: 8px;
+}
+.answer.missing {
+    border-color: var(--warn);
+}
+.tp,
+.brow {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.tpn {
+    flex: 1;
+    min-width: 0;
+}
+.tpn .badge {
+    margin-left: 6px;
+}
+.own {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+}
+.own input {
+    flex: 1;
+}
+.own select {
+    width: auto;
+}
+footer {
+    border-top: 1px solid var(--line);
+    background: var(--panel);
+    padding: 10px 14px 12px;
+}
+.note {
+    margin: 0 0 8px;
+    color: var(--accent);
+}
+.note.warn {
+    color: var(--warn);
+}
+.miss {
+    margin: 0 0 10px;
+    padding-left: 18px;
+    color: var(--warn);
+    font-size: 13px;
+    line-height: 1.5;
+}
+.sb {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.opts {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 8px;
+}
+.opts .hint {
+    margin: 0;
+}

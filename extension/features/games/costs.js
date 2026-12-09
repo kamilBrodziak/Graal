@@ -149,7 +149,7 @@ export function foldVat(paid) {
 
 /* ---------- materials: sleeves and the insert's filament (Settings › Materials, in your main currency) ---------- */
 
-// Sloyca, 100 per pack; the user's prices (26 Nov 2026)
+// Sloyca, 100 per pack, 70 microns thick; the user's prices (26 Nov 2026)
 export const DEFAULT_SLEEVES = [
   ["Mini American", "41x63", 8.45],
   ["Mini European", "44x68", 7.94],
@@ -166,10 +166,21 @@ export const DEFAULT_SLEEVES = [
   ["Magnum Gold", "80x120", 11.35],
   ["Talisman", "103x128", 13.99],
   ["Kings", "101.5x153", 15.05],
-].map(([name, size, packPrice]) => ({ id: `sloyca-${size}`, brand: "Sloyca", name, size, perPack: 100, packPrice }));
+].map(([name, size, packPrice]) => ({
+  id: `sloyca-${size}`,
+  brand: "Sloyca",
+  name,
+  size,
+  microns: 70,
+  perPack: 100,
+  packPrice,
+}));
 
+/** A sleeve product as one line: brand, name, size (mm) and thickness ("Sloyca Standard CCG 63.5x88 · 70 µm"). */
 export const sleeveLabel = (p) =>
-  p ? `${p.brand ? `${p.brand} ` : ""}${p.name ? `${p.name} ` : ""}${p.size || ""}`.trim() : "?";
+  p
+    ? `${p.brand ? `${p.brand} ` : ""}${p.name ? `${p.name} ` : ""}${p.size || ""}${Number(p.microns) > 0 ? ` · ${p.microns} µm` : ""}`.trim()
+    : "?";
 
 /** Sleeves for a game: [{ productId, count }] -> what they cost (the share of packs used). */
 export function sleevesCost(rows, products) {

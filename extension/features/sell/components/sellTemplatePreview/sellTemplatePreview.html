@@ -1,0 +1,17 @@
+<p class="hint" g:if={noPortals}>{labels.noPortals} <a href="#/settings/portals">{labels.settings}</a></p>
+<template g:else>
+    <g-tab-bar look="underline" tabs={tabs} active={portal.id} onpick={pickPortal}></g-tab-bar>
+    <div class="bar">
+        <g-tab-bar look="pills" tabs={samples} active={ui.sample} onpick={pickSample}></g-tab-bar>
+        <span class="grow"></span>
+        <g-tab-bar g:if={canCode} look="pills" tabs={views} active={view} onpick={pickView}></g-tab-bar>
+    </div>
+    <div class="ttl"><span class="k2">{labels.title}</span><strong class="grow">{titleLine}</strong><span
+              class="small muted">{titleCount}</span></div>
+    <div class="warnbox" g:for={warnings} g:item="w" key={w}>{w}</div>
+    <div class="warnbox" g:if={langNote}>{langNote}</div>
+    <div class="warnbox" g:if={notHere}>{notHere}</div>
+    <g-preview-box what={what} text={rendered} look={look} code={code} current={current} oncopytext={copy} onclick={pickBlock}>
+    </g-preview-box>
+    <p class="hint">{labels.sample}</p>
+</template>

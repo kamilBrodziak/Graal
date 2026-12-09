@@ -1,0 +1,47 @@
+<div class="sec">
+    <h3>
+        <span class="badge">{kindLabel}</span>
+        <span class="grow">{name}</span>
+        <template g:if={canEdit}>
+            <button type="button" class="icon" title={labels.up} onclick={up}>↑</button>
+            <button type="button" class="icon" title={labels.down} onclick={down}>↓</button>
+            <button type="button" class="icon danger" title={labels.removeHint} onclick={removeSec}>×</button>
+        </template>
+    </h3>
+    <div class="hrow">
+        <div class="fld">
+            <span class="lab"><span>{labels.heading}</span></span>
+            <g-tr-field obj={sec} field="heading" text-lang={sp.lang} field-key={headKey} placeholder={labels.noHeading}
+                        readonly={sp.readOnly}></g-tr-field>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.icon}</span></span>
+            <input type="text" class="icn" value={sec.icon} title={labels.iconHint} readonly={sp.readOnly} onchange={setIcon} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.id}</span></span>
+            <input type="text" class={idCls} value={sec.id} title={labels.idHint} readonly={sp.readOnly} oninput={rename} />
+        </div>
+    </div>
+    <div class="showon">
+        <span class="small muted">{labels.showOn}</span>
+        <g-switch-toggle g:for={portals} g:item="p" key={p.id} checked={p.on} label={p.name} hint={p.hint} disabled={p.locked}
+                         onchange={setPortal}></g-switch-toggle>
+        <span class="small muted" g:if={noPortals}>{labels.noPortals}</span>
+    </div>
+    <p class="hint" g:if={asksNote}>{asksNote}</p>
+    <p class="hint" g:if={kindNote}>{kindNote}</p>
+    <div class="fld" g:for={fields} g:item="f" key={f.id}>
+        <span class="lab"><span>{f.label}</span></span>
+        <g-tr-field obj={sec} field={f.id} text-lang={sp.lang} multiline={f.multi} rows="2" field-key={f.key} readonly={sp.readOnly}>
+        </g-tr-field>
+        <p class="hint" g:if={f.hint}>{f.hint}</p>
+    </div>
+    <div class="fld" g:if={isText}>
+        <span class="lab"><span>{suggestionsLabel}</span></span>
+        <textarea rows="2" value={suggestions} placeholder={suggestionsPlaceholder} readonly={sp.readOnly}
+                  onchange={setSuggestions}></textarea>
+        <p class="hint">{labels.suggestionsHint}</p>
+    </div>
+    <g-sell-template-items g:if={hasItems} sec={sec}></g-sell-template-items>
+</div>

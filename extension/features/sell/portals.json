@@ -1,0 +1,70 @@
+{
+  "portals": [
+    {
+      "id": "gryPlanszowe",
+      "name": "gry-planszowe.pl · Giełda",
+      "country": "PL",
+      "format": "bbcode",
+      "langs": ["pl"],
+      "fields": { "price": false, "condition": false, "exchange": false },
+      "delivery": "own"
+    },
+    {
+      "id": "olx",
+      "name": "OLX",
+      "country": "PL",
+      "url": "https://www.olx.pl/adding/",
+      "titleMax": 150,
+      "textMax": 9000,
+      "format": "text",
+      "langs": ["pl"],
+      "fields": { "price": true, "condition": true, "exchange": false },
+      "delivery": "own"
+    },
+    {
+      "id": "allegroLokalnie",
+      "name": "Allegro Lokalnie",
+      "country": "PL",
+      "format": "text",
+      "langs": ["pl"],
+      "fields": { "price": true, "condition": true, "exchange": false },
+      "delivery": "controlled"
+    },
+    {
+      "id": "vinted",
+      "name": "Vinted",
+      "country": "PL",
+      "format": "text",
+      "langs": ["pl"],
+      "fields": { "price": true, "condition": true, "exchange": false },
+      "delivery": "controlled"
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook groups",
+      "country": "",
+      "format": "text",
+      "langs": ["pl"],
+      "fields": { "price": false, "condition": false, "exchange": false },
+      "delivery": "own"
+    },
+    {
+      "id": "ebay",
+      "name": "eBay",
+      "country": "",
+      "format": "html",
+      "langs": ["en"],
+      "fields": { "price": true, "condition": true, "exchange": false },
+      "delivery": "controlled"
+    },
+    {
+      "id": "bggMarket",
+      "name": "BGG Marketplace",
+      "country": "",
+      "format": "text",
+      "langs": ["en"],
+      "fields": { "price": true, "condition": true, "exchange": false },
+      "delivery": "own"
+    }
+  ]
+}

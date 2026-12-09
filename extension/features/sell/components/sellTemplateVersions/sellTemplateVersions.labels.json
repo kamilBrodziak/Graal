@@ -1,0 +1,24 @@
+{
+    "en": {
+        "versions": "Versions",
+        "newVersion": "+ New version",
+        "hint": "Changes are saved to the latest version. New version starts the next one as a copy of it: offers will remember the version they were written from, so you can see which one does better.",
+        "name": "Version {v}",
+        "latest": "latest",
+        "shown": "open",
+        "savedOn": "Saved {date}",
+        "edit": "Edit",
+        "view": "View (read-only)"
+    },
+    "pl": {
+        "versions": "Wersje",
+        "newVersion": "+ Nowa wersja",
+        "hint": "Zmiany zapisują się w najnowszej wersji. Nowa wersja zaczyna następną jako jej kopię: ogłoszenia zapamiętają, z której wersji powstały, więc zobaczysz, która sprawdza się lepiej.",
+        "name": "Wersja {v}",
+        "latest": "najnowsza",
+        "shown": "otwarta",
+        "savedOn": "Zapisana {date}",
+        "edit": "Edytuj",
+        "view": "Podgląd (tylko do odczytu)"
+    }
+}

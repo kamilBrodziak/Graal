@@ -1,0 +1,23 @@
+<p class="hint" g:if={noLangs}>{labels.noLangs}</p>
+<template g:else>
+    <div class="trhead">
+        <span class="muted">{fromTo}</span>
+        <span class="grow"></span>
+        <g-tab-bar look="pills" tabs={filters} active={filter} onpick={pickFilter}></g-tab-bar>
+    </div>
+    <p class="hint">{labels.hint}</p>
+    <template g:for={groups} g:item="g" key={g.id}>
+        <div class="grp">
+            <h3><button type="button" class="link" title={labels.openHint} onclick={openGroup}>{g.name}</button></h3>
+            <span class={g.badgeCls}>{g.badge}</span>
+        </div>
+        <div class="tr" g:for={g.rows} g:item="r" key={r.key}>
+            <span class="what">{r.what}</span>
+            <span class="en">{r.en}</span>
+            <g-tr-field obj={r.obj} field={r.field} text-lang={sp.lang} multiline={r.long} field-key={r.key} readonly={sp.readOnly}
+                        onedit={touch}>
+            </g-tr-field>
+        </div>
+    </template>
+    <p class="hint done" g:if={allDone}>{allDoneText}</p>
+</template>

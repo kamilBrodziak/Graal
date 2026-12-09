@@ -37,6 +37,11 @@ export function withDefaults(saved) {
   s.langs = { ...DEFAULT_SETTINGS.langs, ...(s.langs || {}) };
   s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };
   if (!Array.isArray(s.sleeves)) s.sleeves = structuredClone(DEFAULT_SLEEVES);
+  // the built-in sleeves saved before they had a thickness get theirs (one you cleared stays empty: null)
+  for (const p of s.sleeves) {
+    const builtIn = DEFAULT_SLEEVES.find((d) => d.id === p.id);
+    if (builtIn && p.microns === undefined) p.microns = builtIn.microns;
+  }
   applyLanguages(s);
   return s;
 }

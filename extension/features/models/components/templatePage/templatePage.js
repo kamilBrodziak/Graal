@@ -1,4 +1,4 @@
-// <g-template-page>: the description template (#/template) – its title with the version shown (an older one read-only),
+// <g-template-page>: the description template (#/templates/model) – its title with the version shown (an older one read-only),
 // the language its texts are edited in and "+ Section" (a section of any kind, or the forum's sections); the rail on
 // the left (the tabs, the outline of the sections, Find a setting, the sites), the open tab (Titles, Variables, a
 // section, Translations, Versions) and the sticky preview with sample data. What they share is template-data.js.

@@ -1,0 +1,40 @@
+{
+  "_": "Matching a game's facts (BGG) to a sale portal's own options (OLX's 'Liczba graczy', 'Czas gry'…): the words options use, in the portals' languages. facts.js reads them; lowercase.",
+  "upTo": ["do", "up to", "under", "poniżej", "below", "less than", "mniej niż"],
+  "over": ["powyżej", "over", "above", "more than", "ponad"],
+  "orMore": ["+", "i więcej", "lub więcej", "or more", "and more", "and up"],
+  "other": ["inna", "inny", "inne", "other", "others", "pozostałe"],
+  "types": {
+    "Card Game": ["karcian", "card"],
+    "Economic": ["ekonomiczn", "strategiczn", "economic", "strategy"],
+    "Wargame": ["strategiczn", "strategy", "war"],
+    "Civilization": ["strategiczn", "strategy"],
+    "Territory Building": ["strategiczn", "strategy"],
+    "Abstract Strategy": ["logiczn", "abstract", "strategiczn"],
+    "Puzzle": ["logiczn", "puzzle"],
+    "Deduction": ["logiczn", "deduction"],
+    "Children's Game": ["dla dzieci", "children", "kids"],
+    "Educational": ["edukacyjn", "educational"],
+    "Action / Dexterity": ["zręcznościow", "dexterity"],
+    "Party Game": ["imprezow", "rodzinn", "party", "family"],
+    "Trivia": ["imprezow", "rodzinn", "trivia", "family"],
+    "Word Game": ["rodzinn", "family", "word"]
+  },
+  "_publishers": "Publishers preferred when a game lists several that are in the portal's list (BGG lists every edition's): the Polish ones first.",
+  "publishers": [
+    "rebel",
+    "galakta",
+    "portal games",
+    "lacerta",
+    "bard",
+    "egmont",
+    "nasza księgarnia",
+    "granna",
+    "trefl",
+    "lucky duck",
+    "phalanx",
+    "foxgames",
+    "muduko",
+    "fabryka kart"
+  ]
+}
