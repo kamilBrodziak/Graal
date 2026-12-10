@@ -2,7 +2,7 @@
 <template g:else>
     <g-tab-bar look="underline" tabs={tabs} active={portal.id} onpick={pickPortal}></g-tab-bar>
     <div class="bar">
-        <g-tab-bar look="pills" tabs={samples} active={ui.sample} onpick={pickSample}></g-tab-bar>
+        <g-tab-bar g:if={manySamples} look="pills" tabs={samples} active={sampleId} onpick={pickSample}></g-tab-bar>
         <span class="grow"></span>
         <g-tab-bar g:if={canCode} look="pills" tabs={views} active={view} onpick={pickView}></g-tab-bar>
     </div>
@@ -13,5 +13,5 @@
     <div class="warnbox" g:if={notHere}>{notHere}</div>
     <g-preview-box what={what} text={rendered} look={look} code={code} current={current} oncopytext={copy} onclick={pickBlock}>
     </g-preview-box>
-    <p class="hint">{labels.sample}</p>
+    <p class="hint">{sampleHint}</p>
 </template>

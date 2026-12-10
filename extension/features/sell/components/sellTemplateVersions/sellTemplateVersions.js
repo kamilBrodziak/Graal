@@ -3,8 +3,7 @@
 // two versions of your offers can be compared.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { state, latestSellTemplate } from '../../../../app/state.js';
-import { sp, openVersion, startNewVersion } from '../../sell-template-data.js';
+import { sp, versionsOf, latest, openVersion, startNewVersion } from '../../sell-template-data.js';
 
 export class SellTemplateVersions extends Component {
     static sheets = ['../../../models/components/model.css'];
@@ -15,16 +14,16 @@ export class SellTemplateVersions extends Component {
 
     get rows() {
         sp.rev;
-        const latest = latestSellTemplate().version;
-        return [...state.sellTemplates]
+        const last = latest().version;
+        return [...versionsOf()]
             .sort((a, b) => b.version - a.version)
             .map(t => ({
                 id: t.version,
                 name: format(this.labels.name, { v: t.version }),
-                latest: t.version === latest,
+                latest: t.version === last,
                 shown: t.version === sp.t.version,
                 facts: t.savedAt ? format(this.labels.savedOn, { date: fmtDate(t.savedAt) }) : '',
-                openText: t.version === latest ? this.labels.edit : this.labels.view,
+                openText: t.version === last ? this.labels.edit : this.labels.view,
             }));
     }
 

@@ -4,6 +4,7 @@
 import { ConfigStore, kvGet, permissionOf } from "../core/data/store.js";
 import { defaultTemplate } from "../features/models/template.js";
 import { defaultSellTemplate } from "../features/sell/template/defaults.js";
+import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
 import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
 import { checkBgg } from "../features/games/validate.js";
@@ -24,6 +25,9 @@ export async function loadData(store, { modelId } = {}) {
   const settings = withDefaults(await store.settings());
   const templates = await store.templates();
   const sellTemplates = await store.templates("sell");
+  const listTemplates = await store.templates("list");
+  // saved before the Offers section had its groups: shown with them (saved so with your next change)
+  listTemplates.forEach(upgradeListTemplate);
   const plans = await store.plans();
   plans.items ||= [];
   const bgg = (await store.bgg()) || emptyDb();
@@ -33,6 +37,7 @@ export async function loadData(store, { modelId } = {}) {
     settings,
     templates: templates.length ? templates : [defaultTemplate()],
     sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
+    listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
     games: await store.games(),
     plans,

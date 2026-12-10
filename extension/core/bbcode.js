@@ -1,7 +1,7 @@
 // @ts-check
 // phpBB BBCode for the forum (gry-planszowe.pl). The forum's buttons offer: b, i, u, s, quote, code,
 // list, list=, *, img, url, color, size, media, spoiler, user. [hr] does NOT work there.
-import { escapeHtml } from "./md.js";
+import { escapeHtml, itemTree } from "./md.js";
 
 /** Inline markdown (**bold**, *italic*, [text](url)) -> BBCode. */
 export function inlineBB(text) {
@@ -12,18 +12,11 @@ export function inlineBB(text) {
   return s;
 }
 
-/** One list item: first lines are the text, "- " lines become a nested list. */
+/** One list item: first lines are the text, "- " lines become a nested list (indented ones nested deeper: md.js itemTree). */
 function itemBB(text) {
-  const main = [];
-  const sub = [];
-  for (const line of String(text ?? "").split(/\r?\n/)) {
-    const m = line.match(/^\s*[-•]\s+(.*)$/);
-    if (m && main.length) sub.push(m[1]);
-    else if (line.trim()) main.push(line.trim());
-  }
-  let s = `[*]${inlineBB(main.join(" "))}`;
-  if (sub.length) s += `\n[list]\n${sub.map((x) => `[*]${inlineBB(x)}`).join("\n")}\n[/list]`;
-  return s;
+  const item = (/** @type {{ text: string, sub: any[] }} */ n) =>
+    `[*]${inlineBB(n.text)}` + (n.sub.length ? `\n[list]\n${n.sub.map(item).join("\n")}\n[/list]` : "");
+  return item(itemTree(text));
 }
 
 export function listBB(items) {

@@ -11,13 +11,15 @@ import { portalAsks } from '../../portals.js';
 import { sp, ui, moveSection, removeSection, headingText, sharedId, portals, sectionOn, setSectionOn } from '../../sell-template-data.js';
 
 /** The kinds with a note under their heading, and the fields with a hint under them. */
-const NOTES = ['contents', 'condition', 'sleeves', 'insert', 'about', 'price', 'delivery', 'payment', 'exchange'];
-const HINTS = ['itemFormat', 'priceFormat'];
+const NOTES = ['contents', 'condition', 'sleeves', 'insert', 'about', 'price', 'delivery', 'payment', 'exchange', 'offers'];
+const HINTS = ['itemFormat', 'priceFormat', 'linkFormat'];
 /** Fields whose hint depends on the section's kind (its variables): fieldHint_<field>_<kind> */
-const KIND_HINTS = ['itemFormat'];
+const KIND_HINTS = ['itemFormat', 'linkFormat'];
 /** {{variables}} as the labels write them: format(label, VARS) puts the braces in */
 const VARS = Object.fromEntries(
-    ['name', 'lang', 'note', 'price', 'count', 'brand', 'size', 'thickness', 'material', 'url', 'total', 'sum', 'method', 'wanted', 'wishlistUrl'].map(n => [n, `{{${n}}}`])
+    [...['name', 'lang', 'note', 'price', 'count', 'brand', 'size', 'thickness', 'material', 'url', 'total', 'sum', 'method', 'wanted', 'wishlistUrl'], ...['title', 'game', 'items', 'portal']].map(
+        n => [n, `{{${n}}}`]
+    )
 );
 
 export class SellTemplateSection extends Component {
@@ -70,7 +72,8 @@ export class SellTemplateSection extends Component {
     get fields() {
         return (KIND_FIELDS[this.sec.kind] || []).map(f => ({
             id: f,
-            label: format(this.labels[`field_${f}`] || f, VARS),
+            // a field another kind has too, in this kind's words where it has its own (field_<field>_<kind>)
+            label: format(this.labels[`field_${f}_${this.sec.kind}` in this.labels ? `field_${f}_${this.sec.kind}` : `field_${f}`], VARS),
             hint: HINTS.includes(f) ? format(this.labels[KIND_HINTS.includes(f) ? `fieldHint_${f}_${this.sec.kind}` : `fieldHint_${f}`], VARS) : '',
             key: `field:${this.sec.id}:${f}`,
             multi: MULTILINE.includes(f),

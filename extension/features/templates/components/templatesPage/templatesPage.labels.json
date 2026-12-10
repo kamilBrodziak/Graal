@@ -10,7 +10,9 @@
         "sections": "{n} sections",
         "models": "Used by {n} models",
         "portals": "{n} portals on",
-        "open": "Open →"
+        "open": "Open →",
+        "listName": "List post template",
+        "listText": "Several offers in one post (the forum, a Facebook group): each game with its price, its expansions and upgrades, and links to every portal it's listed on; sold ones drop out."
     },
     "pl": {
         "title": "Szablony",
@@ -23,6 +25,8 @@
         "sections": "Sekcje: {n}",
         "models": "Modele, które go używają: {n}",
         "portals": "Włączone portale: {n}",
-        "open": "Otwórz →"
+        "open": "Otwórz →",
+        "listName": "Szablon listy ogłoszeń",
+        "listText": "Kilka ofert w jednym poście (forum, grupa na Facebooku): każda gra z ceną, dodatkami i ulepszeniami oraz linkami do każdego portalu, gdzie jest wystawiona; sprzedane znikają z listy."
     }
 }

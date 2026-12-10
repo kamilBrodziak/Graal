@@ -25,6 +25,7 @@ games.json                 expansion lists and translated names per game (shared
 plans.json                 your plans: future updates and new inserts (Plans page)
 templates/model/v1.json …   description template versions (older copies kept them in templates/: moved by themselves)
 templates/sell/v1.json …    sell offer template versions
+templates/list/v1.json …    list post template versions (several offers in one post)
 portals.json               your changes to the sale portals, and your own portals (Settings › Portals)
 models/<id>.json           one file per model
 thumbs/<id>.jpg            tile pictures
@@ -160,7 +161,7 @@ The collection is saved as `bgg.json` in the config folder. The token stays in t
 
 ### Templates
 
-**Templates** in the sidebar has two tiles: the **Model template** (your listings' descriptions, below) and the **Sell template** (your offers on sale portals).
+**Templates** in the sidebar has three tiles: the **Model template** (your listings' descriptions, below), the **Sell template** (your offers on sale portals) and the **List post template** (several offers in one post).
 
 #### Sell template
 
@@ -171,6 +172,15 @@ What an offer on a sale portal says, written once: **What's included** (the game
 - A portal set to several languages gets the description once per language, with a line like `— Polski —` before each.
 - The preview shows made-up offers (a game, accessories, an insert) on each portal you sell on, with the title's length against the portal's limit. **Copy** copies the title and the description.
 - **Versions**: changes are saved to the latest version; **+ New version** starts the next one as a copy (to compare two versions of your offers).
+
+#### List post template
+
+For the forum's sale topic or a Facebook group: several offers in one post, a short line each, instead of a post per game. It works like the sell template (the same tabs, portals, translations, versions and preview), with its own sections:
+
+- **Offers** (Na sprzedaż): an item per offer still for sale – the game and its price (`**{{game}}** – {{total}}`), and under it a group for each thing it has: **Dodatki**, **Ulepszenia**, **Akcesoria**, **Insert** with their names under them, and **Wystawione na** with a link to the offer on each portal it's listed on (`[{{portal}}]({{url}})`; not the portal the post goes to). A group's heading is a field of the section; empty, its names go straight under the game. A sold offer is left out of the post.
+- The texts every offer shares: an intro and a closing line, **Delivery**, **Payment**, **Exchange** (taken from the sell template's to start with), and lists of your own.
+- **Titles**: the post's title, `Sprzedam: {{games}}` (the games still for sale) – and a short one, `Sprzedam gry ({{count}})`, used when the portal's title limit is near.
+- The preview shows a made-up post: a game listed on three portals, one on OLX, an insert not listed anywhere yet, and upgrades already sold (left out). The Sell page will make real posts from the offers you pick, once the offers are listed.
 
 **Settings → Portals** lists the sale portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups, eBay, BGG Marketplace, and any you add): whether you sell there, the format it takes, its languages, title and description limits, what its own form asks for and whether it handles delivery. **Teach…** shows MyGrail how the portal's "new offer" form is filled in (the Sell page will use it):
 

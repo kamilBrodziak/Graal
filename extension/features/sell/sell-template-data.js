@@ -1,17 +1,18 @@
-// What the sell template page's components share (#/templates/sell): the template being edited (`sp.t`, a reactive
+// What the sell template page's components share (#/templates/sell, and #/templates/list for the list post
+// template: the same page, `sp.kind` says which – template/kinds.js has what differs): the template being edited (`sp.t`, a reactive
 // copy: a change anywhere re-renders what shows it and is saved by itself), the version shown (an older one is
 // read-only), the language its texts are edited in, the tab, the section picked in the outline, the portal and the
 // sample offer the preview shows (kept while the app is open), and jumping to a field.
 // Saving: the latest version, in place (app/state.js saveSellTemplate); "New version" in Versions starts the next one.
 import { reactive, toRaw } from "../../core/vendor/reactivity.js";
 import { autosave, watchBurst } from "../../core/data/autosave.js";
-import { state, latestSellTemplate, saveSellTemplate, newSellVersion, gameNames } from "../../app/state.js";
+import { latestSellTemplate, sellTemplatesOf, saveSellTemplate, newSellVersion, gameNames } from "../../app/state.js";
 import { rs } from "../../app/reactive-state.js";
 import { BASE, LANGS, tr } from "../../core/lang.js";
 import { stripMd } from "../../core/md.js";
 import { marks, reveal } from "../../core/ui/marks.js";
 import { activePortals, portalList } from "./portals.js";
-import { newSellSection, freeSellId, sampleOffer, SAMPLE_VARS } from "./template.js";
+import { newSellSection, freeSellId, SAMPLE_VARS, TEMPLATE_KINDS } from "./template.js";
 
 export const TABS = ["titles", "vars", "sections", "portals", "translations", "versions"];
 
@@ -20,6 +21,8 @@ export const ui = reactive({ tab: "sections", sel: "", pv: "", sample: "game", o
 
 /** The template on the page and what's going on around it. */
 export const sp = reactive({
+  /** sell (the offer template) | list (the list post template) */
+  kind: "sell",
   t: null,
   readOnly: false,
   lang: BASE,
@@ -36,6 +39,12 @@ export const sp = reactive({
 /** The template without the proxy: for the pure modules. Read sp.rev first in a getter. */
 export const raw = () => toRaw(sp.t);
 
+/** What the kind edited is made of (template/kinds.js): its titles, section kinds, variables, samples. */
+export const spec = () => TEMPLATE_KINDS[sp.kind] || TEMPLATE_KINDS.sell;
+/** Its versions, oldest first, and the latest one. */
+export const versionsOf = () => sellTemplatesOf(sp.kind);
+export const latest = () => latestSellTemplate(sp.kind);
+
 /* ---------- portals and the preview ---------- */
 
 const have = () => LANGS.map((l) => l.id);
@@ -46,9 +55,16 @@ export const portals = () => activePortals(rs.portals, have());
 /** The portal the preview shows (the first one on when none is picked). */
 export const pvPortal = () => portals().find((p) => p.id === ui.pv) || portals()[0] || null;
 
-/** The sample offer the preview renders, and what it renders with. */
-export const sample = () => sampleOffer(ui.sample);
-export const sampleCtx = (lang = sp.lang) => ({ gameNames: gameNames(lang), sampleVars: SAMPLE_VARS });
+/** The sample the preview renders (an offer, or a list post), and what it renders with: a list post's lines take
+ * the offers' titles from the offer template, and its links the portals' names. */
+export const sampleId = () => (spec().samples.includes(ui.sample) ? ui.sample : spec().samples[0]);
+export const sample = () => spec().sample(sampleId());
+export const sampleCtx = (lang = sp.lang) => ({
+  gameNames: gameNames(lang),
+  sampleVars: SAMPLE_VARS,
+  offerTemplate: latestSellTemplate("sell"),
+  portalNames: Object.fromEntries(allPortals().map((p) => [p.id, p.name])),
+});
 
 /** A portal in the preview: its first language (except English while on Translations). */
 export function showPortal(id) {
@@ -89,16 +105,21 @@ function onChange() {
   persist();
 }
 
-/** Opens a version on the page (the latest when none is given; an older one is read-only). */
-export function openSellTemplate(version) {
+/**
+ * Opens a version on the page (the latest when none is given; an older one is read-only), of the kind given (the
+ * one open when not: the Versions tab).
+ */
+export function openSellTemplate(version, kind = sp.kind) {
   persist.flush();
   persist.cancel();
   stopWatch?.();
-  const latest = latestSellTemplate();
-  const old = version && version !== latest.version ? state.sellTemplates.find((x) => x.version === version) : null;
+  if (kind !== sp.kind) ui.sel = "";
+  sp.kind = kind;
+  const last = latest();
+  const old = version && version !== last.version ? versionsOf().find((x) => x.version === version) : null;
   marks.invalid.clear();
   marks.untr.clear();
-  const t = structuredClone(old || latest);
+  const t = structuredClone(old || last);
   // each portal you sell on has its place for its own titles and text style (before the watch: not a change)
   t.portals ||= {};
   for (const p of allPortals()) t.portals[p.id] ||= {};

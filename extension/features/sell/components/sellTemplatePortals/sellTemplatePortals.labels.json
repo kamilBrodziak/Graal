@@ -25,7 +25,8 @@
         "type_accessories": "Accessories or upgrades",
         "type_insert": "An insert",
         "sections": "Sections it gets",
-        "asks": "Its own form asks for this"
+        "asks": "Its own form asks for this",
+        "type_list": "A list post"
     },
     "pl": {
         "style": "Styl tekstu",
@@ -53,6 +54,7 @@
         "type_accessories": "Akcesoria lub ulepszenia",
         "type_insert": "Insert",
         "sections": "Sekcje, które dostaje",
-        "asks": "Jego formularz sam o to pyta"
+        "asks": "Jego formularz sam o to pyta",
+        "type_list": "Post z listą"
     }
 }

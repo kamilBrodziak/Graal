@@ -49,6 +49,16 @@ export const KIND_FIELDS = {
   price: ["totalFormat", "bundle", "negotiable"],
   delivery: ["priceFormat"],
   exchange: ["textNo", "textYes", "textTopUp", "textWishlist", "wantedFormat"],
+  // the list post template's item per offer and the groups under it (template/list.js)
+  offers: [
+    "itemFormat",
+    "groupExpansions",
+    "groupUpgrades",
+    "groupAccessories",
+    "groupInsert",
+    "groupPortals",
+    "linkFormat",
+  ],
 };
 /** The kinds made of items: phrases ticked per offer (list, condition, payment), lines (about) or methods (delivery). */
 export const ITEM_KINDS = ["list", "condition", "about", "delivery", "payment"];
@@ -99,6 +109,16 @@ export function newSellSection(kind, id) {
     insert: { heading: "Insert", itemFormat: "**{{name}}**" },
     price: { heading: "Price", totalFormat: "**{{total}}**" },
     exchange: { heading: "Exchange", textNo: "", textYes: "", textTopUp: "", textWishlist: "" },
+    offers: {
+      heading: "For sale",
+      itemFormat: "**{{game}}** – {{total}}",
+      groupExpansions: "Expansions:",
+      groupUpgrades: "Upgrades:",
+      groupAccessories: "Accessories:",
+      groupInsert: "Insert:",
+      groupPortals: "Listed on:",
+      linkFormat: "[{{portal}}]({{url}})",
+    },
   };
   return { ...base, ...(fresh[kind] || {}) };
 }

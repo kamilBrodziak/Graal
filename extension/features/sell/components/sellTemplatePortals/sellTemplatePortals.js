@@ -5,8 +5,8 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel } from '../../../../core/lang.js';
 import { portalAsks } from '../../portals.js';
-import { HEADING_STYLES, BULLETS, DEFAULT_STYLE, OFFER_TYPES, TITLE_FIELDS } from '../../template.js';
-import { sp, portals, headingText, keyOf, sectionOn, setSectionOn } from '../../sell-template-data.js';
+import { HEADING_STYLES, BULLETS, DEFAULT_STYLE } from '../../template.js';
+import { sp, portals, headingText, keyOf, sectionOn, setSectionOn, spec } from '../../sell-template-data.js';
 
 export class SellTemplatePortals extends Component {
     static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
@@ -46,12 +46,12 @@ export class SellTemplatePortals extends Component {
                 plain: p.format === 'text',
                 ownStyle: !!own.style,
                 style: own.style ? this.styleRow(own.style) : null,
-                titles: OFFER_TYPES.map(type => ({
-                    id: type,
-                    field: TITLE_FIELDS[type],
-                    label: this.labels[`type_${type}`],
-                    key: `ptitle:${p.id}:${TITLE_FIELDS[type]}`,
-                    placeholder: String(sp.t[TITLE_FIELDS[type]] || ''),
+                titles: spec().titles.map(({ id, field }) => ({
+                    id,
+                    field,
+                    label: this.labels[`type_${id}`],
+                    key: `ptitle:${p.id}:${field}`,
+                    placeholder: String(sp.t[field] || ''),
                 })),
                 sections: sp.t.sections.map(sec => {
                     const asks = portalAsks(sec.kind, p);

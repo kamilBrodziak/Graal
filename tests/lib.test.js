@@ -499,3 +499,26 @@ test("filament: the meshes' volume and surface; an estimate from the print setti
     estimateGrams({ volume: 100_000, area: 20_000 }, { filament_type: ["PETG"], sparse_infill_density: "40%" }) > grams,
   );
 });
+
+test("list items nest: '- ' lines under the item, '  - ' under the line before (HTML, BBCode)", async () => {
+  const { itemTree, list } = await import("../extension/core/md.js");
+  const { listBB } = await import("../extension/core/bbcode.js");
+  const item = "**Game** – 10 zł\n- Expansions:\n  - One\n  - Two\n- Insert:\n  - Box";
+  assert.deepEqual(itemTree(item), {
+    text: "**Game** – 10 zł",
+    sub: [
+      {
+        text: "Expansions:",
+        sub: [
+          { text: "One", sub: [] },
+          { text: "Two", sub: [] },
+        ],
+      },
+      { text: "Insert:", sub: [{ text: "Box", sub: [] }] },
+    ],
+  });
+  // no deeper than one below the line before; flat "- " lines as before
+  assert.deepEqual(itemTree("A\n    - deep").sub, [{ text: "deep", sub: [] }]);
+  assert.equal(list(["A\n- b"]), "<ul><li><p>A</p><ul><li><p>b</p></li></ul></li></ul>");
+  assert.equal(listBB(["A\n- b\n  - c"]), "[list]\n[*]A\n[list]\n[*]b\n[list]\n[*]c\n[/list]\n[/list]\n[/list]");
+});

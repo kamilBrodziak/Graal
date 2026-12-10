@@ -40,7 +40,11 @@
         "editingLang": "Editing the {lang} texts.",
         "langBar": "Empty fields use the English text (grey), marked in yellow. Ids and switches are shared by all languages.",
         "noSection": "No section picked: pick one in the list on the left, or add one with + Section.",
-        "sameId": "Not saved yet: two sections share the id \"{id}\""
+        "sameId": "Not saved yet: two sections share the id \"{id}\"",
+        "kind_offers": "Offers",
+        "kindHint_offers": "An item per offer still for sale: the game and its price, its expansions, upgrades and insert, and links to where it's listed",
+        "titleList": "List post template",
+        "readOnlyTitleList": "List post template v{v} (read-only)"
     },
     "pl": {
         "title": "Szablon sprzedaży",
@@ -82,6 +86,11 @@
         "editingLang": "Edytujesz teksty: {lang}.",
         "langBar": "Puste pola używają tekstu angielskiego (szary), zaznaczone na żółto. Identyfikatory i przełączniki są wspólne dla wszystkich języków.",
         "noSection": "Nie wybrano sekcji: wybierz ją z listy po lewej albo dodaj przez + Sekcja.",
-        "sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”"
+        "sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”",
+        "versionOld": "v{v}",
+        "kind_offers": "Oferty",
+        "kindHint_offers": "Pozycja na każdą ofertę jeszcze na sprzedaż: gra i cena, jej dodatki, ulepszenia i insert oraz linki do miejsc, gdzie jest wystawiona",
+        "titleList": "Szablon listy ogłoszeń",
+        "readOnlyTitleList": "Szablon listy ogłoszeń v{v} (tylko do odczytu)"
     }
 }

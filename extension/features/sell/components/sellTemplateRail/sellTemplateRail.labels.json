@@ -33,7 +33,10 @@
         "title_titleAllIn": "ALL IN in a title",
         "title_titleWithInsert": "Insert in a title",
         "title_titleWithSleeves": "Sleeves in a title",
-        "title_langSeparator": "Between two languages"
+        "title_langSeparator": "Between two languages",
+        "kind_offers": "Offers",
+        "title_titleList": "List post title",
+        "title_titleListShort": "Short list post title"
     },
     "pl": {
         "tab_titles": "Tytuły",
@@ -69,6 +72,9 @@
         "title_titleAllIn": "ALL IN w tytule",
         "title_titleWithInsert": "Insert w tytule",
         "title_titleWithSleeves": "Koszulki w tytule",
-        "title_langSeparator": "Między dwoma językami"
+        "title_langSeparator": "Między dwoma językami",
+        "kind_offers": "Oferty",
+        "title_titleList": "Tytuł listy",
+        "title_titleListShort": "Krótki tytuł listy"
     }
 }

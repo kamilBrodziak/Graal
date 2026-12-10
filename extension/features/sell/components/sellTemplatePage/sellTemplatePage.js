@@ -1,12 +1,10 @@
-// <g-sell-template-page>: the sell offer template (#/templates/sell) – its title with the version shown (an older one
+// <g-sell-template-page>: the sell offer template (#/templates/sell) or the list post template (#/templates/list) – its title with the version shown (an older one
 // read-only), the language its texts are edited in and "+ Section" (a section of any kind); the rail on the left (the
 // tabs, the outline of the sections, Find a setting, the portals), the open tab (Titles, Variables, a section,
 // Portals, Translations, Versions) and the sticky preview of sample offers. What they share is sell-template-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { BASE, langLabel } from '../../../../core/lang.js';
-import { state, latestSellTemplate } from '../../../../app/state.js';
-import { SELL_KINDS } from '../../template.js';
-import { sp, ui, setLang, addSection, openVersion, selected, sharedId } from '../../sell-template-data.js';
+import { sp, ui, spec, versionsOf, latest, setLang, addSection, openVersion, selected, sharedId } from '../../sell-template-data.js';
 
 export class SellTemplatePage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -14,7 +12,9 @@ export class SellTemplatePage extends Component {
     ui = ui;
 
     get heading() {
-        return sp.readOnly ? format(this.labels.readOnlyTitle, { v: sp.t.version }) : this.labels.title;
+        const list = sp.kind === 'list';
+        if (sp.readOnly) return format(list ? this.labels.readOnlyTitleList : this.labels.readOnlyTitle, { v: sp.t.version });
+        return list ? this.labels.titleList : this.labels.title;
     }
 
     get canEdit() {
@@ -28,10 +28,10 @@ export class SellTemplatePage extends Component {
 
     get versions() {
         sp.rev;
-        const latest = latestSellTemplate().version;
-        return [...state.sellTemplates]
+        const last = latest().version;
+        return [...versionsOf()]
             .sort((a, b) => b.version - a.version)
-            .map(x => ({ id: String(x.version), label: format(x.version === latest ? this.labels.versionLatest : this.labels.versionOld, { v: x.version }) }));
+            .map(x => ({ id: String(x.version), label: format(x.version === last ? this.labels.versionLatest : this.labels.versionOld, { v: x.version }) }));
     }
 
     get onTranslations() {
@@ -39,17 +39,17 @@ export class SellTemplatePage extends Component {
     }
 
     get addItems() {
-        return SELL_KINDS.map(k => ({ key: k, name: this.labels[`kind_${k}`], sub: this.labels[`kindHint_${k}`] }));
+        return spec().sections.map(k => ({ key: k, name: this.labels[`kind_${k}`], sub: this.labels[`kindHint_${k}`] }));
     }
 
     get facts() {
         sp.rev;
         const v = sp.t.version;
-        return [format(v === latestSellTemplate().version ? this.labels.versionIsLatest : this.labels.versionIs, { v }), format(this.labels.sectionsN, { n: sp.t.sections.length })];
+        return [format(v === latest().version ? this.labels.versionIsLatest : this.labels.versionIs, { v }), format(this.labels.sectionsN, { n: sp.t.sections.length })];
     }
 
     get readOnlyNote() {
-        return format(this.labels.readOnlyNote, { v: sp.t.version, latest: latestSellTemplate().version });
+        return format(this.labels.readOnlyNote, { v: sp.t.version, latest: latest().version });
     }
 
     get sameIdNote() {
@@ -75,7 +75,7 @@ export class SellTemplatePage extends Component {
 
     pickVersion(e) {
         const v = Number(e.currentTarget.value);
-        openVersion(v === latestSellTemplate().version ? undefined : v);
+        openVersion(v === latest().version ? undefined : v);
     }
 
     pickLang(e) {

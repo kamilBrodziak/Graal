@@ -4,7 +4,9 @@
 // `tvar:<variable>`, `ptitle:<portal>:<field>`).
 import { needsWords } from "../../../core/lang.js";
 import { KIND_FIELDS, TITLE_FIELDS, TITLE_PARTS } from "./defaults.js";
+import { kindOf, titleKeysOf } from "./kinds.js";
 
+/** The offer template's title fields (a list post template has its own: kinds.js titleKeysOf). */
 export const TITLE_KEYS = [...Object.values(TITLE_FIELDS), ...TITLE_PARTS, "langSeparator"];
 
 /**
@@ -15,7 +17,10 @@ export const TITLE_KEYS = [...Object.values(TITLE_FIELDS), ...TITLE_PARTS, "lang
 export function sellTemplateTexts(template) {
   const row = (key, obj, field, what, name = "") => ({ key, obj, field, what, name });
   const worth = (rows) => rows.filter((r) => needsWords(r.obj[r.field]));
-  const groups = [{ id: "@titles", rows: worth(TITLE_KEYS.map((f) => row(`title:${f}`, template, f, "title", f))) }];
+  const groups = [
+    { id: "@titles", rows: worth(titleKeysOf(template).map((f) => row(`title:${f}`, template, f, "title", f))) },
+  ];
+  const titleFields = kindOf(template).titles.map((x) => x.field);
   for (const sec of template.sections) {
     const rows = [row(`heading:${sec.id}`, sec, "heading", "heading")];
     for (const f of KIND_FIELDS[sec.kind] || []) rows.push(row(`field:${sec.id}:${f}`, sec, f, "field", f));
@@ -30,7 +35,7 @@ export function sellTemplateTexts(template) {
     groups.push({
       id: `@portal:${id}`,
       portal: id,
-      rows: worth(Object.values(TITLE_FIELDS).map((f) => row(`ptitle:${id}:${f}`, p, f, "title", f))),
+      rows: worth(titleFields.map((f) => row(`ptitle:${id}:${f}`, p, f, "title", f))),
     });
   return groups.filter((g) => g.rows.length);
 }

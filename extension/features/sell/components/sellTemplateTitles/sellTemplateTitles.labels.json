@@ -23,7 +23,16 @@
         "examplesHead": "Examples",
         "examples": "The sample offers' titles:",
         "examplesOn": "The sample offers' titles on {portal}:",
-        "examplesMax": "The sample offers' titles on {portal} (at most {n} characters):"
+        "examplesMax": "The sample offers' titles on {portal} (at most {n} characters):",
+        "type_list": "A list post",
+        "part_titleListShort": "Shorter, when the portal's title limit is near",
+        "var_games": "the games still for sale, in the post's order",
+        "var_count": "how many offers are still for sale",
+        "titlesHint_list": "The post's title; a portal can have its own pattern (Portals tab).",
+        "piecesHint_list": "Used instead when the title is longer than the portal allows (many games); still too long, it's cut.",
+        "examples_list": "The sample post's title:",
+        "examplesOn_list": "The sample post's title on {portal}:",
+        "examplesMax_list": "The sample post's title on {portal} (at most {n} characters):"
     },
     "pl": {
         "titles": "Tytuły",
@@ -49,6 +58,15 @@
         "examplesHead": "Przykłady",
         "examples": "Tytuły przykładowych ogłoszeń:",
         "examplesOn": "Tytuły przykładowych ogłoszeń na {portal}:",
-        "examplesMax": "Tytuły przykładowych ogłoszeń na {portal} (najwyżej {n} znaków):"
+        "examplesMax": "Tytuły przykładowych ogłoszeń na {portal} (najwyżej {n} znaków):",
+        "type_list": "Post z listą",
+        "part_titleListShort": "Krótszy, gdy limit tytułu portalu jest blisko",
+        "var_games": "gry jeszcze na sprzedaż, w kolejności z posta",
+        "var_count": "ile ofert jest jeszcze na sprzedaż",
+        "titlesHint_list": "Tytuł posta; portal może mieć własny wzór (zakładka Portale).",
+        "piecesHint_list": "Używany zamiast niego, gdy tytuł jest dłuższy, niż portal pozwala (dużo gier); dalej za długi – jest ucinany.",
+        "examples_list": "Tytuł przykładowego posta:",
+        "examplesOn_list": "Tytuł przykładowego posta na {portal}:",
+        "examplesMax_list": "Tytuł przykładowego posta na {portal} (najwyżej {n} znaków):"
     }
 }

@@ -21,7 +21,9 @@
         "notHere": "The section you picked is left out on {portal}.",
         "copied": "The title and the description are copied",
         "clipboardBlocked": "Couldn't copy: {error}",
-        "sample": "Sample data: made-up offers. Click a section to pick it."
+        "sample": "Sample data: made-up offers. Click a section to pick it.",
+        "sample_list": "A list post",
+        "sampleList": "Sample data: a made-up post – a game listed on three portals, one on OLX, an insert not listed yet (upgrades already sold are left out). Offer titles come from the offer template. Click a section to pick it."
     },
     "pl": {
         "noPortals": "Żaden portal nie jest włączony: włącz te, na których sprzedajesz, w",
@@ -41,6 +43,8 @@
         "notHere": "Wybrana sekcja jest pomijana na {portal}.",
         "copied": "Skopiowano tytuł i opis",
         "clipboardBlocked": "Nie udało się skopiować: {error}",
-        "sample": "Przykładowe dane: zmyślone ogłoszenia. Kliknij sekcję, by ją wybrać."
+        "sample": "Przykładowe dane: zmyślone ogłoszenia. Kliknij sekcję, by ją wybrać.",
+        "sample_list": "Post z listą",
+        "sampleList": "Przykładowe dane: wymyślony post – gra wystawiona na trzech portalach, jedna na OLX, insert jeszcze niewystawiony (już sprzedane ulepszenia są pominięte). Tytuły ofert pochodzą z szablonu oferty. Kliknij sekcję, by ją wybrać."
     }
 }

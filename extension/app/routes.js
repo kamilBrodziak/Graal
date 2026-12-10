@@ -7,6 +7,7 @@ export const ROUTES = {
   templates: () => import("../features/templates/templates-page.js"),
   "templates/model": () => import("../features/models/template-page.js"),
   "templates/sell": () => import("../features/sell/sell-template-page.js"),
+  "templates/list": () => import("../features/sell/list-template-page.js"),
   import: () => import("../features/models/import-page.js"),
   plans: () => import("../features/models/plans-page.js"),
   games: () => import("../features/games/games-page.js"),

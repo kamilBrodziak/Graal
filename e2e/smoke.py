@@ -1129,7 +1129,7 @@ def main():
         # ---- Templates: the landing page's two tiles; the sell template, its preview per portal; Settings › Portals ----
         page.goto(base + "#/templates")
         page.wait_for_selector("g-templates-page .tile", timeout=10000)
-        assert page.locator("g-templates-page .tile").count() == 2, "the Templates page should have two tiles"
+        assert page.locator("g-templates-page .tile").count() == 3, "the Templates page should have three tiles"
         # the model templates seeded as templates/v1.json were moved to templates/model/
         tpl_files = page.evaluate("""async () => {
             const t = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('config')).getDirectoryHandle('templates');
@@ -1137,7 +1137,7 @@ def main():
             for await (const [n, h] of t.entries()) out.push(h.kind === 'directory' ? n + '/' : n);
             return out.sort();
         }""")
-        assert tpl_files == ["model/", "sell/"], f"templates folder: {tpl_files}"
+        assert tpl_files == ["list/", "model/", "sell/"], f"templates folder: {tpl_files}"
         page.locator("g-templates-page .tile[data-tile='sell']").click()
         page.wait_for_selector("g-sell-template-preview g-preview-box", timeout=10000)
         page.wait_for_timeout(500)
@@ -1189,6 +1189,34 @@ def main():
         page.wait_for_selector("g-sell-template-preview g-preview-box", timeout=10000)
         assert "OLX" not in deep_texts(page.locator("g-sell-template-preview .itabs button")), "OLX still in the sell preview"
         print("SELL", json.dumps(sell)[:600], flush=True)
+        # the list post template: the same page for several offers in one post; the forum's preview has a line per
+        # offer with links to its other listings, the sold one marked; "+ Section" offers the list's kinds
+        page.goto(base + "#/templates")
+        page.wait_for_selector("g-templates-page .tile", timeout=10000)
+        page.locator("g-templates-page .tile[data-tile='list']").click()
+        page.wait_for_selector("g-sell-template-preview g-preview-box", timeout=10000)
+        page.wait_for_timeout(500)
+        page.locator("g-sell-template-preview .itabs button", has_text="gry-planszowe").click()
+        page.wait_for_timeout(400)
+        listing = {"heading": deep_text(page.locator("g-sell-template-page h1")), "forum": deep_text(page.locator("g-sell-template-preview .pv"))[:700]}
+        assert "Wystawione na:" in listing["forum"] and "Vinted" in listing["forum"] and "Neoprene playmat" not in listing["forum"], f"list post preview (groups; sold left out): {listing['forum']!r}"
+        assert "A game" not in deep_text(page.locator("g-sell-template-preview .bar")), "a list post has one sample: no sample tabs"
+        page.locator("g-sell-template-page .addsec button").first.click()
+        page.wait_for_timeout(300)
+        listing["kinds"] = " | ".join(page.locator("g-sell-template-page .addsec .menu button").all_inner_texts())
+        assert "Contents" not in listing["kinds"] and "Offers" in listing["kinds"], f"+ Section on a list: {listing['kinds']!r}"
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+        # every label found (a field another kind has too, in this kind's words): the intro, then the offers section
+        listing["intro"] = deep_text(page.locator("g-sell-template-section"))
+        page.locator("g-sell-template-rail .oi", has_text="Na sprzedaż").first.click()
+        page.wait_for_timeout(300)
+        listing["offers"] = deep_text(page.locator("g-sell-template-section"))
+        for part in ("intro", "offers"):
+            assert "[field_" not in listing[part] and "[fieldHint_" not in listing[part], f"a missing label: {listing[part]!r}"
+        assert "Każdy portal" in listing["offers"] or "Each portal" in listing["offers"], f"the offers section's fields: {listing['offers']!r}"
+        page.screenshot(path=str(out / "08h-list-template.png"), full_page=True)
+        print("LIST", json.dumps(listing)[:900], flush=True)
         # ---- teaching a sale portal: the panel on a stub two-screen form; fields, buttons, tries, saved to portals.json ----
         sale = ctx.new_page()
         sale.route("**/*", lambda r: r.fulfill(status=200, body=STUB_SALE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
