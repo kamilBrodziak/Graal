@@ -1,7 +1,8 @@
 # Sell
 
 Selling your games, their expansions and upgrades, sleeves and inserts on sale portals. So far: the sell offer
-template (`#/templates/sell`) and the portals (Settings › Portals). The Sell page (picking what to sell, prices from
+template (`#/templates/sell`), the list post template (`#/templates/list`: several offers in one post) and the portals
+(Settings › Portals). The Sell page (picking what to sell, prices from
 what you paid, publishing an offer) comes next: ROADMAP.md › Selling.
 
 ## Files
@@ -17,8 +18,13 @@ template.js          the public entry for template/ (pure):
                          HTML, once per language with the separator; sellTitle (per offer type, shortened to the
                          portal's limit); renderOffer
   template/texts.js      the texts to translate (Translations tab, field keys)
-  template/samples.js    the made-up offers the template page previews (and the offer's shape)
+  template/samples.js    the made-up offers the template page previews (and the offer's shape), the made-up list post
+  template/list.js       the list post template: its section kinds, title fields, variables, the default (EN + PL),
+                         the list post's shape (offers with `listings` per portal and `sold`)
+  template/kinds.js      what differs between the two kinds the template page edits (titles, section kinds,
+                         variables, samples, defaults): the page's components ask it
 sell-template-page.js #/templates/sell: mounts <g-sell-template-page>
+list-template-page.js #/templates/list: the same page, opened for the list post template
 sell-template-data.js what its components share: the template on the page (`sp.t`, saved by itself), the language,
                      the tab, the section picked, the portal and sample previewed; sections per portal (`sec.off`)
 components/          sellTemplatePage (header, + Section), sellTemplateRail (tabs, outline, Find, sections per
@@ -46,6 +52,21 @@ The template page shares the model template page's shell styles (`models/compone
   `{{sleeves}}`, `{{items}}`; a portal's own patterns in `template.portals[id]`, with its own text style (`style`).
 - Texts translate like the description template's (core/lang.js `i18n`); a portal with several languages gets the
   description once per language, `langSeparator` before each.
+
+## The list post template
+
+- Several offers in one post (the forum's sale topic, a Facebook group), published after the offers are listed and
+  updated as they sell. `templates/list/vN.json`, kind "list"; the same page (`sp.kind`), versions, portals and
+  translations as the offer template.
+- Section kinds: offers (an item per offer), text, list, delivery, payment, exchange. render.js renders it like an
+  offer (`renderOffer` sees `kind: "list"`): an offer is the game and its price (`itemFormat`; `{{title}}` is its title
+  from the offer template, `ctx.offerTemplate`, as that portal gets it), with groups under it (list.js OFFER_GROUPS:
+  expansions, upgrades, accessories, insert, the portals it's listed on – not the one the post goes to,
+  `ctx.portalNames` words them) and their names under each group: a list two levels deep (core/md.js `itemTree`:
+  "- " lines, " - " under the one before). A sold offer is left out. `listTitle`: `{{games}}` (the ones still for
+  sale), the short pattern near the portal's title limit. A template saved before the groups gets them when it's
+  read (list.js `upgradeListTemplate`).
+- Offers will need `listings: { <portal>: { url, at } }` and `sold: { at, price }`: the Sell page records them.
 
 ## Portals
 

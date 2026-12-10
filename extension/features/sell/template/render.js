@@ -2,12 +2,15 @@
 // Sell offer templates · rendering an offer for a portal: blocks (one per section), then the portal's format – plain
 // text styled with the template's text style (headings, icons, bullets), BBCode (the forum) or HTML – once per
 // language the portal is set to, with the template's separator between them; and the title for the offer's type,
-// shortened to the portal's limit.
-import { fillVars, escapeHtml } from "../../../core/md.js";
+// shortened to the portal's limit. A list post template (kind "list", template/list.js) renders the same way: its
+// Offers section is an item per offer still for sale (the game, its price, and under it its expansions, upgrades,
+// insert and the portals it's listed on) and its title names the games.
+import { fillVars, escapeHtml, itemTree } from "../../../core/md.js";
 import { BASE, langLabel, localizeTemplate, tr } from "../../../core/lang.js";
 import { blocksToBBCode, blocksToHtml } from "../../models/template/render.js";
 import { portalAsks } from "../portals.js";
 import { DEFAULT_STYLE, EXCHANGE_MODES, TITLE_FIELDS } from "./defaults.js";
+import { OFFER_GROUPS } from "./list.js";
 
 /** What each kind falls back to when its format needs a value the offer doesn't have. */
 const FALLBACK = {
@@ -42,6 +45,27 @@ function portalTexts(template, portal, lang) {
 
 /** The text style a portal gets (the template's, with the portal's own changes). @param {any} template @param {any} [portal] */
 export const styleFor = (template, portal) => portalTexts(template, portal, BASE).style;
+
+/** A text cut to `max` characters with "…". @param {string} text @param {number} max */
+const cut = (text, max) =>
+  [...text].length <= max
+    ? text
+    : `${[...text]
+        .slice(0, max - 1)
+        .join("")
+        .trimEnd()}…`;
+
+/** A list post's variables: your template's defaults, the post's own values, the games still for sale and how many. */
+function listVars(list, t, ctx) {
+  const vars = {};
+  for (const v of t.vars || []) vars[v.id] = v.default ?? "";
+  const open = (list.offers || []).filter((o) => !o.sold);
+  const games = [...new Set(open.map((o) => ctx.gameNames?.[o.game] || o.game).filter(Boolean))];
+  Object.assign(vars, { games: games.join(", "), count: String(open.length) });
+  for (const [k, v] of Object.entries(list.vars || {})) if (v !== undefined && v !== null && v !== "") vars[k] = v;
+  for (const [k, v] of Object.entries(ctx.sampleVars || {})) if (!String(vars[k] ?? "").trim()) vars[k] = v;
+  return vars;
+}
 
 /** The offer's variables: your template's defaults, the offer's own values, the game's facts, its items and total. */
 function offerVars(offer, t, ctx) {
@@ -114,8 +138,55 @@ function deliveryParts(sec, st, vars, portal) {
   return [{ list }];
 }
 
+/**
+ * A list post's offers still for sale (sold ones are left out), an item each: the game and its price (`itemFormat`),
+ * and under it a group per kind of thing it has – expansions, upgrades, accessories, the insert, the portals it's
+ * listed on (not this one: the post is there) – the group's heading with its names (links) under it; a group
+ * without a heading puts its names straight under the game.
+ */
+function offersParts(list, sec, vars, portal, lang, ctx) {
+  const list_ = (list.offers || [])
+    .filter((offer) => !offer.sold)
+    .map((offer) => {
+      const own = offerVars(offer, { vars: [] }, { gameNames: ctx.gameNames });
+      const listed = Object.entries(offer.listings || {}).filter(([id, l]) => l?.url && id !== portal?.id);
+      const v = {
+        ...vars,
+        game: own.game,
+        // the offer's title as the offer template makes it for this portal (without its title limit)
+        title: ctx.offerTemplate
+          ? sellTitle(offer, ctx.offerTemplate, { lang, portal: portal && { ...portal, titleMax: 0 }, ctx })
+          : own.game,
+        items: own.items,
+        total: offer.price?.total || "",
+        sum: offer.price?.sum || "",
+        url: listed[0]?.[1].url || "",
+      };
+      const names = (kind) => (offer.items || []).filter((x) => x.kind === kind).map((x) => x.name);
+      const groups = {
+        groupExpansions: names("expansion"),
+        groupUpgrades: names("upgrade"),
+        groupAccessories: names("accessory"),
+        groupInsert: (offer.inserts || []).map((x) => x.name),
+        groupPortals: listed.map(([id, l]) =>
+          filled(sec.linkFormat || "{{url}}", { ...vars, portal: ctx.portalNames?.[id] || id, url: l.url }),
+        ),
+      };
+      const lines = [(fill(sec.itemFormat || "**{{game}}**", v) ?? filled("**{{game}}**", v)).trim()];
+      for (const field of OFFER_GROUPS) {
+        const xs = groups[field].filter(Boolean);
+        if (!xs.length) continue;
+        const head = filled(sec[field] || "", vars);
+        if (head) lines.push(`- ${head}`, ...xs.map((x) => `  - ${x}`));
+        else lines.push(...xs.map((x) => `- ${x}`));
+      }
+      return lines.join("\n");
+    });
+  return [{ list: list_ }];
+}
+
 /** One section's parts for this offer (empty: the section isn't shown). */
-function sectionParts(offer, sec, st, vars, portal) {
+function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
   const lines = (xs) => xs.map((x) => fill(x, vars)).filter((x) => x !== null && x.trim());
   switch (sec.kind) {
     case "text":
@@ -156,6 +227,8 @@ function sectionParts(offer, sec, st, vars, portal) {
     }
     case "delivery":
       return deliveryParts(sec, st, vars, portal);
+    case "offers":
+      return offersParts(offer, sec, vars, portal, lang, ctx);
     case "exchange": {
       const field = EXCHANGE_MODES[offer.exchange];
       if (!field) return [];
@@ -178,14 +251,14 @@ function sectionParts(offer, sec, st, vars, portal) {
  */
 export function sellBlocks(offer, template, { lang = BASE, portal = null, ctx = {} } = {}) {
   const t = localizeTemplate(template, lang);
-  const vars = offerVars(offer, t, ctx);
+  const vars = template.kind === "list" ? listVars(offer, t, ctx) : offerVars(offer, t, ctx);
   const out = [];
   for (const sec of t.sections) {
     if (portal && (sec.off || []).includes(portal.id)) continue;
     if (portalAsks(sec.kind, portal)) continue;
     const st = offer.sections?.[sec.id] || {};
     if (st.off) continue;
-    const parts = sectionParts(offer, sec, st, vars, portal).filter((x) =>
+    const parts = sectionParts(offer, sec, st, vars, portal, lang, ctx).filter((x) =>
       x.p !== undefined ? String(x.p).trim() : x.list.length,
     );
     if (parts.length)
@@ -204,18 +277,6 @@ export function plainInline(text) {
     .replace(/(^|[^*\w])\*(?!\s)(.+?)(?<!\s)\*(?!\w)/g, "$1$2");
 }
 
-/** A list item's own text and its "- " lines (a list under it). */
-function itemLines(text) {
-  const main = [];
-  const sub = [];
-  for (const line of String(text ?? "").split(/\r?\n/)) {
-    const m = line.match(/^\s*[-•]\s+(.*)$/);
-    if (m && main.length) sub.push(m[1]);
-    else if (line.trim()) main.push(line.trim());
-  }
-  return { main: main.join(" "), sub };
-}
-
 /**
  * Blocks as plain text for portals without formatting: headings in capitals, plain or underlined (with the section's
  * icon before them), items with the style's bullet, the lines under an item indented.
@@ -223,7 +284,14 @@ function itemLines(text) {
  */
 export function blocksToText(blocks, style = DEFAULT_STYLE) {
   const { headings = "upper", icons = true, bullet = "•" } = style;
-  const sub = bullet === "–" ? "·" : "–";
+  // the bullets of the lists under an item, a level each
+  const subs = [bullet === "–" ? "·" : "–", "◦"];
+  /** An item's lines under it, indented a level each. @param {{ text: string, sub: any[] }} n @param {number} depth */
+  const under = (n, depth) =>
+    n.sub.flatMap((x) => [
+      `${"    ".repeat(depth)}${subs[Math.min(depth, subs.length) - 1]} ${plainInline(x.text)}`,
+      ...under(x, depth + 1),
+    ]);
   return blocks
     .map((b) => {
       const lines = [];
@@ -239,9 +307,8 @@ export function blocksToText(blocks, style = DEFAULT_STYLE) {
           continue;
         }
         for (const item of x.list) {
-          const it = itemLines(item);
-          lines.push(`${bullet} ${plainInline(it.main)}`);
-          for (const s of it.sub) lines.push(`    ${sub} ${plainInline(s)}`);
+          const it = itemTree(item);
+          lines.push(`${bullet} ${plainInline(it.text)}`, ...under(it, 1));
         }
       }
       return lines.join("\n");
@@ -312,16 +379,28 @@ export function sellTitle(offer, template, { lang = BASE, portal = null, ctx = {
     step();
     title = make();
   }
-  return [...title].length <= max
-    ? title
-    : `${[...title]
-        .slice(0, max - 1)
-        .join("")
-        .trimEnd()}…`;
+  return cut(title, max);
 }
 
 /**
- * The offer as a portal gets it: { title, text, format, langs, blocks: [{ lang, blocks }], titleOver, textOver }. The
+ * A list post's title in a language: its pattern (the portal's own, else the template's) with {{games}} (the games
+ * still for sale) and {{count}}; over the portal's title limit the short pattern, then cut with "…".
+ * @param {any} list @param {any} template @param {{ lang?: string, portal?: any, ctx?: any }} [opts]
+ */
+export function listTitle(list, template, { lang = BASE, portal = null, ctx = {} } = {}) {
+  const t = localizeTemplate(template, lang);
+  const P = portalTexts(template, portal, lang);
+  const vars = listVars(list, t, ctx);
+  const make = (field) =>
+    tidy(filled((P.field(field) || t[field] || "{{games}}").replace(/\{\{\s*(\w+)\s*\}\}/g, "{{$1?}}"), vars));
+  const max = Number(portal?.titleMax) || 0;
+  const title = make("titleList");
+  if (!max || [...title].length <= max) return title;
+  return cut(make("titleListShort"), max);
+}
+
+/**
+ * The offer (or a list post, with a list template) as a portal gets it: { title, text, format, langs, blocks: [{ lang, blocks }], titleOver, textOver }. The
  * description has a part per language the portal is set to (`langs`, else `lang`), the template's separator between
  * them; the title is in the first one.
  * @param {any} offer @param {any} template @param {any} portal @param {{ lang?: string, ctx?: any }} [opts]
@@ -338,7 +417,7 @@ export function renderOffer(offer, template, portal, { lang = BASE, ctx = {} } =
     return format === "html" ? separator(sep, format) + body : `${separator(sep, format)}\n\n${body}`;
   });
   const text = bodies.join(format === "html" ? "" : "\n\n");
-  const title = sellTitle(offer, template, { lang: langs[0], portal, ctx });
+  const title = (template.kind === "list" ? listTitle : sellTitle)(offer, template, { lang: langs[0], portal, ctx });
   return {
     title,
     text,

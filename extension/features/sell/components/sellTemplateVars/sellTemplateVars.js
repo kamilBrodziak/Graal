@@ -2,8 +2,7 @@
 // in the language edited: your city, your wishlist link…), and the automatic ones each offer fills in.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel, BASE } from '../../../../core/lang.js';
-import { OFFER_VARS } from '../../template.js';
-import { sp, keyOf } from '../../sell-template-data.js';
+import { sp, spec, keyOf } from '../../sell-template-data.js';
 
 export class SellTemplateVars extends Component {
     static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
@@ -18,7 +17,7 @@ export class SellTemplateVars extends Component {
     }
 
     get autos() {
-        return OFFER_VARS.map(id => ({ code: `{{${id}}}`, hint: this.labels[`auto_${id}`] || id }));
+        return spec().vars.map(id => ({ code: `{{${id}}}`, hint: this.labels[`auto_${id}`] || id }));
     }
 
     get valueHead() {

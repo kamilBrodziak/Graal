@@ -10,6 +10,6 @@ await load(new URL("./components/sellTemplatePage/sellTemplatePage.js", import.m
 export const page = {
   tag: "g-sell-template-page",
   open() {
-    openSellTemplate();
+    openSellTemplate(undefined, "sell");
   },
 };

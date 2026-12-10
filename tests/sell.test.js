@@ -174,3 +174,65 @@ test("texts to translate: titles, headings, each kind's fields, items, variables
     assert.ok(keys.includes(k), k);
   assert.ok(!keys.includes("title:titleGame"), "a pattern without words isn't asked for");
 });
+
+test("a list post: an item per offer – the game, its groups and their names (links); sold ones left out", async () => {
+  const { defaultListTemplate, sampleList, listTitle, sellTemplateTexts } = await import(
+    "../extension/features/sell/template.js"
+  );
+  const list = defaultListTemplate();
+  const post = sampleList();
+  const ctx = { offerTemplate: defaultSellTemplate(), portalNames: { olx: "OLX", vinted: "Vinted" } };
+  const forum = { id: "gryPlanszowe", name: "Forum", format: "bbcode", langs: ["en"], fields: {} };
+  const r = renderOffer(post, list, forum, { ctx });
+  // the game and its price; under it the groups, under each its names / the links to its listings
+  assert.match(
+    r.text,
+    /\[\*\]\[b\]Example Game\[\/b\] – 250 zł\n\[list\]\n\[\*\]Expansions:\n\[list\]\n\[\*\]Example Expansion\n\[\*\]Second Expansion\n\[\/list\]\n\[\*\]Upgrades:\n\[list\]\n\[\*\]Metal coins\n\[\/list\]/,
+  );
+  assert.match(
+    r.text,
+    /\[\*\]Listed on:\n\[list\]\n\[\*\]\[url=https:\/\/example\.com\/olx\/offer-1\]OLX\[\/url\]\n\[\*\]\[url=[^\]]+\]Vinted\[\/url\]/,
+  );
+  // the sold upgrades offer is left out; an offer listed nowhere has no "Listed on"
+  assert.doesNotMatch(r.text, /Neoprene playmat/);
+  assert.match(
+    r.text,
+    /\[\*\]\[b\]Example Game\[\/b\] – 60 zł\n\[list\]\n\[\*\]Insert:\n\[list\]\n\[\*\]Example Game Insert \/ Organizer\n\[\/list\]\n\[\/list\]/,
+  );
+  // the post's own portal isn't linked from it
+  const onOlx = renderOffer(post, list, { ...forum, id: "olx" }, { ctx });
+  assert.doesNotMatch(onOlx.text.slice(onOlx.text.indexOf("Second Game")), /^.*OLX/m);
+  // plain text: a level deeper, a step further in
+  const text = renderOffer(post, list, { ...forum, format: "text" }, { ctx }).text;
+  assert.match(text, /• Example Game – 250 zł\n {4}– Expansions:\n {8}◦ Example Expansion/);
+  // the title: the games still for sale; the short pattern near the portal's limit
+  assert.equal(r.title, "Selling: Example Game, Second Game");
+  assert.equal(listTitle(post, list, { portal: { ...forum, titleMax: 30 } }), "Games for sale (3)");
+  assert.match(renderOffer(post, list, { ...forum, langs: ["pl"] }, { lang: "pl", ctx }).text, /Wystawione na:/);
+  const keys = sellTemplateTexts(list).flatMap((g) => g.rows.map((x) => x.key));
+  assert.ok(keys.includes("title:titleListShort") && keys.includes("field:offers:groupPortals"), keys.join(" "));
+});
+
+test("a list template saved before the offers' groups gets them; the default isn't changed", async () => {
+  const { defaultListTemplate, upgradeListTemplate } = await import("../extension/features/sell/template.js");
+  const old = defaultListTemplate();
+  const sec = old.sections.find((s) => s.kind === "offers");
+  for (const f of ["groupExpansions", "groupUpgrades", "groupAccessories", "groupInsert", "groupPortals"])
+    delete sec[f];
+  Object.assign(sec, {
+    itemFormat: "**{{title}}** – {{total}}{{links?}}",
+    linksFormat: " · {{links}}",
+    soldFormat: "x",
+  });
+  sec.i18n = { pl: { heading: "Moje oferty", soldFormat: "y" } };
+  assert.equal(upgradeListTemplate(old), true);
+  assert.equal(sec.groupPortals, "Listed on:");
+  assert.equal(sec.itemFormat, "**{{game}}** – {{total}}");
+  assert.ok(!("linksFormat" in sec) && !("soldFormat" in sec));
+  // your own heading stays
+  assert.deepEqual(
+    [sec.i18n.pl.heading, sec.i18n.pl.groupPortals, sec.i18n.pl.soldFormat],
+    ["Moje oferty", "Wystawione na:", undefined],
+  );
+  assert.equal(upgradeListTemplate(defaultListTemplate()), false);
+});

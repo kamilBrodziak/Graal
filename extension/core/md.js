@@ -30,19 +30,37 @@ export function inline(text) {
   return s;
 }
 
-/** One list item: first lines are the item text, "- " lines become a nested list. */
-export function listItem(text) {
-  const lines = String(text ?? "").split(/\r?\n/);
+/**
+ * A list item's text as a tree: its first lines are its text, "- " lines items under it, and a "- " line indented
+ * by two spaces more goes under the one before it ("Expansions:" then "  - Example Expansion").
+ * @param {string} text -> { text, sub: [{ text, sub }] }
+ * @returns {{ text: string, sub: any[] }}
+ */
+export function itemTree(text) {
+  const root = { text: "", sub: [] };
   const main = [];
-  const sub = [];
-  for (const line of lines) {
-    const m = line.match(/^\s*[-•]\s+(.*)$/);
-    if (m && main.length) sub.push(m[1]);
-    else if (line.trim()) main.push(line.trim());
+  /** the last item at each depth (0: the item itself) */
+  const at = [root];
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const m = line.match(/^(\s*)[-•]\s+(.*)$/);
+    if (m && main.length) {
+      // no deeper than one below the item before it
+      const depth = Math.min(Math.floor(m[1].replace(/\t/g, "  ").length / 2) + 1, at.length);
+      const node = { text: m[2], sub: [] };
+      at[depth - 1].sub.push(node);
+      at.length = depth;
+      at.push(node);
+    } else if (line.trim()) main.push(line.trim());
   }
-  let html = `<li><p>${inline(main.join(" "))}</p>`;
-  if (sub.length) html += `<ul>${sub.map((x) => `<li><p>${inline(x)}</p></li>`).join("")}</ul>`;
-  return html + "</li>";
+  root.text = main.join(" ");
+  return root;
+}
+
+/** One list item: first lines are the item text, "- " lines become a nested list (indented ones nested deeper). */
+export function listItem(text) {
+  const li = (/** @type {{ text: string, sub: any[] }} */ n) =>
+    `<li><p>${inline(n.text)}</p>${n.sub.length ? `<ul>${n.sub.map(li).join("")}</ul>` : ""}</li>`;
+  return li(itemTree(text));
 }
 
 export function list(items) {

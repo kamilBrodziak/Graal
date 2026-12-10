@@ -57,7 +57,12 @@
         "field_textYes": "Open to exchanges",
         "field_textTopUp": "With a top-up",
         "field_textWishlist": "From the wishlist",
-        "field_wantedFormat": "What you'd take"
+        "field_wantedFormat": "What you'd take",
+        "kind_offers": "Offers",
+        "field_titleList": "List post title",
+        "field_titleListShort": "Short list post title",
+        "field_groupInsert": "Group: insert",
+        "field_groupPortals": "Group: portals"
     },
     "pl": {
         "noLangs": "Jest tylko angielski: dodaj język w Ustawienia › Języki, by przetłumaczyć szablon.",
@@ -110,6 +115,11 @@
         "field_textYes": "Chętnie wymienię",
         "field_textTopUp": "Z dopłatą",
         "field_textWishlist": "Z listy życzeń",
-        "field_wantedFormat": "Co chętnie weźmiesz"
+        "field_wantedFormat": "Co chętnie weźmiesz",
+        "kind_offers": "Oferty",
+        "field_titleList": "Tytuł listy",
+        "field_titleListShort": "Krótki tytuł listy",
+        "field_groupInsert": "Grupa: insert",
+        "field_groupPortals": "Grupa: portale"
     }
 }

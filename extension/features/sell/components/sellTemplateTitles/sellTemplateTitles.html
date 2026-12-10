@@ -1,6 +1,6 @@
 <div class="sec">
     <h3>{labels.titles}</h3>
-    <p class="hint">{labels.titlesHint}</p>
+    <p class="hint">{titlesHint}</p>
     <div class="fld" g:for={patterns} g:item="p" key={p.id}>
         <span class="lab"><span>{p.label}</span></span>
         <g-tr-field obj={sp.t} field={p.field} text-lang={sp.lang} field-key={p.key} readonly={sp.readOnly}></g-tr-field>
@@ -11,7 +11,7 @@
 </div>
 <div class="sec">
     <h3>{labels.pieces}</h3>
-    <p class="hint">{labels.piecesHint}</p>
+    <p class="hint">{piecesHint}</p>
     <div class="f2">
         <div class="fld" g:for={pieces} g:item="p" key={p.id}>
             <span class="lab"><span>{p.label}</span></span>

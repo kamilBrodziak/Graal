@@ -8,9 +8,9 @@ import { toast } from '../../../../core/ui/dom.js';
 import { escapeHtml } from '../../../../core/md.js';
 import { bbcodeToHtml } from '../../../../core/bbcode.js';
 import { langLabel } from '../../../../core/lang.js';
-import { renderOffer, formatBlocks, styleFor, langHeading, SAMPLE_IDS } from '../../template.js';
+import { renderOffer, formatBlocks, styleFor, langHeading } from '../../template.js';
 import { portalAsks } from '../../portals.js';
-import { sp, ui, raw, portals, pvPortal, showPortal, sample, sampleCtx, pickSection, selected, sectionOn } from '../../sell-template-data.js';
+import { sp, ui, raw, portals, pvPortal, showPortal, sample, sampleCtx, pickSection, selected, sectionOn, spec, sampleId } from '../../sell-template-data.js';
 
 export class SellTemplatePreview extends Component {
     ui = ui;
@@ -29,7 +29,19 @@ export class SellTemplatePreview extends Component {
     }
 
     get samples() {
-        return SAMPLE_IDS.map(id => ({ id, label: this.labels[`sample_${id}`] }));
+        return spec().samples.map(id => ({ id, label: this.labels[`sample_${id}`] }));
+    }
+
+    get manySamples() {
+        return spec().samples.length > 1;
+    }
+
+    get sampleId() {
+        return sampleId();
+    }
+
+    get sampleHint() {
+        return sp.kind === 'list' ? this.labels.sampleList : this.labels.sample;
     }
 
     get canCode() {

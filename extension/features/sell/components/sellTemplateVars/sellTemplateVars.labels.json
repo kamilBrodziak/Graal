@@ -20,7 +20,9 @@
         "auto_designer": "Designer (BGG)",
         "auto_publisher": "Publisher (BGG)",
         "auto_bggUrl": "The game's BGG page",
-        "auto_blurb": "A few words about the game, written per game"
+        "auto_blurb": "A few words about the game, written per game",
+        "auto_games": "The games still for sale in the post",
+        "auto_count": "How many offers are still for sale"
     },
     "pl": {
         "vars": "Zmienne",
@@ -43,6 +45,8 @@
         "auto_designer": "Autor (BGG)",
         "auto_publisher": "Wydawca (BGG)",
         "auto_bggUrl": "Strona gry na BGG",
-        "auto_blurb": "Kilka słów o grze, pisane dla każdej gry"
+        "auto_blurb": "Kilka słów o grze, pisane dla każdej gry",
+        "auto_games": "Gry jeszcze na sprzedaż w poście",
+        "auto_count": "Ile ofert jest jeszcze na sprzedaż"
     }
 }

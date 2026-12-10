@@ -36,6 +36,7 @@ export const state = {
   settings: {},
   templates: [],
   sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
+  listTemplates: [], // templates/list/: the list post template's versions (features/sell/template/list.js)
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   games: {},
   models: [],
@@ -132,10 +133,12 @@ async function load() {
   if (moved.length) await state.store.log("migration", "Model templates moved to templates/model/", { files: moved });
   const fresh = !(await state.store.templates()).length;
   const freshSell = !(await state.store.templates("sell")).length;
+  const freshList = !(await state.store.templates("list")).length;
   Object.assign(state, await loadData(state.store));
   // the default templates, the first time
   if (fresh) await state.store.saveTemplate(state.templates[0]);
   if (freshSell) await state.store.saveTemplate(state.sellTemplates[0], "sell");
+  if (freshList) await state.store.saveTemplate(state.listTemplates[0], "list");
   // data clean-ups (app/migrations.js), saved when one changed something
   const { changed, recorded } = runMigrations({ bgg: state.bgg });
   if (changed.length || recorded) await state.store.saveBgg(state.bgg);
@@ -317,30 +320,35 @@ export async function saveTemplate(t) {
   return next;
 }
 
-/** The sell offer template's latest version. */
-export const latestSellTemplate = () => state.sellTemplates[state.sellTemplates.length - 1];
+/** Where each kind of sell template keeps its versions: the offer template (sell), the list post template (list). */
+const SELL_TEMPLATES = { sell: "sellTemplates", list: "listTemplates" };
+/** The versions of a kind of sell template, oldest first. @param {string} [kind] sell | list */
+export const sellTemplatesOf = (kind = "sell") => state[SELL_TEMPLATES[kind] || SELL_TEMPLATES.sell];
+
+/** The latest version of the sell offer template (or of the list post template: kind "list"). */
+export const latestSellTemplate = (kind = "sell") => sellTemplatesOf(kind)[sellTemplatesOf(kind).length - 1];
 
 /**
- * Save the sell template: the latest version, in place. Offers will record the version they were made from (the
- * Sell page); a version they use then gets a new one, as the description template does. newSellVersion() starts a
- * new one by hand (to compare how two versions do).
+ * Save a sell template (its kind: the offer template or the list post template): the latest version, in place.
+ * Offers will record the version they were made from (the Sell page); a version they use then gets a new one, as the
+ * description template does. newSellVersion() starts a new one by hand (to compare how two versions do).
  */
 export async function saveSellTemplate(t) {
-  const next = structuredClone(t);
-  next.version = latestSellTemplate().version;
-  next.savedAt = new Date().toISOString();
-  await state.store.saveTemplate(next, "sell");
-  state.sellTemplates = await state.store.templates("sell");
-  return next;
+  return saveSellVersion(t, latestSellTemplate(t.kind).version);
 }
 
-/** A new version of the sell template: a copy of `t` as the next version. */
+/** A new version of a sell template: a copy of `t` as the next version. */
 export async function newSellVersion(t) {
+  return saveSellVersion(t, latestSellTemplate(t.kind).version + 1);
+}
+
+async function saveSellVersion(t, version) {
+  const kind = t.kind === "list" ? "list" : "sell";
   const next = structuredClone(t);
-  next.version = latestSellTemplate().version + 1;
+  next.version = version;
   next.savedAt = new Date().toISOString();
-  await state.store.saveTemplate(next, "sell");
-  state.sellTemplates = await state.store.templates("sell");
+  await state.store.saveTemplate(next, kind);
+  state[SELL_TEMPLATES[kind]] = await state.store.templates(kind);
   return next;
 }
 

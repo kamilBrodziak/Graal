@@ -67,7 +67,16 @@
         "fieldHint_priceFormat": "An item's own price; not shown when the offer is sold only as a set",
         "suggestions": "Quick inserts for offers",
         "suggestionsIn": "Quick inserts for offers ({lang})",
-        "suggestionsHint": "One per line: an offer adds one to its text with a click."
+        "suggestionsHint": "One per line: an offer adds one to its text with a click.",
+        "kind_offers": "Offers",
+        "note_offers": "An item per offer still for sale, in the order you put them in (sold ones are left out): the game and its price, and under it a group for each thing it has – its expansions, upgrades, accessories, insert and the portals it's listed on (not the one this post goes to) – with their names, or links, under the group. A group without a heading puts its names straight under the game.",
+        "field_linkFormat_offers": "Each portal ({portal}, {url})",
+        "fieldHint_itemFormat_offers": "Variables: {game}, {total}, {sum}, {title} (the offer's whole title, as the offer template makes it for this portal), {items}, {url} (its first listing)",
+        "fieldHint_linkFormat_insert": "Variables: {url}",
+        "fieldHint_linkFormat_offers": "{portal}: the portal's name (Settings › Portals), {url}: the offer there. [text](address) makes a link.",
+        "field_itemFormat_offers": "The game (the offer's item)",
+        "field_groupInsert": "Group: insert",
+        "field_groupPortals": "Group: the portals it's listed on"
     },
     "pl": {
         "kind_contents": "Zawartość",
@@ -137,6 +146,15 @@
         "fieldHint_priceFormat": "Cena pojedynczej pozycji; niepokazywana, gdy sprzedajesz tylko w całości",
         "suggestions": "Szybkie wstawki dla ogłoszeń",
         "suggestionsIn": "Szybkie wstawki dla ogłoszeń ({lang})",
-        "suggestionsHint": "Jedna na linijkę: ogłoszenie dodaje ją do tekstu jednym kliknięciem."
+        "suggestionsHint": "Jedna na linijkę: ogłoszenie dodaje ją do tekstu jednym kliknięciem.",
+        "kind_offers": "Oferty",
+        "note_offers": "Pozycja na każdą ofertę jeszcze na sprzedaż, w kolejności, w jakiej je dodasz (sprzedane są pomijane): gra i jej cena, a pod nią grupa na każdą rzecz w ofercie – dodatki, ulepszenia, akcesoria, insert i portale, gdzie jest wystawiona (poza tym, na który idzie ten post) – z ich nazwami lub linkami pod grupą. Grupa bez nagłówka wstawia nazwy wprost pod grę.",
+        "field_linkFormat_offers": "Każdy portal ({portal}, {url})",
+        "fieldHint_itemFormat_offers": "Zmienne: {game}, {total}, {sum}, {title} (cały tytuł oferty, jak robi go szablon oferty dla tego portalu), {items}, {url} (jej pierwsze ogłoszenie)",
+        "fieldHint_linkFormat_insert": "Zmienne: {url}",
+        "fieldHint_linkFormat_offers": "{portal}: nazwa portalu (Ustawienia › Portale), {url}: oferta tam. [tekst](adres) robi link.",
+        "field_itemFormat_offers": "Gra (pozycja oferty)",
+        "field_groupInsert": "Grupa: insert",
+        "field_groupPortals": "Grupa: portale, gdzie jest wystawiona"
     }
 }

@@ -77,5 +77,35 @@ export function sampleOffer(type = "game") {
   };
 }
 
+/** Made-up listings: where a sample offer is up (portal id -> its address). */
+const listed = (...ids) =>
+  Object.fromEntries(ids.map((id, i) => [id, { url: `https://example.com/${id}/offer-${i + 1}`, at: "2026-12-01" }]));
+
+/**
+ * A made-up list post (the list template's preview): a game with expansions listed on three portals, a second game
+ * on one, upgrades already sold (left out of the post), an insert not listed anywhere yet.
+ */
+export function sampleList() {
+  const game = sampleOffer("game");
+  const second = {
+    ...sampleOffer("game"),
+    game: "Second Game",
+    items: [{ kind: "game", name: "Second Game" }],
+    sleeves: [],
+    inserts: [],
+    price: { total: "120 zł" },
+  };
+  return {
+    offers: [
+      { ...game, listings: listed("olx", "vinted", "allegroLokalnie") },
+      { ...second, listings: listed("olx") },
+      { ...sampleOffer("accessories"), listings: listed("olx", "vinted"), sold: { at: "2026-12-05", price: "140 zł" } },
+      { ...sampleOffer("insert"), listings: {} },
+    ],
+    exchange: "yes",
+    sections: {},
+  };
+}
+
 /** Values for your variables while they're empty in the template (the preview shows what they'd look like). */
 export const SAMPLE_VARS = { city: "Kraków", wishlistUrl: "https://boardgamegeek.com/wishlist/you", nick: "you" };

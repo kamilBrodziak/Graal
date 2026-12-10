@@ -5,10 +5,9 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { BASE, hasTr } from '../../../../core/lang.js';
 import { searchByName } from '../../../../core/search.js';
-import { sellTemplateTexts, TITLE_KEYS } from '../../template.js';
+import { sellTemplateTexts, titleKeysOf } from '../../template.js';
 import { portalAsks } from '../../portals.js';
-import { sp, ui, TABS, setTab, pickSection, moveSection, headingText, keyOf, firstOther, goToKey, portals, sectionOn } from '../../sell-template-data.js';
-import { state } from '../../../../app/state.js';
+import { sp, ui, TABS, setTab, pickSection, moveSection, headingText, keyOf, firstOther, goToKey, portals, sectionOn, versionsOf } from '../../sell-template-data.js';
 
 export class SellTemplateRail extends Component {
     static sheets = ['../../../models/components/model.css'];
@@ -35,7 +34,7 @@ export class SellTemplateRail extends Component {
 
     get tabs() {
         sp.rev;
-        const counts = { vars: (sp.t.vars || []).length, sections: sp.t.sections.length, portals: portals().length, translations: this.missing || '✓', versions: state.sellTemplates.length };
+        const counts = { vars: (sp.t.vars || []).length, sections: sp.t.sections.length, portals: portals().length, translations: this.missing || '✓', versions: versionsOf().length };
         return TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id], warn: id === 'translations' && this.missing > 0 }));
     }
 
@@ -126,7 +125,7 @@ export class SellTemplateRail extends Component {
     index() {
         const t = sp.t;
         const out = TABS.map(id => ({ name: this.labels[`tab_${id}`], where: this.labels.tabWord, tab: id }));
-        for (const key of TITLE_KEYS) out.push({ name: this.labels[`title_${key}`] || key, where: this.labels.tab_titles, key: `title:${key}` });
+        for (const key of titleKeysOf(t)) out.push({ name: this.labels[`title_${key}`] || key, where: this.labels.tab_titles, key: `title:${key}` });
         for (const v of t.vars || []) out.push({ name: v.label || v.id, where: this.labels.tab_vars, key: `tvar:${v.id}` });
         for (const sec of t.sections) {
             const name = this.nameOf(sec);

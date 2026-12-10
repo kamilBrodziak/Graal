@@ -19,7 +19,8 @@ export const currentLanguage = () => language.value;
 
 /**
  * A component's labels as one object: labels.key is the text in the current language (English when it's missing
- * there; "[key]" when English has none either – structure.test.js keeps that from happening).
+ * there; "[key]" when English has none either – structure.test.js keeps that from happening). `key in labels` says
+ * whether there's one: a label that only some cases have (`field_${f}_${kind}`, else `field_${f}`).
  * @param {Record<string, Record<string, string>>} data the labels file
  * @param {string} file named in a warning about a missing label
  * @returns {Record<string, string>}
@@ -36,6 +37,9 @@ export function labelsOf(data, file) {
                 if (text !== undefined) return text;
                 console.warn(`${file}: no label "${key}"`);
                 return `[${key}]`;
+            },
+            has(_, key) {
+                return typeof key === 'string' && (data[language.value]?.[key] ?? data.en?.[key]) !== undefined;
             },
         }
     );

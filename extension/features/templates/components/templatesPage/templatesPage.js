@@ -1,6 +1,6 @@
-// <g-templates-page>: the Templates page – two large tiles, the description template (the listings of your models on
-// Printables, MakerWorld and the forum) and the sell offer template (what your offers on sale portals say), each with
-// its version, how many sections it has and what uses it.
+// <g-templates-page>: the Templates page – large tiles: the description template (the listings of your models on
+// Printables, MakerWorld and the forum), the sell offer template (what your offers on sale portals say) and the list
+// post template (several offers in one post), each with its version, how many sections it has and what uses it.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { state, latestTemplate, latestSellTemplate } from '../../../../app/state.js';
 import { rs } from '../../../../app/reactive-state.js';
@@ -10,6 +10,7 @@ export class TemplatesPage extends Component {
     get tiles() {
         const model = latestTemplate();
         const sell = latestSellTemplate();
+        const list = latestSellTemplate('list');
         const models = state.models.filter(m => m.templateVersion === model.version).length;
         const portals = activePortals(rs.portals).length;
         return [
@@ -28,6 +29,14 @@ export class TemplatesPage extends Component {
                 name: this.labels.sellName,
                 text: this.labels.sellText,
                 facts: [format(this.labels.version, { v: sell.version }), format(this.labels.sections, { n: sell.sections.length }), format(this.labels.portals, { n: portals })],
+            },
+            {
+                id: 'list',
+                href: '#/templates/list',
+                icon: '📋',
+                name: this.labels.listName,
+                text: this.labels.listText,
+                facts: [format(this.labels.version, { v: list.version }), format(this.labels.sections, { n: list.sections.length })],
             },
         ];
     }
