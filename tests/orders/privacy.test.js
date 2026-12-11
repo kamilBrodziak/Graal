@@ -31,6 +31,8 @@ test("order numbers, account ids, card digits, tracking and invoice numbers coun
     "Number\tCC123456789DE",
     "ABC-EU/2020/01/01",
     "FS 1234567/ABC/2020",
+    "Pocztowy PL12 3456 7890 1234 5678 9012 3456",
+    "12345678901234567890123456",
   ];
   assert.deepEqual(
     caught.filter((t) => !personalIn(t).length),
@@ -45,6 +47,7 @@ test("order numbers, account ids, card digits, tracking and invoice numbers coun
     "SLOYCA Koszulki Standard CCG (63,5x88mm) 100 szt.",
     "Razem 331,22 zł",
     "2024-10-28\tWysłane",
+    "Pocztowy PL00 0000 0000 0000 0000 0000 0000",
   ];
   assert.deepEqual(
     fine.filter((t) => personalIn(t).length),
