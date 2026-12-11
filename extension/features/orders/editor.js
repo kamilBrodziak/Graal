@@ -34,12 +34,15 @@ export function makeEditor({ session, mode = "edit", where = "shop", shop = "", 
     status: null,
     busy: false,
     saved: false,
+    /** the line being dragged into a bundle (its index; -1: none) */
+    dragging: -1,
   });
   // the totals: worked out on the raw session (it writes each line's `alloc`), after reading what they depend on
   ed.totals = computed(() => {
     const s = ed.s;
-    for (const l of s.lines) touch(l.price, l.qty, l.tax, l.keep, l.choice);
+    for (const l of s.lines) touch(l.price, l.qty, l.tax, l.keep, l.choice, l.cur);
     touch(s.lines.length, s.o.shipping, s.o.discount, s.o.total, s.o.shipTax, s.o.currency);
+    touch(s.mixed, s.o.shipCur, s.o.discCur);
     return toRaw(s).totals();
   });
   ed.fixes = computed(() => {
@@ -57,7 +60,7 @@ export const allocOf = (ed, l) => {
 
 const ids = new WeakMap();
 let next = 0;
-/** A line's key for g:for (lines have no ids; they're added, split and removed). */
+/** A line's (or a bundle's item's) key for g:for (they have no ids; they're added, moved and removed). */
 export function keyOf(l) {
   const r = toRaw(l);
   if (!ids.has(r)) ids.set(r, `l${++next}`);

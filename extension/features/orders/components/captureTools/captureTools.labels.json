@@ -10,7 +10,9 @@
         "exclude": "⊘ Exclude…",
         "editProfile": "✎ Edit site profile",
         "teachSite": "＋ Teach this site",
-        "reset": "↺ Reset the panel"
+        "reset": "↺ Reset the panel",
+        "mixedOn": "Mixed currencies: on",
+        "mixedOff": "Mixed currencies: off"
     },
     "pl": {
         "modeTitle": "Co czyta tę stronę (Dlaczego? pokazuje, skąd wzięła się każda wartość)",
@@ -23,6 +25,8 @@
         "exclude": "⊘ Wyklucz…",
         "editProfile": "✎ Edytuj profil strony",
         "teachSite": "＋ Naucz tę stronę",
-        "reset": "↺ Resetuj panel"
+        "reset": "↺ Resetuj panel",
+        "mixedOn": "Różne waluty: włącz",
+        "mixedOff": "Różne waluty: wyłącz"
     }
 }

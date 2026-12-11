@@ -5,7 +5,8 @@ import { newId } from "../../core/id.js";
 import { lookup } from "../games/lookup.js";
 
 // db.orders[id] = { id, url, shop, date, currency, shipping (what you paid for delivery, tax included), total?,
-//   items: [{ kind: "bgg" | "extra" | "bundle", id }] }. An item's own price stays in its `paid` (with `orderId`);
+//   shippingCurrency? (shipping paid in another currency: mixed currencies),
+//   items: [{ kind: "bgg" | "extra" | "bundle", id, currency? (paid in another currency than the order's) }] }. An item's own price stays in its `paid` (with `orderId`);
 // the order's shipping is split equally over its items, and only counted when the Games page's Shipping switch is on.
 
 export const ordersOf = (db) => Object.values(db.orders || {});
@@ -30,7 +31,7 @@ export function shippingShare(db, kind, id) {
   const base = Math.floor(cents / n);
   return {
     amount: (base + (at < cents - base * n ? 1 : 0)) / 100,
-    currency: o.currency || "PLN",
+    currency: o.shippingCurrency || o.currency || "PLN",
     date: o.date || "",
     order: o,
   };
@@ -241,7 +242,8 @@ export function syncPaid(db) {
         ["orderId", o.id],
         ["url", o.url || ""],
         ["date", o.date || ""],
-        ["currency", o.currency || "PLN"],
+        // an item paid in another currency than the order's (mixed currencies) says so in the order
+        ["currency", m.currency || o.currency || "PLN"],
       ])
         if (p[k] !== v) (p[k] = v), (changed = true);
       if (changed) n++;
@@ -310,7 +312,10 @@ export function ownOrders(db) {
       const p = it.paid;
       const why = [
         p.date && p.date !== o.date && `date ${p.date}`,
-        p.currency && o.currency && p.currency.toUpperCase() !== o.currency.toUpperCase() && `currency ${p.currency}`,
+        p.currency &&
+          o.currency &&
+          p.currency.toUpperCase() !== (m.currency || o.currency).toUpperCase() &&
+          `currency ${p.currency}`,
         p.url && o.url && orderKey(p.url) !== orderKey(o.url) && "another link",
       ].filter(Boolean);
       if (!why.length) continue;

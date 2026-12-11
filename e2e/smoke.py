@@ -795,14 +795,23 @@ def main():
                 sframe.locator(".rows .row").nth(i).click()
                 shop.wait_for_timeout(150)
                 le = sframe.locator(".rows .lopen").nth(i)
-                capture["choices"].append(le.locator("select.saves").evaluate("s => s.options[s.selectedIndex].text"))
-                capture["names"].append(le.locator(".lname").input_value())
+                capture["choices"].append(deep_text(le.locator("g-item-picker .field")))
+                # the name field only while it's nothing of yours; else the page's words under the head
+                capture["names"].append((le.locator(".lname").input_value() if le.locator(".lname").count() else deep_text(le.locator(".onpage"))))
             capture["date"] = sframe.locator(".rh-r input[type=date]").input_value()
             capture["total"] = deep_text(sframe.locator("g-receipt-totals .rl", has_text="Total paid").locator(".v"))
             print("CAPTURE", json.dumps(capture), ascii(deep_text(sframe.locator("g-capture-panel"))[:600]), flush=True)
             # the sleeves: a universal upgrade, named in the line's own name field
             le = sframe.locator(".rows .lopen").nth(2)
-            le.locator("select.saves").select_option("new:universal")
+            # "Saves as": one search – nothing until you type, then at most three games and "＋ New universal upgrade"
+            le.locator("g-item-picker .field").click()
+            shop.wait_for_timeout(150)
+            capture["pickerEmpty"] = le.locator("g-item-picker .grp").count()
+            le.locator("g-item-picker input").type("p")
+            shop.wait_for_timeout(200)
+            capture["pickerGroups"] = le.locator("g-item-picker .grp").count()
+            assert capture["pickerEmpty"] == 0 and 1 <= capture["pickerGroups"] <= 3, f"Saves as search: {capture['pickerEmpty']} groups before typing, {capture['pickerGroups']} after"
+            le.locator("g-item-picker button", has_text="New universal upgrade").click()
             shop.wait_for_timeout(200)
             le.locator(".lname").fill("Sleeves 63.5x88")
             # an extra line: its name in Polish (the kind + text line)
@@ -921,23 +930,30 @@ def main():
             bl.first.click()
             shop.wait_for_timeout(200)
             le = bframe.locator(".rows .lopen").first
-            bundle["choice"] = le.locator("select.saves").evaluate("s => s.options[s.selectedIndex].text")
-            # the bundle's game: chosen (its name), "change" searches another
-            bundle["gameField"] = deep_text(le.locator(".chosen")) if le.locator(".chosen").count() else deep_text(le.locator(".frow", has_text="Game"))
-            le.locator(".chosen button", has_text="change").click()
-            shop.wait_for_timeout(200)
-            le.locator("g-suggest-field input").type("Ricochet")
-            le.locator(".suggest .sg").first.click()
+            # a bundle line: its name (no "Saves as", no game: its items say it), its items as a tree under its price
+            bundle["choice"] = le.locator(".lname").input_value()
+            bundle["contents"] = [deep_text(r.locator(".trow .tn")) for r in bframe.locator(".titem").all()]
+            bundle["variants"] = [r.locator(".xline input[type=text]").first.input_value() if r.locator(".xline").count() else "" for r in bframe.locator(".titem").all()]
+            n_items = len(bundle["contents"])
+            # a line dragged onto the bundle's drop zone becomes one of its items; ↥ takes it out, its price back
+            n_rows = bframe.locator(".rows .row").count()
+            bframe.locator(".rows .row", has_text="Sleeve Pack").drag_to(le.locator(".drop"))
             shop.wait_for_timeout(300)
-            bundle["gameSwitched"] = deep_text(le.locator(".chosen strong"))
-            le.locator(".chosen button", has_text="change").click()
-            shop.wait_for_timeout(200)
-            le.locator("g-suggest-field input").type("Puerto")
-            le.locator(".suggest .sg").first.click()
+            bundle["dragged"] = [bframe.locator(".titem").count() - n_items, n_rows - bframe.locator(".rows .row").count()]
+            bframe.locator(".titem").last.locator(".acts button", has_text="↥").click()
             shop.wait_for_timeout(300)
-            bundle["contents"] = [r.locator("select").first.evaluate("s => s.options[s.selectedIndex].text") for r in bframe.locator(".crow").all()]
-            bundle["variants"] = [r.locator(".xline input[type=text]").first.input_value() if r.locator(".xline").count() else "" for r in bframe.locator(".crow").all()]
-            bundle["newNames"] = [i.input_value() for i in bframe.locator(".crow input[type=text]").all()]
+            out_le = bframe.locator(".rows .lopen").nth(1)
+            bundle["takenOut"] = [bframe.locator(".titem").count() - n_items, out_le.locator(".nums input[type=number]").nth(1).input_value()]
+            assert bundle["dragged"] == [1, 1] and bundle["takenOut"] == [0, "5"], f"drag into a bundle / take out: {bundle['dragged']} {bundle['takenOut']}"
+            # ⋯ Mixed currencies: a currency select per line, for the discount and the shipping; off again
+            bframe.locator("g-capture-tools .mb button[slot=trigger]").click()
+            bframe.locator("g-capture-tools .menu button", has_text="Mixed currencies").click()
+            shop.wait_for_timeout(200)
+            bundle["mixed"] = bframe.locator("select.cur").count()
+            assert bundle["mixed"] >= 3, f"mixed currencies: {bundle['mixed']} currency selects"
+            bframe.locator("g-capture-tools .mb button[slot=trigger]").click()
+            bframe.locator("g-capture-tools .menu button", has_text="Mixed currencies").click()
+            shop.wait_for_timeout(200)
             shop.screenshot(path=str(out / "06i-bundle.png"))
             shop.emulate_media(color_scheme="dark")
             shop.wait_for_timeout(300)
@@ -1046,7 +1062,7 @@ def main():
                 shop.wait_for_timeout(150)
                 le = pframe.locator(".rows .lopen").nth(i)
                 nums = le.locator(".nums input[type=number]")
-                prof["lines"].append([le.locator(".lname").input_value(), nums.nth(0).input_value(), nums.nth(1).input_value()])
+                prof["lines"].append([(le.locator(".lname").input_value() if le.locator(".lname").count() else deep_text(le.locator(".onpage"))), nums.nth(0).input_value(), nums.nth(1).input_value()])
             prof["shipping"] = pframe.locator("g-receipt-totals .rl", has_text="Shipping").locator("input[type=number]").input_value()
             prof["total"] = deep_text(pframe.locator("g-receipt-totals .rl", has_text="Total paid").locator(".v"))
             prof["check"] = deep_text(pframe.locator("g-receipt-totals"))

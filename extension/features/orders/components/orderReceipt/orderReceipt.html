@@ -12,6 +12,8 @@
                 <select value={s.o.currency} title={labels.currencyTitle} onchange={setCurrency}>
                     <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
                 </select>
+                <label class="chk mixed" g:if={isApp} title={labels.mixedTitle}><input type="checkbox" checked={s.mixed}
+                           onchange={setMixed} />{labels.mixed}</label>
             </template>
         </div>
     </div>
@@ -24,7 +26,8 @@
     <div class="rh-note" g:if={note}>{note}</div>
     <div class="rows">
         <template g:for={rows} g:item="r" key={r.key}>
-            <div class={r.cls} onclick={toggle}>
+            <div class={r.cls} draggable={r.drag} onclick={toggle} ondragstart={dragStart} ondragend={dragEnd} ondragover={dragOver}
+                 ondrop={dropOn}>
                 <span class="q">{r.qty}×</span>
                 <span class="n"><span class="nm">{r.name}</span><span class="t">→ {r.target}</span></span>
                 <span class="amtc"><span class="amt">{r.amount}</span><span class={r.pillCls}>{r.label}</span></span>
@@ -35,7 +38,8 @@
         </template>
         <div class="empty" g:if={noLines}>{emptyText}</div>
     </div>
-    <div class="add" g:if={editing}><button class="addline" title={addTitle} onclick={addLine}>{labels.addLine}</button></div>
+    <div class="add" g:if={editing}><button class="addline" title={labels.addLineTitle} onclick={addLine}>{labels.addLine}</button><button
+                class="addline addbundle" title={labels.addBundleTitle} onclick={addBundle}>{labels.addBundle}</button></div>
     <g-receipt-totals editor={editor}></g-receipt-totals>
 </div>
 <div class="savebar" g:if={editing}>

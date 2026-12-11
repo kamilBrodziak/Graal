@@ -2,14 +2,14 @@
     <template g:if={editing}>
         <div class="head">
             <input type="checkbox" checked={l.keep} title={labels.keepTitle} onchange={setKeep} />
-            <span class="pickw name"><input type="text" class="lname" value={nameValue} placeholder={labels.namePlaceholder}
+            <span class="pickw name" g:if={showName}><input type="text" class="lname" value={nameValue} placeholder={namePlaceholder}
                        title={nameTitle} oninput={setName} onchange={rematch} /><button g:if={canPick} class="pk"
                         title={labels.pickNameTitle} onclick={pickName}>{nameGlyph}</button></span>
+            <span class="grow" g:else></span>
             <select g:if={moveOpts.length} class="move" value={moveValue} title={labels.moveTitle} onchange={setMove}>
                 <option g:for={moveOpts} g:item="o" key={o.id} value={o.id}>{o.label}</option>
             </select>
             <button class="ib" title={labels.extraTitle} onclick={addVariant}>⑂</button>
-            <button class="ib" title={labels.splitTitle} onclick={split}>⇆</button>
             <button class="ib x" title={labels.removeTitle} onclick={removeLine}>×</button>
         </div>
         <div class="onpage" g:if={onPage}>{onPage}</div>
@@ -17,18 +17,11 @@
     </template>
     <g-extra-lines g:if={hasExtras} editor={editor} item={l}></g-extra-lines>
     <div class="issues" g:if={issuesText}>{issuesText}</div>
-    <div class="frow">
+    <div class="frow" g:if={showSavesAs}>
         <span class="lbl">{labels.savesAs}</span>
         <div g:if={editing}>
-            <select class="saves" value={l.choice} onchange={setChoice}>
-                <option g:for={choices} g:item="c" key={c.key} value={c.value} disabled={c.off}>{c.label}</option>
-            </select>
-            <div class="finder" g:if={l.searching}>
-                <g-suggest-field find={findItem} label={itemLabel} placeholder={labels.searchPlaceholder} focus-first={l.searching}
-                                 onpick={pickItem}>
-                </g-suggest-field>
-                <button class="link small" onclick={cancelSearch}>{labels.cancel}</button>
-            </div>
+            <g-item-picker g:if={!bundle} editor={editor} item={l} ctx={ctxGame}></g-item-picker>
+            <div class="rv" g:else>{saved.text} <span class="muted small">{saved.kind}</span></div>
             <div class="dup" g:if={twin}>{twin}</div>
             <label class="chk warn replace" g:if={had}><input type="checkbox" checked={l.replace} onchange={setReplace} /> {had}</label>
         </div>
@@ -38,22 +31,10 @@
             <span class="muted small" g:if={saved.kind}>{saved.kind}</span>
         </div>
     </div>
-    <div class="frow" g:if={showGame}>
-        <span class="lbl">{labels.game}</span>
-        <div>
-            <template g:if={searchingGame}>
-                <g-suggest-field find={findGame} sub={gameSub} placeholder={labels.searchGame} focus-first={changingGame} onpick={pickGame}>
-                </g-suggest-field>
-                <span class="warn small" g:if={!game}>{labels.noGameYet}</span>
-                <button g:if={game} class="link small" onclick={keepGame}>{labels.cancel}</button>
-            </template>
-            <div class="chosen" g:else><strong>{game.name}</strong><span class="muted">{gameLocal}</span><span class="grow"></span><button
-                        g:if={editing} class="link small" onclick={changeGame}>{labels.change}</button></div>
-        </div>
-    </div>
-    <g-bundle-contents g:if={showContents} editor={editor} line={l}></g-bundle-contents>
     <template g:if={l.keep}>
-        <div class="sec-h">{labels.price}</div>
+        <div class="sec-h">{labels.price}<select g:if={mixed} class="cur" value={lineCur} title={labels.currencyTitle} onchange={setCur}>
+                <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
+            </select></div>
         <div class="nums" g:if={editing}>
             <label class="f">{labels.qty}<input class="qty" type="number" step="1" min="1" value={l.qty} oninput={setQty} /></label>
             <label class="f">{labels.unit}<span class="pickw"><input type="number" step="0.01" min="0" value={l.price}
@@ -69,6 +50,9 @@
             <div class="f">{labels.qty}<span class="rv">{l.qty}</span></div>
             <div class="f">{labels.unit}<span class={unitCls}>{unitText}</span></div>
         </div>
+    </template>
+    <g-bundle-contents g:if={bundle} editor={editor} line={l} index={index}></g-bundle-contents>
+    <template g:if={l.keep}>
         <div class="rl total"><span class="sub">{labels.lineTotal} <span class="muted small">{lineHow}</span></span><span
                   class="ld"></span><span class="v"><strong>{lineTotal}</strong></span></div>
         <div class="rl share" g:if={share}><span class="sub">{labels.shippingShare} <span class="small">{share.how}</span></span><span

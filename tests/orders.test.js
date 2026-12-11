@@ -199,6 +199,30 @@ test("a captured purchase: a new price is set and joins its order; an existing p
   const idx = gamesIndex(db, { currencies: ["PLN"], currency: "PLN" }, []);
   // everything in the order has its link (the bundle too: the order's link is copied to its items)
   assert.deepEqual(idx.bought.map((x) => x.id).sort(), [b.id, "g", "h"].sort());
+  // bought already (in the order and the bundle): a bundle's "＋ add an item" doesn't start with it
+  assert.equal(idx.items.find((x) => x.id === "g").ordered, true);
+  // a bundle's items: the order editor lists them under a line saved to the bundle
+  assert.deepEqual(idx.bundles[0].items, b.items);
+
+  // the order edited on the Orders page: the bundle's contents are its items, edited and saved back
+  const { Catalog } = await import("../extension/features/orders/capture/catalog.js");
+  const { readingOfOrder, appSession } = await import("../extension/features/orders/review.js");
+  const s = appSession(new Catalog(idx), readingOfOrder(db, o));
+  const line = s.lines.find((l) => l.choice === `bundle:${b.id}`);
+  assert.deepEqual(
+    line.contents.map((r) => r.choice),
+    ["bgg:g", `extra:${b.items[1].id}`],
+  );
+  line.contents.splice(1, 1);
+  line.contents.push({ text: "", choice: "new:expansion", name: "Promo pack", match: { matches: [] }, extras: [] });
+  const { record } = s.purchase();
+  applyPurchase(db, { ...record, order: { ...record.order, id: o.id } });
+  const [, made] = db.bundles[b.id].items;
+  assert.equal(db.bundles[b.id].items[0].id, "g");
+  assert.deepEqual(
+    [db.extras[made.id].name, db.extras[made.id].kind, db.extras[made.id].baseId],
+    ["Promo pack", "expansion", "g"],
+  );
 });
 
 test("orders are the one place for a purchase's link, date and currency: items' copies follow; consistent at last", async () => {
@@ -288,4 +312,55 @@ test("variants saved on bundle members move onto their items (yours wins); the m
   ]);
   assert.equal(coins.paid.variant, "Metal");
   assert.equal(bundleVariantsToItems(db), false, "nothing left: safe to run again");
+});
+
+test("mixed currencies saved: an item's own currency and the shipping's stay with the order; read back the same", async () => {
+  const { applyPurchase } = await import("../extension/features/orders/purchases.js");
+  const { readingOfOrder, appSession } = await import("../extension/features/orders/review.js");
+  const { Catalog } = await import("../extension/features/orders/capture/catalog.js");
+  const { orderProblems } = await import("../extension/features/games/problems.js");
+  const db = {
+    items: {
+      g: { id: "g", name: "Game", type: "game", inCollection: true },
+      e: { id: "e", name: "Game: More", type: "expansion", baseIds: ["g"], inCollection: true },
+    },
+    extras: {},
+    bundles: {},
+    orders: {},
+  };
+  applyPurchase(db, {
+    order: { url: "https://shop.pl/o/9", date: "2025-03-01", currency: "PLN", shipping: 5, shippingCurrency: "EUR" },
+    lines: [
+      { target: { kind: "bgg", id: "g" }, paid: { price: 100, currency: "PLN" } },
+      { target: { kind: "bgg", id: "e" }, paid: { price: 20, currency: "EUR" } },
+    ],
+  });
+  const o = ordersOf(db)[0];
+  assert.deepEqual(
+    [o.shippingCurrency, o.items],
+    [
+      "EUR",
+      [
+        { kind: "bgg", id: "g" },
+        { kind: "bgg", id: "e", currency: "EUR" },
+      ],
+    ],
+  );
+  // syncPaid (every save) keeps the item's own currency
+  assert.equal(db.items.e.paid.currency, "EUR");
+  assert.equal(shippingShare(db, "bgg", "g").currency, "EUR");
+  assert.equal(
+    orderProblems(db, o).some((x) => /currency/i.test(x)),
+    false,
+  );
+  // opened in the order editor: mixed currencies on, each as saved
+  const cat = new Catalog({
+    items: Object.values(db.items),
+    extras: [],
+    bundles: [],
+    langs: [],
+    rates: { PLN: 1, EUR: 4 },
+  });
+  const s = appSession(cat, readingOfOrder(db, o));
+  assert.deepEqual([s.mixed, s.o.shipCur, s.lines.map((l) => s.curOf(l))], [true, "EUR", ["PLN", "EUR"]]);
 });

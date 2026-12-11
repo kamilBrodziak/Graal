@@ -1,4 +1,5 @@
-// <g-receipt-totals editor={ed}>: the receipt's foot – products, the order's discount, shipping (+ tax on shipping),
+// <g-receipt-totals editor={ed}>: the receipt's foot – products, the order's discount, shipping (+ tax on shipping;
+// with mixed currencies the discount's and the shipping's own currency, the totals converted at your rates),
 // products + shipping, the total paid (typed in the app, picked with ⌖ on a shop's page), and the check: a stamp
 // ("✓ Matches" / "Off by …") with what would make it match beside it (tax on shipping, the difference as a discount,
 // a line with no price).
@@ -43,8 +44,29 @@ export class ReceiptTotals extends Component {
         return this.editing && this.editor.where === 'app';
     }
 
+    get mixed() {
+        return this.s.mixed;
+    }
+
+    get currencies() {
+        return [...new Set([...(this.s.cat.index.currencies || []), this.cur, this.discCur, this.shipCur].filter(Boolean))];
+    }
+
+    get discCur() {
+        return this.s.discCurrency();
+    }
+
+    get shipCur() {
+        return this.s.shipCurrency();
+    }
+
+    /** the discount in the order's currency (what the products' sum is less) */
     get disc() {
-        return this.s.discGross();
+        return this.s.inOrder(this.s.discGross(), this.discCur);
+    }
+
+    get convNote() {
+        return this.t.converted ? format(this.labels.converted, { cur: this.cur }) : '';
     }
 
     get productsLine() {
@@ -60,7 +82,7 @@ export class ReceiptTotals extends Component {
     }
 
     get discountText() {
-        return `−${formatMoney(this.disc, this.cur)}`;
+        return `−${formatMoney(this.s.discGross(), this.discCur)}`;
     }
 
     get taxLabel() {
@@ -68,7 +90,7 @@ export class ReceiptTotals extends Component {
     }
 
     get shipText() {
-        return formatMoney(this.t.ship, this.cur);
+        return formatMoney(this.s.shipGross(), this.shipCur);
     }
 
     /** the shipping with its tax, next to the typed (net) amount */
@@ -129,6 +151,10 @@ export class ReceiptTotals extends Component {
         return !!this.stamp || this.fixes.length > 0;
     }
 
+    setDiscCur(e) {
+        this.s.o.discCur = e.currentTarget.value;
+    }
+
     setDiscount(e) {
         this.s.o.discount = num(e.currentTarget.value) ?? 0;
     }
@@ -142,6 +168,10 @@ export class ReceiptTotals extends Component {
 
     setShipTax(e) {
         this.s.o.shipTax = e.currentTarget.checked;
+    }
+
+    setShipCur(e) {
+        this.s.o.shipCur = e.currentTarget.value;
     }
 
     setShipping(e) {

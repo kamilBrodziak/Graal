@@ -20,6 +20,7 @@ export function shortDate(iso) {
  */
 export function targetWords(info, L) {
   if (info.skip) return L.skipped;
+  if (info.choose) return L.notChosen;
   if (info.missing) return "?";
   if (info.fresh) {
     const name = format(L[`new_${info.fresh}`], { name: info.name || L.noName });
@@ -29,5 +30,5 @@ export function targetWords(info, L) {
   return `${info.name} (${info.game ? format(L.typeOfGame, { type, game: info.game }) : type})`;
 }
 
-/** A line's issues (review.js issuesOfLine) as one sentence. Labels: issue_game, issue_name, issue_twin, issue_price. */
+/** A line's issues (review.js issuesOfLine) as one sentence. Labels: issue_item, issue_game, issue_name, issue_twin, issue_price. */
 export const issueWords = (issues, L) => issues.map((x) => format(L[`issue_${x.kind}`], { n: x.n })).join(", ");

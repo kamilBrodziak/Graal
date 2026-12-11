@@ -1,12 +1,14 @@
 // <g-order-receipt editor={ed}>: an order as a receipt – the shop on the left, its date (and currency, editing) or its
 // date and link (reading) on the right; a row per line (how many, its name on the page, what it saves as, its
-// amount; click it to open <g-line-editor> under it); the totals and the check against what you paid
+// amount; click it to open <g-line-editor> under it; drag one onto a bundle to put it in); "+ Add a line", "+ Add a
+// bundle"; the totals and the check against what you paid
 // (<g-receipt-totals>); editing, a save bar. The same on the Orders page (read, ✎ edit, a new order) and in the
 // capture panel on a shop's page: the editor (features/orders/editor.js) says which.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
+import { toRaw } from '../../../../core/vendor/reactivity.js';
 import { formatMoney } from '../../../games/costs.js';
 import { parseDate } from '../../reader/index.js';
-import { variantOf } from '../../capture/catalog.js';
+import { variantOf, isBundle } from '../../capture/catalog.js';
 import { targetInfo, lineStatus, amountOf } from '../../review.js';
 import { keyOf, isOpen, toggleLine, reading, onShop, pickOnPage, allocOf } from '../../editor.js';
 import { shortDate, targetWords } from '../../words.js';
@@ -84,7 +86,8 @@ export class OrderReceipt extends Component {
         const L = this.labels;
         const lines = this.s.lines;
         return lines.map((l, i) => {
-            const st = lineStatus(l, lines);
+            const st = lineStatus(l, lines, this.s.cat);
+            const bundle = isBundle(l);
             const open = isOpen(this.editor, l);
             allocOf(this.editor, l);
             const amount = amountOf(l);
@@ -93,13 +96,16 @@ export class OrderReceipt extends Component {
                 i,
                 l,
                 open,
-                cls: `row ${st}${open ? ' open' : ''}`,
+                cls: `row ${st}${open ? ' open' : ''}${bundle ? ' bundle' : ''}${bundle && this.editor.dragging >= 0 ? ' dropok' : ''}`,
+                bundle,
+                // a line (not a bundle) can be dragged onto a bundle
+                drag: this.editing && !bundle ? 'true' : null,
                 pillCls: `pill ${st}`,
                 label: L[`st_${st}`],
                 qty: Number(l.qty) || 1,
-                name: l.removed ? L.removedItem : l.name || L.unnamed,
+                name: l.removed ? L.removedItem : l.name || (bundle && l.newName) || L.unnamed,
                 target: [targetWords(targetInfo(this.s.cat, l), L), variantOf(l)].filter(Boolean).join(' · '),
-                amount: l.unpriced && !Number(l.price) ? '–' : amount === null ? '–' : formatMoney(amount, this.s.o.currency),
+                amount: l.unpriced && !Number(l.price) ? '–' : amount === null ? '–' : formatMoney(amount, this.s.curOf(l)),
             };
         });
     }
@@ -110,10 +116,6 @@ export class OrderReceipt extends Component {
 
     get emptyText() {
         return this.isApp ? this.labels.emptyApp : this.labels.emptyShop;
-    }
-
-    get addTitle() {
-        return this.isApp ? this.labels.addLineAppTitle : this.labels.addLineShopTitle;
     }
 
     /** the save bar's check: a short form of the totals' stamp, in view while you scroll */
@@ -155,6 +157,31 @@ export class OrderReceipt extends Component {
         toggleLine(this.editor, r.l);
     }
 
+    dragStart(e, { r }) {
+        if (!r.drag) return;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(r.i));
+        this.editor.dragging = r.i;
+    }
+
+    dragEnd() {
+        this.editor.dragging = -1;
+    }
+
+    /** a bundle's row takes a dragged line too (not only the drop zone in its editor) */
+    dragOver(e, { r }) {
+        if (r.bundle && this.editor.dragging >= 0) e.preventDefault();
+    }
+
+    dropOn(e, { r }) {
+        const from = this.editor.dragging;
+        this.editor.dragging = -1;
+        if (!r.bundle || from < 0) return;
+        e.preventDefault();
+        this.editor.open.delete(toRaw(this.s.lines[from]));
+        this.s.moveIntoBundle(from, r.i);
+    }
+
     setDate(e) {
         this.s.o.date = e.currentTarget.value;
     }
@@ -170,6 +197,10 @@ export class OrderReceipt extends Component {
         this.s.o.currency = e.currentTarget.value;
     }
 
+    setMixed(e) {
+        this.s.setMixed(e.currentTarget.checked);
+    }
+
     setUrl(e) {
         this.s.o.url = e.currentTarget.value.trim();
     }
@@ -182,6 +213,12 @@ export class OrderReceipt extends Component {
         await this.editor.hooks.addLine?.();
         const l = this.s.lines[this.s.lines.length - 1];
         if (l && !isOpen(this.editor, l)) toggleLine(this.editor, l);
+    }
+
+    addBundle() {
+        this.s.addBundle();
+        const l = this.s.lines[this.s.lines.length - 1];
+        if (!isOpen(this.editor, l)) toggleLine(this.editor, l);
     }
 
     cancel() {

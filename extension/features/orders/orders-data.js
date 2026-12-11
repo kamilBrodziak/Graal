@@ -47,11 +47,22 @@ export const view = reactive({
 /* ---------- reading the orders ---------- */
 
 const itemsOf = (o) => (o.items || []).map((m) => ({ m, it: itemOf(raw(), m.kind, m.id) }));
+/** An amount paid in `from` in the order's currency (an item or the shipping paid in another: mixed currencies). */
+const inOrderCur = (amount, from, o) =>
+  from && from !== (o.currency || "PLN")
+    ? priceConverter()(amount, from, o.currency || "PLN", o.date).value
+    : Number(amount) || 0;
 /** What the order's items cost (priced ones), in its currency. */
 export const productsOf = (o) =>
-  Math.round(itemsOf(o).reduce((a, x) => a + (priced(x.it?.paid) ? effectivePrice(x.it.paid).total : 0), 0) * 100) /
-  100;
-export const paidOf = (o) => Math.round((productsOf(o) + (Number(o.shipping) || 0)) * 100) / 100;
+  Math.round(
+    itemsOf(o).reduce(
+      (a, x) => a + (priced(x.it?.paid) ? inOrderCur(effectivePrice(x.it.paid).total, x.it.paid.currency, o) : 0),
+      0,
+    ) * 100,
+  ) / 100;
+/** The order's shipping in its currency. */
+export const shippingOf = (o) => Math.round(inOrderCur(o.shipping, o.shippingCurrency, o) * 100) / 100;
+export const paidOf = (o) => Math.round((productsOf(o) + shippingOf(o)) * 100) / 100;
 export const shopOf = (o) => o.shop || o.name || "";
 export const problemsOf = (o) => orderProblems(raw(), o);
 export const namesOf = (o) => itemsOf(o).map((x) => x.it?.name || "?");
@@ -92,7 +103,7 @@ const SORTS = {
   date: (o) => o.date || "",
   shop: (o) => shopOf(o).toLowerCase(),
   products: (o) => inCurrency(productsOf(o), o),
-  shipping: (o) => inCurrency(Number(o.shipping) || 0, o),
+  shipping: (o) => inCurrency(shippingOf(o), o),
   paid: (o) => inCurrency(paidOf(o), o),
 };
 /** The shown orders (the tab's), sorted by the column you picked; then the newest first. */
@@ -180,11 +191,7 @@ export function readerOf(o) {
 /** The hooks of an editor in the app: + Add a line (search your collection), save, cancel, Move to…, show an item. */
 function appHooks(get, { orderId = "", onCancel }) {
   return {
-    addLine: () => {
-      const ed = get();
-      ed.s.addLine("", 0);
-      Object.assign(ed.s.lines[ed.s.lines.length - 1], { keep: true, choice: "new:upgrade", searching: true });
-    },
+    addLine: () => get().s.addLine(),
     save: () => saveEditor(get()),
     cancel: onCancel,
     showItem,

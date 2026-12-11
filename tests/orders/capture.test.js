@@ -3,6 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Catalog, similar, issuesOf } from "../../extension/features/orders/capture/catalog.js";
 import { Session } from "../../extension/features/orders/capture/session.js";
+import { chooseAs, issuesOfLine, pickerResults } from "../../extension/features/orders/review.js";
 
 const index = {
   currency: "PLN",
@@ -137,19 +138,202 @@ test("the review: the discount comes off the kept lines, the check against the t
   );
 });
 
-test("a new item without its game can't be saved; splitting a line halves its price", () => {
+test("a new item without its game can't be saved", () => {
   const cat = new Catalog(index);
   const order = { items: [{ name: "Something odd", qty: 1, price: 40, tax: 0, currency: "PLN" }], summary: {} };
   const s = new Session({ cat, order, href: "" });
   Object.assign(s.lines[0], { keep: true, choice: "new:upgrade", baseId: "", newName: "Odd" });
   assert.deepEqual(issuesOf(s.lines[0], s.lines), ["choose its game"]);
   assert.match(s.purchase().error, /choose its game/);
-  s.splitLine(0);
+});
+
+test("+ Add a bundle: lines dragged in keep their price hidden, taken out they're as they were; its game is its items'", () => {
+  const cat = new Catalog(index);
+  const order = {
+    items: [
+      { name: "Puerto Rico", qty: 1, price: 100, tax: 0, currency: "PLN" },
+      { name: "Puerto Rico: Expansion I – New Buildings", qty: 2, price: 50, tax: 5, currency: "PLN" },
+    ],
+    summary: {},
+  };
+  const s = new Session({ cat, order, href: "" });
+  s.addBundle();
+  const bundle = s.lines[2];
+  assert.equal(bundle.choice, "new:bundle");
+  assert.deepEqual(issuesOfLine(bundle, s.lines, cat), [{ kind: "bundleName" }, { kind: "bundleItems" }]);
+  s.moveIntoBundle(1, 2);
+  s.moveIntoBundle(0, 1);
+  assert.equal(s.lines.length, 1);
   assert.deepEqual(
-    s.lines.map((l) => l.price),
-    [20, 20],
+    bundle.contents.map((r) => [r.choice, r.qty]),
+    [
+      ["bgg:e", 2],
+      ["bgg:g", 1],
+    ],
   );
-  assert.equal(s.sel, 1);
+  assert.equal(cat.bundleGame(bundle), "g");
+  Object.assign(bundle, { newName: "Big box", price: 120 });
+  assert.deepEqual(issuesOfLine(bundle, s.lines, cat), []);
+  const { record } = s.purchase();
+  assert.deepEqual(
+    [record.lines[0].target.type, record.lines[0].target.baseId, record.lines[0].target.items],
+    [
+      "bundle",
+      "g",
+      [
+        { kind: "bgg", id: "e", qty: 2 },
+        { kind: "bgg", id: "g" },
+      ],
+    ],
+  );
+  // the expansion out again: its own line, its price and tax back
+  s.takeOut(0, 0);
+  assert.deepEqual([s.lines[1].choice, s.lines[1].price, s.lines[1].tax, s.lines[1].qty], ["bgg:e", 50, 5, 2]);
+  // a new item in a bundle is for its own game (the bundle's when it names none)
+  bundle.contents.push({ text: "", choice: "new:upgrade", name: "Coins", baseId: "", qty: 1, extras: [] });
+  assert.deepEqual(cat.bundleItems(bundle)[1], { kind: "new", type: "upgrade", name: "Coins", baseId: "g" });
+});
+
+test("mixed currencies: each line, the shipping and the discount in their own; totals in the order's at your rates", () => {
+  const cat = new Catalog({ ...index, rates: { PLN: 1, EUR: 4 } });
+  const order = {
+    currency: "PLN",
+    items: [
+      { name: "Puerto Rico", qty: 1, price: 100, tax: 0, currency: "PLN" },
+      { name: "Nucleum", qty: 1, price: 50, tax: 0, currency: "PLN" },
+    ],
+    summary: { shipping: { amount: 5 }, total: { amount: 320 } },
+  };
+  const s = new Session({ cat, order, href: "" });
+  s.lines[1].cur = "EUR";
+  assert.equal(s.totals().counted, 155); // not mixed: the line's own currency is ignored
+  s.mixed = true;
+  s.o.shipCur = "EUR";
+  const t = s.totals();
+  assert.deepEqual([t.counted, t.ok, t.converted], [320, true, true]);
+  assert.equal(s.lines[1].alloc.price, 50);
+  const { record } = s.purchase();
+  assert.deepEqual(
+    record.lines.map((l) => l.paid.currency),
+    ["PLN", "EUR"],
+  );
+  assert.deepEqual([record.order.shipping, record.order.shippingCurrency], [5, "EUR"]);
+  // the discount in euro: split equally, each line's share in its own currency
+  Object.assign(s.o, { discCur: "EUR", discount: 10 });
+  s.totals();
+  assert.deepEqual([s.lines[0].alloc.discount, s.lines[1].alloc.discount], [20, 5]);
+  s.setMixed(false);
+  assert.deepEqual([s.lines[1].cur, s.o.shipCur, s.totals().converted], [undefined, "", false]);
+});
+
+test("Saves as search: nothing until you type; grouped by game, at most three, the context game first", () => {
+  const items = [
+    { id: "o", name: "A Feast for Odin", type: "game", inCollection: true },
+    { id: "n", name: "A Feast for Odin: The Norwegians", type: "expansion", baseIds: ["o"], inCollection: true },
+    { id: "a", name: "Ark Nova", type: "game", inCollection: true },
+    { id: "c", name: "Cascadia", type: "game", inCollection: true },
+    { id: "b", name: "Brass", type: "game", inCollection: true },
+  ];
+  const extras = [
+    { id: "x", name: "Metal coins", kind: "upgrade", baseId: "o", names: {} },
+    { id: "s", name: "Sleeves", kind: "upgrade", baseId: null, names: {} },
+  ];
+  const cat = new Catalog({ ...index, items, extras });
+  assert.deepEqual(pickerResults(cat, ""), []);
+  const odin = pickerResults(cat, "odin");
+  assert.deepEqual(
+    odin.map((g) => [g.name, g.rows.map((r) => `${r.name} (${r.type})`)]),
+    [["A Feast for Odin", ["The Norwegians (expansion)", "Metal coins (upgrade)"]]],
+  );
+  // "odin coins": the game's name finds its own upgrades
+  assert.deepEqual(
+    pickerResults(cat, "odin coins").map((g) => g.rows.map((r) => r.value)),
+    [["extra:x"]],
+  );
+  assert.equal(pickerResults(cat, "a").filter((g) => g.game).length, 3);
+  assert.equal(pickerResults(cat, "a", "b")[0].name, "Brass");
+  assert.deepEqual(pickerResults(cat, "sleev").at(-1).rows, [{ value: "extra:s", name: "Sleeves", type: "universal" }]);
+});
+
+test("+ Add a line: nothing chosen yet (it can't be saved), its search open; the page read again keeps it", () => {
+  const cat = new Catalog(index);
+  const order = { items: [{ name: "Puerto Rico", qty: 1, price: 100, tax: 0, currency: "PLN" }], summary: {} };
+  const s = new Session({ cat, order, href: "" });
+  s.addLine();
+  const mine = s.lines[1];
+  assert.deepEqual([mine.choice, mine.keep, mine.searching, mine.added, s.sel], ["search", true, true, true, 1]);
+  assert.deepEqual(issuesOf(mine, s.lines), ["choose what it is"]);
+  assert.deepEqual(issuesOfLine(mine, s.lines), [{ kind: "item" }]);
+  Object.assign(mine, { name: "Forum deal", price: 30 });
+  assert.match(s.purchase().error, /choose what it is/);
+  const again = new Session({ cat, order, href: "" });
+  again.keepAdded(s);
+  assert.deepEqual(
+    again.lines.map((l) => l.name),
+    ["Puerto Rico", "Forum deal"],
+  );
+});
+
+test("a section taught as not the order: its lines go, your changes and your own lines stay", () => {
+  const cat = new Catalog(index);
+  const order = {
+    items: [
+      { name: "Puerto Rico", qty: 1, price: 100, tax: 0, currency: "PLN", section: "Your cart" },
+      { name: "Nucleum", qty: 1, price: 200, tax: 0, currency: "PLN", section: "Polecane:" },
+    ],
+    summary: {},
+  };
+  const s = new Session({ cat, order, href: "" });
+  s.lines[0].price = 90;
+  s.addLine();
+  s.dropSection("polecane");
+  assert.deepEqual(
+    s.lines.map((l) => [l.name, l.price]),
+    [
+      ["Puerto Rico", 90],
+      ["", 0],
+    ],
+  );
+});
+
+test("Saves as a new upgrade / expansion after one of your items: that item's game is chosen", () => {
+  const cat = new Catalog(index);
+  const l = { choice: "bgg:k", keep: true, baseId: "" };
+  chooseAs(cat, l, "new:upgrade");
+  assert.deepEqual([l.choice, l.baseId], ["new:upgrade", "k"]);
+  const e = { choice: "bgg:e", keep: true, baseId: "" };
+  chooseAs(cat, e, "new:expansion");
+  assert.equal(e.baseId, "g");
+  const x = { choice: "extra:x", keep: true, baseId: "" };
+  chooseAs(cat, x, "new:universal");
+  assert.equal(x.baseId, "");
+});
+
+test("＋ add an item in a bundle: the game in no order yet, then its expansions in no order, then its search", () => {
+  const items = [
+    { id: "b", name: "Brass", type: "game", inCollection: true },
+    { id: "b1", name: "Brass: First", type: "expansion", baseIds: ["b"], inCollection: true },
+    { id: "b2", name: "Brass: Second", type: "expansion", baseIds: ["b"], inCollection: true },
+    { id: "b3", name: "Brass: Not yours", type: "expansion", baseIds: ["b"], inCollection: false },
+  ];
+  const fill = (cat) => {
+    const l = { keep: true, choice: "new:bundle", baseId: "b", contents: [] };
+    const got = [];
+    for (let k = 0; k < 4; k++) {
+      const choice = cat.nextBundleItem(l, [l]);
+      l.contents.push({ choice });
+      got.push(choice);
+    }
+    return got;
+  };
+  assert.deepEqual(fill(new Catalog({ ...index, items })), ["bgg:b", "bgg:b1", "bgg:b2", "search"]);
+  // the game in an order: its expansions first
+  const ordered = items.map((it) => (it.id === "b" ? { ...it, ordered: true } : it));
+  assert.deepEqual(fill(new Catalog({ ...index, items: ordered })), ["bgg:b1", "bgg:b2", "search", "search"]);
+  // an expansion another line of this order saves isn't offered again
+  const cat = new Catalog({ ...index, items: ordered });
+  const l = { keep: true, choice: "new:bundle", baseId: "b", contents: [] };
+  assert.equal(cat.nextBundleItem(l, [l, { keep: true, choice: "bgg:b1" }]), "bgg:b2");
 });
 
 test("Gamefound: shipping and discount shown without tax get the page's VAT (exact) or Settings' rate", () => {

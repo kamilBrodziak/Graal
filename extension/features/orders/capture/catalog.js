@@ -48,7 +48,9 @@ export function overlapScore(a, b) {
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
 const firstLocal = (it) => Object.values(it.myNames || {})[0] || Object.values(it.names || {})[0] || "";
-const splitChoice = (c) => [c.slice(0, c.indexOf(":")), c.slice(c.indexOf(":") + 1)];
+export const splitChoice = (c) => [c.slice(0, c.indexOf(":")), c.slice(c.indexOf(":") + 1)];
+/** A bundle line: a new one, or one of yours (one price for several items, its rows in `contents`). */
+export const isBundle = (l) => l.choice === "new:bundle" || l.choice.startsWith("bundle:");
 
 export const NEW_TITLES = {
   "new:bundle": "New bundle",
@@ -185,6 +187,21 @@ export class Catalog {
       ...(g ? [{ kind: "bgg", id: g.id, name: g.name, local: Object.values(g.names || {})[0] || "" }] : []),
       ...this.familyOf(gameId),
     ];
+  }
+
+  /**
+   * The item "＋ add an item" in a bundle starts as: the game when you have it in no order yet, else its first
+   * expansion you have in no order, else a new upgrade. Never one this order already saves (a line, a bundle's row).
+   */
+  nextBundleItem(l, lines) {
+    const game = this.bundleGame(l);
+    const taken = new Set(lines.flatMap((x) => [x.keep ? x.choice : "", ...(x.contents || []).map((r) => r.choice)]));
+    const expansions = this.items.filter((it) => it.type === "expansion" && (it.baseIds || []).includes(game));
+    const next = [this.byId.get(game), ...expansions].find(
+      (it) => it?.inCollection && !it.ordered && !taken.has(`bgg:${it.id}`),
+    );
+    // nothing left to offer: its search opens (choose from your collection, or a new one)
+    return next ? `bgg:${next.id}` : "search";
   }
 
   /** The game most of a bundle's products belong to. */
@@ -379,9 +396,23 @@ export class Catalog {
     return { text, choice, name: rest, match: m, game: this.byId.get(baseId)?.name || "", variant: "" };
   }
 
-  /** A bundle line's contents (made once, then edited in place): its scanned products, and the game itself. */
+  /**
+   * A bundle line's contents (made once, then edited in place): one of yours, what it holds; a captured one, its
+   * scanned products and the game itself. A row: { text (the page's), choice, name (a new item's), baseId (a new
+   * item's game), qty, match, extras }.
+   */
   contentsOf(l) {
     return (l.contents ??= (() => {
+      if (l.choice.startsWith("bundle:"))
+        return /** @type {any} */ (this.itemOf(l.choice)?.it?.items || []).map((m) => ({
+          text: "",
+          choice: `${m.kind}:${m.id}`,
+          name: "",
+          baseId: "",
+          qty: Number(m.qty) || 1,
+          match: { matches: [] },
+          extras: [],
+        }));
       const rows = (l.scanned || []).map((n, k) => ({
         ...this.contentRow(n, l.baseId),
         extras: l.variants?.[k] ? [{ kind: "variant", text: l.variants[k] }] : [],
@@ -392,18 +423,48 @@ export class Catalog {
     })());
   }
 
-  /** The bundle's items for saving: existing ones, and new upgrades / expansions to create. */
+  /** The game of a row (a bundle's item): the item's own, a new one's chosen game. */
+  gameOfRow(r) {
+    if (r.choice.startsWith("new:")) return r.choice === "new:universal" ? "" : r.baseId || "";
+    return /^(bgg|extra|bundle):/.test(r.choice) ? this.gameOf(...splitChoice(r.choice)) : "";
+  }
+
+  /** A bundle's game: the one most of its items belong to (the line's own, captured, when they say none). */
+  bundleGame(l) {
+    const votes = {};
+    for (const r of l.contents || []) {
+      const g = this.gameOfRow(r);
+      if (g) votes[g] = (votes[g] || 0) + 1;
+    }
+    return Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0] || l.baseId || "";
+  }
+
+  /** What keeps a bundle from being saved, in words (null: nothing). */
+  bundleProblem(l) {
+    const rows = this.contentsOf(l);
+    if (l.choice === "new:bundle" && !String(l.newName || "").trim()) return "give the bundle a name";
+    if (!rows.length) return "add its items";
+    if (rows.some((r) => r.choice === "search")) return "choose what each of its items is";
+    if (rows.some((r) => r.choice.startsWith("new:") && !String(r.name || "").trim())) return "name its new items";
+    if (!this.bundleGame(l)) return "its items belong to no game";
+    return null;
+  }
+
+  /** The bundle's items for saving: existing ones, and new upgrades / expansions to create (each for its game). */
   bundleItems(l) {
     const seen = new Set();
     const out = [];
     for (const r of this.contentsOf(l)) {
-      if (r.choice === "skip") continue;
+      if (r.choice === "skip" || r.choice === "search") continue;
+      const qty = Number(r.qty) > 1 ? { qty: Number(r.qty) } : {};
       if (r.choice.startsWith("new:")) {
-        if (r.name.trim())
+        if (String(r.name || "").trim())
           out.push({
             kind: "new",
-            type: r.choice.slice(4),
+            type: r.choice === "new:expansion" ? "expansion" : "upgrade",
             name: r.name.trim(),
+            baseId: r.choice === "new:universal" ? null : r.baseId || this.bundleGame(l) || null,
+            ...qty,
             ...(variantOf(r) ? { variant: variantOf(r) } : {}),
             ...(Object.keys(namesOf(r)).length ? { names: namesOf(r) } : {}),
           });
@@ -412,7 +473,7 @@ export class Catalog {
       if (seen.has(r.choice)) continue;
       seen.add(r.choice);
       const [kind, id] = splitChoice(r.choice);
-      out.push({ kind, id, ...(variantOf(r) ? { variant: variantOf(r) } : {}) });
+      out.push({ kind, id, ...qty, ...(variantOf(r) ? { variant: variantOf(r) } : {}) });
     }
     return out;
   }
@@ -421,6 +482,8 @@ export class Catalog {
   targetOf(l) {
     if (/^(bgg|extra|bundle):/.test(l.choice)) {
       const [kind, id] = splitChoice(l.choice);
+      // one of your bundles: its rows (edited or not) are what it holds
+      if (kind === "bundle") return { kind, id, items: this.bundleItems(l) };
       return { kind, id };
     }
     if (!l.choice.startsWith("new:")) return null;
@@ -428,7 +491,7 @@ export class Catalog {
     return {
       kind: "new",
       type: type === "universal" ? "upgrade" : type,
-      baseId: type === "universal" ? null : l.baseId || null,
+      baseId: type === "universal" ? null : (type === "bundle" ? this.bundleGame(l) : l.baseId) || null,
       name: (l.newName || "").trim(),
       names: namesOf(l),
       ...(type === "bundle" ? { items: this.bundleItems(l) } : {}),
@@ -440,6 +503,7 @@ export class Catalog {
 export function issuesOf(l, lines) {
   if (!l.keep) return [];
   const out = [];
+  if (l.choice === "search") out.push("choose what it is");
   if (l.choice.startsWith("new:")) {
     if (l.choice !== "new:universal" && !l.baseId) out.push("choose its game");
     if (!String(l.newName || "").trim()) out.push("give it a name");

@@ -1,0 +1,21 @@
+<div class="ip">
+    <button class={fieldCls} title={labels.fieldTitle} onclick={toggleOpen}><span class="txt">{choiceText}</span><span
+              class="arr">{arrow}</span></button>
+    <div class="pop" g:if={open}>
+        <input type="text" value={q} placeholder={labels.placeholder} autocomplete="off" spellcheck="false" g:focus oninput={setQ}
+               onkeydown={keys} />
+        <div class="hint" g:if={hint}>{hint}</div>
+        <div class="grp" g:for={groups} g:item="g" key={g.key}>
+            <button g:if={g.canPick} class={g.cls} onclick={pickGame}><strong>{g.name}</strong><span
+                      class="ty">{labels.type_game}</span></button>
+            <div class="gname" g:elseif={g.name}><strong>{g.name}</strong></div>
+            <button g:for={g.rows} g:item="r" key={r.value} class={r.cls} onclick={pickRow}><span class="nm">{r.name}</span><span
+                      class="ty">{r.typeText}</span></button>
+            <template g:if={g.game}>
+                <button class="it sub nw" onclick={newExpansion}>{g.newExpansion}</button>
+                <button class="it sub nw" onclick={newUpgrade}>{g.newUpgrade}</button>
+            </template>
+        </div>
+        <button class="it nw" g:if={hasQuery} onclick={newUniversal}>{labels.newUniversal}</button>
+    </div>
+</div>

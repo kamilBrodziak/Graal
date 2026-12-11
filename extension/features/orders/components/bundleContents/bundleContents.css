@@ -1,54 +1,122 @@
-/* a new bundle's products: on the page -> saved as */
-.contents {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    overflow: hidden;
-    background: var(--panel);
+/* a bundle's items: a tree under its price (├ item), each opening its own editor; "＋ Add an item" and a drop zone */
+.tree {
+    display: grid;
+    gap: 2px;
 }
-.chead {
+.thead {
     display: flex;
     justify-content: space-between;
     gap: 8px;
     flex-wrap: wrap;
-    width: 100%;
-    border: 0;
-    border-radius: 0;
-    background: var(--soft);
-    padding: 7px 10px;
-    text-align: left;
-    font-size: 13px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 2px;
 }
-.contents > .issues {
-    margin: 8px;
+.tree > .issues {
+    margin: 4px 0;
 }
-.chint {
-    font-size: 12px;
-    padding: 6px 10px 0;
+.titem {
+    margin-left: 6px;
+    border-left: 1px solid var(--line);
 }
-.crow {
-    display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
+.titem.last {
+    border-left-color: transparent;
+}
+.trow {
+    display: flex;
     gap: 6px;
-    padding: 6px 10px;
     align-items: center;
-    border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
-}
-.crow.off {
-    opacity: 0.55;
-}
-.ctext {
+    padding: 4px 0;
+    cursor: pointer;
     font-size: 13px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+}
+.titem.ro .trow {
+    cursor: default;
+}
+.br {
+    color: var(--line);
+    margin-left: -1px;
+    font-family: monospace;
+}
+.tq {
+    font-size: 11.5px;
+    color: var(--muted);
+    min-width: 20px;
+}
+.tn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+.titem.open .tt {
+    color: var(--accent);
+    font-weight: 600;
+}
+.tk {
+    font-size: 11.5px;
+    color: var(--muted);
+}
+.tw {
+    color: var(--warn);
+    font-weight: 700;
+}
+.titem.off {
+    opacity: 0.55;
 }
 .acts {
     display: flex;
-    gap: 4px;
+    gap: 2px;
 }
-.xl {
-    grid-column: 1 / -1;
+.ted {
+    display: grid;
+    gap: 6px;
+    margin: 0 0 8px 20px;
+    padding: 8px 0 8px 10px;
+    border-left: 2px solid var(--accent);
 }
-.add {
-    margin: 6px 10px 10px;
+.tf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: end;
+}
+.f {
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--muted);
+}
+.qty {
+    width: 60px;
+}
+.cname {
+    font-weight: 600;
+}
+.onpage {
+    font-size: 12px;
+    color: var(--muted);
+}
+.rx {
+    margin: 0 0 4px 30px;
+}
+.drop {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 4px 0 0 6px;
+    padding: 6px 10px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+}
+.drop.ready {
+    border-color: var(--accent);
+}
+.drop.over {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
 }

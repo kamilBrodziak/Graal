@@ -2,8 +2,10 @@
     <div class="rl"><span class="sub">{labels.products} <span class="muted small">{productsLine}</span></span><span class="ld"></span><span
               class="v">{products}</span></div>
     <div class="rl" g:if={showDiscount}><span class="sub">{labels.discount}</span><span class="ld"></span>
-        <span class="v" g:if={editing}><input type="number" step="0.01" min="0" value={s.o.discount} oninput={setDiscount} /><button
-                    g:if={canPick} class="pk" title={labels.pickTitle} onclick={pickDiscount}>{discGlyph}</button></span>
+        <span class="v" g:if={editing}><select g:if={mixed} class="cur" value={discCur} title={labels.discCurTitle} onchange={setDiscCur}>
+                <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
+            </select><input type="number" step="0.01" min="0" value={s.o.discount} oninput={setDiscount} /><button g:if={canPick} class="pk"
+                    title={labels.pickTitle} onclick={pickDiscount}>{discGlyph}</button></span>
         <span class="v" g:else>{discountText}</span>
     </div>
     <div class="rl"><span class="sub">{labels.shipping}
@@ -11,11 +13,15 @@
                        onchange={setShipTax} />
                 {taxLabel}</label>
             <span class="muted small" g:elseif={s.o.shipTax}>{taxLabel}</span></span><span class="ld"></span>
-        <span class="v" g:if={editing}><span class="muted small">{shipGrossNote}</span><input type="number" step="0.01" min="0"
-                   value={s.o.shipping} title={labels.shippingTitle} oninput={setShipping} /><button g:if={canPick} class="pk"
-                    title={labels.pickTitle} onclick={pickShipping}>{shipGlyph}</button></span>
+        <span class="v" g:if={editing}><span class="muted small">{shipGrossNote}</span><select g:if={mixed} class="cur" value={shipCur}
+                    title={labels.shipCurTitle} onchange={setShipCur}>
+                <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
+            </select><input type="number" step="0.01" min="0" value={s.o.shipping} title={labels.shippingTitle}
+                   oninput={setShipping} /><button g:if={canPick} class="pk" title={labels.pickTitle}
+                    onclick={pickShipping}>{shipGlyph}</button></span>
         <span class="v" g:else>{shipText}</span>
     </div>
+    <div class="conv muted small" g:if={convNote}>{convNote}</div>
     <div class="rl big"><span class="sub">{labels.productsShipping}</span><span class="ld"></span><span class="v">{counted}</span></div>
     <div class="rl"><span class="sub">{totalLabel}</span><span class="ld"></span>
         <span class="v" g:if={typesTotal}><input type="number" step="0.01" min="0" value={s.o.total} title={labels.totalTitle}

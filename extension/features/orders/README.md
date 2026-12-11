@@ -23,11 +23,13 @@ purchases.js       gamesIndex for the panel, applying a purchase, resolving bund
 panel-sync.js      chrome.storage glue for the app: gamesIndex, orderRules, shopProfiles, queued purchases /
                    rule changes / practice pages
 components/        the order editor and the Orders page (components; docs/component-framework.md): <g-order-receipt>
-                   (an order as a receipt, read or edit), <g-line-editor>, <g-extra-lines>, <g-bundle-contents>,
+                   (an order as a receipt, read or edit), <g-line-editor>, <g-item-picker> ("Saves as": one search
+                   grouped by game), <g-extra-lines>, <g-bundle-contents> (a bundle's items: a tree, drag lines in),
                    <g-receipt-totals>; the panel's <g-capture-panel> / <g-capture-tools>; the page's <g-orders-page>,
                    <g-order-row>, <g-order-new>
 editor.js          the order editor's shared state: a reactive Session (`makeEditor`), its totals, open lines, hooks
-review.js          a Session from a saved / new / pasted order (`appSession`), Saves as choices, issues, fixes (pure)
+review.js          a Session from a saved / new / pasted order (`appSession`), the Saves as search (`pickerResults`),
+                   issues, fixes (pure)
 words.js           the editor's words from its components' labels (what a line saves as, issues, short dates)
 orders-data.js     the Orders page's view (tab, search, date / shop filters, sorting, "Totals in"), editing in place,
                    saving (applyPurchase under the lock), Move to…, merge, delete
@@ -38,7 +40,8 @@ recheck-data.js    ↻ Recheck (the Recheck tab, <g-order-recheck>): reading the
 
 ## Orders are the one place for a purchase
 
-- `db.orders[id] = { id, url, shop, name?, date, currency, shipping, total?, items: [{ kind, id }] }` (orders.json). An
+- `db.orders[id] = { id, url, shop, name?, date, currency, shipping, shippingCurrency?, total?, items: [{ kind, id,
+currency? }] }` (orders.json; the two currencies only for what was paid in another than the order's). An
   item's `paid` keeps its price, discount, variant, and copies of its order's url / date / currency / orderId:
   `syncPaid(db)` rewrites them from the orders before every save (state.saveBgg, applyPurchase). Two orders may
   share a link (a pledge paid on two dates); `orderFor` then takes the one of that date.
@@ -122,17 +125,26 @@ The panel learns from your corrections; nothing is learned without your click.
   include VAT; "Darmowa dostawa: -35,00 zł" is a discount; carousels under the order are recommendations.
 - **Shoper** (Portal, mepel): "Zapłacono" is the total, not "Do zapłaty: 0,00"; the mini cart isn't a product.
 - **taniaksiazka**: one "1x Name" + a subtotal (`single-unpriced-product`). Vinted's buyer protection is a fee;
-  OLX "Zamówione 3 Sty, 2024". Forum deals: "+ Add a line", Esc to type.
+  OLX "Zamówione 3 Sty, 2024". Forum deals: "+ Add a line", then type.
 
 ## The capture panel (capture/)
 
 The order as a receipt (components/, the app's look: capture.html links app/app.css): the shop and its date on top,
 a row per line (qty, its name on the page, → what it saves as, amount, status); click one to open it under the row
-(keep, its name – a new item's own name, the page's text under it –, ⌖, ⑂ variant / name in a language, ⇆ split,
-×; Saves as, a new item's game, a bundle's contents; qty, unit price, tax on top; line total, shipping share). The
+(keep, its name – only for a new item / bundle or one to choose; the page's text under it –, ⌖, ⑂ variant / name in
+a language, ×; Saves as (<g-item-picker>: results after a typed letter, at most three games, a new expansion / upgrade
+of each and a universal one); qty, unit price, tax on top (its currency with mixed currencies); a bundle's items
+(<g-bundle-contents>: a tree, each item's editor – name if new, Saves as, qty, ⑂ –, ↥ take out, ×, "＋ add an item"
+and a drop zone; a line dragged onto it keeps its price hidden in `from` for ↥); line total, shipping share).
+"+ Add a line" / "+ Add a bundle" under the rows. The
 totals with dotted leaders; the total paid only checks: a stamp (✓ Matches / Off by …) with what would make it match
 (tax on shipping, the difference as a discount). The header: "MyGrail Capture", the reader (a site with a profile)
-and ⋯ (Why?, ⊘ Exclude, the site profile, ↺ Reset); "Teach the reader" suggestions above the receipt.
+and ⋯ (Why?, ⊘ Exclude, the site profile, Mixed currencies, ↺ Reset); "Teach the reader" suggestions above the
+receipt. The receipt is the panel itself (no card; `--gOrderReceipt*` hooks in capture.css), its save bar sticky
+with a soft shadow. Mixed currencies (Session `mixed`, `curOf`): a currency per line (`l.cur`), for the shipping
+(`o.shipCur`) and the discount (`o.discCur`); `totals()` converts to the order's currency at Settings' rates and
+gives each line's `alloc` in its own; saved as the item's `paid.currency` + the order item's `currency`, the order's
+`shippingCurrency`.
 The frame (page/shop.js): default 520 × 920 bottom right; drag the header, grips on both bottom corners; saved in
 `shopPanelRect`.
 

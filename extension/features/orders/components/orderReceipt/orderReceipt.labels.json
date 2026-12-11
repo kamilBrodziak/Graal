@@ -20,6 +20,7 @@
         "st_new": "New",
         "st_matched": "Matched",
         "skipped": "skipped",
+        "notChosen": "not chosen yet",
         "noName": "no name yet",
         "noGame": "no game yet",
         "new_upgrade": "new upgrade: {name}",
@@ -35,8 +36,7 @@
         "emptyApp": "No lines yet: + Add a line, or Paste text (PDF)… at the top.",
         "emptyShop": "No products found. Add a line, or teach this site where its values are.",
         "addLine": "+ Add a line",
-        "addLineAppTitle": "A line that opens the search of your collection",
-        "addLineShopTitle": "Pick its name on the page, then its price (Esc: type them instead)",
+        "addLineTitle": "A line that opens the search of your collection",
         "chipNone": "No total paid to check against",
         "chipOk": "✓ {amount} matches the total paid",
         "chipOff": "{counted} ≠ {expected} paid ({diff})",
@@ -50,7 +50,11 @@
         "status_queued": "Saved {n} – MyGrail adds them now if it's open, otherwise the next time you open it.",
         "notDirect": "Not saved directly: {why}",
         "unnamed": "(no name)",
-        "order": "Order"
+        "order": "Order",
+        "addBundle": "+ Add a bundle",
+        "addBundleTitle": "One price for several of your items: add them in it, or drag lines onto it",
+        "mixed": "Mixed currencies",
+        "mixedTitle": "A currency per line, for the shipping and the discount (the totals convert them at your rates)"
     },
     "pl": {
         "newOrder": "Nowe zamówienie",
@@ -73,6 +77,7 @@
         "st_new": "Nowe",
         "st_matched": "Dopasowane",
         "skipped": "pominięte",
+        "notChosen": "jeszcze nie wybrane",
         "noName": "jeszcze bez nazwy",
         "noGame": "jeszcze bez gry",
         "new_upgrade": "nowe ulepszenie: {name}",
@@ -88,8 +93,7 @@
         "emptyApp": "Jeszcze bez pozycji: + Dodaj pozycję albo Wklej tekst (PDF)… u góry.",
         "emptyShop": "Nie znaleziono produktów. Dodaj pozycję albo naucz tę stronę, gdzie są jej wartości.",
         "addLine": "+ Dodaj pozycję",
-        "addLineAppTitle": "Pozycja, która otwiera wyszukiwanie w twojej kolekcji",
-        "addLineShopTitle": "Wskaż jej nazwę na stronie, potem cenę (Esc: wpisz je)",
+        "addLineTitle": "Pozycja, która otwiera wyszukiwanie w twojej kolekcji",
         "chipNone": "Brak zapłaconej sumy do sprawdzenia",
         "chipOk": "✓ {amount} zgadza się z zapłaconą sumą",
         "chipOff": "{counted} ≠ zapłacone {expected} ({diff})",
@@ -103,6 +107,10 @@
         "status_queued": "Zapisano {n} – MyGrail doda je teraz, jeśli jest otwarty, a jeśli nie, przy następnym otwarciu.",
         "notDirect": "Nie zapisano bezpośrednio: {why}",
         "unnamed": "(bez nazwy)",
-        "order": "Zamówienie"
+        "order": "Zamówienie",
+        "addBundle": "+ Dodaj zestaw",
+        "addBundleTitle": "Jedna cena za kilka twoich pozycji: dodaj je w nim albo przeciągnij na niego pozycje",
+        "mixed": "Różne waluty",
+        "mixedTitle": "Waluta dla każdej pozycji, wysyłki i rabatu (sumy przeliczają je po twoich kursach)"
     }
 }
