@@ -37,6 +37,10 @@ export const rs = {
     get portals() {
         return reactive(state.portals);
     },
+    /** sell.json: your sell offers (features/sell/offers.js) */
+    get sell() {
+        return reactive(state.sell);
+    },
 };
 
 /** An object as components should hold it (reactive); other values as they are. */

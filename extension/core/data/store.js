@@ -10,6 +10,7 @@
 //   templates/model/v1.json …  the description template's versions
 //   templates/sell/v1.json …   the sell offer template's versions
 //   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
+//   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js)
 //   models/<id>.json
 //   thumbs/<id>.jpg
 //   trash/<id>.json            deleted models (never hard-deleted)

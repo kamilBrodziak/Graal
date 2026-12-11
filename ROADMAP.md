@@ -16,12 +16,14 @@ under it as decisions are made.
 
 ### Selling
 
-- A sell template for one game or several from the "Want to sell" tab (BGG "fortrade"): the game with its expansions,
-  upgrades, insert (your model) and sleeves, generated from what's in bgg.json / your models.
-- A sell price per item (and for the set), suggested from what you paid.
+- Done (2026-12-10): the Sell page – offers written in MyGrail first (from the collection: the game, the expansions
+  you own, upgrades, sleeves, your insert model, BGG facts), photos from a folder, listings per portal, sold, the list
+  post of the offers still for sale. Next: putting an offer up on a portal by filling its taught form (photos
+  included), then the listing's address recorded by itself.
+- A sell price suggested from what you paid (the offer's page shows what you paid beside the price for now).
 - Publishing the offer: the forum (gry-planszowe.pl sale topic; BBCode via core/bbcode.js and the publish panel's
   forum steps) and shops like OLX (a new site in features/publish/sites.js; never clicking the final publish button).
-- Sold games recorded (price, date) for the statistics.
+- Sold offers (recorded: `sold: { at, price }`) in the statistics: paid minus sold for.
 
 ### Listing performance (Printables / MakerWorld)
 

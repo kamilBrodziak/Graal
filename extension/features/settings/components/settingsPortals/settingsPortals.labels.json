@@ -53,7 +53,10 @@
         "tfield_description": "description",
         "tfield_photos": "photos",
         "tfield_price": "price",
-        "teach_failed": "Couldn't start teaching: {error}"
+        "teach_failed": "Couldn't start teaching: {error}",
+        "currency": "Currency",
+        "currencyMain": "{currency} (your main currency)",
+        "currencyHint": "The currency its posts show prices in: an offer priced in another one is converted at today's rate"
     },
     "pl": {
         "portals": "Portale sprzedażowe",
@@ -108,6 +111,9 @@
         "tfield_description": "opis",
         "tfield_photos": "zdjęcia",
         "tfield_price": "cena",
-        "teach_failed": "Nie udało się zacząć uczenia: {error}"
+        "teach_failed": "Nie udało się zacząć uczenia: {error}",
+        "currency": "Waluta",
+        "currencyMain": "{currency} (Twoja główna waluta)",
+        "currencyHint": "Waluta cen w postach na tym portalu: oferta wyceniona w innej jest przeliczana po dzisiejszym kursie"
     }
 }

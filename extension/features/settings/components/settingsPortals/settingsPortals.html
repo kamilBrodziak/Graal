@@ -10,13 +10,19 @@
             <span class={r.teachCls}>{r.teachState}</span>
         </div>
         <div class="pb" g:if={r.open}>
-            <div class="f3">
+            <div class="f2">
                 <label class="fld"><span class="lab"><span>{labels.name}</span></span><input type="text" value={r.p.name} data-field="name"
                            onchange={setText} /></label>
                 <label class="fld"><span class="lab"><span>{labels.country}</span></span><input type="text" value={r.p.country}
                            data-field="country" placeholder={labels.countryPlaceholder} onchange={setText} /></label>
+            </div>
+            <div class="f2">
                 <label class="fld"><span class="lab"><span>{labels.format}</span></span><select value={r.p.format} onchange={setFormat}>
                         <option g:for={formats} g:item="o" key={o.id} value={o.id}>{o.label}</option>
+                    </select></label>
+                <label class="fld"><span class="lab"><span>{labels.currency}</span></span><select class="pcur" value={r.p.currency}
+                            title={labels.currencyHint} onchange={setCurrency}>
+                        <option g:for={currencies} g:item="c" key={c.id} value={c.id}>{c.label}</option>
                     </select></label>
             </div>
             <label class="fld"><span class="lab"><span>{labels.url}</span></span><input type="url" value={r.p.url} data-field="url"

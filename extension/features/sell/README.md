@@ -1,13 +1,20 @@
 # Sell
 
-Selling your games, their expansions and upgrades, sleeves and inserts on sale portals. So far: the sell offer
-template (`#/templates/sell`), the list post template (`#/templates/list`: several offers in one post) and the portals
-(Settings › Portals). The Sell page (picking what to sell, prices from
-what you paid, publishing an offer) comes next: ROADMAP.md › Selling.
+Selling your games, their expansions and upgrades, sleeves and inserts on sale portals. So far: the Sell page
+(`#/sell`: your offers, written in MyGrail first; `#/sell/<id>`: one offer), the sell offer template
+(`#/templates/sell`), the list post template (`#/templates/list`: several offers in one post) and the portals
+(Settings › Portals). Putting an offer up on a portal (filling its taught form) comes next: ROADMAP.md › Selling.
 
 ## Files
 
 ```
+offers.js            sell offers (pure): newOffer (from the collection: the game, the expansions you own – not
+                     preordered ones –, your upgrades, the sleeves on them, your insert models, BGG facts),
+                     offerSleeves, insertsFor, aboutGame, offersList (for sale newest first, then sold), offerState
+sell-data.js         what the Sell pages' components share: the tab, the offer open, the preview's portal; sell.json
+                     saved by itself (`persist`, what: "sell"); createOffer / removeOffer, paidHint, renderCtx,
+                     listPost (the offers still for sale)
+sell-page.js         #/sell: mounts <g-sell-page>; offer-page.js #/sell/<id>: <g-sell-offer-page>
 portals.json         the built-in portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups,
                      eBay, BGG Marketplace): format, languages, what their own form asks for, delivery
 portals.js           portalList (built-in + yours from the config folder's portals.json, per portal), activePortals,
@@ -30,8 +37,29 @@ sell-template-data.js what its components share: the template on the page (`sp.t
 components/          sellTemplatePage (header, + Section), sellTemplateRail (tabs, outline, Find, sections per
                      portal), sellTemplateTitles, sellTemplateVars, sellTemplateSection (+ sellTemplateItems: phrases,
                      lines, delivery methods), sellTemplatePortals (text style, per-portal titles and sections),
-                     sellTemplateTranslations, sellTemplateVersions, sellTemplatePreview
+                     sellTemplateTranslations, sellTemplateVersions, sellTemplatePreview;
+                     sellPage (the offers, New offer – Want to sell games first –, the List post tab), sellOfferPage (an
+                     offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
+                     – amount, currency, exchange, notes –, sellOfferDetails – facts, the template's sections for it –,
+                     sellOfferPhotos, sellOfferListings – listings and sold), sellPreview (an offer or the list post
+                     per portal, with Copy)
 ```
+
+## Offers (sell.json)
+
+- `sell.json` in the config folder: `{ offers: { <id>: offer } }`, through JsonFile (merged, backed up). An offer has
+  the shape template/samples.js describes, plus `id`, `bggId`, `createdAt`, `updatedAt`, `items[].id` / `.ref` (the
+  bgg.json item or extra it came from), `photos: { folder, folderRef?, order, excluded }` (like a model's files:
+  models/folders.js – a path in the models folder, or a picked folder's handle in IndexedDB), `listings: { <portal>:
+{ url, at } }`, `sold: { at, price } | null`, `notes` (yours, never rendered).
+- Prices are numbers in the offer's currency: `price: { amount, sum, currency, negotiable }`, `items[].price`,
+  `sold: { at, amount }`. `offerFor(offer, { currency, lang, convert })` words them for a portal (its `currency`,
+  Settings › Portals; "" = your main one), converting (rounded) when it differs; the template still reads
+  `price.total` / `.sum` and `items[].price` as text. Offers saved with text prices get numbers when read
+  (`upgradeOffer`, app/workspace.js).
+- An offer's own section settings are `sections: { <section id>: { off?, items?: { <item id>: on }, prices?: {
+<delivery method id>: price } } }`: the template's defaults until you change them on the offer's page.
+- The list post (Sell › List post) is every offer still for sale, rendered with the latest list template.
 
 The template page shares the model template page's shell styles (`models/components/page.css`, `model.css`).
 
@@ -66,7 +94,6 @@ The template page shares the model template page's shell styles (`models/compone
   "- " lines, " - " under the one before). A sold offer is left out. `listTitle`: `{{games}}` (the ones still for
   sale), the short pattern near the portal's title limit. A template saved before the groups gets them when it's
   read (list.js `upgradeListTemplate`).
-- Offers will need `listings: { <portal>: { url, at } }` and `sold: { at, price }`: the Sell page records them.
 
 ## Portals
 

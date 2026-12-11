@@ -1,0 +1,20 @@
+:host {
+    display: block;
+    position: sticky;
+    top: 12px;
+}
+.bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+}
+.ttl {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.warnbox {
+    margin-bottom: 10px;
+}

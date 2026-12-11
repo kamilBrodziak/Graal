@@ -1,0 +1,134 @@
+// <g-sell-preview offer={offer} template={template}>: an offer (or the list post, with the list template) as each
+// portal you sell on gets it – its title with the portal's limit, the text in every language the portal is set to,
+// shown as the portal shows it or as code (BBCode, HTML) – with Copy (the title and the text, rich HTML for portals
+// that take it). Sticky beside the form.
+import { Component, prop, format } from '../../../../core/ui/component/component.js';
+import { toast } from '../../../../core/ui/dom.js';
+import { escapeHtml } from '../../../../core/md.js';
+import { bbcodeToHtml } from '../../../../core/bbcode.js';
+import { langLabel } from '../../../../core/lang.js';
+import { renderOffer, formatBlocks, styleFor, langHeading } from '../../template.js';
+import { portals, renderCtx, sv, asPortalGets } from '../../sell-data.js';
+
+export class SellPreview extends Component {
+    offer = prop(null);
+    template = prop(null);
+    asCode = false;
+
+    get portal() {
+        const all = portals();
+        return all.find(p => p.id === sv.pv) || all[0] || null;
+    }
+
+    get noPortals() {
+        return !this.portal;
+    }
+
+    get tabs() {
+        return portals().map(p => ({ id: p.id, label: p.name, title: `${this.labels[`format_${p.format}`]} · ${p.langs.map(langLabel).join(' + ')}` }));
+    }
+
+    get canCode() {
+        return this.portal?.format !== 'text';
+    }
+
+    get views() {
+        return [
+            { id: 'look', label: this.labels.viewLook },
+            { id: 'code', label: this.labels[`viewCode_${this.portal?.format}`] || this.labels.viewCode_html },
+        ];
+    }
+
+    get view() {
+        return this.asCode && this.canCode ? 'code' : 'look';
+    }
+
+    get code() {
+        return this.view === 'code';
+    }
+
+    get result() {
+        const p = this.portal;
+        return renderOffer(this.shown, this.template, p, { lang: p.langs[0], ctx: renderCtx(p.langs[0]) });
+    }
+
+    /** The offer (or the list post) with its prices in the portal's currency and language. */
+    get shown() {
+        const p = this.portal;
+        return asPortalGets(this.offer, this.template, p, p.langs[0]);
+    }
+
+    /** Prices converted for this portal (it takes another currency): from what to what. */
+    get convertedNote() {
+        const s = this.shown;
+        const c = s.converted || (s.offers || []).find(o => o.converted)?.converted;
+        return c ? format(this.labels.converted, c) : '';
+    }
+
+    get what() {
+        const p = this.portal;
+        return `${p.name} · ${p.langs.map(langLabel).join(' + ')}`;
+    }
+
+    get look() {
+        return `pv ${this.portal.format === 'text' ? 'plain' : this.portal.format === 'bbcode' ? 'forum' : 'printables'}`;
+    }
+
+    get titleLine() {
+        return this.result.title;
+    }
+
+    get titleCount() {
+        const max = this.portal.titleMax;
+        const n = [...this.result.title].length;
+        return max ? format(this.labels.countMax, { n, max }) : format(this.labels.count, { n });
+    }
+
+    get warnings() {
+        const r = this.result;
+        const p = this.portal;
+        return [r.titleOver ? format(this.labels.titleOver, { max: p.titleMax }) : '', r.textOver ? format(this.labels.textOver, { n: [...r.text].length, max: p.textMax }) : ''].filter(Boolean);
+    }
+
+    get rendered() {
+        const r = this.result;
+        if (this.code) return r.text;
+        const p = this.portal;
+        const style = styleFor(this.template, p);
+        const body = r.blocks
+            .map(
+                x =>
+                    (r.langs.length > 1 ? `<p class="pv-sep"><strong>${escapeHtml(langHeading(this.template, x.lang))}</strong></p>` : '') +
+                    x.blocks.map(b => `<div class="blk">${this.blockHtml(b, p.format, style)}</div>`).join('')
+            )
+            .join('');
+        return `<p class="pv-title">${escapeHtml(r.title)}</p>${body}`;
+    }
+
+    pickPortal(e) {
+        sv.pv = e.detail;
+    }
+
+    pickView(e) {
+        this.asCode = e.detail === 'code';
+    }
+
+    async copy() {
+        const r = this.result;
+        try {
+            const items = { 'text/plain': new Blob([`${r.title}\n\n${r.text}`], { type: 'text/plain' }) };
+            if (r.format === 'html') items['text/html'] = new Blob([r.text], { type: 'text/html' });
+            await navigator.clipboard.write([new ClipboardItem(items)]);
+            toast(this.labels.copied);
+        } catch (e) {
+            toast(format(this.labels.clipboardBlocked, { error: e.message }), 'error');
+        }
+    }
+
+    /** One block as the portal shows it. */
+    blockHtml(b, fmt, style) {
+        if (fmt === 'bbcode') return bbcodeToHtml(formatBlocks([b], 'bbcode', style));
+        if (fmt === 'html') return formatBlocks([b], 'html', style);
+        return `<div class="txt">${escapeHtml(formatBlocks([b], 'text', style))}</div>`;
+    }
+}

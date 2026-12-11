@@ -1,0 +1,42 @@
+{
+    "en": {
+        "heading": "Sell",
+        "sub": "Your offers: write one here first, then put it up on the portals.",
+        "searchGame": "A game from your collection…",
+        "create": "+ New offer",
+        "type_game": "Game",
+        "type_accessories": "Upgrades / accessories",
+        "type_insert": "Insert only",
+        "tab_open": "For sale",
+        "tab_sold": "Sold",
+        "tab_list": "List post",
+        "noPrice": "no price yet",
+        "draft": "Not listed yet",
+        "listedOn": "On {portals}",
+        "soldOn": "Sold {date}",
+        "none": "No offers for sale yet: pick a game above to write one.",
+        "noneSold": "Nothing sold yet.",
+        "listHint": "Your offers still for sale in one post (the forum, a Facebook group), as the list post template makes it. Sold ones are left out.",
+        "listTemplate": "List post template"
+    },
+    "pl": {
+        "heading": "Sprzedaż",
+        "sub": "Twoje oferty: najpierw napisz ją tutaj, potem wystaw na portalach.",
+        "searchGame": "Gra z Twojej kolekcji…",
+        "create": "+ Nowa oferta",
+        "type_game": "Gra",
+        "type_accessories": "Ulepszenia / akcesoria",
+        "type_insert": "Sam insert",
+        "tab_open": "Na sprzedaż",
+        "tab_sold": "Sprzedane",
+        "tab_list": "Post z listą",
+        "noPrice": "bez ceny",
+        "draft": "Jeszcze nie wystawiona",
+        "listedOn": "Na: {portals}",
+        "soldOn": "Sprzedana {date}",
+        "none": "Brak ofert na sprzedaż: wybierz grę powyżej, żeby ją napisać.",
+        "noneSold": "Nic jeszcze nie sprzedane.",
+        "listHint": "Twoje oferty jeszcze na sprzedaż w jednym poście (forum, grupa na Facebooku), tak jak robi go szablon posta z listą. Sprzedane są pomijane.",
+        "listTemplate": "Szablon posta z listą"
+    }
+}

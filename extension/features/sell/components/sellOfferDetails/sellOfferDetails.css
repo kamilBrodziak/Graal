@@ -1,0 +1,20 @@
+.osec {
+    margin-bottom: 10px;
+}
+.items {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 0 46px;
+}
+.it {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+}
+.it input[type='checkbox'] {
+    width: auto;
+}
+.ip {
+    width: 90px;
+}

@@ -1,0 +1,26 @@
+{
+    "en": {
+        "factsHeading": "The game's facts",
+        "fact_players": "Players",
+        "fact_playtime": "Play time (min)",
+        "fact_age": "Age",
+        "fact_year": "Year",
+        "fact_publisher": "Publisher",
+        "fact_bggUrl": "BGG link",
+        "sectionsHeading": "Sections",
+        "sectionsHint": "The sell template's sections for this offer: switch one off, tick what's true (its condition, how you send it) and give a delivery its price here.",
+        "price": "Price"
+    },
+    "pl": {
+        "factsHeading": "Informacje o grze",
+        "fact_players": "Gracze",
+        "fact_playtime": "Czas gry (min)",
+        "fact_age": "Wiek",
+        "fact_year": "Rok",
+        "fact_publisher": "Wydawca",
+        "fact_bggUrl": "Link do BGG",
+        "sectionsHeading": "Sekcje",
+        "sectionsHint": "Sekcje szablonu sprzedaży dla tej oferty: wyłącz którąś, zaznacz, co się zgadza (stan, sposób wysyłki), i podaj tu cenę dostawy.",
+        "price": "Cena"
+    }
+}

@@ -1,0 +1,24 @@
+{
+    "en": {
+        "tab_contents": "What it sells",
+        "tab_price": "Price",
+        "tab_description": "Description",
+        "tab_photos": "Photos",
+        "tab_listings": "Listings",
+        "sold": "sold",
+        "stateSold": "Sold",
+        "stateDraft": "Not listed yet",
+        "stateListed": "Listed on {n}"
+    },
+    "pl": {
+        "tab_contents": "Co sprzedaje",
+        "tab_price": "Cena",
+        "tab_description": "Opis",
+        "tab_photos": "Zdjęcia",
+        "tab_listings": "Ogłoszenia",
+        "sold": "sprzedana",
+        "stateSold": "Sprzedana",
+        "stateDraft": "Jeszcze nie wystawiona",
+        "stateListed": "Wystawiona: {n}"
+    }
+}

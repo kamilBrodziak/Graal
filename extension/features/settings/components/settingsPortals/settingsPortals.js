@@ -18,6 +18,12 @@ export class SettingsPortals extends Component {
     opened = new Set();
     newName = '';
 
+    /** Your main currency ("" – the portal follows it when you change it), then your other currencies. */
+    get currencies() {
+        const main = rs.settings.currency || 'PLN';
+        return [{ id: '', label: format(this.labels.currencyMain, { currency: main }) }, ...(rs.settings.currencies || []).filter(c => c !== main).map(c => ({ id: c, label: c }))];
+    }
+
     get formats() {
         return PORTAL_FORMATS.map(id => ({ id, label: this.labels[`format_${id}`] }));
     }
@@ -69,6 +75,10 @@ export class SettingsPortals extends Component {
     setNumber(e, { r }) {
         const key = e.currentTarget.dataset.field;
         this.edit(r.id)[key] = Math.max(0, Math.round(Number(e.currentTarget.value) || 0));
+    }
+
+    setCurrency(e, { r }) {
+        this.edit(r.id).currency = e.currentTarget.value;
     }
 
     setFormat(e, { r }) {

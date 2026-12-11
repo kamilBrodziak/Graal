@@ -15,7 +15,7 @@ README.md. Planned work: ROADMAP.md. The component framework (the Games page is 
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their config folder (`D:\3dPrints\_MyGrail_` on their machine): bgg.json, models/,
-   templates/ (model/, sell/, list/), portals.json, orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
+   templates/ (model/, sell/, list/), portals.json, sell.json, orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
 ## Commands
@@ -62,7 +62,7 @@ extension/
     log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates): a tile for the model template and the sell template
-    sell/     selling: the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
+    sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
               list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), facts (a game's BGG facts

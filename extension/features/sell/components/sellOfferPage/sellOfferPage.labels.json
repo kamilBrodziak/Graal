@@ -1,0 +1,28 @@
+{
+    "en": {
+        "notFoundHeading": "Offer not found",
+        "notFound": "There's no offer \"{id}\" (deleted, or in another config folder).",
+        "back": "← Sell",
+        "noGame": "An offer",
+        "remove": "Delete",
+        "removeAsk": "Delete the offer for {game}? Its listings on the portals stay up: take them down there.",
+        "type_game": "Game",
+        "type_accessories": "Upgrades / accessories",
+        "type_insert": "Insert only",
+        "created": "Written {date}",
+        "changed": "changed {date}"
+    },
+    "pl": {
+        "notFoundHeading": "Nie ma takiej oferty",
+        "notFound": "Nie ma oferty \"{id}\" (usunięta albo w innym folderze konfiguracji).",
+        "back": "← Sprzedaż",
+        "noGame": "Oferta",
+        "remove": "Usuń",
+        "removeAsk": "Usunąć ofertę {game}? Ogłoszenia na portalach zostają: zdejmij je tam.",
+        "type_game": "Gra",
+        "type_accessories": "Ulepszenia / akcesoria",
+        "type_insert": "Sam insert",
+        "created": "Napisana {date}",
+        "changed": "zmieniona {date}"
+    }
+}

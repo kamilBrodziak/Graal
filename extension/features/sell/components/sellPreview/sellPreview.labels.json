@@ -1,0 +1,38 @@
+{
+    "en": {
+        "noPortals": "You don't sell on any portal yet.",
+        "settings": "Settings › Portals",
+        "format_text": "Plain text",
+        "format_bbcode": "BBCode",
+        "format_html": "Formatted text",
+        "viewLook": "Preview",
+        "viewCode_bbcode": "BBCode",
+        "viewCode_html": "HTML",
+        "title": "Title",
+        "count": "{n} characters",
+        "countMax": "{n} / {max} characters",
+        "titleOver": "The title is longer than the portal takes ({max} characters): it's cut there.",
+        "textOver": "The text has {n} characters, more than the portal takes ({max}).",
+        "copied": "Copied: the title and the text",
+        "clipboardBlocked": "Couldn't copy: {error}",
+        "converted": "The prices are in {from}; this portal shows {to}: converted at today's rate, rounded (Settings › Portals sets a portal's currency)."
+    },
+    "pl": {
+        "noPortals": "Nie sprzedajesz jeszcze na żadnym portalu.",
+        "settings": "Ustawienia › Portale",
+        "format_text": "Zwykły tekst",
+        "format_bbcode": "BBCode",
+        "format_html": "Tekst sformatowany",
+        "viewLook": "Podgląd",
+        "viewCode_bbcode": "BBCode",
+        "viewCode_html": "HTML",
+        "title": "Tytuł",
+        "count": "{n} znaków",
+        "countMax": "{n} / {max} znaków",
+        "titleOver": "Tytuł jest dłuższy, niż przyjmuje portal ({max} znaków): zostanie tam ucięty.",
+        "textOver": "Tekst ma {n} znaków, więcej niż przyjmuje portal ({max}).",
+        "copied": "Skopiowano: tytuł i tekst",
+        "clipboardBlocked": "Nie udało się skopiować: {error}",
+        "converted": "Ceny są w {from}; ten portal pokazuje {to}: przeliczone po dzisiejszym kursie, zaokrąglone (waluta portalu: Ustawienia › Portale)."
+    }
+}
