@@ -1,0 +1,28 @@
+.frows {
+    display: grid;
+    gap: 4px;
+    margin: 6px 0 12px;
+}
+.fr {
+    display: grid;
+    grid-template-columns: 16px auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+}
+.fr .tx {
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.fr.ok .mk {
+    color: var(--accent);
+}
+.fr.error .mk,
+.fr.error .tx {
+    color: var(--danger, #b3261e);
+}
+.lrow input {
+    width: 100%;
+}

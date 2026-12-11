@@ -3,7 +3,7 @@
 Selling your games, their expansions and upgrades, sleeves and inserts on sale portals. So far: the Sell page
 (`#/sell`: your offers, written in MyGrail first; `#/sell/<id>`: one offer), the sell offer template
 (`#/templates/sell`), the list post template (`#/templates/list`: several offers in one post) and the portals
-(Settings › Portals). Putting an offer up on a portal (filling its taught form) comes next: ROADMAP.md › Selling.
+(Settings › Portals), and putting an offer or the list post up on a portal (filling its taught form: below).
 
 ## Files
 
@@ -120,6 +120,26 @@ page/teach.js    the page script (after core/page/panel-frame.js and picker.js):
 teach/           the panel (teach.html, an iframe): bridge.js (messages: core/messages.js TEACH_PANEL), teach-data.js
                  (its state, kept in `portalTeach` so a page load keeps it); components/sellTeachPanel draws it
 ```
+
+## Putting an offer up (Put up on…)
+
+```
+fill.js          (pure) fillJob (the taught form + the offer as the portal gets it: title, text, format, price in its
+                 currency, isNew, facts), valueFor (what goes in a field, or why it's left: never an exchange-only
+                 choice), isListing (the portal's `listingUrl` pattern)
+fill-sync.js     the app's side: askPortalAccess, storeFillFiles (the photos in IndexedDB `fillfile:<n>`), sendFill
+                 (background.js opens the page: `portalFill`), applyListed (`portalListed:<offer|list>:<portal>` ->
+                 the offer's listings / sell.json `lists`)
+sell-data.js     startFill(offer, portal, { list }): renders it for the portal, its photos in order, the job
+page/fill-mode.js  injected before page/teach.js (PAGE_SCRIPTS.fill): it opens the fill panel instead; the fill
+                 uses teach.js's tryField (real photos, HTML into a rich editor) and pressButton (refused when final)
+fill/            the panel (fill.html): fill-data.js (the job, the screen it's on – kept in `portalFill` across page
+                 loads –, fillScreen, nextScreen, saveListing); components/sellFillPanel draws it
+```
+
+- background.js puts the panel in at each page load of the fill's tab; when the tab's address matches the portal's
+  `listingUrl` (portals.json: OLX `/d/oferta/`, the forum's `viewtopic.php`…) it notes the listing and stops.
+- The list post goes up the same way (offer id `list`; recorded in sell.json `lists[portal]`).
 
 - `taught = { at, url, screens: [{ id, url, fields: [field], next: { sel, text } }], final: { sel, text },
 startOver: { sel, text } }`; a field is `{ id, sel, control, label, sample, max?, min?, drop?, multiple?, options?,

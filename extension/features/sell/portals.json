@@ -6,8 +6,13 @@
       "country": "PL",
       "format": "bbcode",
       "langs": ["pl"],
-      "fields": { "price": false, "condition": false, "exchange": false },
-      "delivery": "own"
+      "fields": {
+        "price": false,
+        "condition": false,
+        "exchange": false
+      },
+      "delivery": "own",
+      "listingUrl": "viewtopic\\.php"
     },
     {
       "id": "olx",
@@ -18,8 +23,13 @@
       "textMax": 9000,
       "format": "text",
       "langs": ["pl"],
-      "fields": { "price": true, "condition": true, "exchange": false },
-      "delivery": "own"
+      "fields": {
+        "price": true,
+        "condition": true,
+        "exchange": false
+      },
+      "delivery": "own",
+      "listingUrl": "^https://www\\.olx\\.pl/d/oferta/"
     },
     {
       "id": "allegroLokalnie",
@@ -27,8 +37,13 @@
       "country": "PL",
       "format": "text",
       "langs": ["pl"],
-      "fields": { "price": true, "condition": true, "exchange": false },
-      "delivery": "controlled"
+      "fields": {
+        "price": true,
+        "condition": true,
+        "exchange": false
+      },
+      "delivery": "controlled",
+      "listingUrl": "^https://allegrolokalnie\\.pl/oferta/"
     },
     {
       "id": "vinted",
@@ -36,8 +51,13 @@
       "country": "PL",
       "format": "text",
       "langs": ["pl"],
-      "fields": { "price": true, "condition": true, "exchange": false },
-      "delivery": "controlled"
+      "fields": {
+        "price": true,
+        "condition": true,
+        "exchange": false
+      },
+      "delivery": "controlled",
+      "listingUrl": "^https://www\\.vinted\\.pl/items/\\d"
     },
     {
       "id": "facebook",
@@ -45,7 +65,11 @@
       "country": "",
       "format": "text",
       "langs": ["pl"],
-      "fields": { "price": false, "condition": false, "exchange": false },
+      "fields": {
+        "price": false,
+        "condition": false,
+        "exchange": false
+      },
       "delivery": "own"
     },
     {
@@ -54,8 +78,13 @@
       "country": "",
       "format": "html",
       "langs": ["en"],
-      "fields": { "price": true, "condition": true, "exchange": false },
-      "delivery": "controlled"
+      "fields": {
+        "price": true,
+        "condition": true,
+        "exchange": false
+      },
+      "delivery": "controlled",
+      "listingUrl": "/itm/"
     },
     {
       "id": "bggMarket",
@@ -63,8 +92,13 @@
       "country": "",
       "format": "text",
       "langs": ["en"],
-      "fields": { "price": true, "condition": true, "exchange": false },
-      "delivery": "own"
+      "fields": {
+        "price": true,
+        "condition": true,
+        "exchange": false
+      },
+      "delivery": "own",
+      "listingUrl": "boardgamegeek\\.com/market/product/"
     }
   ]
 }

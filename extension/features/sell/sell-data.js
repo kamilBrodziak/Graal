@@ -4,12 +4,38 @@ import { reactive, toRaw } from "../../core/vendor/reactivity.js";
 import { autosave } from "../../core/data/autosave.js";
 import { newId } from "../../core/id.js";
 import { LANGS, BASE } from "../../core/lang.js";
-import { state, saveSell, latestSellTemplate, gameNames, priceConverter } from "../../app/state.js";
+import {
+  state,
+  saveSell,
+  latestSellTemplate,
+  gameNames,
+  itemNames,
+  priceConverter,
+  thumbUrl,
+  modelDir,
+} from "../../app/state.js";
+import { listEntries } from "../../core/data/store.js";
+import { currentLanguage } from "../../core/ui/component/labels.js";
+import { IMAGE_RE, orderPhotos } from "../models/files.js";
+import { renderOffer } from "./template.js";
+import { fillJob } from "./fill.js";
+import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
+import { teachStatus } from "./teaching.js";
 import { rs, dataVersion } from "../../app/reactive-state.js";
 import { search as searchItems } from "../games/bgg.js";
 import { gameCost } from "../games/costs.js";
 import { allItems } from "../games/games-data.js";
-import { newOffer, offersList, offerFor, money } from "./offers.js";
+import {
+  newOffer,
+  offersList,
+  offerFor,
+  money,
+  localNames,
+  aboutGame,
+  suggestPrice,
+  soldStats,
+  factsOf,
+} from "./offers.js";
 import { activePortals, portalList, portalCurrency } from "./portals.js";
 
 /** The offer page's tabs (its rail). */
@@ -71,10 +97,71 @@ export function createOffer(pick, type = "game") {
   return id;
 }
 
-/** Delete an offer (sell.json keeps no copy: a backup does). */
+/** The offer's facts still empty filled from its game in bgg.json (the blurb, players…): -> how many were filled. */
+export function fillFacts(offer) {
+  const game = offer.bggId && state.bgg.items[offer.bggId];
+  if (!game) return 0;
+  const about = (offer.about ||= {});
+  let n = 0;
+  for (const [k, v] of Object.entries(aboutGame(game)))
+    if (v && !String(about[k] ?? "").trim()) {
+      about[k] = v;
+      n++;
+    }
+  if (n) changed(offer);
+  return n;
+}
+
+/** Offers you deleted (sell.json `trash`), newest first. */
+export const trashed = () =>
+  Object.values(rs.sell.trash || {}).sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt)));
+
+/** Delete an offer: it moves to the trash (Sell › Trash brings it back; nothing is deleted for good). */
 export function removeOffer(id) {
+  const offer = offers()[id];
+  if (!offer) return;
+  (rs.sell.trash ||= {})[id] = { ...toRaw(offer), deletedAt: new Date().toISOString() };
   delete offers()[id];
   persist();
+}
+
+/** An offer from the trash back among your offers. */
+export function restoreOffer(id) {
+  const offer = rs.sell.trash?.[id];
+  if (!offer) return;
+  const { deletedAt: _deletedAt, ...back } = toRaw(offer);
+  offers()[id] = back;
+  delete rs.sell.trash[id];
+  persist();
+}
+
+/* ---------- the cover: an offer's first photo, small, in the config folder's thumbs/ (sell-<id>.jpg) ---------- */
+
+const coverId = (offer) => `sell-${offer.id}`;
+/** Cover pictures shown: thumb id -> object URL ("" while loading or none). */
+const covers = reactive(new Map());
+
+/** The offer's cover picture (an object URL), or "" (no photos yet). */
+export function coverOf(offer) {
+  if (!offer?.photos?.cover) return "";
+  const id = coverId(offer);
+  if (!covers.has(id)) {
+    covers.set(id, "");
+    thumbUrl(id).then((u) => covers.set(id, u));
+  }
+  return covers.get(id);
+}
+
+/** The offer's first photo became its cover: saved small, shown everywhere. */
+export async function setCover(offer, blob, name) {
+  const id = coverId(offer);
+  await state.store.saveThumb(id, blob);
+  const old = state.thumbUrls.get(id);
+  if (old) URL.revokeObjectURL(old);
+  state.thumbUrls.delete(id);
+  covers.delete(id);
+  offer.photos.cover = name;
+  persist.quiet();
 }
 
 /** Your main currency (Settings › Prices). */
@@ -86,17 +173,29 @@ export const currencies = () => state.settings.currencies || [mainCurrency()];
 export const moneyText = (amount, currency, lang) =>
   amount === null || amount === undefined || amount === "" ? "" : money(Number(amount), currency, lang);
 
-/** What you paid for the game with what the offer has from your collection, in the offer's currency (a hint beside
- * its price), or "". */
-export function paidHint(offer, lang) {
+/** What you paid for the game with what the offer has from your collection, in the offer's currency (rounded), or
+ * null (no game in bgg.json, nothing priced). */
+export function paidAmount(offer) {
   dataVersion.value;
   const db = toRaw(state.bgg);
   const game = offer?.bggId && db.items[offer.bggId];
-  if (!game) return "";
+  if (!game) return null;
   const cur = offer.price?.currency || mainCurrency();
   const refs = new Set((offer.items || []).map((x) => x.ref).filter(Boolean));
   const cost = gameCost(db, game, cur, priceConverter(), null, (e) => refs.has(e.id));
-  return cost.total ? moneyText(Math.round(cost.total), cur, lang) : "";
+  return cost.total ? Math.round(cost.total) : null;
+}
+
+/** What you paid, in words ("2 344 zł": a hint beside the price), or "". */
+export const paidHint = (offer, lang) => moneyText(paidAmount(offer), offer?.price?.currency || mainCurrency(), lang);
+
+/** The price to ask: Settings › Prices' share of what you paid (null without a price paid). */
+export const suggestedPrice = (offer) => suggestPrice(paidAmount(offer), Number(state.settings.sellShare) || 60);
+
+/** Your sold offers' figures in your main currency (Sell › Sold): count, sold for, paid, the difference. */
+export function soldFigures() {
+  const conv = priceConverter();
+  return soldStats(Object.values(offers()), mainCurrency(), (a, f, t, d) => conv(a, f, t, d).value);
 }
 
 /**
@@ -114,12 +213,90 @@ export function asPortalGets(thing, template, portal, lang) {
 /** The language the preview shows for a portal: the one picked if the portal gets it, else its first. */
 export const langFor = (portal) => (portal?.langs.includes(sv.lang) ? sv.lang : portal?.langs[0] || BASE);
 
-/** What an offer (or the list post) renders with: game names in the language, the offer template, portal names. */
-export const renderCtx = (lang) => ({
-  gameNames: gameNames(lang),
-  offerTemplate: latestSellTemplate("sell"),
-  portalNames: Object.fromEntries(allPortals().map((p) => [p.id, p.name])),
-});
+/**
+ * What an offer (or the list post) renders with: game names in the language, the offer template, portal names – and,
+ * per language the portal gets, the offer's item names in it (`inLang`: template/render.js renderOffer).
+ */
+export function renderCtx(lang) {
+  const ctx = {
+    gameNames: gameNames(lang),
+    offerTemplate: latestSellTemplate("sell"),
+    portalNames: Object.fromEntries(allPortals().map((p) => [p.id, p.name])),
+  };
+  const local = (o, l, games) => localNames(o, games, itemNames(o.game, o.bggId, l));
+  ctx.inLang = (l, thing) => {
+    const games = gameNames(l);
+    const c = { ...ctx, gameNames: games };
+    if (thing.offers) return { ctx: c, offer: { ...thing, offers: thing.offers.map((o) => local(o, l, games)) } };
+    return { ctx: c, offer: local(thing, l, games) };
+  };
+  return ctx;
+}
 
 /** The list post of your offers still for sale (the list template renders it). */
 export const listPost = () => ({ offers: shownOffers("open"), sections: {} });
+
+/* ---------- putting an offer (or the list post) up on a portal: the fill (fill.js, fill-sync.js) ---------- */
+
+/** The offer's photos to upload, in your order (the ones left out skipped). Throws "NeedsPermission" when the folder
+ * needs a click (the Photos tab's Allow). */
+export async function photoFilesOf(offer) {
+  const ph = toRaw(offer.photos || {});
+  if (!ph.folder) return [];
+  const dir = await modelDir(ph);
+  const files = (await listEntries(dir)).files
+    .filter((f) => IMAGE_RE.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const out = [];
+  for (const p of orderPhotos(files, ph.order, ph.excluded)) if (!p.excluded) out.push(await p.handle.getFile());
+  return out;
+}
+
+/** The offer's price in a portal's currency (converted at today's rate, rounded), or null. */
+function priceIn(offer, portal) {
+  const amount = offer.price?.amount;
+  if (amount === null || amount === undefined || amount === "") return null;
+  const from = offer.price.currency || mainCurrency();
+  const to = portalCurrency(portal, mainCurrency());
+  return from === to ? Number(amount) : Math.round(priceConverter()(Number(amount), from, to).value);
+}
+
+/**
+ * Put an offer – or, with `list`, the list post of the offers still for sale – up on a portal: its "new offer" page
+ * opens in a new tab with the fill panel, which fills the taught form screen by screen; you check it and publish it
+ * yourself. Call it from your click (Chrome asks for access to the portal first).
+ * -> "opened" | "notTaught" | "noUrl" | "refused" | "photosNeedOk"
+ */
+export async function startFill(offer, portal, { list = false } = {}) {
+  if (teachStatus(portal).state === "none") return "notTaught";
+  const access = await askPortalAccess(portal.taught?.url || portal.url);
+  if (access !== "ok") return access;
+  const lang = portal.langs[0];
+  const template = latestSellTemplate(list ? "list" : "sell");
+  const thing = list ? listPost() : offer;
+  const r = renderOffer(asPortalGets(thing, template, portal, lang), template, portal, { lang, ctx: renderCtx(lang) });
+  let files = [];
+  if (!list)
+    try {
+      files = await photoFilesOf(offer);
+    } catch (e) {
+      if (e.name === "NeedsPermission") return "photosNeedOk";
+      throw e;
+    }
+  await storeFillFiles(files);
+  const game = !list && offer.bggId ? toRaw(state.bgg).items[offer.bggId] : null;
+  const job = fillJob(
+    toRaw(portal),
+    {
+      title: r.title,
+      text: r.text,
+      format: r.format,
+      price: list ? null : priceIn(offer, portal),
+      isNew: !list && offer.sections?.condition?.items?.shrink === true,
+      facts: factsOf(list ? {} : toRaw(offer), game),
+    },
+    { offerId: list ? "list" : offer.id, photos: files.length, lang: currentLanguage() },
+  );
+  await sendFill(job);
+  return "opened";
+}

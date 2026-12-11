@@ -8,7 +8,8 @@
     "notSynced": "Not synced yet",
     "merged": "{path} was changed elsewhere too: merged",
     "mergedBoth": "{path} was changed elsewhere too: merged (values changed in both places: {n}, this tab's kept)",
-    "portalTaught": "Taught: {portals} (Settings › Portals)"
+    "portalTaught": "Taught: {portals} (Settings › Portals)",
+    "listed": "Recorded {n} listing(s) on the portals (Sell)"
   },
   "pl": {
     "cantApplyPanel": "Nie udało się zastosować tego, co zapisał panel: {error}",
@@ -19,6 +20,7 @@
     "notSynced": "Jeszcze nie zsynchronizowano",
     "merged": "{path} zmieniono też gdzie indziej: scalono",
     "mergedBoth": "{path} zmieniono też gdzie indziej: scalono (wartości zmienione w obu miejscach: {n}, zostały te z tej karty)",
-    "portalTaught": "Nauczono: {portals} (Ustawienia › Portale)"
+    "portalTaught": "Nauczono: {portals} (Ustawienia › Portale)",
+    "listed": "Zapisano ogłoszenia z portali: {n} (Sprzedaż)"
   }
 }

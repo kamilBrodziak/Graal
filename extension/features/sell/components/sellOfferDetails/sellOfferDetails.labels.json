@@ -9,7 +9,13 @@
         "fact_bggUrl": "BGG link",
         "sectionsHeading": "Sections",
         "sectionsHint": "The sell template's sections for this offer: switch one off, tick what's true (its condition, how you send it) and give a delivery its price here.",
-        "price": "Price"
+        "price": "Price",
+        "fill": "↻ Fill from BGG",
+        "fillHint": "Fills the facts still empty from the game on BoardGameGeek (Sync reads its description, players, play time…)",
+        "filled": "Filled {n} from BGG",
+        "nothingToFill": "Nothing to fill: the facts are already there, or Sync hasn't read the game's details yet",
+        "blurb": "About the game",
+        "blurbPlaceholder": "The first paragraph of BGG's description (after a Sync), or your own words"
     },
     "pl": {
         "factsHeading": "Informacje o grze",
@@ -21,6 +27,12 @@
         "fact_bggUrl": "Link do BGG",
         "sectionsHeading": "Sekcje",
         "sectionsHint": "Sekcje szablonu sprzedaży dla tej oferty: wyłącz którąś, zaznacz, co się zgadza (stan, sposób wysyłki), i podaj tu cenę dostawy.",
-        "price": "Cena"
+        "price": "Cena",
+        "fill": "↻ Uzupełnij z BGG",
+        "fillHint": "Uzupełnia puste informacje z gry na BoardGameGeek (Synchronizacja czyta jej opis, liczbę graczy, czas gry…)",
+        "filled": "Uzupełniono z BGG: {n}",
+        "nothingToFill": "Nic do uzupełnienia: informacje już są albo Synchronizacja nie przeczytała jeszcze szczegółów gry",
+        "blurb": "O grze",
+        "blurbPlaceholder": "Pierwszy akapit opisu z BGG (po Synchronizacji) albo Twoje słowa"
     }
 }

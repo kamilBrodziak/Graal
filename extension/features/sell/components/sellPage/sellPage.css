@@ -35,3 +35,27 @@
     position: static;
     max-width: 760px;
 }
+.pic {
+    width: 56px;
+    height: 42px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--soft);
+    flex: none;
+}
+.pic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.soldtiles {
+    display: block;
+    margin: 14px 0;
+}
+.putrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 14px;
+}

@@ -7,7 +7,11 @@
 <template g:else>
     <div class="mhd">
         <h1>{heading}</h1>
-        <div class="acts"><button type="button" class="danger" onclick={askRemove}>{labels.remove}</button></div>
+        <div class="acts">
+            <g-menu-button class="putup" look="primary" label={labels.putUp} heading={labels.putUpHeading} items={putItems} align="right"
+                           onpick={putUp}></g-menu-button>
+            <button type="button" class="danger" onclick={askRemove}>{labels.remove}</button>
+        </div>
     </div>
     <div class="msub">
         <a href="#/sell">{labels.back}</a>

@@ -17,7 +17,9 @@
         "notesPlaceholder": "Only for you: never shown on a portal",
         "currency": "Currency",
         "currencyHint": "The price's currency: a portal that shows another one gets it converted at today's rate",
-        "priceHeading": "Price and exchange"
+        "priceHeading": "Price and exchange",
+        "suggested": "Suggested: {price} – {share}% of what you paid (Settings › Prices).",
+        "use": "Use it"
     },
     "pl": {
         "paid": "Zapłacono {price}",
@@ -37,6 +39,8 @@
         "notesPlaceholder": "Tylko dla Ciebie: nigdy nie trafiają na portal",
         "currency": "Waluta",
         "currencyHint": "Waluta ceny: portal z inną walutą dostaje ją przeliczoną po dzisiejszym kursie",
-        "priceHeading": "Cena i wymiana"
+        "priceHeading": "Cena i wymiana",
+        "suggested": "Proponowana: {price} – {share}% tego, ile zapłacono (Ustawienia › Ceny).",
+        "use": "Użyj"
     }
 }

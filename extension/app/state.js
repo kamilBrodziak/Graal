@@ -24,6 +24,7 @@ import { syncPaid } from "../features/orders/data.js";
 import { slugify } from "../core/text.js";
 import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.js";
 import { applyTaught } from "../features/sell/teach-sync.js";
+import { applyListed } from "../features/sell/fill-sync.js";
 
 const labels = await moduleLabels(import.meta.url);
 
@@ -157,6 +158,7 @@ async function load() {
     [labels.queuedRules, applyQueued],
     [labels.orderRules, syncOrderRules],
     [labels.taughtPortals, () => applyTaughtPortals()],
+    [labels.listedOffers, () => applyListedOffers()],
   ])
     await step().catch((e) => {
       console.error(`MyGrail: ${what}`, e);
@@ -368,6 +370,17 @@ export const applyTaughtPortals = (portals = state.portals) =>
     portals,
     save: savePortals,
     log: (text, details) => state.store.log("portal", text, details),
+  });
+
+/**
+ * Listings noted after putting offers up on portals (`portalListed:<offer>:<portal>`) -> sell.json. `sell`: the
+ * object to change (state.sell, or its reactive view while pages show it). -> [{ offerId, portal, url }]
+ */
+export const applyListedOffers = (sell = state.sell) =>
+  applyListed({
+    sell,
+    save: () => state.store.file("sell.json").save(state.sell),
+    log: (text, details) => state.store.log("sell", text, details),
   });
 
 /** Change one template version's translation from a model editor (applies to every version with the same English). */

@@ -3,6 +3,8 @@
 // (../teach/teach.html) and answers its commands: the field or button you click (the click never reaches the page,
 // so picking a button doesn't press it), trying a field with a sample value (typing it, or handing the photo field a
 // made-up picture, choosing a list's option or a category's path by its text), and showing where a taught field is.
+// With page/fill-mode.js before it, it opens the fill panel instead (../fill/fill.html: an offer put up on the
+// portal), which fills the same way – your photos instead of the made-up picture – and presses a screen's "next".
 // Its only click is press(), which refuses a button that looks like the form's final one (teaching.js FINAL_WORDS):
 // a try never publishes.
 (() => {
@@ -275,10 +277,10 @@
     c.dispatchEvent(new Event("input", { bubbles: true }));
     c.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  function typeRich(c, value) {
+  function typeRich(c, value, html = false) {
     c.focus();
     document.execCommand("selectAll", false);
-    if (!document.execCommand("insertText", false, value)) {
+    if (!document.execCommand(html ? "insertHTML" : "insertText", false, value)) {
       c.textContent = value;
       c.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
     }
@@ -381,20 +383,36 @@
     return { ok: true, how: "chosen" };
   }
 
-  async function tryField({ rule, value, final = "" }) {
+  const finalFrom = (final) => {
     try {
       finalWords = final ? new RegExp(final, "i") : null;
     } catch {
       finalWords = null;
     }
+  };
+  const handTo = (input, list) => {
+    const dt = new DataTransfer();
+    for (const f of list) dt.items.add(f);
+    input.files = dt.files;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  /** files: a fill's photos (else a try's made-up picture); html: the description as HTML into a rich editor. */
+  async function tryField({ rule, value, final = "", files = null, html = false }) {
+    finalFrom(final);
     if (rule.control === "file") {
+      const list = files?.length ? files : [await testPicture()];
       const dt = new DataTransfer();
-      dt.items.add(await testPicture());
+      for (const f of list) dt.items.add(f);
       const input = find(rule.sel);
       if (input) {
-        input.files = dt.files;
-        input.dispatchEvent(new Event("input", { bubbles: true }));
-        input.dispatchEvent(new Event("change", { bubbles: true }));
+        // a field taking one file at a time gets them one by one, in order, each after the last one is in
+        if (input.multiple || list.length === 1) handTo(input, list);
+        else
+          for (const f of list) {
+            handTo(input, [f]);
+            await wait(1500);
+          }
         return { ok: true, how: "file" };
       }
       const zone = find(rule.drop);
@@ -408,7 +426,7 @@
     if (!c) return { error: "notFound" };
     flash(c);
     if (rule.control === "input" || rule.control === "textarea") setValue(c, value);
-    else if (rule.control === "editable") typeRich(c, value);
+    else if (rule.control === "editable") typeRich(c, value, html);
     else if (rule.control === "select") {
       const o = [...c.options].find((x) => clean(x.text).toLowerCase() === String(value).toLowerCase());
       if (!o) return { error: "noOption", text: value };
@@ -421,6 +439,15 @@
       return { ok: true, how: "checked" };
     } else return choose(c, value);
     return { ok: true, how: "typed" };
+  }
+
+  /** A taught button pressed (a screen's "next", "start over"): refused when it looks like the form's final one. */
+  function pressButton({ sel, final = "" }) {
+    finalFrom(final);
+    const el = find(sel);
+    if (!el) return { error: "notFound" };
+    press(el);
+    return { ok: true };
   }
 
   /* ---------- where a taught field is ---------- */
@@ -471,20 +498,25 @@
     pickField,
     pickButton,
     tryField,
+    pressButton,
     showField,
     check,
     readOptions,
     where: () => ({ url: location.href, title: document.title }),
   };
+  const filling = globalThis.__mgSellPanel === "fill";
+  // the panels' pages (web_accessible_resources)
+  const TEACH_PAGE = "features/sell/teach/teach.html";
+  const FILL_PAGE = "features/sell/fill/fill.html";
   panel = globalThis.__mgPanelFrame({
-    src: `features/sell/teach/teach.html?href=${encodeURIComponent(location.href)}`,
+    src: `${filling ? FILL_PAGE : TEACH_PAGE}?href=${encodeURIComponent(location.href)}`,
     mark: "mgTeach",
     name: "teach",
     rectKey: "teachPanelRect",
     onCommand: (cmd, a) => (COMMANDS[cmd] ? COMMANDS[cmd](a) : null),
     onClose: () => {
       P.stop();
-      chrome.runtime.sendMessage({ type: "teachClosed" }).catch(() => {});
+      chrome.runtime.sendMessage({ type: filling ? "fillClosed" : "teachClosed" }).catch(() => {});
     },
   });
   window.__mgTeach = {

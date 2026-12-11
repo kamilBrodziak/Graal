@@ -17,6 +17,8 @@
             <input type="number" min="0" step="any" name="sum" value={price.sum} title={labels.sumHint} oninput={setAmount} />
         </div>
     </div>
+    <p class="hint sugg" g:if={suggestion}>{suggestion} <button type="button" class="link use" onclick={useSuggested}>{labels.use}</button>
+    </p>
     <g-switch-toggle class="neg" checked={price.negotiable} label={labels.negotiable} onchange={setNegotiable}></g-switch-toggle>
     <div class="f2">
         <div class="fld">

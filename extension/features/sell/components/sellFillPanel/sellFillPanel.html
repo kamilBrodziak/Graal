@@ -1,0 +1,36 @@
+<header onmousedown={grab}>
+    <strong>{labels.title}</strong>
+    <span class="pname">{portalName}</span>
+    <button type="button" class="hb" title={labels.close} onclick={closePanel}>×</button>
+</header>
+<main>
+    <p g:if={fp.none} class="muted">{labels.none}</p>
+    <template g:if={fp.ready}>
+        <p class="hint lead">{lead}</p>
+        <h4>{where}</h4>
+        <p g:if={noRows} class="hint">{labels.noFields}</p>
+        <div class="frows">
+            <div g:for={rows} g:item="r" key={r.key} class={r.cls}>
+                <span class="mk">{r.mark}</span>
+                <span class="nm">{r.name}</span>
+                <span class="tx">{r.text}</span>
+            </div>
+        </div>
+        <div class="brow">
+            <button type="button" class="primary fillit" disabled={fp.busy} onclick={fill}>{labels.fill}</button>
+            <button type="button" class="nextit" g:if={hasNext} disabled={fp.busy} onclick={next}>{nextLabel}</button>
+        </div>
+        <p class="hint" g:if={atEnd}>{finalNote}</p>
+        <p g:if={noteText} class={noteCls}>{noteText}</p>
+        <h4>{labels.listing}</h4>
+        <p class="hint">{labels.listingHint}<template g:if={autoListing}> {labels.listingAuto}</template></p>
+        <div class="lrow">
+            <input type="url" class="listing" value={fp.listing} placeholder={labels.urlPlaceholder} oninput={setListing} />
+        </div>
+        <div class="brow">
+            <button type="button" class="link" onclick={thisPage}>{labels.thisPage}</button>
+            <span class="grow"></span>
+            <button type="button" class="keep" onclick={keepListing}>{labels.saveListing}</button>
+        </div>
+    </template>
+</main>

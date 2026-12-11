@@ -402,14 +402,20 @@ export function listTitle(list, template, { lang = BASE, portal = null, ctx = {}
 /**
  * The offer (or a list post, with a list template) as a portal gets it: { title, text, format, langs, blocks: [{ lang, blocks }], titleOver, textOver }. The
  * description has a part per language the portal is set to (`langs`, else `lang`), the template's separator between
- * them; the title is in the first one.
+ * them; the title is in the first one. `ctx.inLang(lang, offer)` -> { offer, ctx }: the offer and the context in one
+ * language (names translated: the Sell page's offers); without it every language gets the same.
  * @param {any} offer @param {any} template @param {any} portal @param {{ lang?: string, ctx?: any }} [opts]
  */
 export function renderOffer(offer, template, portal, { lang = BASE, ctx = {} } = {}) {
   const langs = portal?.langs?.length ? portal.langs : [lang];
   const format = portal?.format || "text";
   const style = styleFor(template, portal);
-  const per = langs.map((l) => ({ lang: l, blocks: sellBlocks(offer, template, { lang: l, portal, ctx }) }));
+  /** @param {string} l */
+  const at = (l) => (ctx.inLang ? ctx.inLang(l, offer) : { offer, ctx });
+  const per = langs.map((l) => {
+    const x = at(l);
+    return { lang: l, blocks: sellBlocks(x.offer, template, { lang: l, portal, ctx: x.ctx }) };
+  });
   const bodies = per.map((x) => {
     const body = formatBlocks(x.blocks, format, style);
     if (langs.length < 2) return body;
@@ -417,7 +423,12 @@ export function renderOffer(offer, template, portal, { lang = BASE, ctx = {} } =
     return format === "html" ? separator(sep, format) + body : `${separator(sep, format)}\n\n${body}`;
   });
   const text = bodies.join(format === "html" ? "" : "\n\n");
-  const title = (template.kind === "list" ? listTitle : sellTitle)(offer, template, { lang: langs[0], portal, ctx });
+  const first = at(langs[0]);
+  const title = (template.kind === "list" ? listTitle : sellTitle)(first.offer, template, {
+    lang: langs[0],
+    portal,
+    ctx: first.ctx,
+  });
   return {
     title,
     text,

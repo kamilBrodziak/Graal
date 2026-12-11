@@ -197,8 +197,8 @@ test("web_accessible_resources are exactly what the page scripts load", () => {
     const s = fs.readFileSync(f, "utf8");
     for (const g of s.matchAll(/import\(\s*chrome\.runtime\.getURL\(\s*["']([^"']+\.js)["']/g))
       for (const x of moduleGraph(g[1])) needed.add(x);
-    // a panel's page: chrome.runtime.getURL("…html"), or `src:` given to core/page/panel-frame.js
-    for (const g of s.matchAll(/(?:getURL\(|src:)\s*[`"']([^`"'$?#]+\.html)/g)) needed.add(g[1]);
+    // a panel's page: chrome.runtime.getURL("…html"), `src:` given to core/page/panel-frame.js, or a `…_PAGE` constant
+    for (const g of s.matchAll(/(?:getURL\(|src:|_PAGE =)\s*[`"']([^`"'$?#]+\.html)/g)) needed.add(g[1]);
   }
   assert.deepEqual([...listed].sort(), [...needed].sort());
 });

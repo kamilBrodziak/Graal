@@ -65,7 +65,8 @@ extension/
     sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
               list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
-              teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), facts (a game's BGG facts
+              teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
+              there (fill, fill-sync, fill/: the panel filling the taught form), facts (a game's BGG facts
               to a portal's own options)
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
