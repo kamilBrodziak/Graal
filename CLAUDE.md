@@ -3,7 +3,7 @@
 Chrome extension (Manifest V3, plain JS modules, no build step) for the user's board game inserts and collection:
 writing, storing and publishing insert listings on Printables, MakerWorld and the Polish forum gry-planszowe.pl; their
 BGG collection with what they paid (prices, orders, shipping, materials); capturing shop orders. User docs:
-README.md. Planned work: ROADMAP.md. The component framework (the Games page is built on it): docs/component-framework.md.
+README.md (short, for non-developers: see "Keeping README.md up to date"). Planned work: ROADMAP.md. The component framework (the Games page is built on it): docs/component-framework.md.
 
 ## Start here (a new session)
 
@@ -118,8 +118,32 @@ e2e/smoke.py  the browser test
 - **Locks**: `mg-apply-purchases` (applying captured orders: the app's tabs and the capture panel), `mg-file:<path>`
   (each file's saves).
 
+## Keeping README.md up to date
+
+README.md is for people who use MyGrail, not developers: setup and features, easy to scan. After every change,
+check whether it needs an edit, and make it in the same change:
+
+- **Update it** when something a user sees or does changes: a new feature or page, a removed one, a renamed button or
+  menu, a new setup step or setting, a new shortcut, a safety or privacy behaviour. Internal changes (refactors,
+  tests, fixes that don't change what the user does) don't touch it.
+- **Keep it short**: one quick sentence (a bullet) per thing, under the feature's `###` heading; no step-by-step
+  detail, no internals (file names, modules, rules' formats), no history ("used to…"). How it works goes in the
+  feature's own README (`extension/features/<feature>/README.md`).
+- **Keep it navigable**: the Contents line at the top lists the `##` sections; a new feature area gets a `###`
+  under Features, in the sidebar's order; a common problem goes in Troubleshooting as **symptom**: fix.
+- The user's words and the app's own labels (bold for buttons and menus: **Publish to…**, **↻ Sync**); no personal
+  data (Rules), example names are placeholders (`<your name>`).
+
 ## Rules
 
+- **No personal data in the repository** (code, tests, test pages, docs, comments, commit messages): nothing about
+  the user or any real person – names, usernames (a seller's too), addresses or their parts (a pickup point's
+  description), phone numbers, emails, account ids, order / pledge / invoice / tracking numbers, card digits, bank
+  accounts, the user's own data from the config folder. Game, product, shop and publisher names are fine. Test data
+  is made up (`Jan Kowalski`, `ul. Długa 5`, `seller123`) or replaced with placeholders (`Numer zamówienia: XXXXX`,
+  `**** **** **** XXXX`); a real page saved as a test page is redacted first, and tests/orders/privacy.test.js
+  (core/privacy.js `PERSONAL`) must pass – add a pattern there when something slips through. When unsure whether
+  something is personal, leave it out.
 - Never point automated browsers at the real printables.com / makerworld.com (Cloudflare bot checks), shops or
   etsy.com. The browser test uses stub pages (Playwright doesn't route tabs the extension opens; Recheck isn't in it).
 - Never click a site's final Publish / Submit / Wyślij button; on shops nothing irreversible (the page reader only
@@ -131,6 +155,8 @@ e2e/smoke.py  the browser test
   redacted (core/privacy.js); test pages are checked for personal details (tests/orders/privacy.test.js).
 - Don't probe BGG's undocumented internal endpoints.
 - The user makes all git commits; don't commit.
+- The code is under a personal-use license (LICENSE): don't add third-party code whose license conflicts with it
+  without asking.
 
 ## Gotchas
 
