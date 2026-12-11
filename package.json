@@ -1,6 +1,7 @@
 {
   "name": "mygrail",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js tests/**/*.test.js",

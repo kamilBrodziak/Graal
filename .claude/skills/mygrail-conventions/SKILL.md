@@ -141,5 +141,7 @@ every user of a shared component would want becomes its default, not a prop one 
 ## Tests
 
 - Pure logic: a unit test next to its kind in `tests/` (Node's runner, no DOM).
+- Test data is made up or placeholders, never anything about the user or a real person (CLAUDE.md › Rules: no
+  personal data in the repository).
 - A component: what it shows and does is covered by the browser test (e2e/smoke.py); a new tab, menu or form gets a
   step there. Template parsing and the component files are checked by structure.test.js.
