@@ -315,3 +315,14 @@ test("a game finds its model folder, but never guesses between equally close one
   assert.equal(matchFolder(["Nemesis"], folders), null);
   assert.equal(matchFolder(["Puerto Rico"], ["Puerto Rico Big Box", "Puerto Rico Deluxe"]), null); // tie
 });
+
+test("a game's blurb: the description's first paragraph, cut at a sentence that fits", async () => {
+  const { blurbOf, parseThingXml } = await import("../extension/features/games/bgg.js");
+  // BGG encodes the description twice: childText decodes once, blurbOf again
+  assert.equal(blurbOf("Build a colony.&#10;&#10;Second paragraph."), "Build a colony.");
+  const long = `${"Short one. ".repeat(10)}And a sentence that goes on ${"and on ".repeat(40)}`;
+  assert.ok(blurbOf(long, 120).endsWith("Short one."), blurbOf(long, 120));
+  assert.ok(blurbOf("word ".repeat(100), 50).endsWith("…"));
+  const xml = `<items><item type="boardgame" id="7"><name type="primary" value="G"/><description>A game about trains.&amp;#10;&amp;#10;More.</description></item></items>`;
+  assert.equal(parseThingXml(xml)[0].blurb, "A game about trains.");
+});

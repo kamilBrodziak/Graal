@@ -1,28 +1,46 @@
 {
     "en": {
         "notFoundHeading": "Offer not found",
-        "notFound": "There's no offer \"{id}\" (deleted, or in another config folder).",
+        "notFound": "There's no offer \"{id}\" (in the trash – Sell › Trash –, or in another config folder).",
         "back": "← Sell",
         "noGame": "An offer",
         "remove": "Delete",
-        "removeAsk": "Delete the offer for {game}? Its listings on the portals stay up: take them down there.",
+        "removeAsk": "Move the offer for {game} to the trash? Sell › Trash brings it back. Its listings on the portals stay up: take them down there.",
         "type_game": "Game",
         "type_accessories": "Upgrades / accessories",
         "type_insert": "Insert only",
         "created": "Written {date}",
-        "changed": "changed {date}"
+        "changed": "changed {date}",
+        "putUp": "Put up on…",
+        "putUpHeading": "Fill its \"new offer\" form on",
+        "notTaught": "not taught yet",
+        "listedThere": "listed there already",
+        "put_notTaught": "{portal} isn't taught yet: Settings › Portals › Teach… shows MyGrail its \"new offer\" form.",
+        "put_noUrl": "{portal} has no \"new offer\" address (Settings › Portals).",
+        "put_refused": "MyGrail can't open {portal}'s pages without your OK.",
+        "put_photosNeedOk": "The photos' folder needs your OK first: open the Photos tab and click Allow.",
+        "put_failed": "Couldn't start: {error}"
     },
     "pl": {
         "notFoundHeading": "Nie ma takiej oferty",
-        "notFound": "Nie ma oferty \"{id}\" (usunięta albo w innym folderze konfiguracji).",
+        "notFound": "Nie ma oferty \"{id}\" (w koszu – Sprzedaż › Kosz – albo w innym folderze konfiguracji).",
         "back": "← Sprzedaż",
         "noGame": "Oferta",
         "remove": "Usuń",
-        "removeAsk": "Usunąć ofertę {game}? Ogłoszenia na portalach zostają: zdejmij je tam.",
+        "removeAsk": "Przenieść ofertę {game} do kosza? Sprzedaż › Kosz ją przywróci. Ogłoszenia na portalach zostają: zdejmij je tam.",
         "type_game": "Gra",
         "type_accessories": "Ulepszenia / akcesoria",
         "type_insert": "Sam insert",
         "created": "Napisana {date}",
-        "changed": "zmieniona {date}"
+        "changed": "zmieniona {date}",
+        "putUp": "Wystaw na…",
+        "putUpHeading": "Wypełnij formularz nowego ogłoszenia na",
+        "notTaught": "jeszcze nie nauczony",
+        "listedThere": "już tam wystawiona",
+        "put_notTaught": "{portal} nie jest jeszcze nauczony: Ustawienia › Portale › Naucz… pokazuje MyGrail jego formularz nowego ogłoszenia.",
+        "put_noUrl": "{portal} nie ma adresu nowego ogłoszenia (Ustawienia › Portale).",
+        "put_refused": "MyGrail nie otworzy stron {portal} bez Twojej zgody.",
+        "put_photosNeedOk": "Folder zdjęć potrzebuje najpierw Twojej zgody: otwórz kartę Zdjęcia i kliknij Zezwól.",
+        "put_failed": "Nie udało się zacząć: {error}"
     }
 }

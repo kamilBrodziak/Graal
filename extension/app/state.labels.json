@@ -10,7 +10,8 @@
     "queuedRules": "queued rules",
     "orderRules": "order rules",
     "couldntApply": "Couldn't apply the {what}: {error}",
-    "taughtPortals": "portals taught"
+    "taughtPortals": "portals taught",
+    "listedOffers": "listings from the portals"
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -23,6 +24,7 @@
     "queuedRules": "reguły w kolejce",
     "orderRules": "reguły zamówień",
     "couldntApply": "Nie udało się zastosować: {what} ({error})",
-    "taughtPortals": "nauczone portale"
+    "taughtPortals": "nauczone portale",
+    "listedOffers": "ogłoszenia z portali"
   }
 }

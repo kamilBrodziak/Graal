@@ -12,6 +12,13 @@ export const PAGE_SCRIPTS = {
     "features/orders/page/shop.js",
   ],
   teach: ["core/page/panel-frame.js", "core/page/picker.js", "features/sell/page/teach.js"],
+  // the same page script, opening the fill panel (features/sell/fill) instead of the teaching one
+  fill: [
+    "core/page/panel-frame.js",
+    "core/page/picker.js",
+    "features/sell/page/fill-mode.js",
+    "features/sell/page/teach.js",
+  ],
 };
 
 /** chrome.runtime messages to background.js: { type, … } */
@@ -22,6 +29,9 @@ export const RUNTIME = {
   teachPortal:
     "the app starts teaching a sale portal: open { url } in a new tab with the teaching panel { teach } (portalTeach)",
   teachClosed: "the teaching panel was closed: stop putting it in again at each page of that tab",
+  fillPortal:
+    "the app puts an offer up on a sale portal: open { url } in a new tab with the fill panel { fill } (portalFill)",
+  fillClosed: "the fill panel was closed: not put in again (the tab's address is still watched for the listing)",
 };
 
 /** The publish panel (features/publish/panel.js, an iframe) -> the site page (features/publish/page/main.js). */
@@ -70,7 +80,9 @@ export const TEACH_PANEL = {
   pickField:
     "-> the field you click { kind: text | file | choice | check, minWords } as a rule, { error }, or null (Esc)",
   pickButton: "-> the button you click { final: the final buttons' words } as { sel, text, looksFinal }",
-  tryField: "a taught field tried { rule, value }: text typed in, a made-up picture handed to the photos",
+  tryField:
+    "a taught field tried or filled { rule, value, files?, html? }: text typed in, chosen, the photos (or a made-up picture) handed over",
+  pressButton: "press a taught button { sel, final } (a screen's next, start over) – refused when it looks final",
   showField: "scroll to a taught field and mark it { sel, drop } -> { found }",
   check: "which taught selectors find something now { sels: { key: sel } } -> { key: bool }",
   readOptions: "-> { options } of the list you opened on the page (the site's own lists exist only while open)",
@@ -98,5 +110,9 @@ export const STORAGE = {
     "teaching a sale portal: { portal, draft (what's picked so far), lang, tabId } (features/sell/teach-sync.js)",
   "portalTaught:<portal>": "what the teaching panel saved, waiting for the app (portals.json `taught`)",
   teachPanelRect: "the teaching panel's size and place",
+  portalFill:
+    "an offer being put up on a sale portal: the fill job (features/sell/fill.js fillJob) and its tabId; its photos are in IndexedDB fillfile:<n>",
+  "portalListed:<offer>:<portal>":
+    "a listing's address seen after a fill (the tab reached the portal's listing page, or you gave it), waiting for the app",
   bggToken: "your BGG API token (never in the config folder)",
 };

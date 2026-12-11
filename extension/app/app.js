@@ -11,7 +11,16 @@ import { toast } from "../core/ui/dom.js";
 import { load, renderAll } from "../core/ui/component/component.js";
 import { matchRoute } from "../core/ui/router.js";
 import { ROUTES } from "./routes.js";
-import { state, init, reloadBgg, applySiteResults, applyPurchases, applyQueued, applyTaughtPortals } from "./state.js";
+import {
+  state,
+  init,
+  reloadBgg,
+  applySiteResults,
+  applyPurchases,
+  applyQueued,
+  applyTaughtPortals,
+  applyListedOffers,
+} from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { refreshBadge } from "../features/log/log-data.js";
@@ -162,6 +171,11 @@ async function onPanelChange(ch) {
   if (Object.keys(ch).some((k) => k.startsWith("portalTaught:") && ch[k].newValue)) {
     const names = await applyTaughtPortals(rs.portals);
     if (names.length) toast(format(labels.portalTaught, { portals: names.join(", ") }));
+  }
+  // a listing seen after putting an offer up on a portal: into the offer (Sell)
+  if (Object.keys(ch).some((k) => k.startsWith("portalListed:") && ch[k].newValue)) {
+    const done = await applyListedOffers(rs.sell);
+    if (done.length) toast(format(labels.listed, { n: done.length }));
   }
   if (!Object.keys(ch).some((k) => k.startsWith("result:") && ch[k].newValue)) return;
   const done = await applySiteResults();

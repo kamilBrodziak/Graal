@@ -13,15 +13,35 @@
 <g-tab-bar look="boxed" tabs={tabs} active={sv.tab} onpick={pickTab}></g-tab-bar>
 <template g:if={onList}>
     <p class="hint">{labels.listHint} <a href="#/templates/list">{labels.listTemplate}</a></p>
+    <div class="putrow" g:if={listPortal}>
+        <button type="button" class="primary putlist" disabled={noOpen} onclick={putList}>{putListLabel}</button>
+        <a g:if={listUrl} href={listUrl} target="_blank" rel="noopener" class="small">{listListing}</a>
+    </div>
     <p class="muted" g:if={noOpen}>{labels.none}</p>
     <g-sell-preview g:else class="listpv" offer={post} template={listTemplate}></g-sell-preview>
 </template>
+<template g:elseif={onTrash}>
+    <p class="hint">{labels.trashHint}</p>
+    <p class="muted" g:if={noTrash}>{labels.trashEmpty}</p>
+    <div class="offers" g:else>
+        <div g:for={trashRows} g:item="r" key={r.id} class="offer card trashed" data-offer={r.id}>
+            <strong class="nm">{r.game}</strong>
+            <span class="small muted">{r.type}</span>
+            <span class="grow"></span>
+            <span class="small muted">{r.when}</span>
+            <button type="button" class="restore" onclick={restore}>{labels.restore}</button>
+        </div>
+    </div>
+</template>
 <p class="muted" g:elseif={empty}>{emptyText}</p>
 <div class="offers" g:else>
+    <g-stat-tiles g:if={onSold} class="soldtiles" tiles={soldTiles} cols="4"></g-stat-tiles>
     <a g:for={rows} g:item="r" key={r.id} class="offer card" href={r.href} data-offer={r.id}>
+        <span class="pic"><img g:if={r.cover} src={r.cover} alt="" /></span>
         <strong class="nm">{r.game}</strong>
         <span class="small muted">{r.type}</span>
         <span class="grow"></span>
+        <span class="small muted" g:if={r.paid}>{r.paid}</span>
         <span class={r.cls}>{r.status}</span>
         <strong class="pr">{r.price}</strong>
     </a>

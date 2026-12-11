@@ -21,6 +21,8 @@ const complete = (p) => ({
   // the currency its posts show prices in; "" = your main currency (Settings › Prices)
   currency: typeof p.currency === "string" ? p.currency.toUpperCase() : "",
   url: p.url || "",
+  // the address of a listing on it (a pattern: "your offer" page after publishing), so a fill records it
+  listingUrl: p.listingUrl || "",
   format: PORTAL_FORMATS.includes(p.format) ? p.format : "text",
   langs: Array.isArray(p.langs) && p.langs.length ? [...p.langs] : [BASE],
   fields: Object.fromEntries(PORTAL_FIELDS.map((f) => [f, !!p.fields?.[f]])),

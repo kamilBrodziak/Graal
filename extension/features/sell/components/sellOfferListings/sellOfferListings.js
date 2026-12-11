@@ -2,7 +2,7 @@
 // (the list post links them) – and whether it sold: when and for how much. A sold offer drops out of the list post.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { changed, portals } from '../../sell-data.js';
+import { changed, portals, paidAmount } from '../../sell-data.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -32,7 +32,8 @@ export class SellOfferListings extends Component {
     }
 
     setSold(e) {
-        this.offer.sold = e.detail ? { at: today(), amount: this.offer.price?.amount ?? null } : null;
+        // what you paid is kept with the sale: the statistics stay as they were when you sold it
+        this.offer.sold = e.detail ? { at: today(), amount: this.offer.price?.amount ?? null, paid: paidAmount(this.offer) } : null;
         changed(this.offer);
     }
 

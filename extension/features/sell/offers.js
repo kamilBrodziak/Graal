@@ -28,6 +28,7 @@ export function aboutGame(it) {
   if (!it) return {};
   const f = gameFacts(it);
   return {
+    blurb: it.blurb || "",
     players: span(f.players),
     playtime: span(f.playtime),
     age: f.age ? String(f.age) : "",
@@ -200,6 +201,80 @@ export function upgradeOffer(offer, currency) {
   for (const it of offer.items || []) it.price = parseAmount(it.price);
   if (offer.sold) offer.sold = { at: offer.sold.at, amount: parseAmount(offer.sold.price) };
   return true;
+}
+
+/**
+ * The game's facts a fill chooses a portal's options by (facts.js gameFacts): the offer's own (you may have changed
+ * them on its page), else its game's in bgg.json. @param {any} offer @param {any} [game] a bgg.json item
+ */
+export function factsOf(offer, game) {
+  const f = gameFacts(game);
+  const a = offer?.about || {};
+  /** @param {any} s -> [min, max] | null */
+  const range = (s) => {
+    const n = (String(s || "").match(/\d+/g) || []).map(Number);
+    return n.length ? /** @type {[number, number]} */ ([Math.min(...n), Math.max(...n)]) : null;
+  };
+  return {
+    players: range(a.players) || f.players,
+    playtime: range(a.playtime) || f.playtime,
+    age: Number((String(a.age || "").match(/\d+/) || [])[0]) || f.age,
+    publishers: a.publisher ? [a.publisher, ...f.publishers.filter((p) => p !== a.publisher)] : f.publishers,
+    categories: f.categories,
+  };
+}
+
+/**
+ * A price to ask from what you paid: `share` % of it, rounded to 5 (under 100) or 10 – or null without a price paid.
+ * @param {number} paid @param {number} share
+ */
+export function suggestPrice(paid, share) {
+  if (!(paid > 0) || !(share > 0)) return null;
+  const v = (paid * share) / 100;
+  const step = v < 100 ? 5 : 10;
+  return Math.max(step, Math.round(v / step) * step);
+}
+
+/**
+ * What your sold offers brought: { count, sold, paid, diff } in `currency` (each converted at its sale's date),
+ * `paid` counting only the offers with a price paid recorded when sold (and `diff` only those).
+ * @param {any[]} offers @param {string} currency @param {(amount: number, from: string, to: string, date: string) => number} convert
+ */
+export function soldStats(offers, currency, convert) {
+  let sold = 0;
+  let paid = 0;
+  let soldWithPaid = 0;
+  let count = 0;
+  for (const o of offers) {
+    if (!o?.sold) continue;
+    count++;
+    const from = o.price?.currency || currency;
+    const at = o.sold.at || "";
+    const amount = parseAmount(o.sold.amount);
+    const v = amount === null ? 0 : convert(amount, from, currency, at);
+    sold += v;
+    const p = parseAmount(o.sold.paid);
+    if (p !== null) {
+      paid += convert(p, from, currency, at);
+      soldWithPaid += v;
+    }
+  }
+  return { count, sold, paid, diff: soldWithPaid - paid };
+}
+
+/**
+ * The offer with its items' names in a language: the game's from `gameNames`, the expansions' and upgrades' from
+ * `itemNames` (keyed by the English short name the offer keeps, as a model's are: models/context.js itemNames).
+ * @param {any} offer @param {Record<string, string>} gameNames @param {Record<string, string>} itemNames
+ */
+export function localNames(offer, gameNames, itemNames) {
+  return {
+    ...offer,
+    items: (offer.items || []).map((/** @type {any} */ it) => ({
+      ...it,
+      name: (it.kind === "game" ? gameNames[it.name] : itemNames[it.name]) || it.name,
+    })),
+  };
 }
 
 /** What the offers list shows of an offer: for sale (listed on n portals) or sold. @param {any} offer */

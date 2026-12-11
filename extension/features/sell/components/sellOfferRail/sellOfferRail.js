@@ -2,13 +2,17 @@
 // photos, listings), each with what it holds so far (how many items, the price, where it's listed).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { currentLanguage } from '../../../../core/ui/component/labels.js';
-import { sv, OFFER_TABS, moneyText } from '../../sell-data.js';
+import { sv, OFFER_TABS, moneyText, coverOf } from '../../sell-data.js';
 import { offerState } from '../../offers.js';
 
 export class SellOfferRail extends Component {
     static sheets = ['../../../models/components/model.css'];
     offer = prop(null);
     sv = sv;
+
+    get cover() {
+        return coverOf(this.offer);
+    }
 
     get tabs() {
         const o = this.offer;

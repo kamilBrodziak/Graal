@@ -1,11 +1,12 @@
 // <g-sell-offer-details offer={offer}>: what the offer's description says beyond its contents – the game's facts the
 // template shows (players, play time, age…) and the template's sections for this offer (one switched off; its items
 // ticked: the condition, delivery and its prices).
-import { Component, prop } from '../../../../core/ui/component/component.js';
+import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { currentLanguage } from '../../../../core/ui/component/labels.js';
 import { localizeTemplate } from '../../../../core/lang.js';
 import { latestSellTemplate } from '../../../../app/state.js';
-import { changed } from '../../sell-data.js';
+import { toast } from '../../../../core/ui/dom.js';
+import { changed, fillFacts } from '../../sell-data.js';
 
 const FACTS = ['players', 'playtime', 'age', 'year', 'publisher', 'bggUrl'];
 
@@ -44,6 +45,24 @@ export class SellOfferDetails extends Component {
                     })),
                 };
             });
+    }
+
+    get canFill() {
+        return !!this.offer.bggId;
+    }
+
+    get blurb() {
+        return this.offer.about?.blurb || '';
+    }
+
+    setBlurb(e) {
+        (this.offer.about ||= {}).blurb = e.target.value;
+        changed(this.offer);
+    }
+
+    fillFromBgg() {
+        const n = fillFacts(this.offer);
+        toast(n ? format(this.labels.filled, { n }) : this.labels.nothingToFill);
     }
 
     setFact(e, { f }) {

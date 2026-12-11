@@ -20,6 +20,8 @@ export const DEFAULT_SETTINGS = {
   currency: "PLN",
   // tax added to shipping shown without it (Gamefound): your country's rate (it depends on where it's delivered)
   shippingTax: 23,
+  // a sell offer's suggested price: this share (%) of what you paid for what it sells (Sell › an offer › Price)
+  sellShare: 60,
   autoRates: true,
   rates: { ...DEFAULT_RATES },
   // Settings › Materials (in the default currency): sleeve products, filament per kg

@@ -3,11 +3,11 @@
 // one to move it, ✕ leaves it out; the first is the cover.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
-import { toast } from '../../../../core/ui/dom.js';
+import { toast, debounce } from '../../../../core/ui/dom.js';
 import { listEntries } from '../../../../core/data/store.js';
 import { state, modelDir, setModelDir } from '../../../../app/state.js';
 import { IMAGE_RE, orderPhotos, thumbnailOf } from '../../../models/files.js';
-import { changed } from '../../sell-data.js';
+import { changed, setCover } from '../../sell-data.js';
 
 /** Thumbnails already made: `<folder>/<name>` -> a promise of its object URL. */
 const THUMBS = new Map();
@@ -106,6 +106,7 @@ export class SellOfferPhotos extends Component {
         this.photos.excluded = this.list.filter(x => x.excluded).map(x => x.name);
         this.list = [...this.list];
         changed(this.offer);
+        this.cover();
     }
 
     dragStart(e, { t }) {
@@ -132,6 +133,7 @@ export class SellOfferPhotos extends Component {
         this.list = list;
         this.photos.order = list.map(x => x.name);
         changed(this.offer);
+        this.cover();
     }
 
     /** The folder's photos, in your order, with small thumbnails. */
@@ -153,7 +155,20 @@ export class SellOfferPhotos extends Component {
         if (where !== this.loadedFor) return;
         this.list = orderPhotos(files, ph.order, ph.excluded);
         for (const p of this.list) this.thumb(p, where).then(u => (this.urls = { ...this.urls, [p.name]: u }));
+        const first = this.list.find(p => !p.excluded);
+        if (first && first.name !== ph.cover) this.cover();
     }
+
+    /** The first photo is the cover: the Sell page's picture and the rail's. */
+    cover = debounce(async () => {
+        const first = this.list.find(p => !p.excluded);
+        if (!first) return;
+        try {
+            await setCover(this.offer, await thumbnailOf(await first.handle.getFile()), first.name);
+        } catch (err) {
+            console.error(err);
+        }
+    }, 800);
 
     thumb(p, where) {
         const key = `${where}/${p.name}`;

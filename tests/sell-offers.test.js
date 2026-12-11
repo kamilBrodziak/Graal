@@ -27,6 +27,7 @@ const db = () => ({
       minPlayTime: 60,
       maxPlayTime: 90,
       minAge: 12,
+      blurb: "Build a city.",
       year: 2021,
       publishers: ["Ex Pub"],
       sleeves: [{ productId: "s1", count: 100 }],
@@ -75,6 +76,7 @@ test("a new offer starts from your collection: the game, its expansions you have
   assert.deepEqual(o.sleeves, [{ count: "120", brand: "Sloyca", size: "63.5 × 88 mm", microns: "70" }]);
   assert.deepEqual(o.inserts, [{ name: "Example Game Insert", material: "", url: "https://p/1", model: "m1" }]);
   assert.deepEqual(o.about, {
+    blurb: "Build a city.",
     players: "1–4",
     playtime: "60–90",
     age: "12",
@@ -178,4 +180,46 @@ test("an offer saved with text prices gets numbers in your currency; one with nu
   assert.deepEqual(old.price, { amount: 250, sum: null, currency: "PLN", negotiable: false });
   assert.deepEqual([old.items[0].price, old.sold], [60, { at: "2026-12-01", amount: 240 }]);
   assert.equal(upgradeOffer(old, "PLN"), false);
+});
+
+test("an offer's names in each language the portal gets: the game's and the items' (inLang)", async () => {
+  const { localNames } = await import("../extension/features/sell/offers.js");
+  const offer = {
+    game: "Example Game",
+    items: [
+      { kind: "game", name: "Example Game" },
+      { kind: "expansion", name: "Big Box" },
+    ],
+    price: { total: "250 zł" },
+  };
+  const names = { pl: [{ "Example Game": "Przykładowa Gra" }, { "Big Box": "Duże Pudło" }] };
+  const ctx = {
+    inLang: (l, o) => {
+      const [games, items] = names[l] || [{}, {}];
+      return { offer: localNames(o, games, items), ctx: { gameNames: games } };
+    },
+  };
+  const portal = { id: "olx", name: "OLX", format: "text", langs: ["pl", "en"], fields: {} };
+  const r = renderOffer(offer, defaultSellTemplate(), portal, { ctx });
+  const [pl, en] = r.blocks.map((b) => JSON.stringify(b.blocks));
+  assert.match(pl, /Przykładowa Gra/);
+  assert.match(pl, /Duże Pudło/);
+  assert.match(en, /Big Box/);
+  assert.doesNotMatch(en, /Duże Pudło/);
+  assert.match(r.title, /Przykładowa Gra/);
+});
+
+test("a suggested price: a share of what you paid, rounded; what sold offers brought", async () => {
+  const { suggestPrice, soldStats } = await import("../extension/features/sell/offers.js");
+  assert.deepEqual(
+    [suggestPrice(200, 60), suggestPrice(2344, 60), suggestPrice(0, 60), suggestPrice(null, 60), suggestPrice(3, 60)],
+    [120, 1410, null, null, 5],
+  );
+  const offers = [
+    { price: { currency: "PLN" }, sold: { at: "2026-12-01", amount: 250, paid: 300 } },
+    { price: { currency: "EUR" }, sold: { at: "2026-12-02", amount: 10, paid: null } },
+    { price: { currency: "PLN" }, sold: null },
+  ];
+  const conv = (a, f) => (f === "EUR" ? a * 4 : a);
+  assert.deepEqual(soldStats(offers, "PLN", conv), { count: 2, sold: 290, paid: 300, diff: -50 });
 });

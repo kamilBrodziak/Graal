@@ -163,6 +163,25 @@ export function parseCollectionXml(xml, type = null) {
   });
 }
 
+/**
+ * A game's blurb from BGG's description: its first paragraph (BGG encodes the text twice: "&amp;#10;"), up to
+ * `max` characters – cut at the last sentence that fits, else at a word with "…".
+ * @param {string} description @param {number} [max]
+ */
+export function blurbOf(description, max = 320) {
+  const text = decodeEntities(description || "");
+  const para =
+    text
+      .split(/\n\s*\n|\n/)
+      .map((p) => p.replace(/\s+/g, " ").trim())
+      .find((p) => p.length > 1) || "";
+  if (para.length <= max) return para;
+  const cut = para.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  if (end > max / 3) return cut.slice(0, end + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
+}
+
 /** /thing response -> details per item. */
 export function parseThingXml(xml) {
   return xmlItems(xml).map(({ attrs: a, body }) => {
@@ -179,6 +198,7 @@ export function parseThingXml(xml) {
       year: num((childAttrs(body, "yearpublished")[0] || {}).value),
       image: childText(body, "image"),
       thumbnail: childText(body, "thumbnail"),
+      blurb: blurbOf(childText(body, "description")),
       designers: of("boardgamedesigner")
         .map((l) => l.value)
         .filter((v) => v !== "(Uncredited)"),
@@ -319,6 +339,7 @@ export function mergeDetails(db, details) {
     t.designers = d.designers;
     t.publishers = d.publishers;
     t.categories = d.categories || [];
+    t.blurb = d.blurb || "";
     for (const k of ["minPlayers", "maxPlayers", "minPlayTime", "maxPlayTime", "minAge"]) t[k] = d[k] ?? null;
     if (d.type === "expansion") {
       t.baseIds = d.baseLinks.map((l) => l.id);
@@ -333,11 +354,16 @@ export function needsDetails(db, maxAgeDays = 180) {
   const old = Date.now() - maxAgeDays * 864e5;
   return (
     Object.values(db.items)
-      // read again: details from before a field was kept (yearFirst; the facts a sale portal asks for: minAge)
+      // read again: details from before a field was kept (yearFirst; the facts a sale portal asks for: minAge; the
+      // description's blurb for a sell offer)
       .filter(
         (it) =>
           it.inCollection &&
-          (!it.detailsAt || !("yearFirst" in it) || !("minAge" in it) || Date.parse(it.detailsAt) < old),
+          (!it.detailsAt ||
+            !("yearFirst" in it) ||
+            !("minAge" in it) ||
+            !("blurb" in it) ||
+            Date.parse(it.detailsAt) < old),
       )
       .map((it) => it.id)
   );

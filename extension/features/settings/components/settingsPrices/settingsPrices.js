@@ -61,6 +61,12 @@ export class SettingsPrices extends Component {
         persist();
     }
 
+    setSellShare(e) {
+        const v = Number(e.currentTarget.value);
+        this.s.sellShare = v > 0 ? v : 60;
+        persist();
+    }
+
     setAutoRates(e) {
         this.s.autoRates = e.detail;
         persist();

@@ -1,5 +1,10 @@
 <div class="sec">
-    <h3>{labels.factsHeading}</h3>
+    <h3>{labels.factsHeading}<span class="r"><button type="button" class="link fill" g:if={canFill} title={labels.fillHint}
+                    onclick={fillFromBgg}>{labels.fill}</button></span></h3>
+    <div class="fld">
+        <span class="lab"><span>{labels.blurb}</span></span>
+        <textarea class="blurb" rows="3" value={blurb} placeholder={labels.blurbPlaceholder} oninput={setBlurb}></textarea>
+    </div>
     <div class="f3">
         <div class="fld" g:for={facts} g:item="f" key={f.id}>
             <span class="lab"><span>{f.label}</span></span>

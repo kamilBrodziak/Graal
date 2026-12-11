@@ -2,9 +2,10 @@
 // where it's listed and whether it sold, beside the preview as each portal gets it. Every change is saved by itself;
 // Delete asks first.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { fmtDate } from '../../../../core/ui/dom.js';
+import { fmtDate, toast } from '../../../../core/ui/dom.js';
+import { teachStatus } from '../../teaching.js';
 import { latestSellTemplate } from '../../../../app/state.js';
-import { sv, current, removeOffer, OFFER_TABS } from '../../sell-data.js';
+import { sv, current, removeOffer, OFFER_TABS, portals, startFill } from '../../sell-data.js';
 
 export class SellOfferPage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -46,6 +47,26 @@ export class SellOfferPage extends Component {
 
     get removeText() {
         return format(this.labels.removeAsk, { game: this.heading });
+    }
+
+    /** The portals you sell on: taught ones to put the offer up on (where it's listed already says so). */
+    get putItems() {
+        return portals().map(p => {
+            const taught = teachStatus(p).state !== 'none';
+            const listed = this.offer.listings?.[p.id]?.url;
+            return { key: p.id, name: p.name, sub: !taught ? this.labels.notTaught : listed ? this.labels.listedThere : '' };
+        });
+    }
+
+    async putUp(e) {
+        const portal = portals().find(p => p.id === e.detail);
+        if (!portal) return;
+        try {
+            const r = await startFill(this.offer, portal);
+            if (r !== 'opened') toast(format(this.labels[`put_${r}`], { portal: portal.name }), 'error');
+        } catch (err) {
+            toast(format(this.labels.put_failed, { error: err.message }), 'error');
+        }
     }
 
     askRemove() {

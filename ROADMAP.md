@@ -18,11 +18,14 @@ under it as decisions are made.
 
 - Done (2026-12-10): the Sell page – offers written in MyGrail first (from the collection: the game, the expansions
   you own, upgrades, sleeves, your insert model, BGG facts), photos from a folder, listings per portal, sold, the list
-  post of the offers still for sale. Next: putting an offer up on a portal by filling its taught form (photos
-  included), then the listing's address recorded by itself.
-- A sell price suggested from what you paid (the offer's page shows what you paid beside the price for now).
-- Publishing the offer: the forum (gry-planszowe.pl sale topic; BBCode via core/bbcode.js and the publish panel's
-  forum steps) and shops like OLX (a new site in features/publish/sites.js; never clicking the final publish button).
+  post of the offers still for sale.
+- Done (2026-12-11): translated expansion / upgrade names, a photo cover, the game's blurb from BGG (on Sync; the
+  collection CSV has none), a trash for offers, a price suggested from what you paid (Settings › Prices: the share),
+  sold offers' figures (paid vs sold for), and putting an offer – or the list post – up on a portal: the fill panel
+  fills its taught form screen by screen (photos included, starting over, never OLX's "Zamienię", never the final
+  button), and the listing's address is recorded when the tab reaches the portal's listing page.
+- Next: try the fill on the real portals' forms (each one's teaching first) and adjust what a form does differently;
+  "Put up on…" for the forum's reply form may want the publish panel's forum steps (BBCode) instead.
 - Sold offers (recorded: `sold: { at, price }`) in the statistics: paid minus sold for.
 
 ### Listing performance (Printables / MakerWorld)

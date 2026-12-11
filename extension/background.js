@@ -28,6 +28,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     chrome.tabs.update(sender.tab.id, { url: msg.url });
   } else if (msg?.type === "teachPortal" && /^https?:\/\//.test(msg.url)) {
     openTeaching(msg, sender.tab);
+  } else if (msg?.type === "fillPortal" && /^https?:\/\//.test(msg.url)) {
+    openFill(msg, sender.tab);
+  } else if (msg?.type === "fillClosed") {
+    chrome.storage.local.get("portalFill").then(({ portalFill: f }) => {
+      if (f && (!sender.tab || f.tabId === sender.tab.id))
+        chrome.storage.local.set({ portalFill: { ...f, closed: true } });
+    });
   } else if (msg?.type === "teachClosed") {
     chrome.storage.local.get("portalTeach").then(({ portalTeach: t }) => {
       if (t && (!sender.tab || t.tabId === sender.tab.id))
@@ -92,9 +99,50 @@ async function teachIn(tabId) {
   }
 }
 chrome.tabs.onRemoved.addListener(async (tabId) => {
-  const { portalTeach: t } = await chrome.storage.local.get("portalTeach");
+  const { portalTeach: t, portalFill: f } = await chrome.storage.local.get(["portalTeach", "portalFill"]);
   if (t?.tabId === tabId) await chrome.storage.local.set({ portalTeach: { ...t, tabId: null } });
+  if (f?.tabId === tabId) await chrome.storage.local.set({ portalFill: { ...f, tabId: null } });
 });
+
+// Putting an offer up on a sale portal (the offer page's "Put up on…"): the portal's "new offer" page in a new tab,
+// the fill panel put in at every page load of that tab until you close it. Once you publish, the tab's address
+// reaching the portal's listing page (its `listingUrl` pattern) is noted for the offer (portalListed:<offer>:<portal>):
+// the app records the listing. MyGrail never presses the form's final button.
+async function openFill(msg, from) {
+  const tab = await chrome.tabs.create({ url: msg.url, ...(from ? { index: from.index + 1 } : {}) });
+  await chrome.storage.local.set({ portalFill: { ...msg.fill, tabId: tab.id } });
+  if ((await chrome.tabs.get(tab.id)).status === "complete") await fillIn(tab.id);
+}
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+  if (info.status !== "complete") return;
+  const { portalFill: f } = await chrome.storage.local.get("portalFill");
+  if (!f?.tabId || f.tabId !== tabId) return;
+  if (listingOf(f, tab.url)) {
+    await chrome.storage.local.set({
+      [`portalListed:${f.offerId}:${f.portal.id}`]: { url: tab.url, at: new Date().toISOString() },
+      portalFill: { ...f, closed: true, listed: tab.url },
+    });
+    return;
+  }
+  await fillIn(tabId);
+});
+/** The tab is on the portal's page of a listing (features/sell/fill.js isListing). */
+function listingOf(f, url) {
+  try {
+    return !!f.portal.listingUrl && new RegExp(f.portal.listingUrl, "i").test(url || "");
+  } catch {
+    return false;
+  }
+}
+async function fillIn(tabId) {
+  const { portalFill: f } = await chrome.storage.local.get("portalFill");
+  if (!f?.tabId || f.tabId !== tabId || f.closed) return;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.fill });
+  } catch (e) {
+    console.warn("MyGrail: can't open the fill panel here:", e.message);
+  }
+}
 
 // A publish recorded on a site (`result:<site>:<model>`, page/main.js): its job is done, so the job's stored files
 // (IndexedDB, possibly hundreds of MB) are dropped now, not when the next job replaces them. The site page can't

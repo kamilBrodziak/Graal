@@ -11,7 +11,9 @@
         "nbpHint": "Fetched from api.nbp.pl (the Polish central bank's average rates) once per date and kept in rates.json",
         "stored": "{n} days of NBP rates stored",
         "ratesHint": "A price is converted with the rate of its purchase date (weekends and holidays use the last working day before); without a date, today's rate. Until a rate is fetched (or with fetching off), these rates are used – how many PLN one unit costs:",
-        "oneIn": "1 {c} in PLN"
+        "oneIn": "1 {c} in PLN",
+        "sellShare": "Sell price (% of what you paid)",
+        "sellShareHint": "A sell offer suggests this share of what you paid for what it sells, rounded"
     },
     "pl": {
         "currencies": "Waluty",
@@ -25,6 +27,8 @@
         "nbpHint": "Pobierany z api.nbp.pl (średnie kursy NBP) raz na datę i zapisywany w rates.json",
         "stored": "Zapisane kursy NBP: {n} dni",
         "ratesHint": "Cena jest przeliczana po kursie z dnia zakupu (weekendy i święta biorą ostatni dzień roboczy przed); bez daty – po dzisiejszym. Dopóki kurs nie zostanie pobrany (lub gdy pobieranie jest wyłączone), używane są te kursy – ile PLN kosztuje jedna jednostka:",
-        "oneIn": "1 {c} w PLN"
+        "oneIn": "1 {c} w PLN",
+        "sellShare": "Cena sprzedaży (% tego, ile zapłacono)",
+        "sellShareHint": "Oferta sprzedaży proponuje taką część tego, ile zapłacono za to, co sprzedaje, zaokrągloną"
     }
 }
