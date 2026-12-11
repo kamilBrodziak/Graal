@@ -1217,6 +1217,59 @@ def main():
         assert "Każdy portal" in listing["offers"] or "Each portal" in listing["offers"], f"the offers section's fields: {listing['offers']!r}"
         page.screenshot(path=str(out / "08h-list-template.png"), full_page=True)
         print("LIST", json.dumps(listing)[:900], flush=True)
+        # ---- the Sell page: a new offer from the collection, its price and a listing, the list post, sold ----
+        page.goto(base + "#/sell")
+        page.wait_for_selector("g-sell-page .newoffer", timeout=10000)
+        page.locator("g-sell-page g-suggest-field input").type("o")
+        page.wait_for_timeout(300)
+        first_game = deep_text(page.locator("g-sell-page .suggest .sg").first)
+        assert "Puerto" in first_game, f"Want to sell games first: {first_game!r}"
+        page.locator("g-sell-page g-suggest-field input").fill("")
+        page.locator("g-sell-page g-suggest-field input").type("Puerto")
+        page.locator("g-sell-page .suggest .sg").first.click()
+        page.wait_for_timeout(200)
+        page.locator("g-sell-page .newoffer button.primary").click()
+        page.wait_for_selector("g-sell-offer-page g-sell-preview g-preview-box", timeout=10000)
+        offer = {"items": [i.input_value() for i in page.locator("g-sell-offer-contents .irow input[name=name]").all()]}
+        assert any("New Buildings" in x for x in offer["items"]), f"the offer's items from the collection: {offer['items']!r}"
+        rail = page.locator("g-sell-offer-rail g-tab-bar button")
+        offer["tabs"] = rail.all_inner_texts()
+        rail.nth(1).click()
+        page.locator("g-sell-offer-price input.total").fill("250")
+        offer["currency"] = page.locator("g-sell-offer-price select.currency").input_value()
+        assert offer["currency"] == "PLN", f"a new offer's currency: {offer['currency']!r}"
+        rail.nth(4).click()
+        page.locator("g-sell-offer-listings input.listing").first.fill("https://example.com/listing/1")
+        page.locator("g-sell-offer-listings input.listing").first.press("Tab")
+        page.wait_for_timeout(600)
+        offer["preview"] = deep_text(page.locator("g-sell-preview .pv")).replace(" ", " ")
+        assert "250 zł" in offer["preview"] and "New Buildings" in offer["preview"] and "Nobles" not in offer["preview"], f"the offer's preview (a preordered expansion left out): {offer['preview'][:900]!r}"
+        page.screenshot(path=str(out / "08i-sell-offer.png"), full_page=True)
+        page.goto(base + "#/sell")
+        page.wait_for_selector("g-sell-page .offer", timeout=10000)
+        offer["row"] = deep_text(page.locator("g-sell-page .offer").first)
+        assert "250" in offer["row"], f"the offers list: {offer['row']!r}"
+        page.locator("g-sell-page g-tab-bar button").nth(2).click()
+        page.wait_for_selector("g-sell-page g-sell-preview g-preview-box", timeout=10000)
+        offer["list"] = deep_text(page.locator("g-sell-page g-sell-preview .pv")).replace(" ", " ")[:900]
+        assert "250 zł" in offer["list"], f"the list post: {offer['list']!r}"
+        page.screenshot(path=str(out / "08j-sell-list.png"), full_page=True)
+        page.locator("g-sell-page g-tab-bar button").nth(0).click()
+        page.locator("g-sell-page .offer").first.click()
+        page.wait_for_selector("g-sell-offer-rail", timeout=10000)
+        page.locator("g-sell-offer-rail g-tab-bar button").nth(4).click()
+        page.wait_for_selector("g-sell-offer-listings .soldsw", timeout=10000)
+        page.locator("g-sell-offer-listings .soldsw .track").click()
+        page.wait_for_timeout(600)
+        page.goto(base + "#/sell")
+        page.wait_for_selector("g-sell-page g-tab-bar", timeout=10000)
+        page.locator("g-sell-page g-tab-bar button").nth(2).click()
+        page.wait_for_timeout(400)
+        assert page.locator("g-sell-page g-sell-preview").count() == 0, "a sold offer is still in the list post"
+        page.locator("g-sell-page g-tab-bar button").nth(1).click()
+        page.wait_for_selector("g-sell-page .offer", timeout=10000)
+        offer["preview"] = offer["preview"][:400]
+        print("OFFER", json.dumps(offer)[:900], flush=True)
         # ---- teaching a sale portal: the panel on a stub two-screen form; fields, buttons, tries, saved to portals.json ----
         sale = ctx.new_page()
         sale.route("**/*", lambda r: r.fulfill(status=200, body=STUB_SALE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))

@@ -1,0 +1,17 @@
+<div class="sec">
+    <h3>{labels.heading}<span class="r">{count}</span></h3>
+    <div class="frow">
+        <span class="grow" g:if={noFolder}>{labels.noFolder}</span>
+        <span class="grow" g:else><strong class="folder">{folder}</strong> <span class="small muted">{where}</span></span>
+        <button type="button" class="link" g:if={!noFolder} onclick={clearFolder}>{labels.clear}</button>
+        <button type="button" class="browse" onclick={browse}>{labels.browse}</button>
+    </div>
+    <p class="muted" g:if={error}>{error} <button type="button" g:if={needsOk} onclick={allow}>{labels.allow}</button></p>
+    <p class="muted" g:elseif={noFolder}>{labels.hint}</p>
+    <div class="photos" g:else>
+        <div g:for={tiles} g:item="t" key={t.key} class={t.cls} style={t.style} title={t.key} draggable="true" ondragstart={dragStart}
+             ondragover={dragOver} ondragleave={dragLeave} ondrop={drop}>
+            <span class="n" g:if={t.n}>{t.n}</span><button type="button" onclick={toggleOut}>{t.btn}</button>
+        </div>
+    </div>
+</div>

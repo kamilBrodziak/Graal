@@ -1,0 +1,181 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  newOffer,
+  offerSleeves,
+  insertsFor,
+  parseAmount,
+  money,
+  offerFor,
+  upgradeOffer,
+  offersList,
+  offerState,
+  aboutGame,
+} from "../extension/features/sell/offers.js";
+import { renderOffer, defaultSellTemplate } from "../extension/features/sell/template.js";
+
+const db = () => ({
+  items: {
+    1: {
+      id: "1",
+      type: "game",
+      name: "Example Game",
+      inCollection: true,
+      status: { own: true },
+      minPlayers: 1,
+      maxPlayers: 4,
+      minPlayTime: 60,
+      maxPlayTime: 90,
+      minAge: 12,
+      year: 2021,
+      publishers: ["Ex Pub"],
+      sleeves: [{ productId: "s1", count: 100 }],
+    },
+    2: {
+      id: "2",
+      type: "expansion",
+      name: "Example Game: Big Box",
+      inCollection: true,
+      baseIds: ["1"],
+      status: { own: true },
+      sleeves: [{ productId: "s1", count: 20 }],
+    },
+    4: {
+      id: "4",
+      type: "expansion",
+      name: "Example Game: Preordered",
+      inCollection: true,
+      baseIds: ["1"],
+      status: { preordered: true },
+    },
+    3: { id: "3", type: "expansion", name: "Example Game: Not Mine", inCollection: false, baseIds: ["1"], status: {} },
+  },
+  extras: { x1: { id: "x1", baseId: "1", name: "Metal coins", kind: "upgrade" } },
+  orders: {},
+});
+const SLEEVES = [{ id: "s1", brand: "Sloyca", name: "Standard CCG", size: "63.5x88", microns: 70, perPack: 100 }];
+const MODELS = [
+  { id: "m1", game: "example game", title: "Example Game Insert", published: { printables: { url: "https://p/1" } } },
+];
+
+test("a new offer starts from your collection: the game, its expansions you have, upgrades, sleeves, your insert, facts", () => {
+  const o = newOffer(
+    db(),
+    { bggId: "1", name: "Example Game" },
+    { id: "o1", models: MODELS, sleeves: SLEEVES, now: "2026-12-10" },
+  );
+  assert.deepEqual(
+    o.items.map((x) => [x.kind, x.name]),
+    [
+      ["game", "Example Game"],
+      ["expansion", "Big Box"],
+      ["upgrade", "Metal coins"],
+    ],
+  );
+  assert.deepEqual(o.sleeves, [{ count: "120", brand: "Sloyca", size: "63.5 × 88 mm", microns: "70" }]);
+  assert.deepEqual(o.inserts, [{ name: "Example Game Insert", material: "", url: "https://p/1", model: "m1" }]);
+  assert.deepEqual(o.about, {
+    players: "1–4",
+    playtime: "60–90",
+    age: "12",
+    year: "2021",
+    publisher: "Ex Pub",
+    bggUrl: "https://boardgamegeek.com/boardgame/1",
+  });
+  assert.equal(o.setOnly, true);
+  assert.deepEqual(o.price, { amount: null, sum: null, currency: "PLN", negotiable: true });
+  // the sell template renders it as it is
+  const r = renderOffer({ ...o, price: { total: "250 zł" } }, defaultSellTemplate(), {
+    id: "olx",
+    name: "OLX",
+    format: "text",
+    langs: ["en"],
+    fields: {},
+  });
+  assert.match(r.text, /Big Box/);
+  assert.match(r.title, /Example Game/);
+});
+
+test("an accessories offer has only the upgrades; an insert offer only the insert; a game not in bgg.json by its name", () => {
+  const acc = newOffer(db(), { bggId: "1", name: "Example Game" }, { id: "a", type: "accessories", models: MODELS });
+  assert.deepEqual(
+    acc.items.map((x) => x.kind),
+    ["upgrade"],
+  );
+  assert.deepEqual([acc.inserts, acc.sleeves], [[], []]);
+  const ins = newOffer(db(), { name: "Example Game" }, { id: "i", type: "insert", models: MODELS });
+  assert.deepEqual([ins.items, ins.inserts.length, ins.bggId], [[], 1, "1"]);
+  const unknown = newOffer(db(), { name: "Other Game" }, { id: "u" });
+  assert.deepEqual(
+    [unknown.game, unknown.items, unknown.about],
+    ["Other Game", [{ kind: "game", name: "Other Game", ref: undefined, id: "i1" }], {}],
+  );
+});
+
+test("sleeves and inserts: unknown products left out; inserts matched by BGG id or name", () => {
+  assert.deepEqual(offerSleeves([{ sleeves: [{ productId: "nope", count: 5 }] }], SLEEVES), []);
+  assert.equal(insertsFor([{ id: "m", bggId: "1", game: "Renamed" }], { id: "1", name: "Example Game" }).length, 1);
+  assert.deepEqual(aboutGame(null), {});
+});
+
+test("the offers list: for sale first (newest first), then sold (latest sale first); an offer's state", () => {
+  const offers = {
+    a: { id: "a", createdAt: "2026-12-01" },
+    b: { id: "b", createdAt: "2026-12-05", listings: { olx: { url: "u" } } },
+    c: { id: "c", createdAt: "2026-11-01", sold: { at: "2026-12-02" } },
+    d: { id: "d", createdAt: "2026-11-02", sold: { at: "2026-12-08" } },
+  };
+  assert.deepEqual(
+    offersList(offers).map((o) => o.id),
+    ["b", "a", "d", "c"],
+  );
+  assert.deepEqual(
+    offersList(offers, "sold").map((o) => o.id),
+    ["d", "c"],
+  );
+  assert.deepEqual(offerState(offers.b), { sold: false, listed: 1, draft: false });
+  assert.deepEqual(offerState(offers.a), { sold: false, listed: 0, draft: true });
+});
+
+const spaces = (x) => (typeof x === "string" ? x.replace(/\s/g, " ") : x);
+
+test("prices: typed text to a number; a number worded in a portal's language and currency", () => {
+  assert.deepEqual(["1 299,50 zł", "250 zł", "1,299.50", "€59", "", null, "abc"].map(parseAmount), [
+    1299.5,
+    250,
+    1299.5,
+    59,
+    null,
+    null,
+    null,
+  ]);
+  assert.equal(spaces(money(250, "PLN", "pl")), "250 zł");
+  assert.equal(money(59.5, "EUR", "en"), "€59.50");
+});
+
+test("an offer as a portal gets it: prices worded there, converted (rounded) when the portal takes another currency", () => {
+  const offer = {
+    items: [{ kind: "upgrade", name: "Coins", price: 60 }],
+    price: { amount: 250, sum: 300, currency: "PLN", negotiable: true },
+    sold: null,
+  };
+  const pl = offerFor(offer, { currency: "PLN", lang: "pl" });
+  assert.deepEqual([pl.price.total, pl.items[0].price, pl.converted].map(spaces), ["250 zł", "60 zł", null]);
+  const eur = offerFor(offer, { currency: "EUR", lang: "en", convert: (a) => a / 4.25 });
+  assert.deepEqual([eur.price.total, eur.price.sum, eur.converted], ["€59", "€71", { from: "PLN", to: "EUR" }]);
+  assert.equal(offer.price.total, undefined, "the offer itself isn't changed");
+  const portal = { id: "olx", name: "OLX", format: "text", langs: ["pl"], fields: {} };
+  assert.match(spaces(renderOffer(pl, defaultSellTemplate(), portal, { lang: "pl" }).text), /250 zł/);
+});
+
+test("an offer saved with text prices gets numbers in your currency; one with numbers isn't changed", () => {
+  const old = {
+    price: { total: "250 zł", sum: "", negotiable: false },
+    items: [{ price: "60 zł" }],
+    sold: { at: "2026-12-01", price: "240 zł" },
+  };
+  assert.equal(upgradeOffer(old, "PLN"), true);
+  assert.deepEqual(old.price, { amount: 250, sum: null, currency: "PLN", negotiable: false });
+  assert.deepEqual([old.items[0].price, old.sold], [60, { at: "2026-12-01", amount: 240 }]);
+  assert.equal(upgradeOffer(old, "PLN"), false);
+});

@@ -9,7 +9,8 @@
         "cantSave_template": "Couldn't save the template: {error}",
         "cantSave_sellTemplate": "Couldn't save the sell template: {error}",
         "cantSave_portals": "Couldn't save the portals: {error}",
-        "notice_newVersion": "Saved as new version v{v} – models keep their version until you click Upgrade in them"
+        "notice_newVersion": "Saved as new version v{v} – models keep their version until you click Upgrade in them",
+        "cantSave_sell": "Couldn't save the offers: {error}"
     },
     "pl": {
         "unsaved": "Niezapisane zmiany…",
@@ -21,6 +22,7 @@
         "cantSave_template": "Nie udało się zapisać szablonu: {error}",
         "cantSave_sellTemplate": "Nie udało się zapisać szablonu sprzedaży: {error}",
         "cantSave_portals": "Nie udało się zapisać portali: {error}",
-        "notice_newVersion": "Zapisano jako nową wersję v{v} – modele zostają przy swojej, dopóki nie klikniesz w nich Uaktualnij"
+        "notice_newVersion": "Zapisano jako nową wersję v{v} – modele zostają przy swojej, dopóki nie klikniesz w nich Uaktualnij",
+        "cantSave_sell": "Nie udało się zapisać ofert: {error}"
     }
 }

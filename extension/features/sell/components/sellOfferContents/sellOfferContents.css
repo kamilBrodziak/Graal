@@ -1,0 +1,27 @@
+.irow {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+.irow select {
+    width: auto;
+}
+.irow input {
+    flex: 1;
+    min-width: 0;
+}
+.irow .nm {
+    flex: 2;
+}
+.irow .sm {
+    flex: 0 0 74px;
+}
+.otype {
+    width: auto;
+}
+.switches {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0 4px;
+}

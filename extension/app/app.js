@@ -51,6 +51,7 @@ export async function route() {
         hash === a.getAttribute("href") ||
           (a.dataset.nav === "library" && hash.startsWith("#/model")) ||
           (a.dataset.nav === "templates" && hash.startsWith("#/templates")) ||
+          (a.dataset.nav === "sell" && hash.startsWith("#/sell")) ||
           (a.dataset.nav === "settings" && /^#\/(settings|import)/.test(hash)),
       ),
     );

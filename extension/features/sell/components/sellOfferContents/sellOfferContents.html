@@ -1,0 +1,39 @@
+<div class="sec">
+    <h3>{labels.heading}<span class="r"><select class="otype" value={offer.type} onchange={pickType}>
+                <option g:for={types} g:item="t" key={t.id} value={t.id}>{t.label}</option>
+            </select></span></h3>
+    <p class="muted" g:if={noItems}>{labels.noItems}</p>
+    <div class="irow" g:for={items} g:item="it" key={it.id}>
+        <select name="kind" value={it.kind} onchange={setItem}>
+            <option g:for={kinds} g:item="k" key={k.id} value={k.id}>{k.label}</option>
+        </select>
+        <input type="text" name="name" class="nm" value={it.name} placeholder={labels.name} oninput={setItem} />
+        <input type="text" name="lang" class="sm" value={it.lang} placeholder={labels.lang} title={labels.langHint} oninput={setItem} />
+        <input type="text" name="note" value={it.note} placeholder={labels.note} oninput={setItem} />
+        <input type="number" min="0" step="any" class="sm" g:if={priced} value={it.price} placeholder={currency} title={labels.price}
+               oninput={setItemPrice} />
+        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeItem}>×</button>
+    </div>
+    <button type="button" class="link" onclick={addItem}>{labels.addItem}</button>
+    <div class="switches">
+        <g-switch-toggle checked={offer.setOnly} label={labels.setOnly} hint={labels.setOnlyHint} onchange={setSetOnly}></g-switch-toggle>
+        <g-switch-toggle checked={offer.allIn} label={labels.allIn} hint={labels.allInHint} onchange={setAllIn}></g-switch-toggle>
+    </div>
+    <span class="k2">{labels.sleeves}</span>
+    <div class="irow" g:for={sleeves} g:item="r" key={r.key}>
+        <input type="text" name="count" class="sm" value={r.s.count} placeholder={labels.count} oninput={setSleeve} />
+        <input type="text" name="brand" value={r.s.brand} placeholder={labels.brand} oninput={setSleeve} />
+        <input type="text" name="size" value={r.s.size} placeholder={labels.size} oninput={setSleeve} />
+        <input type="text" name="microns" class="sm" value={r.s.microns} placeholder={labels.microns} oninput={setSleeve} />
+        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeSleeve}>×</button>
+    </div>
+    <button type="button" class="link" onclick={addSleeve}>{labels.addSleeve}</button>
+    <span class="k2">{labels.inserts}</span>
+    <div class="irow" g:for={inserts} g:item="r" key={r.key}>
+        <input type="text" name="name" class="nm" value={r.x.name} placeholder={labels.insertName} oninput={setInsert} />
+        <input type="text" name="material" value={r.x.material} placeholder={labels.material} oninput={setInsert} />
+        <input type="text" name="url" value={r.x.url} placeholder={labels.url} oninput={setInsert} />
+        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeInsert}>×</button>
+    </div>
+    <button type="button" class="link" onclick={addInsert}>{labels.addInsert}</button>
+</div>

@@ -38,6 +38,7 @@ export const state = {
   sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
   listTemplates: [], // templates/list/: the list post template's versions (features/sell/template/list.js)
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
+  sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
   games: {},
   models: [],
   thumbUrls: new Map(),
@@ -351,6 +352,9 @@ async function saveSellVersion(t, version) {
   state[SELL_TEMPLATES[kind]] = await state.store.templates(kind);
   return next;
 }
+
+/** Save sell.json (your sell offers). */
+export const saveSell = () => state.store.file("sell.json").save(state.sell);
 
 /** Save portals.json (your sale portals). */
 export const savePortals = () => state.store.file("portals.json").save(state.portals);

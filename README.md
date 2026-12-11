@@ -27,6 +27,7 @@ templates/model/v1.json …   description template versions (older copies kept t
 templates/sell/v1.json …    sell offer template versions
 templates/list/v1.json …    list post template versions (several offers in one post)
 portals.json               your changes to the sale portals, and your own portals (Settings › Portals)
+sell.json                  your sell offers (the Sell page): what each sells, its price, photos folder, listings, sold
 models/<id>.json           one file per model
 thumbs/<id>.jpg            tile pictures
 trash/                     deleted models (move a file back to models/ to restore it)
@@ -159,6 +160,14 @@ Two ways to fill it. Fetching or importing again updates the same games instead 
 
 The collection is saved as `bgg.json` in the config folder. The token stays in this browser only.
 
+### Sell
+
+**Sell** in the sidebar lists your offers: **For sale** (each with its price and the portals it's listed on, or "Not listed yet"), **Sold**, and **List post**. You write an offer here first, then put it up on the portals.
+
+- **New offer**: pick a game from your collection (or type a name; games you marked _Want to sell_ on BGG come first, then by name) and what you sell – the game with what comes with it, upgrades / accessories only, or the insert only. The offer starts filled in from your collection: the game, the expansions you own (not preordered ones), your own upgrades, the sleeves you set for them on the Games page, your insert model for it and the game's facts from BGG.
+- **An offer's page** is laid out like a model's: tabs on the left (What it sells · Price · Description · Photos · Listings), the form, and the preview. It holds what it sells (items with a language, note and own price; only as a set; all in; sleeves; inserts), the price (an amount and a currency – your first portal's to begin with – with what you paid beside it; a portal set to another currency gets it converted at today's rate, rounded), exchange, the game's facts, the sell template's sections for this offer (switch one off, tick the condition, give a delivery its price), your own notes, the **photos** (a folder, like a model's photos: drag into the upload order, ✕ leaves one out), its **listings** (the address on each portal once it's up) and **Sold** (when, for how much). The preview beside it shows the offer as each portal gets it, with **Copy**. Every change is saved by itself.
+- **List post**: every offer still for sale in one post, as the List post template makes it, per portal, with Copy. Sold offers drop out.
+
 ### Templates
 
 **Templates** in the sidebar has three tiles: the **Model template** (your listings' descriptions, below), the **Sell template** (your offers on sale portals) and the **List post template** (several offers in one post).
@@ -180,9 +189,9 @@ For the forum's sale topic or a Facebook group: several offers in one post, a sh
 - **Offers** (Na sprzedaż): an item per offer still for sale – the game and its price (`**{{game}}** – {{total}}`), and under it a group for each thing it has: **Dodatki**, **Ulepszenia**, **Akcesoria**, **Insert** with their names under them, and **Wystawione na** with a link to the offer on each portal it's listed on (`[{{portal}}]({{url}})`; not the portal the post goes to). A group's heading is a field of the section; empty, its names go straight under the game. A sold offer is left out of the post.
 - The texts every offer shares: an intro and a closing line, **Delivery**, **Payment**, **Exchange** (taken from the sell template's to start with), and lists of your own.
 - **Titles**: the post's title, `Sprzedam: {{games}}` (the games still for sale) – and a short one, `Sprzedam gry ({{count}})`, used when the portal's title limit is near.
-- The preview shows a made-up post: a game listed on three portals, one on OLX, an insert not listed anywhere yet, and upgrades already sold (left out). The Sell page will make real posts from the offers you pick, once the offers are listed.
+- The preview shows a made-up post: a game listed on three portals, one on OLX, an insert not listed anywhere yet, and upgrades already sold (left out). Sell › List post shows the real one, from your offers still for sale.
 
-**Settings → Portals** lists the sale portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups, eBay, BGG Marketplace, and any you add): whether you sell there, the format it takes, its languages, title and description limits, what its own form asks for and whether it handles delivery. **Teach…** shows MyGrail how the portal's "new offer" form is filled in (the Sell page will use it):
+**Settings → Portals** lists the sale portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups, eBay, BGG Marketplace, and any you add): whether you sell there, the format it takes, its languages, title and description limits, the currency its posts show prices in (empty: your main currency), what its own form asks for and whether it handles delivery. **Teach…** shows MyGrail how the portal's "new offer" form is filled in (the Sell page will use it):
 
 - It needs the portal's "new offer" page in its settings. Chrome asks once for access to the portal's pages; the page opens in a new tab with the teaching panel. Log in there first if the portal asks: the panel comes back on every page of that tab.
 - Click **⌖ Pick**, then the field on the page: the title, the description, the photos (the file field, or the area you'd drop photos on), the price, the condition, the category. The click doesn't reach the page, so picking a button never presses it. **Try** puts a sample in (text typed in, a made-up picture for the photos, a list's option chosen: the answer, the made-up game's choice for a game fact, or the first option; a category chosen step by step: "Sport i Hobby › Gry planszowe"; it never presses the publishing button) so you see it lands right; ◎ shows where a field is.

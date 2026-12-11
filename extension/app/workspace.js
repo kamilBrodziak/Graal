@@ -5,6 +5,7 @@ import { ConfigStore, kvGet, permissionOf } from "../core/data/store.js";
 import { defaultTemplate } from "../features/models/template.js";
 import { defaultSellTemplate } from "../features/sell/template/defaults.js";
 import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
+import { upgradeOffer } from "../features/sell/offers.js";
 import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
 import { checkBgg } from "../features/games/validate.js";
@@ -39,12 +40,20 @@ export async function loadData(store, { modelId } = {}) {
     sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
     listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
+    sell: sellOffers((await store.file("sell.json").read()) || {}, settings.currency),
     games: await store.games(),
     plans,
     rates: (await store.rates()) || emptyRates(),
     bgg,
     models: modelId ? [await store.model(modelId)].filter(Boolean) : await store.models(),
   };
+}
+
+/** sell.json as the app holds it: offers saved while prices were text get numbers (saved so with your next change). */
+function sellOffers(file, currency) {
+  const sell = { offers: {}, ...file };
+  for (const o of Object.values(sell.offers)) upgradeOffer(o, currency || "PLN");
+  return sell;
 }
 
 /**

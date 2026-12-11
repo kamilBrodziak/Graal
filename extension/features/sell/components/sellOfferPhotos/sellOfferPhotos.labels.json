@@ -1,0 +1,24 @@
+{
+    "en": {
+        "heading": "Photos",
+        "count": "{n} to upload",
+        "noFolder": "No folder yet",
+        "clear": "No folder",
+        "browse": "Browse…",
+        "allow": "Allow",
+        "ownFolder": "(a folder of its own)",
+        "inRoot": "in {root}",
+        "hint": "Pick the folder with this offer's photos – like a model's photos, inside your models folder or anywhere. Drag them into the order to upload; ✕ leaves one out."
+    },
+    "pl": {
+        "heading": "Zdjęcia",
+        "count": "{n} do wysłania",
+        "noFolder": "Jeszcze bez folderu",
+        "clear": "Bez folderu",
+        "browse": "Wybierz…",
+        "allow": "Zezwól",
+        "ownFolder": "(osobny folder)",
+        "inRoot": "w {root}",
+        "hint": "Wybierz folder ze zdjęciami tej oferty – jak zdjęcia modelu, w folderze modeli albo gdziekolwiek. Przeciągnij je w kolejności wysyłania; ✕ pomija zdjęcie."
+    }
+}

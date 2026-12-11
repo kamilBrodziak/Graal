@@ -18,6 +18,8 @@ const complete = (p) => ({
   id: p.id,
   name: p.name || p.id,
   country: p.country || "",
+  // the currency its posts show prices in; "" = your main currency (Settings › Prices)
+  currency: typeof p.currency === "string" ? p.currency.toUpperCase() : "",
   url: p.url || "",
   format: PORTAL_FORMATS.includes(p.format) ? p.format : "text",
   langs: Array.isArray(p.langs) && p.langs.length ? [...p.langs] : [BASE],
@@ -55,6 +57,9 @@ export function portalList(own, have) {
 
 /** The portals you sell on (switched on). @param {any} own @param {string[]} [have] */
 export const activePortals = (own, have) => portalList(own, have).filter((p) => p.on);
+
+/** The currency a portal's posts show prices in. @param {any} portal @param {string} main your main currency */
+export const portalCurrency = (portal, main) => portal?.currency || main || "PLN";
 
 /** True when it's one of the built-in portals. @param {string} id */
 export const isBuiltIn = (id) => BUILT_IN.portals.some((p) => p.id === id);

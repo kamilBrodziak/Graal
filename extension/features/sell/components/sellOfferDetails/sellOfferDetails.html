@@ -1,0 +1,24 @@
+<div class="sec">
+    <h3>{labels.factsHeading}</h3>
+    <div class="f3">
+        <div class="fld" g:for={facts} g:item="f" key={f.id}>
+            <span class="lab"><span>{f.label}</span></span>
+            <input type="text" value={f.value} oninput={setFact} />
+        </div>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.sectionsHeading}</h3>
+    <p class="hint">{labels.sectionsHint}</p>
+    <div class="osec" g:for={sections} g:item="s" key={s.id}>
+        <g-switch-toggle checked={s.on} label={s.name} onchange={toggleSection}></g-switch-toggle>
+        <div class="items" g:if={s.on}>
+            <label class="it" g:for={s.items} g:item="it" key={it.key}>
+                <input type="checkbox" checked={it.on} onchange={toggleItem} />
+                <span class="grow">{it.text}</span>
+                <input type="text" class="ip" g:if={it.price} value={it.priceValue} placeholder={it.pricePlaceholder}
+                       oninput={setItemPrice} />
+            </label>
+        </div>
+    </div>
+</div>

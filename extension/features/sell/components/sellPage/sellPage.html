@@ -1,0 +1,28 @@
+<div class="mhd">
+    <h1>{labels.heading}</h1>
+</div>
+<div class="msub"><span>{labels.sub}</span></div>
+<div class="newoffer">
+    <g-suggest-field class="game" find={findGame} meta={gameMeta} placeholder={labels.searchGame} onpick={pickGame} ontext={typeGame}>
+    </g-suggest-field>
+    <select class="type" value={type} onchange={pickType}>
+        <option g:for={types} g:item="t" key={t.id} value={t.id}>{t.label}</option>
+    </select>
+    <button type="button" class="primary" disabled={cantCreate} onclick={create}>{labels.create}</button>
+</div>
+<g-tab-bar look="boxed" tabs={tabs} active={sv.tab} onpick={pickTab}></g-tab-bar>
+<template g:if={onList}>
+    <p class="hint">{labels.listHint} <a href="#/templates/list">{labels.listTemplate}</a></p>
+    <p class="muted" g:if={noOpen}>{labels.none}</p>
+    <g-sell-preview g:else class="listpv" offer={post} template={listTemplate}></g-sell-preview>
+</template>
+<p class="muted" g:elseif={empty}>{emptyText}</p>
+<div class="offers" g:else>
+    <a g:for={rows} g:item="r" key={r.id} class="offer card" href={r.href} data-offer={r.id}>
+        <strong class="nm">{r.game}</strong>
+        <span class="small muted">{r.type}</span>
+        <span class="grow"></span>
+        <span class={r.cls}>{r.status}</span>
+        <strong class="pr">{r.price}</strong>
+    </a>
+</div>

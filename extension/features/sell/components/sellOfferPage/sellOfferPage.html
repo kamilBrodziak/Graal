@@ -1,0 +1,43 @@
+<template g:if={missing}>
+    <div class="mhd">
+        <h1>{labels.notFoundHeading}</h1>
+    </div>
+    <p class="muted">{missingText} <a href="#/sell">{labels.back}</a></p>
+</template>
+<template g:else>
+    <div class="mhd">
+        <h1>{heading}</h1>
+        <div class="acts"><button type="button" class="danger" onclick={askRemove}>{labels.remove}</button></div>
+    </div>
+    <div class="msub">
+        <a href="#/sell">{labels.back}</a>
+        <span g:for={facts} g:item="f" key={f}>{f}</span>
+    </div>
+    <div class="lay">
+        <g-sell-offer-rail offer={offer}></g-sell-offer-rail>
+        <div class="content">
+            <g-confirm-bar g:if={asking} text={removeText} ok={labels.remove} danger oncancel={cancelAsk} onconfirm={removeIt}>
+            </g-confirm-bar>
+            <div class="fp">
+                <div class="form">
+                    <div class="fpanel" data-tab="contents" hidden={!on.contents}>
+                        <g-sell-offer-contents offer={offer}></g-sell-offer-contents>
+                    </div>
+                    <div class="fpanel" data-tab="price" hidden={!on.price}>
+                        <g-sell-offer-price offer={offer}></g-sell-offer-price>
+                    </div>
+                    <div class="fpanel" data-tab="description" hidden={!on.description}>
+                        <g-sell-offer-details offer={offer}></g-sell-offer-details>
+                    </div>
+                    <div class="fpanel" data-tab="photos" hidden={!on.photos}>
+                        <g-sell-offer-photos offer={offer}></g-sell-offer-photos>
+                    </div>
+                    <div class="fpanel" data-tab="listings" hidden={!on.listings}>
+                        <g-sell-offer-listings offer={offer}></g-sell-offer-listings>
+                    </div>
+                </div>
+                <g-sell-preview offer={offer} template={template}></g-sell-preview>
+            </div>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,42 @@
+{
+    "en": {
+        "paid": "You paid {price}",
+        "total": "Price",
+        "totalPlaceholder": "250",
+        "sum": "Sold separately (the items' sum)",
+        "sumHint": "What the items would cost one by one (the template shows the saving)",
+        "negotiable": "Negotiable",
+        "exchange": "Exchange",
+        "exchange_no": "No exchange",
+        "exchange_yes": "I'd consider an exchange",
+        "exchange_topUp": "Exchange with a top-up",
+        "exchange_wishlist": "Exchange for a game on my wishlist",
+        "wanted": "What you'd take",
+        "wantedPlaceholder": "Brass: Birmingham, Ark Nova",
+        "notesHeading": "Your notes",
+        "notesPlaceholder": "Only for you: never shown on a portal",
+        "currency": "Currency",
+        "currencyHint": "The price's currency: a portal that shows another one gets it converted at today's rate",
+        "priceHeading": "Price and exchange"
+    },
+    "pl": {
+        "paid": "Zapłacono {price}",
+        "total": "Cena",
+        "totalPlaceholder": "250",
+        "sum": "Osobno (suma pozycji)",
+        "sumHint": "Ile kosztowałyby pozycje osobno (szablon pokazuje oszczędność)",
+        "negotiable": "Do negocjacji",
+        "exchange": "Wymiana",
+        "exchange_no": "Bez wymiany",
+        "exchange_yes": "Rozważę wymianę",
+        "exchange_topUp": "Wymiana z dopłatą",
+        "exchange_wishlist": "Wymiana na grę z mojej listy życzeń",
+        "wanted": "Co chcesz w zamian",
+        "wantedPlaceholder": "Brass: Birmingham, Ark Nova",
+        "notesHeading": "Twoje notatki",
+        "notesPlaceholder": "Tylko dla Ciebie: nigdy nie trafiają na portal",
+        "currency": "Waluta",
+        "currencyHint": "Waluta ceny: portal z inną walutą dostaje ją przeliczoną po dzisiejszym kursie",
+        "priceHeading": "Cena i wymiana"
+    }
+}

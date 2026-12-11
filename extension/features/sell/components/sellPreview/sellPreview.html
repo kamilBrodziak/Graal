@@ -1,0 +1,13 @@
+<p class="hint" g:if={noPortals}>{labels.noPortals} <a href="#/settings/portals">{labels.settings}</a></p>
+<template g:else>
+    <g-tab-bar look="underline" tabs={tabs} active={portal.id} onpick={pickPortal}></g-tab-bar>
+    <div class="bar">
+        <span class="grow"></span>
+        <g-tab-bar g:if={canCode} look="pills" tabs={views} active={view} onpick={pickView}></g-tab-bar>
+    </div>
+    <div class="ttl"><span class="k2">{labels.title}</span><strong class="grow">{titleLine}</strong><span
+              class="small muted">{titleCount}</span></div>
+    <div class="warnbox" g:for={warnings} g:item="w" key={w}>{w}</div>
+    <p class="hint" g:if={convertedNote}>{convertedNote}</p>
+    <g-preview-box what={what} text={rendered} look={look} code={code} oncopytext={copy}></g-preview-box>
+</template>

@@ -1,0 +1,37 @@
+<div class="sec">
+    <h3>{labels.priceHeading}<span class="r" g:if={paid}>{paid}</span></h3>
+    <div class="f3">
+        <div class="fld">
+            <span class="lab"><span>{labels.total}</span></span>
+            <input type="number" min="0" step="any" name="amount" class="total" value={price.amount} placeholder={labels.totalPlaceholder}
+                   oninput={setAmount} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.currency}</span></span>
+            <select class="currency" value={price.currency} title={labels.currencyHint} onchange={pickCurrency}>
+                <option g:for={currencies} g:item="c" key={c.id} value={c.id}>{c.id}</option>
+            </select>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.sum}</span></span>
+            <input type="number" min="0" step="any" name="sum" value={price.sum} title={labels.sumHint} oninput={setAmount} />
+        </div>
+    </div>
+    <g-switch-toggle class="neg" checked={price.negotiable} label={labels.negotiable} onchange={setNegotiable}></g-switch-toggle>
+    <div class="f2">
+        <div class="fld">
+            <span class="lab"><span>{labels.exchange}</span></span>
+            <select class="exchange" value={offer.exchange} onchange={pickExchange}>
+                <option g:for={modes} g:item="m" key={m.id} value={m.id}>{m.label}</option>
+            </select>
+        </div>
+        <div class="fld" g:if={wants}>
+            <span class="lab"><span>{labels.wanted}</span></span>
+            <input type="text" name="wanted" value={offer.wanted} placeholder={labels.wantedPlaceholder} oninput={setField} />
+        </div>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.notesHeading}</h3>
+    <textarea name="notes" rows="3" value={offer.notes} placeholder={labels.notesPlaceholder} oninput={setField}></textarea>
+</div>

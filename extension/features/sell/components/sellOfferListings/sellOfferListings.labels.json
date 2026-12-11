@@ -1,0 +1,22 @@
+{
+    "en": {
+        "heading": "Listings",
+        "hint": "The address of the offer on each portal once it's up: the list post links them.",
+        "urlPlaceholder": "https://…",
+        "since": "since {date}",
+        "sold": "Sold",
+        "soldHint": "Left out of the list post from now on",
+        "soldAt": "When",
+        "soldPrice": "For"
+    },
+    "pl": {
+        "heading": "Ogłoszenia",
+        "hint": "Adres oferty na każdym portalu, gdy już jest wystawiona: post z listą je linkuje.",
+        "urlPlaceholder": "https://…",
+        "since": "od {date}",
+        "sold": "Sprzedana",
+        "soldHint": "Od teraz pomijana w poście z listą",
+        "soldAt": "Kiedy",
+        "soldPrice": "Za ile"
+    }
+}

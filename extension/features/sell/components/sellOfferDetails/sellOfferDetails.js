@@ -1,0 +1,75 @@
+// <g-sell-offer-details offer={offer}>: what the offer's description says beyond its contents – the game's facts the
+// template shows (players, play time, age…) and the template's sections for this offer (one switched off; its items
+// ticked: the condition, delivery and its prices).
+import { Component, prop } from '../../../../core/ui/component/component.js';
+import { currentLanguage } from '../../../../core/ui/component/labels.js';
+import { localizeTemplate } from '../../../../core/lang.js';
+import { latestSellTemplate } from '../../../../app/state.js';
+import { changed } from '../../sell-data.js';
+
+const FACTS = ['players', 'playtime', 'age', 'year', 'publisher', 'bggUrl'];
+
+export class SellOfferDetails extends Component {
+    static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
+    offer = prop(null);
+
+    get facts() {
+        const about = this.offer.about || {};
+        return FACTS.map(id => ({ id, label: this.labels[`fact_${id}`], value: about[id] || '' }));
+    }
+
+    /** The template's sections with what this offer can change: on / off, and the items of an item section. */
+    get sections() {
+        const t = localizeTemplate(latestSellTemplate('sell'), currentLanguage());
+        const own = this.offer.sections || {};
+        return t.sections
+            .filter(s => ['condition', 'delivery', 'payment', 'list', 'sleeves', 'insert', 'about'].includes(s.kind))
+            .map(s => {
+                const st = own[s.id] || {};
+                return {
+                    id: s.id,
+                    st,
+                    on: !st.off,
+                    name: `${s.icon ? `${s.icon} ` : ''}${s.heading || s.id}`,
+                    items: (s.items || []).map(it => ({
+                        key: it.id,
+                        sid: s.id,
+                        id: it.id,
+                        // the facts it shows, as this offer has them (a placeholder stays while it hasn't)
+                        text: String(it.text || '').replace(/\{\{(\w+)\??\}\}/g, (m, k) => this.offer.about?.[k] || m),
+                        on: st.items?.[it.id] ?? it.on !== false,
+                        price: s.kind === 'delivery',
+                        priceValue: st.prices?.[it.id] ?? '',
+                        pricePlaceholder: it.price || this.labels.price,
+                    })),
+                };
+            });
+    }
+
+    setFact(e, { f }) {
+        (this.offer.about ||= {})[f.id] = e.target.value;
+        changed(this.offer);
+    }
+
+    toggleSection(e, { s }) {
+        this.section(s.id).off = !e.detail;
+        changed(this.offer);
+    }
+
+    toggleItem(e, { it }) {
+        (this.section(it.sid).items ||= {})[it.id] = e.target.checked;
+        changed(this.offer);
+    }
+
+    setItemPrice(e, { it }) {
+        const prices = (this.section(it.sid).prices ||= {});
+        if (e.target.value.trim()) prices[it.id] = e.target.value;
+        else delete prices[it.id];
+        changed(this.offer);
+    }
+
+    /** The offer's own settings for a template section (made when first changed). */
+    section(id) {
+        return ((this.offer.sections ||= {})[id] ||= {});
+    }
+}
