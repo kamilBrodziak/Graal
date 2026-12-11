@@ -1,9 +1,13 @@
 // @ts-check
 // One review of an order in the capture panel: its lines (what each saves as, its price) and the order's values
 // (date, currency, shipping, discount, total paid), the check against the total, and the purchase to save.
-// No DOM: the components (order-card.js, line-detail.js…) draw it.
+// A line is a product, or a bundle (one price for several of your items: its rows, `l.contents`). With mixed
+// currencies (⋯ in the panel) a line, the shipping and the discount each have their own; the totals convert them to
+// the order's at your rates (Settings › Currencies). No DOM: the components (features/orders/components) draw it.
 import { allocate, taxOnTop } from "../reader/index.js";
-import { variantOf } from "./catalog.js";
+import { variantOf, isBundle } from "./catalog.js";
+import { sectionPhrase } from "./teach.js";
+import { convert } from "../../games/costs.js";
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
 
@@ -29,7 +33,12 @@ export class Session {
       // the order's link (the page's; editable in the app's order editor) and its name (an order without a link)
       url: href,
       name: "",
+      // mixed currencies: the shipping's and the discount's own ("" = the order's)
+      shipCur: "",
+      discCur: "",
     };
+    /** mixed currencies: a currency per line (`l.cur`), for the shipping and the discount */
+    this.mixed = false;
     this.pageShipping = this.o.shipping;
     this.lines = cat.inOrder(order.items.map((it) => cat.lineFrom(it)));
     this.known = cat.knownOrder(this.lines, href);
@@ -58,22 +67,58 @@ export class Session {
     return r2((Number(this.o.discount) || 0) * (this.o.shipTax && this.tt ? 1 + this.tt.rate : 1));
   }
 
+  /** A line's currency: its own with mixed currencies, else the order's. */
+  curOf(l) {
+    return (this.mixed && l.cur) || this.o.currency;
+  }
+  shipCurrency() {
+    return (this.mixed && this.o.shipCur) || this.o.currency;
+  }
+  discCurrency() {
+    return (this.mixed && this.o.discCur) || this.o.currency;
+  }
+  /** An amount in `cur` in the order's currency (your rates, Settings › Currencies). */
+  inOrder(amount, cur) {
+    return cur === this.o.currency ? Number(amount) || 0 : convert(amount, cur, this.o.currency, this.cat.index.rates);
+  }
+  /** Mixed currencies on or off; off, everything is in the order's currency again. */
+  setMixed(on) {
+    this.mixed = !!on;
+    if (on) return;
+    for (const l of this.lines) delete l.cur;
+    Object.assign(this.o, { shipCur: "", discCur: "" });
+  }
+
   /**
    * Each kept line's price (its share of the order's discount comes off; `l.alloc`) and the check against the
    * total paid. The total minus the lines you skipped (a product you didn't keep); a skipped line that wasn't a
    * product (a summary the reader took for one) isn't in the total: matching either way is fine.
    */
   totals() {
-    const a = allocate(this.lines, { discount: this.discGross(), shipping: 0, total: null });
+    // worked out in the order's currency; each line's own (`l.alloc`) is in its currency
+    const rate = this.lines.map((l) => this.inOrder(1, this.curOf(l)));
+    const inOrderCur = this.lines.map((l, i) => ({
+      ...l,
+      price: Number(l.price) * rate[i],
+      tax: Number(l.tax || 0) * rate[i],
+    }));
+    const discount = this.inOrder(this.discGross(), this.discCurrency());
+    const a = allocate(inOrderCur, { discount, shipping: 0, total: null });
     let kept = 0;
     let sumKept = 0;
     let skipped = 0;
     this.lines.forEach((l, i) => {
-      l.alloc = a[i];
-      if (a[i]) (kept += 1), (sumKept += a[i].price - a[i].discount);
-      else skipped += r2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1));
+      const x = a[i];
+      l.alloc = x && {
+        ...x,
+        price: r2(x.price / rate[i]),
+        unit: r2(x.unit / rate[i]),
+        discount: r2(x.discount / rate[i]),
+      };
+      if (x) (kept += 1), (sumKept += x.price - x.discount);
+      else skipped += r2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1) * rate[i]);
     });
-    const ship = this.shipGross();
+    const ship = r2(this.inOrder(this.shipGross(), this.shipCurrency()));
     const counted = r2(sumKept + ship);
     const plain = this.o.total != null ? r2(Number(this.o.total)) : null;
     const less = plain != null ? r2(plain - skipped) : null;
@@ -87,25 +132,13 @@ export class Session {
       expected,
       lessSkipped: expected !== plain,
       ok: expected != null && Math.abs(counted - expected) <= 0.05,
+      /** something in another currency than the order's: the totals are converted */
+      converted:
+        this.mixed &&
+        [...this.lines.filter((l) => l.keep).map((l) => this.curOf(l)), this.shipCurrency(), this.discCurrency()].some(
+          (c) => c !== this.o.currency,
+        ),
     };
-  }
-
-  /** Splits a line in two (one listing, two things); the price is halved. */
-  splitLine(i) {
-    const l = this.lines[i];
-    const half = r2(Number(l.price) / 2);
-    const copy = {
-      ...l,
-      price: r2(Number(l.price) - half),
-      tax: r2(Number(l.tax || 0) / 2),
-      extras: (l.extras || []).map((e) => ({ ...e })),
-      contents: null,
-      known: false,
-      choice: l.choice.startsWith("new:") ? l.choice : "new:expansion",
-    };
-    Object.assign(l, { price: half, tax: r2(Number(l.tax || 0) - copy.tax) });
-    this.lines.splice(i + 1, 0, copy);
-    this.sel = i + 1;
   }
 
   removeLine(i) {
@@ -115,10 +148,79 @@ export class Session {
     this.sel = Math.max(0, Math.min(this.sel, this.lines.length - 1));
   }
 
-  /** A line added by hand (picked or typed). */
-  addLine(name, price) {
-    this.lines.push(this.cat.lineFrom({ name, qty: 1, price, tax: 0, currency: this.o.currency }));
+  /** A section taught as not part of the order: its lines go (your other changes stay). */
+  dropSection(phrase) {
+    this.lines = this.lines.filter((l) => !l.section || sectionPhrase(l.section) !== phrase);
+    this.sel = Math.max(0, Math.min(this.sel, this.lines.length - 1));
+  }
+
+  /** A line added by hand: kept, its search of your collection open. `added`: a reading of the page again keeps it. */
+  addLine() {
+    const l = this.cat.lineFrom({ name: "", qty: 1, price: 0, tax: 0, currency: this.o.currency });
+    this.lines.push(Object.assign(l, { keep: true, choice: "search", searching: true, added: true }));
     this.sel = this.lines.length - 1;
+  }
+
+  /** + Add a bundle: a new bundle line, its name and items to give. */
+  addBundle() {
+    const l = this.cat.lineFrom({ name: "", qty: 1, price: 0, tax: 0, currency: this.o.currency });
+    this.lines.push(
+      Object.assign(l, { keep: true, choice: "new:bundle", newName: "", baseId: "", contents: [], added: true }),
+    );
+    this.sel = this.lines.length - 1;
+  }
+
+  /**
+   * Line i dragged into the bundle at b: one of its items now. Its price, tax and currency stay with it (`from`,
+   * not shown), so taking it out again gives the line back as it was.
+   */
+  moveIntoBundle(i, b) {
+    const l = this.lines[i];
+    const bundle = this.lines[b];
+    if (!l || !bundle || i === b || isBundle(l) || !isBundle(bundle)) return;
+    this.cat.contentsOf(bundle).push({
+      text: l.name || "",
+      choice: l.choice === "skip" ? "search" : l.choice,
+      name: l.newName || "",
+      baseId: l.baseId || "",
+      qty: Number(l.qty) || 1,
+      match: l.match || { matches: [] },
+      extras: l.extras || [],
+      from: l,
+    });
+    this.lines.splice(i, 1);
+  }
+
+  /** A bundle's item k back as its own line, under the bundle (its price as it had, if it was a line). */
+  takeOut(b, k) {
+    const bundle = this.lines[b];
+    const r = bundle?.contents?.[k];
+    if (!r) return;
+    const l =
+      r.from ||
+      this.cat.lineFrom({ name: r.text || r.name || "", qty: 1, price: 0, tax: 0, currency: this.o.currency });
+    Object.assign(l, {
+      choice: r.choice,
+      newName: r.name || l.newName || "",
+      baseId: r.baseId || "",
+      qty: Number(r.qty) || 1,
+      extras: r.extras || [],
+      keep: true,
+      added: l.added || !r.from,
+    });
+    bundle.contents.splice(k, 1);
+    this.lines.splice(b + 1, 0, l);
+  }
+
+  /** Your lines from an earlier review of the same page (read again after teaching, another layout). */
+  keepAdded(before) {
+    const added = (before?.lines || []).filter((l) => l.added);
+    if (added.length) this.lines.push(...added);
+    // mixed currencies stay as you set them
+    if (before?.mixed) {
+      this.mixed = true;
+      Object.assign(this.o, { shipCur: before.o.shipCur, discCur: before.o.discCur });
+    }
   }
 
   /**
@@ -130,17 +232,22 @@ export class Session {
     const out = [];
     for (const l of this.lines) {
       if (!l.keep || !l.alloc) continue;
+      const at = this.lines.indexOf(l);
+      if (l.choice === "search") return { error: `"${l.name}": choose what it is.`, line: at };
       const t = /** @type {any} */ (this.cat.targetOf(l));
       if (!t) continue;
-      if (t.kind === "new" && (!t.name || (l.choice !== "new:universal" && !t.baseId)))
-        return { error: `"${l.name}": choose its game and give it a name.`, line: this.lines.indexOf(l) };
+      if (isBundle(l)) {
+        const why = this.cat.bundleProblem(l);
+        if (why) return { error: `"${l.newName || l.name || "Bundle"}": ${why}.`, line: at };
+      } else if (t.kind === "new" && (!t.name || (l.choice !== "new:universal" && !t.baseId)))
+        return { error: `"${l.name}": choose its game and give it a name.`, line: at };
       const a = l.alloc;
       out.push({
         target: t,
         replace: l.replace,
         paid: {
           price: a.price,
-          currency: this.o.currency,
+          currency: this.curOf(l),
           date: this.o.date || "",
           url: this.o.url,
           ...(variantOf(l) ? { variant: variantOf(l) } : {}),
@@ -161,6 +268,8 @@ export class Session {
           date: o.date || "",
           currency: o.currency,
           shipping: o.shipping == null ? null : this.shipGross(),
+          // paid in another currency than the order's (mixed currencies)
+          ...(this.shipCurrency() !== o.currency ? { shippingCurrency: this.shipCurrency() } : {}),
           total: o.total,
         },
         lines: out,

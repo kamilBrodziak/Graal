@@ -14,6 +14,8 @@ const clean = (t) =>
     .replace(/[:\s]+$/, "")
     .replace(/\s+/g, " ")
     .trim();
+/** A section's phrase as a "skip it" suggestion and the rules have it ("Polecane:" -> "polecane"). */
+export const sectionPhrase = (section) => clean(section).toLowerCase();
 const usable = (t) => t.length >= 3 && t.length <= 40 && /\p{L}{3}/u.test(t) && !/\d{3}/.test(t);
 
 /**

@@ -6,7 +6,7 @@ import { Component, format } from '../../../../core/ui/component/component.js';
 import { state } from '../../../../app/state.js';
 import { formatMoney } from '../../../games/costs.js';
 import { recheck, problems } from '../../recheck-data.js';
-import { view, raw, filtered, shown, shopOf, paidOf, problemsOf, inCurrency, periods, periodRange, startNew, loadRates } from '../../orders-data.js';
+import { view, raw, filtered, shown, shopOf, paidOf, shippingOf, problemsOf, inCurrency, periods, periodRange, startNew, loadRates } from '../../orders-data.js';
 import { shortDate } from '../../words.js';
 import { ordersOf } from '../../data.js';
 
@@ -60,7 +60,7 @@ export class OrdersPage extends Component {
         const cur = view.currency || 'PLN';
         const m = v => formatMoney(Math.round(v * 100) / 100, cur);
         const spent = list.reduce((a, o) => a + inCurrency(paidOf(o), o), 0);
-        const ship = list.reduce((a, o) => a + inCurrency(Number(o.shipping) || 0, o), 0);
+        const ship = list.reduce((a, o) => a + inCurrency(shippingOf(o), o), 0);
         const items = list.reduce((a, o) => a + (o.items || []).length, 0);
         const big = list.reduce((b, o) => (!b || inCurrency(paidOf(o), o) > inCurrency(paidOf(b), b) ? o : b), null);
         const byShop = new Map();

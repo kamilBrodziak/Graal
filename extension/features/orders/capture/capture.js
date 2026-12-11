@@ -9,7 +9,7 @@
 //   profile-editor.js  teaching a site where its values are (../profiles.js)
 // The review on screen is components (../components): <g-capture-panel> (teaching, "Why?", the receipt) and
 // <g-capture-tools> in the header (the reader; ⋯: Why?, Exclude, the site profile, Reset); ../editor.js holds its state.
-import { readOrder, parseMoney, rulesFor } from "../reader/index.js";
+import { readOrder, rulesFor } from "../reader/index.js";
 import { hostOf, readWithProfile } from "../profiles.js";
 import { send, tell, snapshot, wireFrame } from "./bridge.js";
 import { Catalog } from "./catalog.js";
@@ -101,7 +101,11 @@ async function main() {
     return [...new Map(all.map((x) => [x.id, x])).values()].filter((x) => !t.dismissed.has(x.id));
   });
 
-  /** An accepted suggestion: into your rules (the config folder now, or through the app), then the page read again. */
+  /**
+   * An accepted suggestion: into your rules (the config folder now, or through the app). The review stays as you
+   * made it – a suggestion comes from your own correction (a value you picked, lines you removed); only a section
+   * marked "Not the order…" takes its lines out. Readings from now on (another layout) use the rule.
+   */
   async function learn(sug, shopOnly) {
     const change = ruleChange(sug, shopOnly ? host : "");
     rules = addToRules(rules, change);
@@ -111,7 +115,7 @@ async function main() {
     else await chrome.storage.local.set({ [`ruleChange:${Date.now()}`]: change });
     panel.teach.dismissed.add(sug.id);
     base = readOrder({ ...(snap || {}), url: href }, { userRules: rules });
-    await showReview();
+    if (sug.kind === "section") panel.editor?.s.dropSection(sug.phrase);
   }
   /** A practice page into training/<host>/ (directly, or queued for the app). */
   async function savePractice(page, direct) {
@@ -174,6 +178,8 @@ async function main() {
   function review(order, info) {
     const prof = profileOf();
     const s = new Session({ cat, order, href });
+    // the lines you added stay when the page is read again (a rule taught, another layout)
+    if (panel.editor) s.keepAdded(toRaw(panel.editor.s));
     const ed = makeEditor({
       session: s,
       where: "shop",
@@ -185,12 +191,7 @@ async function main() {
           const sug = labelSuggestion(field, text, snap.lines || [], rulesFor(href, rules));
           if (sug) panel.teach.picked.set(sug.id, sug);
         },
-        // pick its name, then its price; Esc on either leaves it to type (a forum deal, a message)
-        addLine: async () => {
-          const name = await send("pick");
-          const price = name ? (parseMoney(await send("pick"))?.amount ?? 0) : 0;
-          ed.s.addLine(name ? name.split("\n")[0] : "", price);
-        },
+        addLine: () => ed.s.addLine(),
         save: () => save(ed),
       },
     });

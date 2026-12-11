@@ -4,6 +4,8 @@
 // editor's components need about it – a line's amount, its shipping share, ways to make the total add up. Pure (no
 // DOM, no app): the components word it.
 import { Session } from "./capture/session.js";
+import { splitChoice, isBundle } from "./capture/catalog.js";
+import { searchByName } from "../../core/search.js";
 import { priced, effectivePrice } from "../games/costs.js";
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
@@ -28,6 +30,8 @@ export function readingOfOrder(db, o, currency = "PLN") {
       price: r2(total / qty),
       tax: 0,
       currency: cur,
+      // paid in another currency than the order's (mixed currencies)
+      ...(has && p.currency && p.currency !== cur ? { ownCurrency: p.currency } : {}),
       ...(has ? {} : { unpriced: true }),
       ...(p.variant ? { variant: p.variant } : {}),
       ...(it ? { preset: `${m.kind}:${m.id}` } : { removed: true }),
@@ -41,6 +45,7 @@ export function readingOfOrder(db, o, currency = "PLN") {
     reading: { items, summary, date: o.date || "", currency: cur, site: null, trace: null },
     url: o.url || "",
     name: o.name || "",
+    shipCur: o.shippingCurrency || "",
   };
 }
 
@@ -64,15 +69,23 @@ export function readingWithItem(index, add, currency) {
 /**
  * The Session of an order in the app (saved, new or read from pasted text): its lines are what they were saved as
  * (no "saved before" guessing), each keeping its price.
- * @param {import("./capture/catalog.js").Catalog} cat @param {{ reading: any, url: string, name: string }} from
+ * @param {import("./capture/catalog.js").Catalog} cat @param {{ reading: any, url: string, name: string, shipCur?: string }} from
  */
-export function appSession(cat, { reading, url, name }) {
+export function appSession(cat, { reading, url, name, shipCur = "" }) {
   const s = new Session({ cat, order: reading, href: url });
   s.known = [];
   s.o.name = name;
   for (const l of s.lines) {
     l.known = false;
     if (l.preset) Object.assign(l, { choice: l.preset, keep: true, replace: true, fromOrder: true });
+    if (l.ownCurrency) l.cur = l.ownCurrency;
+    // one of your bundles: what it holds, editable (saved as its items)
+    if (isBundle(l)) cat.contentsOf(l);
+  }
+  // an order with something paid in another currency opens with mixed currencies on
+  if (shipCur || s.lines.some((l) => l.cur)) {
+    s.mixed = true;
+    s.o.shipCur = shipCur;
   }
   return s;
 }
@@ -126,44 +139,104 @@ export function addExtra(x, langs) {
 }
 
 /**
- * A line's "Saves as" choices: its matches, the game's expansions and upgrades, your bundles of the game, then
- * search / new… / skip. -> [{ value, item?, group?, kind? }] (`group`: a heading, the game; the component words the rest)
+ * "Saves as" search: your games, expansions and upgrades whose names (or their game's) have every typed word,
+ * grouped by game – at most `max` games (the context one first: the line's, the bundle's), each with what of its
+ * family matched (all of it when the game itself did). Your universal upgrades come last. Nothing until you type.
+ * -> [{ game, name, canPick (the game itself is yours to pick), hit, rows: [{ value, name, type }] }]
  * @param {import("./capture/catalog.js").Catalog} cat
  */
-export function choicesOf(cat, l) {
-  const shown = new Set();
-  /** @type {any[]} */
-  const out = [];
-  const add = (value, extra = {}) => {
-    if (shown.has(value)) return;
-    shown.add(value);
-    out.push({ value, ...extra });
-  };
-  const item = (k) => cat.itemOf(k);
-  if (/^(bgg|extra|bundle):/.test(l.choice)) add(l.choice, { item: item(l.choice) });
-  for (const m of l.match?.matches || []) add(`${m.kind}:${m.id}`, { item: item(`${m.kind}:${m.id}`) });
-  if (l.picked) add(`${l.picked.kind}:${l.picked.id}`, { item: item(`${l.picked.kind}:${l.picked.id}`) });
-  const baseId = l.match?.baseGuess?.id || l.baseId;
-  for (const b of cat.bundles)
-    if (b.baseId && b.baseId === baseId) add(`bundle:${b.id}`, { item: item(`bundle:${b.id}`) });
-  const family = baseId ? cat.familyOf(baseId).filter((f) => !shown.has(`${f.kind}:${f.id}`)) : [];
-  if (family.length) {
-    out.push({ value: "", group: cat.byId.get(baseId)?.name || "" });
-    for (const f of family) add(`${f.kind}:${f.id}`, { item: item(`${f.kind}:${f.id}`) });
+export function pickerResults(cat, query, ctx = "", max = 3) {
+  if (!String(query || "").trim()) return [];
+  const gameName = (id) => cat.byId.get(id)?.name || "";
+  const pool = [
+    ...cat.pool.map((it) => {
+      const game = it.type === "expansion" ? cat.gameOf("bgg", it.id) : it.id;
+      return {
+        value: `bgg:${it.id}`,
+        game,
+        type: it.type === "expansion" ? "expansion" : "game",
+        name: it.name,
+        names: { ...(it.names || {}), ...(it.myNames || {}), _game: it.type === "expansion" ? gameName(game) : "" },
+      };
+    }),
+    ...cat.extras.map((x) => ({
+      value: `extra:${x.id}`,
+      game: x.baseId || "",
+      type: x.baseId ? x.kind || "upgrade" : "universal",
+      name: x.name,
+      names: { ...(x.names || {}), _game: gameName(x.baseId) },
+    })),
+  ];
+  /** @type {Map<string, { game: string, hit: boolean, rows: any[] }>} */
+  const groups = new Map();
+  const groupOf = (g) => groups.get(g) || groups.set(g, { game: g, hit: false, rows: [] }).get(g);
+  for (const m of searchByName(pool, query, { limit: 80 })) {
+    if (m.type === "game") groupOf(m.game).hit = true;
+    else groupOf(m.game).rows.push(m);
   }
-  for (const k of ["search", "new:upgrade", "new:expansion", "new:bundle", "new:universal", "skip"])
-    add(k, { kind: k });
-  return out.filter((o) => o.group !== undefined || o.kind || o.item);
+  const short = (name, game) => {
+    const g = gameName(game);
+    return g && name.startsWith(g) ? name.slice(g.length).replace(/^\s*[:\-–—]\s*/, "") || name : name;
+  };
+  const games = [...groups.values()]
+    .filter((g) => g.game)
+    .sort((a, b) => Number(b.game === ctx) - Number(a.game === ctx))
+    .slice(0, max)
+    .map((g) => ({
+      game: g.game,
+      name: gameName(g.game),
+      canPick: !!cat.byId.get(g.game)?.inCollection,
+      // the game itself matched what you typed (not only its family)
+      hit: g.hit,
+      rows: (g.rows.length
+        ? g.rows
+        : cat.familyOf(g.game).map((f) => ({ value: `${f.kind}:${f.id}`, name: f.name, type: f.type }))
+      )
+        .slice(0, 8)
+        .map((r) => ({ value: r.value, name: short(r.name, g.game), type: r.type })),
+    }));
+  const universal = groups.get("");
+  return universal
+    ? [
+        ...games,
+        {
+          game: "",
+          name: "",
+          canPick: false,
+          hit: false,
+          rows: universal.rows.slice(0, 4).map((r) => ({ value: r.value, name: r.name, type: r.type })),
+        },
+      ]
+    : games;
+}
+
+/**
+ * "Saves as" picked: one of your items, or a new expansion / upgrade of `game` (the search's "＋ New expansion of
+ * …"). Without a game, a new one after one of your items is for that item's game.
+ * @param {import("./capture/catalog.js").Catalog} cat
+ */
+export function chooseAs(cat, l, value, game = undefined) {
+  const was = /^(bgg|extra|bundle):/.test(l.choice) ? cat.gameOf(...splitChoice(l.choice)) : "";
+  if (game !== undefined) l.baseId = game;
+  else if (was && value.startsWith("new:") && value !== "new:universal") l.baseId = was;
+  l.choice = value;
+  l.keep = value !== "skip";
+  l.userSkipped = !l.keep;
 }
 
 /** What a line saves as, as data the component words: skip / new (its type, name, game) / an item. */
 export function targetInfo(cat, l) {
   if (!l.keep || l.choice === "skip") return { skip: true };
+  // a line added by hand before you choose what it is
+  if (l.choice === "search") return { choose: true };
   if (l.choice.startsWith("new:"))
     return {
       fresh: l.choice.slice(4),
       name: (l.newName || "").trim(),
-      game: l.choice === "new:universal" ? "" : cat.byId.get(l.baseId)?.name || "",
+      game:
+        l.choice === "new:universal"
+          ? ""
+          : cat.byId.get(l.choice === "new:bundle" ? cat.bundleGame(l) : l.baseId)?.name || "",
     };
   const found = cat.itemOf(l.choice);
   if (!found) return { missing: true };
@@ -173,13 +246,32 @@ export function targetInfo(cat, l) {
   return { kind, id: it.id, name: it.name, type, game };
 }
 
+/** What's wrong with a bundle's item: [{ kind: "item" | "name" }] (nothing chosen yet, a new one without a name). */
+export function issuesOfRow(r) {
+  if (r.choice === "search") return [{ kind: "item" }];
+  if (r.choice.startsWith("new:") && !String(r.name || "").trim()) return [{ kind: "name" }];
+  return [];
+}
+
 /**
- * What's wrong with a line before it can be saved, as data: [{ kind: "game" | "name" | "twin" | "price", n? }]
- * ("twin": the same item as line n; "price": a saved item with no price yet).
+ * What's wrong with a line before it can be saved, as data: [{ kind: "item" | "game" | "name" | "twin" | "price" |
+ * "bundleName" | "bundleItems" | "bundleItem" | "bundleGame", n? }] ("item": nothing chosen yet; "twin": the same
+ * item as line n; "price": a saved item with no price yet; a bundle: no name, no items, an item to fix, no game).
+ * @param {import("./capture/catalog.js").Catalog} [cat]
  */
-export function issuesOfLine(l, lines) {
+export function issuesOfLine(l, lines, cat = undefined) {
   if (!l.keep) return [];
   const out = [];
+  if (isBundle(l)) {
+    const rows = l.contents || [];
+    if (l.choice === "new:bundle" && !String(l.newName || "").trim()) out.push({ kind: "bundleName" });
+    if (!rows.length) out.push({ kind: "bundleItems" });
+    else if (rows.some((r) => issuesOfRow(r).length)) out.push({ kind: "bundleItem" });
+    else if (cat && !cat.bundleGame(l)) out.push({ kind: "bundleGame" });
+    if (l.unpriced && !Number(l.price)) out.push({ kind: "price" });
+    return out;
+  }
+  if (l.choice === "search") out.push({ kind: "item" });
   if (l.choice.startsWith("new:")) {
     if (l.choice !== "new:universal" && !l.baseId) out.push({ kind: "game" });
     if (!String(l.newName || "").trim()) out.push({ kind: "name" });
@@ -193,5 +285,5 @@ export function issuesOfLine(l, lines) {
 }
 
 /** skip / attention (something to fix) / new / matched */
-export const lineStatus = (l, lines) =>
-  !l.keep ? "skip" : issuesOfLine(l, lines).length ? "attention" : l.choice.startsWith("new:") ? "new" : "matched";
+export const lineStatus = (l, lines, cat = undefined) =>
+  !l.keep ? "skip" : issuesOfLine(l, lines, cat).length ? "attention" : l.choice.startsWith("new:") ? "new" : "matched";

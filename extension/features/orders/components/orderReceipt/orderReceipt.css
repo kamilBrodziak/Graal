@@ -1,9 +1,12 @@
-/* the receipt: the shop and its date, the lines, the totals; the save bar under it */
+/* the receipt: the shop and its date, the lines, the totals; the save bar under it
+   hooks: --gOrderReceiptBg / --gOrderReceiptBorder / --gOrderReceiptPad (the card: the capture panel has none),
+   --gOrderReceiptBarPos / --gOrderReceiptBarBg / --gOrderReceiptBarPadB / --gOrderReceiptBarShadow /
+   --gOrderReceiptBarBleed (the save bar: sticky, over the panel's full width) */
 .rcpt {
-    background: var(--panel);
-    border: 1px solid var(--line);
+    background: var(--gOrderReceiptBg, var(--panel));
+    border: var(--gOrderReceiptBorder, 1px solid var(--line));
     border-radius: 8px;
-    padding: 12px;
+    padding: var(--gOrderReceiptPad, 12px);
 }
 .rcpt.page {
     max-width: 760px;
@@ -70,24 +73,47 @@
 .rows {
     padding-top: 6px;
 }
+/* a line: hairlines between them; open, a green accent on its left and its qty badge green */
 .row {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 8px;
     align-items: baseline;
-    padding: 7px 8px;
-    border-radius: 6px;
+    padding: 8px 8px 8px 10px;
+    border-top: 1px solid var(--soft);
     cursor: pointer;
 }
+.rows > .row:first-child {
+    border-top: 0;
+}
 .row:hover {
-    background: var(--soft);
+    background: color-mix(in srgb, var(--soft) 50%, transparent);
 }
 .row.open {
-    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+.row.open .nm {
+    font-weight: 600;
+}
+.row[draggable='true'] {
+    cursor: grab;
+}
+/* a line being dragged: the bundles it can go into */
+.row.dropok {
+    outline: 1px dashed var(--accent);
+    outline-offset: -2px;
 }
 .row .q {
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    border-radius: 99px;
+    padding: 0 6px;
+    background: var(--soft);
+}
+.row.open .q {
+    background: var(--accent);
+    color: var(--bg);
 }
 .row .n {
     display: grid;
@@ -123,12 +149,10 @@
     font-weight: 600;
     white-space: nowrap;
 }
-/* an open line's editor, under its row */
+/* an open line's editor, under its row: the row's accent goes on down its left */
 .lopen {
-    margin: 2px 0 10px;
-    padding: 10px 12px;
-    background: color-mix(in srgb, var(--soft) 75%, transparent);
-    border-radius: 8px;
+    padding: 4px 8px 12px 14px;
+    box-shadow: inset 3px 0 0 var(--accent);
 }
 .empty {
     color: var(--muted);
@@ -139,8 +163,10 @@
     margin: 6px 0;
 }
 .add {
-    text-align: center;
-    margin: 6px 0 2px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 8px 0 2px;
 }
 .addline {
     background: transparent;
@@ -161,6 +187,9 @@
     bottom: 0;
     background: var(--gOrderReceiptBarBg, transparent);
     padding-bottom: var(--gOrderReceiptBarPadB, 0);
+    margin-inline: calc(-1 * var(--gOrderReceiptBarBleed, 0px));
+    padding-inline: var(--gOrderReceiptBarBleed, 0px);
+    box-shadow: var(--gOrderReceiptBarShadow, none);
 }
 .status {
     font-size: 12px;

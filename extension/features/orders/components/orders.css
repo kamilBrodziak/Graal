@@ -1,5 +1,5 @@
 /* What the order editor's components share (static sheets = ["../orders.css"]): the receipt (rows, dotted leaders,
-   the stamp), a line's fields, the ⌖ / ⑂ / ⇆ / × buttons, statuses. The page's tokens (app/app.css) colour it. */
+   the stamp), a line's fields, the ⌖ / ⑂ / ↥ / × buttons, statuses. The page's tokens (app/app.css) colour it. */
 /* the Orders page's columns: the order rows and their header (<g-col-head>) */
 :host {
     --ordersCols: 16px 104px minmax(0, 1fr) 100px 92px 130px 112px;
@@ -145,4 +145,11 @@ input[type='number'] {
     color: var(--warn);
     border-radius: 8px;
     padding: 5px 9px;
+}
+/* mixed currencies: a small currency select next to an amount */
+select.cur {
+    width: auto;
+    padding: 1px 4px;
+    font-size: 11px;
+    margin-right: 4px;
 }

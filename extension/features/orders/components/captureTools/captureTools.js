@@ -1,7 +1,8 @@
 // <g-capture-tools panel={p}>: the reader's tools in the capture panel's header – what reads the page when the site has
 // a profile (it, else the default reader; or one of its layouts only), and ⋯ (<g-menu-button>): Why? (how the page was
 // read), ⊘ Exclude (pick a heading on the page whose products aren't the order's), the site profile (✎ Edit profile /
-// ＋ Teach this site) and ↺ Reset (the panel's size and place).
+// ＋ Teach this site), Mixed currencies (a currency per line, for the shipping and the discount) and ↺ Reset (the
+// panel's size and place).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 
 export class CaptureTools extends Component {
@@ -29,6 +30,7 @@ export class CaptureTools extends Component {
             { key: 'why', name: this.panel.why ? L.hideWhy : L.why },
             { key: 'exclude', name: L.exclude },
             { key: 'profile', name: this.hasProfile ? L.editProfile : L.teachSite },
+            ...(this.panel.editor ? [{ key: 'mixed', name: this.panel.editor.s.mixed ? L.mixedOff : L.mixedOn }] : []),
             { key: 'reset', name: L.reset },
         ];
     }
@@ -42,6 +44,7 @@ export class CaptureTools extends Component {
         if (e.detail === 'why') this.panel.why = !this.panel.why;
         if (e.detail === 'exclude') h.exclude();
         if (e.detail === 'profile') h.editProfile();
+        if (e.detail === 'mixed') this.panel.editor?.s.setMixed(!this.panel.editor.s.mixed);
         if (e.detail === 'reset') h.resetRect();
     }
 }

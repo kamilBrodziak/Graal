@@ -112,9 +112,14 @@ export function orderProblems(db, o) {
   const unpriced = items.filter((it) => !priced(it.paid));
   if (unpriced.length) out.push(format(labels.noPrice, { names: unpriced.map((it) => it.name).join(", ") }));
   const cur = (o.currency || "").toUpperCase();
-  const other = items.filter((it) => it.paid?.currency && cur && it.paid.currency.toUpperCase() !== cur);
+  // an item the order says was paid in its own currency (mixed currencies) isn't one
+  const own = new Set((o.items || []).filter((m) => m.currency).map((m) => refOf(db, m)));
+  const other = items.filter(
+    (it) => it.paid?.currency && cur && it.paid.currency.toUpperCase() !== cur && !own.has(it),
+  );
   if (other.length) out.push(format(labels.otherCurrency, { cur, names: other.map((it) => it.name).join(", ") }));
-  if (o.total != null && !unpriced.length) {
+  // (mixed currencies: the sum would need converting – the order editor checks it)
+  if (o.total != null && !unpriced.length && !own.size && !o.shippingCurrency) {
     const sum = r2(items.reduce((a, it) => a + effectivePrice(it.paid).total, 0) + (Number(o.shipping) || 0));
     if (Math.abs(sum - Number(o.total)) > 0.05) out.push(format(labels.sumDiffers, { sum, total: o.total }));
   }

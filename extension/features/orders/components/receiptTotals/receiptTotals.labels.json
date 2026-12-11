@@ -22,7 +22,10 @@
         "fixNoPrice": "Line {n} has no price",
         "tickIt": "Tick it",
         "doIt": "Do it",
-        "showIt": "Show it"
+        "showIt": "Show it",
+        "discCurTitle": "The discount's currency (mixed currencies)",
+        "shipCurTitle": "The shipping's currency (mixed currencies)",
+        "converted": "Amounts in other currencies are converted to {cur} at your rates (Settings › Currencies)"
     },
     "pl": {
         "products": "Produkty",
@@ -47,6 +50,9 @@
         "fixNoPrice": "Pozycja {n} nie ma ceny",
         "tickIt": "Zaznacz",
         "doIt": "Zrób to",
-        "showIt": "Pokaż"
+        "showIt": "Pokaż",
+        "discCurTitle": "Waluta rabatu (różne waluty)",
+        "shipCurTitle": "Waluta wysyłki (różne waluty)",
+        "converted": "Kwoty w innych walutach są przeliczone na {cur} po twoich kursach (Ustawienia › Waluty)"
     }
 }

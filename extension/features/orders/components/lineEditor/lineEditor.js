@@ -1,15 +1,15 @@
-// <g-line-editor editor={ed} line={l} index={i}>: one line of the receipt, open – editing: keep it, its name (a new
-// item's own name: the page's text shows under it), ⌖ (on a shop's page), Move to… (a saved order), ⑂ variant / name
-// in a language, ⇆ split, × remove; what it's wrong about; "Saves as" (your items, the game's family, search your
-// collection, a new one, skip), a new item's game and a bundle's contents; its price (qty, unit, tax on top) and its
-// line total with its shipping share. Reading: what it saves as (a link to it on the Games page), qty, unit price, line
-// total and shipping share.
+// <g-line-editor editor={ed} line={l} index={i}>: one line of the receipt, open – editing: keep it, its name (only
+// while it's nothing of yours: a new item's own name, a new bundle's; the page's text shows under it), ⌖ (on a shop's
+// page), Move to… (a saved order), ⑂ variant / name in a language, × remove; what it's wrong about; "Saves as" (one
+// search: <g-item-picker>); its price (qty, unit, tax on top; its currency with mixed currencies), a bundle's items
+// (<g-bundle-contents>), its line total with its shipping share. Reading: what it saves as (a link to it on the Games
+// page), qty, unit price, line total and shipping share.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
 import { formatMoney } from '../../../games/costs.js';
-import { search } from '../../../games/bgg.js';
 import { parseMoney, cleanName } from '../../reader/index.js';
-import { choicesOf, targetInfo, issuesOfLine, shipShare, addExtra } from '../../review.js';
+import { isBundle, splitChoice } from '../../capture/catalog.js';
+import { targetInfo, issuesOfLine, shipShare, addExtra } from '../../review.js';
 import { reading, onShop, pickOnPage, allocOf } from '../../editor.js';
 import { targetWords, issueWords } from '../../words.js';
 
@@ -19,14 +19,12 @@ const firstLine = t =>
         .split(/\n+/)[0]
         .trim();
 const r2 = x => Math.round(Number(x || 0) * 100) / 100;
-const localOf = it => Object.values(it.myNames || {})[0] || Object.values(it.names || {})[0] || '';
 
 export class LineEditor extends Component {
     static sheets = ['../orders.css'];
     editor = prop();
     line = prop();
     index = prop(0);
-    changingGame = false;
 
     get s() {
         return this.editor.s;
@@ -56,6 +54,19 @@ export class LineEditor extends Component {
         return this.l.keep && this.l.choice.startsWith('new:');
     }
 
+    get bundle() {
+        return isBundle(this.l);
+    }
+
+    /** the name is typed only while the line is nothing of yours yet (a new item, a new bundle, one to choose) */
+    get showName() {
+        return this.isNew || this.l.choice === 'search';
+    }
+
+    get namePlaceholder() {
+        return this.l.choice === 'new:bundle' ? this.labels.bundlePlaceholder : this.labels.namePlaceholder;
+    }
+
     get rootCls() {
         return `le${this.l.keep ? '' : ' off'}`;
     }
@@ -72,8 +83,12 @@ export class LineEditor extends Component {
         return this.editor.picking === `name${this.index}` ? '…' : '⌖';
     }
 
+    /** the shop's words for it, when the name field doesn't show them (capturing) */
     get onPage() {
-        return this.isNew && this.l.newName !== this.l.name && this.l.name ? format(this.labels.onPage, { name: this.l.name }) : '';
+        const l = this.l;
+        if (!l.name || !this.canPick) return '';
+        if (this.isNew ? l.newName === l.name : this.showName) return '';
+        return format(this.labels.onPage, { name: l.name });
     }
 
     /** Move to… (a saved order being edited): its other orders; the line moves when you save */
@@ -99,42 +114,30 @@ export class LineEditor extends Component {
     }
 
     get issues() {
-        return issueWords(issuesOfLine(this.l, this.s.lines), this.labels);
+        return issueWords(issuesOfLine(this.l, this.s.lines, this.cat), this.labels);
     }
 
     get issuesText() {
         return this.issues ? format(this.labels.toFix, { what: this.issues }) : '';
     }
 
-    get choices() {
-        const L = this.labels;
-        return choicesOf(this.cat, this.l).map((c, i) => {
-            if (c.group !== undefined) return { key: `g${i}`, value: '', label: format(L.groupOf, { game: c.group || L.theGame }), off: true };
-            if (c.kind) return { key: c.value, value: c.value, label: L[`opt_${c.kind.replace(':', '_')}`], off: false };
-            const info = targetInfo(this.cat, { keep: true, choice: c.value });
-            const local = localOf(c.item.it);
-            return { key: c.value, value: c.value, label: targetWords({ ...info, name: local && local !== info.name ? `${info.name} · ${local}` : info.name }, L), off: false };
-        });
+    /** a new bundle has no "Saves as" (it's the bundle); one of yours says which */
+    get showSavesAs() {
+        return this.l.choice !== 'new:bundle';
+    }
+
+    /** the game the search shows first: the line's own, its guessed one */
+    get ctxGame() {
+        const l = this.l;
+        if (/^(bgg|extra|bundle):/.test(l.choice)) return this.cat.gameOf(...splitChoice(l.choice));
+        return l.baseId || l.match?.baseGuess?.id || '';
     }
 
     get saved() {
         const info = targetInfo(this.cat, this.l);
-        if (info.skip || info.missing || info.fresh) return { text: targetWords(info, this.labels), link: false };
+        if (info.skip || info.choose || info.missing || info.fresh) return { text: targetWords(info, this.labels), link: false };
         const type = this.labels[`type_${info.type}`] || info.type;
         return { text: info.name, kind: info.game ? format(this.labels.typeOfGame, { type, game: info.game }) : type, link: !!this.editor.hooks.showItem };
-    }
-
-    /** "choose from your collection…": your games, expansions and upgrades, in any language */
-    get findItem() {
-        const pool = [
-            ...this.cat.items.map(it => ({ kind: 'bgg', id: it.id, name: it.name, names: { ...(it.names || {}), ...(it.myNames || {}) }, type: it.type })),
-            ...this.cat.extras.map(x => ({ kind: 'extra', id: x.id, name: x.name, names: x.names || {}, type: x.kind })),
-        ];
-        return q => search(pool, q, { limit: 8 });
-    }
-
-    get itemLabel() {
-        return m => targetWords(targetInfo(this.cat, { keep: true, choice: `${m.kind}:${m.id}` }), this.labels);
     }
 
     get twin() {
@@ -152,37 +155,16 @@ export class LineEditor extends Component {
         return format(p.date ? this.labels.replace : this.labels.replaceNoDate, { price: formatMoney(p.price, p.currency), date: p.date || '' });
     }
 
-    get showGame() {
-        return this.isNew && this.l.choice !== 'new:universal';
+    get mixed() {
+        return this.s.mixed;
     }
 
-    get game() {
-        return this.l.baseId ? this.cat.byId.get(this.l.baseId) || null : null;
+    get lineCur() {
+        return this.s.curOf(this.l);
     }
 
-    get gameLocal() {
-        const g = this.game;
-        const local = g ? localOf(g) : '';
-        return local && local !== g.name ? local : '';
-    }
-
-    get searchingGame() {
-        return this.editing && (this.changingGame || !this.game);
-    }
-
-    get findGame() {
-        return q => search(this.cat.games, q, { limit: 8 });
-    }
-
-    get gameSub() {
-        return g => {
-            const local = localOf(g);
-            return local && local !== g.name ? local : '';
-        };
-    }
-
-    get showContents() {
-        return this.l.keep && this.l.choice === 'new:bundle' && !!this.l.baseId;
+    get currencies() {
+        return [...new Set([...(this.cat.index.currencies || []), this.s.o.currency, this.lineCur].filter(Boolean))];
     }
 
     get rate() {
@@ -191,7 +173,7 @@ export class LineEditor extends Component {
 
     get unitText() {
         const l = this.l;
-        return l.unpriced && !Number(l.price) ? this.labels.noPrice : formatMoney(r2(Number(l.price) + Number(l.tax || 0)), this.s.o.currency);
+        return l.unpriced && !Number(l.price) ? this.labels.noPrice : formatMoney(r2(Number(l.price) + Number(l.tax || 0)), this.lineCur);
     }
 
     get unitCls() {
@@ -205,14 +187,14 @@ export class LineEditor extends Component {
     get lineTotal() {
         const a = this.alloc;
         if (!a || (this.l.unpriced && !Number(this.l.price))) return '–';
-        return formatMoney(a.price - a.discount, this.s.o.currency);
+        return formatMoney(a.price - a.discount, this.lineCur);
     }
 
     /** how the line total is made: "2 × €20.00 − €1.20 order discount" (nothing when it's just the price) */
     get lineHow() {
         const a = this.alloc;
         if (!a) return '';
-        const cur = this.s.o.currency;
+        const cur = this.lineCur;
         return [
             a.qty > 1 ? format(this.labels.qtyTimes, { qty: a.qty, unit: formatMoney(a.unit, cur) }) : '',
             a.discount ? format(this.labels.lessDiscount, { amount: formatMoney(a.discount, cur) }) : '',
@@ -245,7 +227,9 @@ export class LineEditor extends Component {
         const l = this.l;
         l.keep = e.currentTarget.checked;
         l.userSkipped = !l.keep; // your choice (teaching counts it)
-        l.choice = l.keep && l.choice === 'skip' ? 'new:upgrade' : l.keep ? l.choice : 'skip';
+        // unticked and ticked again: back to what it was
+        if (!l.keep) l.skippedChoice = l.choice === 'skip' ? l.skippedChoice : l.choice;
+        l.choice = l.keep ? (l.choice === 'skip' ? l.skippedChoice || 'search' : l.choice) : 'skip';
     }
 
     setName(e) {
@@ -278,56 +262,17 @@ export class LineEditor extends Component {
         addExtra(this.l, this.cat.langs);
     }
 
-    split() {
-        this.s.splitLine(this.index);
-        this.editor.open.add(toRaw(this.s.lines[this.index + 1]));
-    }
-
     removeLine() {
         this.editor.open.delete(toRaw(this.l));
         this.s.removeLine(this.index);
-    }
-
-    setChoice(e) {
-        const v = e.currentTarget.value;
-        const l = this.l;
-        if (v === 'search') {
-            l.searching = true;
-            return;
-        }
-        l.choice = v;
-        l.keep = v !== 'skip';
-        l.userSkipped = !l.keep;
-        l.searching = false;
-        if (v === 'new:bundle' && l.baseId) this.cat.contentsOf(l);
-    }
-
-    pickItem(e) {
-        const m = e.detail;
-        Object.assign(this.l, { picked: { kind: m.kind, id: m.id }, choice: `${m.kind}:${m.id}`, keep: true, userSkipped: false, searching: false });
-    }
-
-    cancelSearch() {
-        this.l.searching = false;
     }
 
     setReplace(e) {
         this.l.replace = e.currentTarget.checked;
     }
 
-    changeGame() {
-        this.changingGame = true;
-    }
-
-    pickGame(e) {
-        this.l.baseId = e.detail.id;
-        this.l.contents = null;
-        this.changingGame = false;
-        if (this.l.choice === 'new:bundle') this.cat.contentsOf(this.l);
-    }
-
-    keepGame() {
-        this.changingGame = false;
+    setCur(e) {
+        this.l.cur = e.currentTarget.value;
     }
 
     setQty(e) {

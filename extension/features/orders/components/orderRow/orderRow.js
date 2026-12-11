@@ -4,7 +4,7 @@
 // after ✎; reading, "Merge into…" under it.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { formatMoney } from '../../../games/costs.js';
-import { view, productsOf, paidOf, shopOf, problemsOf, namesOf, readerOf, startEdit, deleteOrder, mergeOrders, otherOrders, orderLabel } from '../../orders-data.js';
+import { view, productsOf, paidOf, shippingOf, shopOf, problemsOf, namesOf, readerOf, startEdit, deleteOrder, mergeOrders, otherOrders, orderLabel } from '../../orders-data.js';
 import { shortDate } from '../../words.js';
 
 export class OrderRow extends Component {
@@ -66,7 +66,7 @@ export class OrderRow extends Component {
     }
 
     get shipping() {
-        return this.o.shippingUnset ? this.labels.notSet : formatMoney(Number(this.o.shipping) || 0, this.cur);
+        return this.o.shippingUnset ? this.labels.notSet : formatMoney(shippingOf(this.o), this.cur);
     }
 
     get shippingCls() {
