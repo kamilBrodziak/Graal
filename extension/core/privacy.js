@@ -24,6 +24,9 @@ export const PERSONAL = [
   // InPost / OLX parcel numbers (18+ digits), UPU ones ("CC123456789DE")
   ["a tracking number", /(?<![\d.,])\d{18,}(?![\d.,])|\b[A-Z]{2}\d{9}[A-Z]{2}\b/],
   ["an invoice number", /\b[A-Z]{2,4}(?:-[A-Z]{2,4})*\/\d{4}\/\d{2}\/\d{2,}|\bF[A-Z]{1,2}\s\d{5,}\//],
+  // an IBAN ("PL12 3456 7890 1234 5678 9012 3456") or a bare Polish account number (26 digits, in groups or not);
+  // all zeros is the placeholder
+  ["a bank account", /\b(?:[A-Z]{2})?\d{2}(?:\s?\d{4}){6}\b(?<!\b(?:[A-Z]{2})?00(?:\s?0000){6})/],
 ];
 
 /** What in `text` looks personal: the kinds found. */
