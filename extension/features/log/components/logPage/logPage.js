@@ -3,7 +3,7 @@
 // away), then the rest by day with the kinds as pills. Each entry is a <g-log-entry>. What the components share is in
 // ../../log-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { view, KINDS, PERIODS, loadLog, attention, searched, shown, byDay, lastMonth, localDay, markSeen } from '../../log-data.js';
+import { view, kinds, PERIODS, loadLog, attention, searched, shown, byDay, lastMonth, localDay, markSeen } from '../../log-data.js';
 
 export class LogPage extends Component {
     view = view;
@@ -44,7 +44,9 @@ export class LogPage extends Component {
         const all = searched();
         return [
             { id: 'all', label: this.labels.all, count: all.length },
-            ...KINDS.map(k => ({ id: k, label: this.labels[`kind_${k}`], count: all.filter(e => e.kind === k).length })).filter(t => t.count || t.id === view.kind),
+            ...kinds()
+                .map(k => ({ id: k, label: this.labels[`kind_${k}`], count: all.filter(e => e.kind === k).length }))
+                .filter(t => t.count || t.id === view.kind),
         ];
     }
 

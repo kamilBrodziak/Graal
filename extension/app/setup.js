@@ -1,10 +1,12 @@
-// First start (choose the config and models folders) and reconnecting after a restart. The screen is
-// <g-setup-screen>; this module picks the folders, asks for access and keeps what the screen shows (`setup`).
+// First start (choose the config folder, the parts of Graal you'll use, the models folder) and reconnecting after a
+// restart. The screen is <g-setup-screen>; this module picks the folders, asks for access, turns the parts on or off
+// (Settings › Features: settings.json) and keeps what the screen shows (`setup`).
 import { load } from "../core/ui/component/component.js";
 import { reactive } from "../core/vendor/reactivity.js";
 import { toast } from "../core/ui/dom.js";
 import { permissionOf } from "../core/data/store.js";
-import { state, reconnect, pickConfigFolder, pickModelsRoot } from "./state.js";
+import { state, reconnect, pickConfigFolder, pickModelsRoot, saveSettings } from "./state.js";
+import { featuresOf } from "./features.js";
 import { $view, markReady, route } from "./app.js";
 import { busy } from "../core/async.js";
 
@@ -14,10 +16,13 @@ const setup = reactive({
   mode: "setup", // setup (first start, or "Choose folders again") · reconnect
   config: { name: "", ok: false },
   models: { name: "", ok: false },
+  // the parts of Graal turned on (app/features.js), once the config folder is chosen
+  features: featuresOf(null),
   busy: false,
   chooseConfig,
   chooseModels,
   skipModels,
+  setFeature,
   allow,
   chooseAgain: renderSetup,
 });
@@ -59,6 +64,7 @@ function chooseConfig() {
   return busyWith(async () => {
     await pickConfigFolder();
     setup.config = { name: state.configHandle.name, ok: true };
+    setup.features = featuresOf(state.settings);
     // a config folder used before already knows its models folder
     if (state.modelsRoot) finish();
   });
@@ -73,6 +79,14 @@ function chooseModels() {
 
 function skipModels() {
   finish();
+}
+
+/** A part of Graal turned on or off; My models follows Models (Settings › Features does the same). */
+function setFeature(id, on) {
+  const change = id === "models" ? { models: on, myModels: on } : { [id]: on };
+  state.settings.features = { ...state.settings.features, ...change };
+  setup.features = featuresOf(state.settings);
+  return busyWith(saveSettings);
 }
 
 function allow() {

@@ -16,17 +16,17 @@
     <div class="gstatus">
         <span g:for={badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
     </div>
-    <div class="gbought">
+    <div class="gbought" g:if={cols.bought}>
         <span class="num" g:if={boughtDate}>{boughtDate}</span>
         <span class="badge warn" g:elseif={boughtWarn}>{boughtWarn}</span>
     </div>
-    <div class="gins">
+    <div class="gins" g:if={cols.insert}>
         <template g:if={hasInsert}>
             <span class="yes" g:if={models.length} title={modelTitles}>✓</span>
             <span class="no" g:else title={labels.noInsert}>–</span>
         </template>
     </div>
-    <div class="gtotal">
+    <div class="gtotal" g:if={cols.total}>
         <strong class="num" g:if={total} title={totalTitle}>{total}</strong>
         <span class="small muted" g:elseif={noTotal}>{labels.noPrices}</span>
     </div>

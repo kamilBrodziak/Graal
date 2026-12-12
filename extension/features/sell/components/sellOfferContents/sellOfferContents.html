@@ -28,12 +28,14 @@
         <button type="button" class="icon danger" title={labels.removeItem} onclick={removeSleeve}>×</button>
     </div>
     <button type="button" class="link" onclick={addSleeve}>{labels.addSleeve}</button>
-    <span class="k2">{labels.inserts}</span>
-    <div class="irow" g:for={inserts} g:item="r" key={r.key}>
-        <input type="text" name="name" class="nm" value={r.x.name} placeholder={labels.insertName} oninput={setInsert} />
-        <input type="text" name="material" value={r.x.material} placeholder={labels.material} oninput={setInsert} />
-        <input type="text" name="url" value={r.x.url} placeholder={labels.url} oninput={setInsert} />
-        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeInsert}>×</button>
-    </div>
-    <button type="button" class="link" onclick={addInsert}>{labels.addInsert}</button>
+    <template g:if={models}>
+        <span class="k2">{labels.inserts}</span>
+        <div class="irow" g:for={inserts} g:item="r" key={r.key}>
+            <input type="text" name="name" class="nm" value={r.x.name} placeholder={labels.insertName} oninput={setInsert} />
+            <input type="text" name="material" value={r.x.material} placeholder={labels.material} oninput={setInsert} />
+            <input type="text" name="url" value={r.x.url} placeholder={labels.url} oninput={setInsert} />
+            <button type="button" class="icon danger" title={labels.removeItem} onclick={removeInsert}>×</button>
+        </div>
+        <button type="button" class="link" onclick={addInsert}>{labels.addInsert}</button>
+    </template>
 </div>

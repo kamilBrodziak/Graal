@@ -1,10 +1,13 @@
 // <g-paid-cell what="price|date|order">: what an item (or bundle) was paid, read-only – prices, dates and links belong to
 // orders, edited on the Orders page. price: the amount and, in another currency, the amount in the page's; without a
 // price "+ add to an order…" (a new order with it). date: when it was bought. order: its order and the shop's page.
+// While privacy is on (Settings › Features) the amounts and the links are hidden.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { formatMoney, priced, effectivePrice } from '../../costs.js';
+import { priced, effectivePrice } from '../../costs.js';
+import { features } from '../../../../app/reactive-state.js';
+import { MASK } from '../../../../app/features.js';
 import { tabOf, niceDate } from '../../view.js';
-import { raw, orderKind, converted } from '../../games-data.js';
+import { raw, orderKind, converted, money } from '../../games-data.js';
 
 export class PaidCell extends Component {
     static sheets = ['../games.css'];
@@ -30,7 +33,7 @@ export class PaidCell extends Component {
 
     get amount() {
         const p = this.paid;
-        return this.isPriced ? formatMoney(effectivePrice(p).total, (p.currency || 'PLN').toUpperCase()) : '';
+        return this.isPriced ? money(effectivePrice(p).total, (p.currency || 'PLN').toUpperCase()) : '';
     }
 
     get conv() {
@@ -42,6 +45,20 @@ export class PaidCell extends Component {
 
     get date() {
         return this.paid?.date ? niceDate(this.paid.date) : '';
+    }
+
+    /** Privacy: the order and the shop's page aren't linked. */
+    get concealed() {
+        return features().privacy;
+    }
+
+    /** It has an order or a shop's page (hidden: shown as the mask). */
+    get linked() {
+        return !!(this.order || this.paid?.url);
+    }
+
+    get mask() {
+        return MASK;
     }
 
     get order() {

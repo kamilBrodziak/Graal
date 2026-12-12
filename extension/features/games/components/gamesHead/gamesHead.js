@@ -1,7 +1,7 @@
 // <g-games-head>: the table's column headers (<g-col-head>) – click a name to sort (again: the other way), the funnel
 // to filter (filters combine), the Game column's ⋯ to sort the games by name / year / plays / designer.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { view, COLUMNS, FILTERS, GAME_SORTS, filterOn, clearFilter, optsOf, usable } from '../../view.js';
+import { view, columns, FILTERS, GAME_SORTS, filterOn, clearFilter, optsOf, usable } from '../../view.js';
 
 export class GamesHead extends Component {
     static sheets = ['../games.css'];
@@ -14,7 +14,7 @@ export class GamesHead extends Component {
         const lead = [{ id: '_tog' }, { id: '_img' }];
         return [
             ...lead,
-            ...COLUMNS.map(c => {
+            ...columns().map(c => {
                 const isName = c.id === 'name';
                 let opts = [];
                 if (view.menu === c.id && isName) opts = GAME_SORTS.map(value => ({ value, label: l[`sort_${value}`], on: view.gameSort === value }));

@@ -24,7 +24,7 @@ def run(T, v):
     # ---- Settings › Features: the switch, copied for background.js and the pages ----
     page.goto(base + "#/settings/features")
     page.wait_for_timeout(600)
-    page.locator("g-settings-features g-switch-toggle label.switch").first.click()
+    page.locator("g-settings-features g-switch-toggle.sw-forum label.switch").click()
     page.wait_for_timeout(1500)
     fe["appFeatures"] = sw.evaluate("async () => (await chrome.storage.local.get('appFeatures')).appFeatures")
     assert fe["appFeatures"] and fe["appFeatures"]["forumEditor"] is True, f"appFeatures: {fe['appFeatures']}"
@@ -33,7 +33,7 @@ def run(T, v):
         const f = await (await root.getDirectoryHandle('config')).getFileHandle('settings.json');
         return JSON.parse(await (await f.getFile()).text()).features;
     }""")
-    assert fe["settingsSaved"] == {"forumEditor": True, "quoteSpoilerOver": 1500}, fe["settingsSaved"]
+    assert fe["settingsSaved"]["forumEditor"] is True and fe["settingsSaved"]["quoteSpoilerOver"] == 1500, fe["settingsSaved"]
     # under the switch: how long a quoted post may be before a reply puts it in a spoiler (100 at least)
     over = page.locator("g-settings-features .sub input.quote-over")
     assert over.input_value() == "1500", over.input_value()
@@ -421,7 +421,7 @@ def run(T, v):
         return JSON.parse(await (await f.getFile()).text())['""" + HOST + """']?.taught;
     }""")
     assert fe["forumsJson"] == {"foo": True}, fe["forumsJson"]
-    page.locator("g-settings-features g-switch-toggle label.switch").first.click()
+    page.locator("g-settings-features g-switch-toggle.sw-forum label.switch").click()
     fp.wait_for_timeout(1500)
     fe["offRestored"] = fp.evaluate("getComputedStyle(document.querySelector('#message')).display !== 'none' && !document.querySelector('[data-mg-forum-editor]')")
     assert fe["offRestored"], "the forum's own editor didn't come back"

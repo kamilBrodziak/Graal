@@ -1,5 +1,5 @@
-<p class="hint lead">{hint}</p>
-<div class="sec">
+<p class="hint lead" g:if={on.orders}>{hint}</p>
+<div class="sec" g:if={filament}>
     <h3>{labels.filamentHead}</h3>
     <div class="f3">
         <label class="fld"><span class="lab"><span>{filamentLabel}</span></span><input type="number" class="filament" min="0" step="0.01"
@@ -15,7 +15,7 @@
             <th>{labels.size}</th>
             <th>{labels.microns}</th>
             <th>{labels.perPack}</th>
-            <th>{packPriceHead}</th>
+            <th g:if={on.orders}>{packPriceHead}</th>
             <th></th>
         </tr>
         <tr g:for={rows} g:item="r" key={r.key}>
@@ -25,7 +25,8 @@
             <td><input type="number" class="num" name="microns" min="0" step="1" value={r.p.microns} placeholder={labels.micronsPlaceholder}
                        title={labels.micronsHint} onchange={setNumber} /></td>
             <td><input type="number" class="num" name="perPack" min="1" step="1" value={r.p.perPack} onchange={setNumber} /></td>
-            <td><input type="number" class="num" name="packPrice" min="0" step="0.01" value={r.p.packPrice} onchange={setNumber} /></td>
+            <td g:if={on.orders}><input type="number" class="num" name="packPrice" min="0" step="0.01" value={r.p.packPrice}
+                       onchange={setNumber} /></td>
             <td><button class="icon danger" title={r.removeHint} onclick={dropSleeve}>×</button></td>
         </tr>
     </table>

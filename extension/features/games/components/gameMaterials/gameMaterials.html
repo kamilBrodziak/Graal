@@ -19,11 +19,11 @@
         </div>
     </template>
     <p g:else class="small muted">{labels.sleevesOff}</p>
-    <div class="mitem mins" g:if={isGame}>
+    <div class="mitem mins" g:if={hasInsert}>
         <div class="mname">{labels.insertFilament}</div>
         <span g:if={!inserts} class="small muted">{labels.insertsOff}</span>
         <span g:elseif={insert}>{insert.grams}<template g:if={insert.cost}> = <strong class="num">{insert.cost}</strong></template><span
-                  class="muted" g:else> {labels.setPrice}</span><span class="muted"> · {labels.from} </span><a
+                  class="muted" g:elseif={prices}> {labels.setPrice}</span><span class="muted"> · {labels.from} </span><a
                href={insert.href}>{insert.title}</a></span>
         <span g:else class="small muted">{labels.noModel}</span>
     </div>

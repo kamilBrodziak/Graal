@@ -1,12 +1,12 @@
 // <g-game-materials>: the Materials tab – the sleeves of the game and each of its expansions (several rows for different
 // card sizes; products and prices in Settings › Materials), then the insert's filament. The View menu's Sleeves /
-// Inserts switches leave them out.
+// Inserts switches leave them out. Costs only with Orders & prices, the insert only with Models (Settings › Features).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { state } from '../../../../app/state.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { shortExpansionName } from '../../bgg.js';
-import { formatMoney, sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
-import { expsOf, insertModelOf, showSleeves, showInserts, persist } from '../../games-data.js';
+import { sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
+import { expsOf, insertModelOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
 
 export class GameMaterials extends Component {
     static sheets = ['../games.css'];
@@ -23,6 +23,19 @@ export class GameMaterials extends Component {
 
     get inserts() {
         return showInserts();
+    }
+
+    get prices() {
+        return features().orders;
+    }
+
+    get models() {
+        return features().myModels;
+    }
+
+    /** The insert's filament row: a game's, with Models turned on. */
+    get hasInsert() {
+        return this.isGame && this.models;
     }
 
     get products() {
@@ -44,7 +57,7 @@ export class GameMaterials extends Component {
             name,
             rows: (it.sleeves || []).map((r, i) => {
                 const cost = sleevesCost([r], products);
-                return { i, r, cost: cost ? formatMoney(cost, cur) : '' };
+                return { i, r, cost: cost && this.prices ? money(cost, cur) : '' };
             }),
         }));
     }
@@ -58,7 +71,7 @@ export class GameMaterials extends Component {
             href: `#/model/${encodeURIComponent(m.id)}`,
             title: m.title || m.id,
             grams: `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g`,
-            cost: perKg ? formatMoney(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '',
+            cost: perKg && this.prices ? money(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '',
         };
     }
 

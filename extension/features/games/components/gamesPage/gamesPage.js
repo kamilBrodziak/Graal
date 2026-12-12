@@ -1,8 +1,9 @@
 // <g-games-page>: the Games page (#/games) – toolbar (View menu, currency, CSV import), the tabs, the find bar with
-// the filter chips, and the table (or the ⚠ Problems list); the empty state before any BGG data.
+// the filter chips, and the table (or the ⚠ Problems list); the empty state before any BGG data. Prices (the currency,
+// rates, shipping) and inserts show with their parts turned on (Settings › Features).
 import { Component, renderAround, format } from '../../../../core/ui/component/component.js';
 import { state, app, saveSettings } from '../../../../app/state.js';
-import { rs, bumpData } from '../../../../app/reactive-state.js';
+import { rs, bumpData, features } from '../../../../app/reactive-state.js';
 import { toast } from '../../../../core/ui/dom.js';
 import { importBggCsv } from '../../collection.js';
 import { extrasOf } from '../../bgg.js';
@@ -31,6 +32,11 @@ export class GamesPage extends Component {
         const n = problems().length;
         if (n || view.tab === 'problems') tabs.push({ id: 'problems', warn: true, label: label('problems', n) });
         return tabs;
+    }
+
+    /** The parts of Graal turned on. */
+    get on() {
+        return features();
     }
 
     get rateNote() {

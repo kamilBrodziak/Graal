@@ -5,7 +5,8 @@
         "tab_materials": "Materials",
         "tab_insert": "Insert",
         "tab_names": "Names",
-        "tab_total": "Total"
+        "tab_total": "Total",
+        "tab_items": "Items"
     },
     "pl": {
         "plays": "rozgrywki: {n}",
@@ -13,6 +14,7 @@
         "tab_materials": "Materiały",
         "tab_insert": "Insert",
         "tab_names": "Nazwy",
-        "tab_total": "Suma"
+        "tab_total": "Suma",
+        "tab_items": "Elementy"
     }
 }

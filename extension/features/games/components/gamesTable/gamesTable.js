@@ -5,7 +5,7 @@ import { computed } from '../../../../core/vendor/reactivity.js';
 import { live } from '../../../../app/reactive-state.js';
 import { norm, extrasOf, mainStatus, statusList } from '../../bgg.js';
 import { bundlesOf } from '../../costs.js';
-import { tabOf, view, lacks, modelsFor } from '../../view.js';
+import { tabOf, view, lacks, modelsFor, columns, usable, gridColumns } from '../../view.js';
 import { raw, tabGames, kidsOf, lacksHere, paidOf, looseIn, costOf, tabStats } from '../../games-data.js';
 
 /** The tab's rows: { games, rows, orphans, info, empty }; labels: the component's. */
@@ -53,7 +53,7 @@ function tableOf(labels) {
     if (words.length) shown = shown.filter(g => match(g) || kidsOf(g).some(match));
     if (view.filters.status.length) shown = shown.filter(g => statusList(g).some(s => view.filters.status.includes(s.key)));
     shown = shown.filter(g => boughtOk([g, ...kidsOf(g)], bundlesFor(g)) && priced([g, ...kidsOf(g)], bundlesFor(g)));
-    if (view.filters.insert) shown = shown.filter(g => !!modelsFor(g).length === (view.filters.insert === 'yes'));
+    if (view.filters.insert && usable('insert')) shown = shown.filter(g => !!modelsFor(g).length === (view.filters.insert === 'yes'));
     if (byAverage) shown = shown.filter(g => totalOk(costOf(g)));
     const designer = it => (it.designers || [])[0] || '\uffff';
     const byName = (a, b) => a.name.localeCompare(b.name);
@@ -68,11 +68,12 @@ function tableOf(labels) {
         bought: (a, b) => (paidOf(a)?.date || '').localeCompare(paidOf(b)?.date || ''),
         insert: (a, b) => modelsFor(a).length - modelsFor(b).length,
         total: (a, b) => costOf(a).total - costOf(b).total,
-    }[view.sort];
+    }[columns().some(c => c.id === view.sort) ? view.sort : 'name'];
     shown = [...shown].sort((a, b) => (view.desc ? -1 : 1) * (key(a, b) || byName(a, b)));
 
     // expansions in this status whose base game isn't in this tab (counted in the tab's total)
-    const orphans = view.filters.insert || byAverage || view.filters.status.length ? [] : looseIn(ids).filter(e => (!words.length || match(e)) && boughtOk([e], []) && priced([e], []));
+    const orphans =
+        (view.filters.insert && usable('insert')) || byAverage || view.filters.status.length ? [] : looseIn(ids).filter(e => (!words.length || match(e)) && boughtOk([e], []) && priced([e], []));
     return {
         games,
         rows: shown.map(g => ({ key: `g:${g.id}`, item: g, kind: 'game' })),
@@ -84,6 +85,11 @@ function tableOf(labels) {
 
 export class GamesTable extends Component {
     table = computed(() => tableOf(this.labels));
+
+    /** The columns' widths for the header and the rows (games.css): the ones of the parts turned on. */
+    get gridStyle() {
+        return `--gGamesCols: ${gridColumns()}`;
+    }
 
     get universal() {
         return tabOf().universal;

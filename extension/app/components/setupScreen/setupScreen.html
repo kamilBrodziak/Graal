@@ -11,7 +11,7 @@
             </div>
             <button type="button" class="primary" g:if={!configChosen} disabled={setup.busy} onclick={chooseConfig}>{labels.choose}</button>
         </div>
-        <div class="fr">
+        <div class="fr" g:if={setup.features.myModels}>
             <span class="ic"></span>
             <div class="grow">
                 <strong>{labels.modelsFolder}</strong> <span class="badge">{labels.optional}</span>
@@ -22,6 +22,18 @@
                 <button type="button" class="primary" disabled={setup.busy} onclick={chooseModels}>{labels.choose}</button>
             </template>
         </div>
+    </div>
+    <div class="parts" g:if={configChosen}>
+        <strong>{labels.parts}</strong>
+        <div class="small muted">{labels.partsHint}</div>
+        <g-switch-toggle class="sw-orders" checked={setup.features.orders} label={labels.orders} disabled={setup.busy} onchange={setOrders}>
+        </g-switch-toggle>
+        <g-switch-toggle class="sw-sell" checked={setup.features.sell} label={labels.sell} disabled={setup.busy} onchange={setSell}>
+        </g-switch-toggle>
+        <g-switch-toggle class="sw-models" checked={setup.features.models} label={labels.models} disabled={setup.busy} onchange={setModels}>
+        </g-switch-toggle>
+        <button type="button" class="primary start" g:if={!setup.features.myModels} disabled={setup.busy}
+                onclick={skipModels}>{labels.start}</button>
     </div>
 </div>
 <div class="setup" g:else>

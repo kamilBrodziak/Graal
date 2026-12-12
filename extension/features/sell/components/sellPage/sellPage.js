@@ -1,14 +1,32 @@
 // <g-sell-page>: the Sell page (#/sell) – your offers still for sale and the sold ones, each with its price and the
 // portals it's listed on; a new offer starts from a game in your collection (or a name you type); the List post tab
-// is the list template's post of the offers still for sale, as each portal gets it.
+// is the list template's post of the offers still for sale, as each portal gets it. Insert offers show with Models
+// turned on, what you paid with Orders & prices (hidden while privacy is on): Settings › Features.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { latestSellTemplate } from '../../../../app/state.js';
 import { currentLanguage } from '../../../../core/ui/component/labels.js';
-import { sv, offers, shownOffers, findGames, createOffer, allPortals, listPost, moneyText, coverOf, trashed, restoreOffer, soldFigures, mainCurrency, portals, startFill } from '../../sell-data.js';
+import {
+    sv,
+    offers,
+    offerShown,
+    shownOffers,
+    findGames,
+    createOffer,
+    allPortals,
+    listPost,
+    moneyText,
+    coverOf,
+    trashed,
+    restoreOffer,
+    soldFigures,
+    mainCurrency,
+    portals,
+    startFill,
+} from '../../sell-data.js';
 import { offerState, OFFER_TYPES } from '../../offers.js';
 import { statusBadgeList } from '../../../games/badges.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features, priv } from '../../../../app/reactive-state.js';
 
 export class SellPage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -17,7 +35,7 @@ export class SellPage extends Component {
     type = 'game';
 
     get tabs() {
-        const all = Object.values(offers());
+        const all = Object.values(offers()).filter(offerShown);
         const sold = all.filter(o => o.sold).length;
         return [
             { id: 'open', label: this.labels.tab_open, count: all.length - sold },
@@ -45,11 +63,15 @@ export class SellPage extends Component {
         const f = soldFigures();
         const cur = mainCurrency();
         const m = v => moneyText(Math.round(v), cur, currentLanguage());
-        return [
+        const tiles = [
             { id: 'count', k: this.labels.st_count, v: String(f.count) },
             { id: 'sold', k: this.labels.st_sold, v: m(f.sold) },
-            { id: 'paid', k: this.labels.st_paid, v: m(f.paid), s: this.labels.st_paidHint },
-            { id: 'diff', k: f.diff < 0 ? this.labels.st_lost : this.labels.st_gained, v: m(Math.abs(f.diff)), s: this.labels.st_diffHint },
+        ];
+        if (!features().orders) return tiles;
+        return [
+            ...tiles,
+            { id: 'paid', k: this.labels.st_paid, v: priv(m(f.paid)), s: this.labels.st_paidHint },
+            { id: 'diff', k: f.diff < 0 ? this.labels.st_lost : this.labels.st_gained, v: priv(m(Math.abs(f.diff))), s: this.labels.st_diffHint },
         ];
     }
 
@@ -74,7 +96,8 @@ export class SellPage extends Component {
     }
 
     get types() {
-        return OFFER_TYPES.map(id => ({ id, label: this.labels[`type_${id}`] }));
+        // an insert offer needs Models
+        return OFFER_TYPES.filter(id => id !== 'insert' || features().myModels).map(id => ({ id, label: this.labels[`type_${id}`] }));
     }
 
     get cantCreate() {
@@ -95,7 +118,7 @@ export class SellPage extends Component {
                 game: o.game,
                 type: this.labels[`type_${o.type}`],
                 price: moneyText(st.sold && o.sold.amount !== null ? o.sold.amount : o.price?.amount, o.price?.currency, currentLanguage()) || this.labels.noPrice,
-                paid: st.sold && o.sold.paid !== null && o.sold.paid !== undefined ? format(this.labels.paidWas, { price: moneyText(o.sold.paid, o.price?.currency, currentLanguage()) }) : '',
+                paid: this.paidWas(o, st),
                 status: st.sold ? format(this.labels.soldOn, { date: fmtDate(o.sold.at) }) : st.draft ? this.labels.draft : format(this.labels.listedOn, { portals: where.join(', ') }),
                 cls: `badge ${st.sold ? '' : st.draft ? 'warn' : 'ok'}`,
             };
@@ -174,5 +197,11 @@ export class SellPage extends Component {
         const id = createOffer(this.picked, this.type);
         this.picked = null;
         location.hash = `#/sell/${id}`;
+    }
+
+    /** What a sold offer's items cost you (with Orders & prices; hidden while privacy is on), or "". */
+    paidWas(o, st) {
+        if (!st.sold || o.sold.paid === null || o.sold.paid === undefined || !features().orders) return '';
+        return format(this.labels.paidWas, { price: priv(moneyText(o.sold.paid, o.price?.currency, currentLanguage())) });
     }
 }

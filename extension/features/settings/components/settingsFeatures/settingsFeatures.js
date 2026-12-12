@@ -1,8 +1,10 @@
-// <g-settings-features>: Settings › Features – parts of Graal you turn on. For now the rich editor on phpBB forums
+// <g-settings-features>: Settings › Features – parts of Graal you turn on (app/features.js): Orders & prices, Selling,
+// Models with My models under it (greyed out: for now it follows Models), Privacy (also the sidebar's 👁); a part
+// turned off only hides – its data stays, and shows again when it's turned on. Then the rich editor on phpBB forums
 // (features/forum-editor): the switch (its right-click items show while it's on), under it how long a quoted post may
 // be before a reply puts it in a spoiler, and the forums it works on, each of which you can take off. The forums are chrome.storage `forumProfiles` (the app copies them to forums.json).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { activeForums, removeForum } from '../../../forum-editor/profiles.js';
 import { MIN_QUOTE_SPOILER } from '../../../forum-editor/quote-reply.js';
 import { persist } from '../../settings-data.js';
@@ -10,6 +12,15 @@ import { persist } from '../../settings-data.js';
 export class SettingsFeatures extends Component {
     forums = [];
     onStorage = null;
+
+    get on() {
+        return features();
+    }
+
+    /** My models can't be flipped on its own for now: it follows Models. */
+    get myModelsLocked() {
+        return true;
+    }
 
     get forumEditor() {
         return !!rs.settings.features?.forumEditor;
@@ -40,6 +51,23 @@ export class SettingsFeatures extends Component {
         chrome.storage.onChanged.removeListener(this.onStorage);
     }
 
+    setOrders(e) {
+        this.setFeature({ orders: e.detail });
+    }
+
+    setSell(e) {
+        this.setFeature({ sell: e.detail });
+    }
+
+    /** My models follows Models for now (other people's models will be the main switch's own part). */
+    setModels(e) {
+        this.setFeature({ models: e.detail, myModels: e.detail });
+    }
+
+    setPrivacy(e) {
+        this.setFeature({ privacy: e.detail });
+    }
+
     setForumEditor(e) {
         rs.settings.features = { ...rs.settings.features, forumEditor: e.detail };
         persist();
@@ -56,6 +84,11 @@ export class SettingsFeatures extends Component {
     async takeOff(e, { r }) {
         const { forumProfiles } = await chrome.storage.local.get('forumProfiles');
         await chrome.storage.local.set({ forumProfiles: removeForum(forumProfiles || {}, r.host, new Date().toISOString()) });
+    }
+
+    setFeature(change) {
+        rs.settings.features = { ...rs.settings.features, ...change };
+        persist();
     }
 
     async readForums() {

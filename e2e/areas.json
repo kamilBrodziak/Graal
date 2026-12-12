@@ -21,17 +21,26 @@
       "printables_edit",
       "library",
       "model_template",
-      "games"
+      "games",
+      "features"
     ],
     "extension/features/publish/": ["publish", "forum", "printables_edit"],
-    "extension/features/sync/": ["sync", "publish", "printables_edit"],
-    "extension/features/games/": ["games", "orders", "games_after", "log_and_games", "sell", "app_language"],
-    "extension/features/orders/": ["games", "orders", "games_after", "log_and_games"],
-    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill"],
-    "extension/features/templates/": ["model_template", "sell_templates"],
-    "extension/features/settings/": ["settings", "app_language", "sell_templates", "teach", "forum_editor"],
+    "extension/features/sync/": ["sync", "publish", "printables_edit", "features"],
+    "extension/features/games/": [
+      "games",
+      "orders",
+      "games_after",
+      "log_and_games",
+      "sell",
+      "app_language",
+      "features"
+    ],
+    "extension/features/orders/": ["games", "orders", "games_after", "log_and_games", "features"],
+    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features"],
+    "extension/features/templates/": ["model_template", "sell_templates", "features"],
+    "extension/features/settings/": ["settings", "app_language", "sell_templates", "teach", "forum_editor", "features"],
     "extension/features/forum-editor/": ["forum_editor"],
-    "extension/features/log/": ["log_and_games"],
+    "extension/features/log/": ["log_and_games", "features"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]
   }

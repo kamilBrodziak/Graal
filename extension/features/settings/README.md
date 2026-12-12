@@ -15,6 +15,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 
 | Tab        | Component           | What                                                                                                                |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Features   | `settingsFeatures`  | parts of Graal on / off, privacy; the forum editor (long quotes in a spoiler: over how many characters), its forums |
 | Folders    | `settingsFolders`   | config folder (change, reload from disk), models folder                                                             |
 | Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                    |
 | Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user                                                         |
@@ -23,7 +24,19 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                       |
 | Materials  | `settingsMaterials` | filament per kg, sleeve products                                                                                    |
 | Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                     |
-| Features   | `settingsFeatures`  | parts you turn on: the forum editor (long quotes in a spoiler: over how many characters), its forums (take one off) |
+
+## Parts of Graal (Settings › Features)
+
+`settings.features` turns parts of Graal on or off: `orders` (Orders & prices), `sell` (Selling), `models` and
+`myModels` (My models follows Models for now; the main switch will later bring other people's models), `privacy`.
+`app/features.js` reads them (`featuresOf(settings)`; components: `features()` and `priv(text)` from
+app/reactive-state.js). A part that's off is treated as if its data didn't exist – its pages (`ROUTE_FEATURES`: the
+app shows "turned off" instead), sidebar items, settings tabs (`settings-data.js` `TAB_ON`) and sections, columns,
+problems, Log entries and background work (Sync's model steps, capturing orders: chrome.storage `appFeatures.orders`)
+go – but nothing is deleted or changed, so turning it on again shows everything as it was. Privacy only changes what's
+shown: `priv()` puts `•••` in place of a price or total, the Orders page shows nothing, the Log no details. Features
+is the first tab, as it decides which of the others show. A new feature-dependent setting: `g:if` on its section,
+so Find a setting doesn't find it while it's hidden.
 
 Components read and write `rs.settings` (app/reactive-state.js) and call `persist()` after a change; Portals writes
 `rs.portals` (portals.json, features/sell/portals.js) and calls `persistPortals()`. A new setting:

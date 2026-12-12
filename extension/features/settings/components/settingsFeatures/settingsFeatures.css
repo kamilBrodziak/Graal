@@ -17,3 +17,7 @@
 .quote-over {
     width: 110px;
 }
+.parts g-switch-toggle {
+    display: block;
+    margin-top: 10px;
+}

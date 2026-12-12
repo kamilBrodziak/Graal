@@ -8,6 +8,7 @@
 import { reactive, ref, toRaw } from '../core/vendor/reactivity.js';
 import { watchBurst } from '../core/data/autosave.js';
 import { state } from './state.js';
+import { featuresOf, masked } from './features.js';
 
 export const dataVersion = ref(0);
 /** Something changed that the watch can't see (raw data): derived values (costs, problems) are worked out again. */
@@ -42,6 +43,11 @@ export const rs = {
         return reactive(state.sell);
     },
 };
+
+/** Settings › Features as components read them (app/features.js): a switch flipped draws again what it hides. */
+export const features = () => featuresOf(rs.settings);
+/** A price, a total or an order link's text as shown: hidden while privacy is on. */
+export const priv = text => masked(rs.settings, text);
 
 /** An object as components should hold it (reactive); other values as they are. */
 export const live = x => (x !== null && typeof x === 'object' ? reactive(x) : x);

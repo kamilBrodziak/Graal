@@ -4,13 +4,24 @@
 import { reactive } from '../../core/vendor/reactivity.js';
 import { autosave } from '../../core/data/autosave.js';
 import { state, saveSettings, savePortals, writeGamesIndex, modelsRootIsConfig } from '../../app/state.js';
-import { rs } from '../../app/reactive-state.js';
+import { rs, features } from '../../app/reactive-state.js';
 import { applyLanguages } from '../../app/settings.js';
 
-export const TABS = ['folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync', 'features'];
+// Features first: what's turned on there decides which of the others show (TAB_ON)
+export const TABS = ['features', 'folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync'];
+/** The tabs only some features have (app/features.js); the rest always show. */
+const TAB_ON = {
+    publish: f => f.myModels,
+    portals: f => f.sell,
+    prices: f => f.orders || f.sell,
+};
+/** A tab shown with the features turned on now. */
+export const tabOn = id => TAB_ON[id]?.(features()) ?? true;
+/** The tabs shown, in their order. */
+export const shownTabs = () => TABS.filter(tabOn);
 
 // kept while the app is open: the tab; the folders' names (and the models folder set inside the config folder: a mistake)
-export const ui = reactive({ tab: 'folders', configName: '', modelsName: '', modelsInConfig: false });
+export const ui = reactive({ tab: 'features', configName: '', modelsName: '', modelsInConfig: false });
 
 let redraw = () => {};
 /** What draws the page again (settings-page.js): another config folder brings other settings. */
@@ -20,6 +31,7 @@ export const redrawPage = () => redraw();
 /** The page opens: on the tab the address names (else the one you were on). */
 export function openSettings(tab) {
     if (TABS.includes(tab)) ui.tab = tab;
+    if (!tabOn(ui.tab)) ui.tab = 'features';
     history.replaceState(null, '', `#/settings/${ui.tab}`);
     refreshFolders();
 }

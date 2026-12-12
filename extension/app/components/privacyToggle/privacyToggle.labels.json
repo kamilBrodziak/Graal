@@ -1,0 +1,14 @@
+{
+    "en": {
+        "shown": "Prices shown",
+        "hidden": "Prices hidden",
+        "hintOff": "Privacy: hide prices, totals and orders (handy when you share your screen)",
+        "hintOn": "Privacy is on: prices, totals and orders are hidden. Click to show them"
+    },
+    "pl": {
+        "shown": "Ceny widoczne",
+        "hidden": "Ceny ukryte",
+        "hintOff": "Prywatność: ukryj ceny, sumy i zamówienia (przydatne, gdy udostępniasz ekran)",
+        "hintOn": "Prywatność włączona: ceny, sumy i zamówienia są ukryte. Kliknij, żeby je pokazać"
+    }
+}

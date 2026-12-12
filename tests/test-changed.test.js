@@ -16,7 +16,13 @@ test("the map names only real stages, and every stage has its file", () => {
 });
 
 test("changed files -> the stages that cover them", () => {
-  assert.deepEqual(stagesFor(["extension/features/sell/offers.js"], map), ["sell_templates", "sell", "teach", "fill"]);
+  assert.deepEqual(stagesFor(["extension/features/sell/offers.js"], map), [
+    "sell_templates",
+    "sell",
+    "teach",
+    "fill",
+    "features",
+  ]);
   assert.deepEqual(stagesFor(["e2e/stages/sync.py", "README.md"], map), ["sync"]);
   assert.deepEqual(stagesFor(["docs/component-framework.md", "tests/update.test.js"], map), []);
   assert.equal(stagesFor(["extension/core/md.js"], map), "all");

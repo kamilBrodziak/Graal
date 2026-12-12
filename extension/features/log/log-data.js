@@ -1,13 +1,22 @@
 // Log page · what its components share: the entries read from logs/ (the period picked), the search, the kind shown,
 // open entries, and what acts on them – an entry's details as facts, links to what it's about, the last 30 days per
-// kind, marking an entry that wanted a look as seen, and the sidebar's count of those (the Log item's badge).
+// kind, marking an entry that wanted a look as seen, and the sidebar's count of those (the Log item's badge). The
+// entries of a part of Graal turned off (Settings › Features) aren't listed or counted; while privacy is on no entry
+// shows its details (they can hold prices) or links to orders and shops.
 import { reactive, toRaw } from '../../core/vendor/reactivity.js';
 import { state } from '../../app/state.js';
 import { orderKey, ordersOf } from '../orders/data.js';
 import { busy } from '../../core/async.js';
+import { features } from '../../app/reactive-state.js';
 
 /** The kinds the app logs, in the order the page lists them. */
-export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'publish', 'update'];
+export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'sell', 'publish', 'update'];
+/** The kinds a part of Graal logs (app/features.js); the others are the app's own. */
+const KIND_FEATURE = { purchase: 'orders', recheck: 'orders', rules: 'orders', portal: 'sell', sell: 'sell', publish: 'myModels' };
+/** An entry of the parts turned on. */
+const ofParts = e => !KIND_FEATURE[e.kind] || features()[KIND_FEATURE[e.kind]];
+/** The kinds the page offers: the parts turned on's. */
+export const kinds = () => KINDS.filter(k => !KIND_FEATURE[k] || features()[KIND_FEATURE[k]]);
 /** How far back the page reads (months). */
 export const PERIODS = [3, 12, 60];
 const DAY = 86400000;
@@ -38,7 +47,7 @@ export async function loadLog() {
 
 /* ---------- the lists ---------- */
 
-export const wantsLook = e => !!e.attention && !e.seen;
+export const wantsLook = e => !!e.attention && !e.seen && ofParts(e);
 
 const matches = e => {
     const q = view.q.trim().toLowerCase();
@@ -48,7 +57,7 @@ const matches = e => {
 /** The entries that want a look (matching the search). */
 export const attention = () => view.entries.filter(e => wantsLook(e) && matches(e));
 /** The other entries matching the search, before the kind filter (what the kinds count). */
-export const searched = () => view.entries.filter(e => !wantsLook(e) && matches(e));
+export const searched = () => view.entries.filter(e => ofParts(e) && !wantsLook(e) && matches(e));
 export const shown = () => searched().filter(e => view.kind === 'all' || e.kind === view.kind);
 
 /** The shown entries by day: [{ id: 'YYYY-MM-DD', entries }], newest first. */
@@ -71,7 +80,7 @@ export function localDay(at, d = new Date(at)) {
 /** Each kind with entries in the last 30 days: how many, how many in the last 7, and a count per day (oldest first). */
 export function lastMonth(now = Date.now()) {
     const out = [];
-    for (const kind of KINDS) {
+    for (const kind of kinds()) {
         const days = new Array(30).fill(0);
         let week = 0;
         for (const e of view.entries) {
@@ -106,6 +115,7 @@ function valueOf(v) {
 
 /** An entry's details as facts: [{ key, name, text, url } | { key, name, list: [{ key, text, url }] }]. */
 export function factsOf(details) {
+    if (features().privacy) return [];
     if (details === undefined || details === null) return [];
     if (typeof details !== 'object' || Array.isArray(details)) return [{ key: 'value', name: '', ...valueOf(details) }];
     return Object.entries(details).map(([k, v]) => ({ key: k, name: nameOf(k), ...valueOf(v) }));
@@ -117,7 +127,7 @@ export function factsOf(details) {
  */
 export function linksOf(e) {
     const out = [];
-    const url = e.details?.url;
+    const url = features().privacy ? '' : e.details?.url;
     const order = url && ordersOf(state.bgg).find(o => o.url && orderKey(o.url) === orderKey(url));
     if (order) out.push({ id: 'order', href: `#/orders?open=${encodeURIComponent(order.id)}`, external: false });
     else if (URL_RE.test(url || '')) out.push({ id: 'page', href: url, external: true });

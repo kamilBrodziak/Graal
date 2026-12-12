@@ -1,4 +1,5 @@
 <div class="warnbox">
     <template g:if={modelId}>{notFound} <a href="#/">{labels.backToModels}</a></template>
+    <template g:elseif={feature}>{featureOff} <a href="#/settings/features">{labels.turnOn}</a></template>
     <template g:else>{failedText}</template>
 </div>

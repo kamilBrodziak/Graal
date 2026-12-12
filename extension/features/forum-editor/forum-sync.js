@@ -1,8 +1,10 @@
 // @ts-check
 // The app's side of the rich editor: the forums (forums.json in the config folder and chrome.storage `forumProfiles`,
 // which background.js and the forum pages read – recognising a forum and Teach these write there) kept the same, and
-// Settings › Features copied to chrome.storage `appFeatures` (whether the editor is on, the app's language).
+// Settings › Features copied to chrome.storage `appFeatures` (whether the editor is on, whether orders are captured,
+// the app's language).
 import { mergeForums } from "./profiles.js";
+import { featuresOf } from "../../app/features.js";
 
 /**
  * forums.json and chrome.storage `forumProfiles` -> both the same (per forum, the copy changed last).
@@ -24,6 +26,7 @@ export async function writeAppFeatures(settings) {
   const want = {
     forumEditor: !!settings?.features?.forumEditor,
     quoteSpoilerOver: Number(settings?.features?.quoteSpoilerOver) || 0,
+    orders: featuresOf(settings).orders,
     lang: settings?.uiLanguage || "en",
   };
   const { appFeatures } = await chrome.storage.local.get("appFeatures");

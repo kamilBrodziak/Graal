@@ -2,6 +2,7 @@
 // components re-render when it changes), the table's columns (sorting, filters) and the open game's inner tabs; small
 // helpers shared by the page's components.
 import { state } from "../../app/state.js";
+import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
 import { norm, statusList, basesOf } from "./bgg.js";
 
@@ -39,7 +40,13 @@ export const TABS = [
   // your upgrades for no game in particular (sleeves, card holders, organizers…)
   { id: "universal", test: () => false, edit: true, tiles: true, universal: true },
 ];
-export const tabOf = () => TABS.find((t) => t.id === view.tab) || TABS[0];
+/** Prices, dates, orders and bundles are shown (Settings › Features: Orders & prices). */
+export const pricesOn = () => features().orders;
+/** The open tab. With Orders & prices turned off no tab has cost tiles. */
+export const tabOf = () => {
+  const t = TABS.find((x) => x.id === view.tab) || TABS[0];
+  return pricesOn() ? t : { ...t, tiles: false };
+};
 
 // kept while the app is open, so coming back to the page looks the same
 export const view = reactive({
@@ -58,14 +65,24 @@ export const view = reactive({
   currency: null,
 });
 
-/** The table's columns. sort: what clicking its name sorts by; filter: its funnel's choices. */
+/**
+ * The table's columns. sort: what clicking its name sorts by; filter: its funnel's choices. width: its share of the
+ * row's grid; feature: the part of Graal it belongs to (Settings › Features: off, the column isn't there).
+ */
 export const COLUMNS = [
-  { id: "name" },
-  { id: "status" },
-  { id: "bought" },
-  { id: "insert", align: "c" },
-  { id: "total", align: "r" },
+  { id: "name", width: "minmax(0, 1fr)" },
+  { id: "status", width: "170px" },
+  { id: "bought", width: "112px", feature: "orders" },
+  { id: "insert", align: "c", width: "54px", feature: "myModels" },
+  { id: "total", align: "r", width: "128px", feature: "orders" },
 ];
+/** The columns of the parts turned on. */
+export const columns = () => {
+  const f = features();
+  return COLUMNS.filter((c) => !c.feature || f[c.feature]);
+};
+/** The row's grid (the header's too): the toggle, the cover, then the columns shown. */
+export const gridColumns = () => ["18px", "64px", ...columns().map((c) => c.width)].join(" ");
 /** The Game column sorts by one of these (chosen in its menu). */
 export const GAME_SORTS = ["name", "year", "plays", "designer"];
 /**
@@ -101,10 +118,14 @@ export const optsOf = (id, games) =>
     ? [...new Map(games.flatMap((g) => statusList(g)).map((s) => [s.key, s.label]))]
     : FILTERS[id].opts.map((v) => [v, null]);
 /** The filter exists on this tab (some only where there are prices). */
-export const usable = (id) => !!FILTERS[id] && (!FILTERS[id].editOnly || tabOf().tiles);
+export const usable = (id) =>
+  !!FILTERS[id] && (!FILTERS[id].editOnly || tabOf().tiles) && columns().some((c) => c.id === id);
 
 /** The open game's inner tabs. */
 export const INNER = ["bought", "materials", "insert", "names", "total"];
+/** The inner tabs a part of Graal has (Settings › Features: off, the tab isn't there). */
+const INNER_FEATURE = { total: "orders", insert: "myModels" };
+export const innerOn = (id) => !INNER_FEATURE[id] || features()[INNER_FEATURE[id]];
 
 export const lacks = (it, what) => {
   const noPrice = !(it.paid && it.paid.price !== null && it.paid.price !== undefined && it.paid.price !== "");
@@ -112,8 +133,9 @@ export const lacks = (it, what) => {
   return what === "price" ? noPrice : what === "date" ? noDate : what === "either" ? noPrice || noDate : false;
 };
 
-/** Models made for a BGG entry: linked by id, or with the same game name. */
+/** Models made for a BGG entry: linked by id, or with the same game name (none while Models is turned off). */
 export function modelsFor(it) {
+  if (!features().myModels) return [];
   const n = norm(it.name);
   return state.models.filter((m) => m.bggId === it.id || (!m.bggId && norm(m.game) === n));
 }

@@ -4,7 +4,7 @@
                 onclick={changeConfig}>{labels.changeConfig}</button><button onclick={reload}>{labels.reload}</button></div>
     <p class="hint">{labels.configHint}</p>
 </div>
-<div class="sec">
+<div class="sec" g:if={modelsUsed}>
     <h3>{labels.models}</h3>
     <div class="warnbox" g:if={ui.modelsInConfig}>{labels.modelsInConfig}</div>
     <div class="folder"><span class="ico">📁</span><strong class="grow">{modelsName}</strong><button

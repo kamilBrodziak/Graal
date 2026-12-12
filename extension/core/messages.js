@@ -133,7 +133,7 @@ export const STORAGE = {
     "the newest Graal release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
   reopenAfterUpdate: "the app page to open again after an update started Graal again (background.js)",
   appFeatures:
-    "Settings › Features for background.js and the pages: { forumEditor: on / off, quoteSpoilerOver: a quoted post longer than this goes in a spoiler, lang: the app's language } (the app writes it)",
+    "Settings › Features for background.js and the pages: { forumEditor: on / off, quoteSpoilerOver: a quoted post longer than this goes in a spoiler, orders: capturing orders on / off (Orders & prices), lang: the app's language } (the app writes it)",
   forumProfiles:
     "the forums the rich editor works on (also the config folder's forums.json): { <host>: profile } (features/forum-editor/profiles.js)",
   forumRecognise:

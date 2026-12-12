@@ -14,24 +14,26 @@
 <template g:else>
     <div class="toolbar">
         <h1 class="grow">{labels.games}</h1>
-        <span class="small muted">{rateNote}</span>
+        <span class="small muted" g:if={on.orders}>{rateNote}</span>
         <span class="viewwrap">
             <g-popup>
                 <button slot="trigger" class="viewbtn" title={labels.viewTitle}>{labels.view}</button>
                 <div class="viewmenu">
                     <g-switch-toggle data-setting="gamesSleeves" checked={sleeves} label={labels.sleeves} hint={labels.sleevesTitle}
                                      onchange={setSwitch}></g-switch-toggle>
-                    <g-switch-toggle data-setting="gamesInserts" checked={inserts} label={labels.inserts} hint={labels.insertsTitle}
-                                     onchange={setSwitch}></g-switch-toggle>
-                    <g-switch-toggle data-setting="gamesShipping" checked={shipping} label={labels.shipping} hint={labels.shippingTitle}
-                                     onchange={setSwitch}></g-switch-toggle>
+                    <g-switch-toggle g:if={on.myModels} data-setting="gamesInserts" checked={inserts} label={labels.inserts}
+                                     hint={labels.insertsTitle} onchange={setSwitch}></g-switch-toggle>
+                    <g-switch-toggle g:if={on.orders} data-setting="gamesShipping" checked={shipping} label={labels.shipping}
+                                     hint={labels.shippingTitle} onchange={setSwitch}></g-switch-toggle>
                 </div>
             </g-popup>
         </span>
-        <span class="small muted">{labels.totalsIn}</span>
-        <select class="cur" title={labels.totalsInTitle} value={view.currency} onchange={setCurrency}>
-            <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
-        </select>
+        <template g:if={on.orders}>
+            <span class="small muted">{labels.totalsIn}</span>
+            <select class="cur" title={labels.totalsInTitle} value={view.currency} onchange={setCurrency}>
+                <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
+            </select>
+        </template>
         <button title={labels.importCsvTitle} onclick={pickCsv}>{labels.importCsv}</button>
     </div>
     <g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>

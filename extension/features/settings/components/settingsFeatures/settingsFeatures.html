@@ -1,6 +1,27 @@
+<div class="sec parts">
+    <h3>{labels.parts}</h3>
+    <p class="hint">{labels.partsHint}</p>
+    <g-switch-toggle class="sw-orders" checked={on.orders} label={labels.orders} onchange={setOrders}></g-switch-toggle>
+    <p class="hint">{labels.ordersHint}</p>
+    <g-switch-toggle class="sw-sell" checked={on.sell} label={labels.sell} onchange={setSell}></g-switch-toggle>
+    <p class="hint">{labels.sellHint}</p>
+    <g-switch-toggle class="sw-models" checked={on.models} label={labels.models} onchange={setModels}></g-switch-toggle>
+    <p class="hint">{labels.modelsHint}</p>
+    <div class="sub">
+        <g-switch-toggle class="sw-mymodels" checked={on.myModels} disabled={myModelsLocked} label={labels.myModels}
+                         hint={labels.myModelsTitle}>
+        </g-switch-toggle>
+        <p class="hint">{labels.myModelsHint}</p>
+    </div>
+</div>
+<div class="sec" g:if={on.orders}>
+    <h3>{labels.privacy}</h3>
+    <g-switch-toggle class="sw-privacy" checked={on.privacy} label={labels.privacyOn} onchange={setPrivacy}></g-switch-toggle>
+    <p class="hint">{labels.privacyHint}</p>
+</div>
 <div class="sec">
     <h3>{labels.forumEditor}</h3>
-    <g-switch-toggle checked={forumEditor} label={labels.forumEditorOn} onchange={setForumEditor}></g-switch-toggle>
+    <g-switch-toggle class="sw-forum" checked={forumEditor} label={labels.forumEditorOn} onchange={setForumEditor}></g-switch-toggle>
     <div class="sub" g:if={forumEditor}>
         <label class="fld"><span class="lab"><span>{labels.quoteSpoiler}</span></span><input type="number" class="quote-over" min="100"
                    step="100" value={quoteSpoilerOver} onchange={setQuoteSpoiler} /></label>

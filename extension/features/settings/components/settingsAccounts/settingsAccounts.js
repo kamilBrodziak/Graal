@@ -1,16 +1,22 @@
 // <g-settings-accounts>: Settings › Accounts – your Printables user id and MakerWorld handle (Sync reads your listings
 // there; Import published models… turns them into models) and BoardGameGeek: your username (in the config folder) and
-// the API token (this browser only: chrome.storage, never the config folder), shown on request.
+// the API token (this browser only: chrome.storage, never the config folder), shown on request. The sites only with
+// Models turned on (Settings › Features).
 import { Component } from '../../../../core/ui/component/component.js';
 import { toast } from '../../../../core/ui/dom.js';
 import { bggToken, setBggToken } from '../../../../app/state.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { persist } from '../../settings-data.js';
 
 export class SettingsAccounts extends Component {
     token = '';
     tokenShown = false;
     tokenNote = '';
+
+    /** The parts of Graal turned on (Settings › Features): their settings show. */
+    get on() {
+        return features();
+    }
 
     get s() {
         return rs.settings;
