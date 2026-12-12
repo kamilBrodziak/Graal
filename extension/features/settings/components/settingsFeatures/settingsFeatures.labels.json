@@ -1,0 +1,28 @@
+{
+    "en": {
+        "forumEditor": "Rich editor on forums",
+        "forumEditorOn": "Use a rich text editor instead of a forum's BBCode buttons",
+        "forumEditorHint": "On a forum's page, right-click and choose Graal: use the rich editor on this forum (or right-click Graal's icon). From then on every message box there – new topics, replies, private messages, your signature – gets the editor, with the forum's look in a preview beside it. Graal never posts anything.",
+        "phpbbOnly": "Only phpBB forums are supported for now.",
+        "forums": "Forums it works on",
+        "taught": "{n} tags taught",
+        "takeOff": "Take off",
+        "takeOffHint": "Stop using the rich editor on this forum (its pages get the forum's own editor back)",
+        "noForums": "No forum yet.",
+        "quoteSpoiler": "Long quotes in a spoiler: over (characters)",
+        "quoteSpoilerHint": "When you reply with a quote, a quoted post longer than this goes into a spoiler inside the quote (its \"… wrote:\" stays outside). At least 100."
+    },
+    "pl": {
+        "forumEditor": "Edytor tekstu na forach",
+        "forumEditorOn": "Używaj edytora tekstu zamiast przycisków BBCode forum",
+        "forumEditorHint": "Na stronie forum kliknij prawym przyciskiem i wybierz Graal: use the rich editor on this forum (albo kliknij prawym ikonę Graala). Od tej pory każde pole wiadomości tam – nowe tematy, odpowiedzi, prywatne wiadomości, Twój podpis – dostaje edytor, z podglądem w wyglądzie forum obok. Graal nigdy niczego nie wysyła.",
+        "phpbbOnly": "Na razie obsługiwane są tylko fora phpBB.",
+        "forums": "Fora, na których działa",
+        "taught": "nauczone znaczniki: {n}",
+        "takeOff": "Wyłącz",
+        "takeOffHint": "Przestań używać edytora na tym forum (jego strony wrócą do edytora forum)",
+        "noForums": "Jeszcze żadnego forum.",
+        "quoteSpoiler": "Długie cytaty w spoilerze: powyżej (znaków)",
+        "quoteSpoilerHint": "Gdy odpowiadasz z cytatem, cytowany post dłuższy niż to trafia do spoilera w cytacie (jego „… pisze:” zostaje na zewnątrz). Co najmniej 100."
+    }
+}

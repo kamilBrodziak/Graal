@@ -7,7 +7,7 @@ import { state, saveSettings, savePortals, writeGamesIndex, modelsRootIsConfig }
 import { rs } from '../../app/reactive-state.js';
 import { applyLanguages } from '../../app/settings.js';
 
-export const TABS = ['folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync'];
+export const TABS = ['folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync', 'features'];
 
 // kept while the app is open: the tab; the folders' names (and the models folder set inside the config folder: a mistake)
 export const ui = reactive({ tab: 'folders', configName: '', modelsName: '', modelsInConfig: false });

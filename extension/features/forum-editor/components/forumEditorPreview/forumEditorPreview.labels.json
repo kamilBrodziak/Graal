@@ -1,0 +1,24 @@
+{
+    "en": {
+        "stale": "Your text changed since: the preview refreshes when you leave the text, or with ↻.",
+        "loading": "Asking the forum…",
+        "wait_gap": "Waiting for the forum's limits (a request every few seconds): at {at}.",
+        "wait_minute": "Enough previews this minute: the next at {at}.",
+        "wait_backoff": "The forum asked to slow down: trying again at {at}.",
+        "failed_refused": "The forum asked to slow down (too many requests, or its bot check): try ↻ in a while.",
+        "failed_failed": "The forum didn't answer: try ↻ later.",
+        "failed_none": "The forum's answer had no preview (look at its messages above, if any).",
+        "frameTitle": "Preview"
+    },
+    "pl": {
+        "stale": "Tekst zmienił się od tego czasu: podgląd odświeży się, gdy opuścisz tekst, albo przez ↻.",
+        "loading": "Pytam forum…",
+        "wait_gap": "Czekam na limity forum (zapytanie co kilka sekund): o {at}.",
+        "wait_minute": "Dość podglądów w tej minucie: następny o {at}.",
+        "wait_backoff": "Forum prosi o zwolnienie: kolejna próba o {at}.",
+        "failed_refused": "Forum prosi o zwolnienie (za dużo zapytań albo sprawdzanie botów): spróbuj ↻ za jakiś czas.",
+        "failed_failed": "Forum nie odpowiedziało: spróbuj ↻ później.",
+        "failed_none": "Odpowiedź forum nie miała podglądu (zobacz jego komunikaty powyżej, jeśli są).",
+        "frameTitle": "Podgląd"
+    }
+}

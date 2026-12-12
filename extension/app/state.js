@@ -25,6 +25,7 @@ import { slugify } from "../core/text.js";
 import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.js";
 import { applyTaught } from "../features/sell/teach-sync.js";
 import { applyListed } from "../features/sell/fill-sync.js";
+import { syncForums, writeAppFeatures } from "../features/forum-editor/forum-sync.js";
 
 const labels = await moduleLabels(import.meta.url);
 
@@ -159,6 +160,8 @@ async function load() {
     [labels.orderRules, syncOrderRules],
     [labels.taughtPortals, () => applyTaughtPortals()],
     [labels.listedOffers, () => applyListedOffers()],
+    [labels.forums, () => syncForums(state.store)],
+    [labels.features, () => writeAppFeatures(state.settings)],
   ])
     await step().catch((e) => {
       console.error(`Graal: ${what}`, e);
@@ -218,7 +221,11 @@ export const ctxFor = (model, lang) => context.ctxFor(state, model, lang);
 
 export async function saveSettings() {
   await state.store.saveSettings(state.settings);
+  await writeAppFeatures(state.settings);
 }
+
+/** The forums the rich editor works on, after a change in this browser (recognised, taught, taken off). */
+export const syncForumProfiles = () => syncForums(state.store);
 
 /**
  * A new model's id from its title: one no loaded model, file on disk (another tab's model) or model moved to

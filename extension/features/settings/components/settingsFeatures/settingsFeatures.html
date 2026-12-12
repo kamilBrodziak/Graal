@@ -1,0 +1,21 @@
+<div class="sec">
+    <h3>{labels.forumEditor}</h3>
+    <g-switch-toggle checked={forumEditor} label={labels.forumEditorOn} onchange={setForumEditor}></g-switch-toggle>
+    <div class="sub" g:if={forumEditor}>
+        <label class="fld"><span class="lab"><span>{labels.quoteSpoiler}</span></span><input type="number" class="quote-over" min="100"
+                   step="100" value={quoteSpoilerOver} onchange={setQuoteSpoiler} /></label>
+        <p class="hint">{labels.quoteSpoilerHint}</p>
+    </div>
+    <p class="hint">{labels.forumEditorHint}</p>
+    <p class="hint">{labels.phpbbOnly}</p>
+    <div class="fld" g:if={hasForums}>
+        <span class="lab"><span>{labels.forums}</span></span>
+        <ul class="forums">
+            <li g:for={rows} g:item="r" key={r.key}><b>{r.name}</b> <span class="muted">{r.host}</span> <span
+                      class="muted">{r.taught}</span>
+                <button type="button" class="link small" title={labels.takeOffHint} onclick={takeOff}>{labels.takeOff}</button>
+            </li>
+        </ul>
+    </div>
+    <p class="hint" g:else>{labels.noForums}</p>
+</div>

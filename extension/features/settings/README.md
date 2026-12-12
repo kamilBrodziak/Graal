@@ -13,16 +13,17 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
   all), `settingsVersion` (top right: the version running, Update to a newer release – features/update/README.md)
   and one component per tab:
 
-| Tab        | Component           | What                                                             |
-| ---------- | ------------------- | ---------------------------------------------------------------- |
-| Folders    | `settingsFolders`   | config folder (change, reload from disk), models folder          |
-| Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token |
-| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user      |
-| Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language  |
-| Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields  |
-| Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates    |
-| Materials  | `settingsMaterials` | filament per kg, sleeve products                                 |
-| Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                  |
+| Tab        | Component           | What                                                                                                                |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Folders    | `settingsFolders`   | config folder (change, reload from disk), models folder                                                             |
+| Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                    |
+| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user                                                         |
+| Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                     |
+| Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields                                                     |
+| Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                       |
+| Materials  | `settingsMaterials` | filament per kg, sleeve products                                                                                    |
+| Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                     |
+| Features   | `settingsFeatures`  | parts you turn on: the forum editor (long quotes in a spoiler: over how many characters), its forums (take one off) |
 
 Components read and write `rs.settings` (app/reactive-state.js) and call `persist()` after a change; Portals writes
 `rs.portals` (portals.json, features/sell/portals.js) and calls `persistPortals()`. A new setting:

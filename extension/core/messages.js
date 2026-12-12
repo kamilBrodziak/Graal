@@ -19,6 +19,8 @@ export const PAGE_SCRIPTS = {
     "features/sell/page/fill-mode.js",
     "features/sell/page/teach.js",
   ],
+  // the rich editor on a forum you recognised (features/forum-editor): also registered for its pages
+  forumEditor: ["features/forum-editor/page/editor.js"],
 };
 
 /** chrome.runtime messages to background.js: { type, … } */
@@ -32,6 +34,18 @@ export const RUNTIME = {
   fillPortal:
     "the app puts an offer up on a sale portal: open { url } in a new tab with the fill panel { fill } (portalFill)",
   fillClosed: "the fill panel was closed: not put in again (the tab's address is still watched for the listing)",
+  forumEditorOn:
+    "a forum was recognised (its profile saved, access given): the editor's page script registered for it and put in { tabId } now",
+};
+
+/** The rich editor (features/forum-editor/editor, an iframe) -> the forum's page (features/forum-editor/page/editor.js). */
+export const FORUM_EDITOR = {
+  init: "-> what the page offers (tags, sizes, smilies, img / url, @mention lookup, stylesheets) and the box's text",
+  change: "your text as BBCode { text }: into the forum's box",
+  fields: "-> the posting form's fields [[name, value]]",
+  post: "the forum's preview { body } -> { status, text } (refused when the body would post, send or save a draft)",
+  get: "a lookup on the forum's own address { url } (@mention names) -> { status, text }",
+  native: "the forum's own box and buttons back (a button there returns to Graal's editor)",
 };
 
 /** The publish panel (features/publish/panel.js, an iframe) -> the site page (features/publish/page/main.js). */
@@ -118,4 +132,12 @@ export const STORAGE = {
   updateCheck:
     "the newest Graal release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
   reopenAfterUpdate: "the app page to open again after an update started Graal again (background.js)",
+  appFeatures:
+    "Settings › Features for background.js and the pages: { forumEditor: on / off, quoteSpoilerOver: a quoted post longer than this goes in a spoiler, lang: the app's language } (the app writes it)",
+  forumProfiles:
+    "the forums the rich editor works on (also the config folder's forums.json): { <host>: profile } (features/forum-editor/profiles.js)",
+  forumRecognise:
+    "the page you right-clicked to recognise as a forum: { tabId, origin, host, name, phpbb, error } (background.js)",
+  "forumRequests:<host>":
+    "when the rich editor last asked that forum, and until when it waits after a refusal (features/forum-editor/requests.js)",
 };

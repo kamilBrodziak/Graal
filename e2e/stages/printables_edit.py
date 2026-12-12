@@ -1,4 +1,4 @@
-"""Printables: the launcher on a model page, the edit page preparing the update."""
+"""Printables: the launcher on a model page, the edit page preparing the update (only for a job started in Graal)."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -35,6 +35,15 @@ def run(T, v):
         pr2.wait_for_timeout(600)
         unticked = eframe.locator(".step", has_text="Model files").inner_text() if eframe.locator(".step", has_text="Model files").count() else "(no model files step)"
     pr2.screenshot(path=str(out / "06f-edit-panel.png"))
+    # no publish started in Graal (just browsing the site): its edit page gets only the corner button
+    kept_job = sw.evaluate("async () => (await chrome.storage.local.get('job:printables'))['job:printables'] || null")
+    sw.evaluate("async () => chrome.storage.local.remove('job:printables')")
+    pr2.goto("https://www.printables.com/model/1898654-puerto-rico/edit")
+    pr2.wait_for_timeout(2500)
+    no_job = {"launcher": pr2.locator("button[title=Graal]").count(), "panel": len([f for f in pr2.frames if f.url.startswith("chrome-extension://")])}
+    assert no_job == {"launcher": 1, "panel": 0}, f"without a job: {no_job}"
+    if kept_job:
+        sw.evaluate("async (j) => chrome.storage.local.set({ 'job:printables': j })", kept_job)
     pr2.close()
     here = locals()
-    v.update({k: here[k] for k in ['on_model_page', 'edit_panel', 'unticked']})
+    v.update({k: here[k] for k in ['on_model_page', 'edit_panel', 'unticked', 'no_job']})

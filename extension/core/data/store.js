@@ -15,6 +15,7 @@
 //   thumbs/<id>.jpg
 //   trash/<id>.json            deleted models (never hard-deleted)
 //   shops.json                 order-capture site profiles
+//   forums.json                the forums the rich editor works on (features/forum-editor/profiles.js)
 //   rules/orders.json          your additions to the order reader's rules
 //   backups/<file>/<time>.json earlier versions of each file (backups.js)
 //   logs/activity-YYYY-MM.json what Graal did (log())
@@ -256,6 +257,14 @@ export class ConfigStore {
   }
   saveShops(p) {
     return this.file("shops.json").save(p);
+  }
+
+  /** The forums the rich editor works on ({ [host]: profile }, features/forum-editor/profiles.js). */
+  async forums() {
+    return (await this.file("forums.json").read()) || {};
+  }
+  saveForums(p) {
+    return this.file("forums.json").save(p);
   }
 
   /** Your additions to the order reader's rules (features/orders/rules/README.md), or null. */

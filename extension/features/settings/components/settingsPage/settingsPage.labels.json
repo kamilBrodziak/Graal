@@ -13,6 +13,7 @@
         "tab_prices": "Currencies",
         "tab_materials": "Materials",
         "tab_sync": "Sync",
+        "tab_features": "Features",
         "tabHint_folders": "Where Graal keeps its data and where your model folders are",
         "tabHint_accounts": "Your Printables, MakerWorld and BoardGameGeek accounts",
         "tabHint_publish": "The pages Publish opens on each site",
@@ -20,7 +21,8 @@
         "tabHint_portals": "The sale portals you sell on: what their forms ask for, their languages",
         "tabHint_prices": "Your currencies, exchange rates and tax on shipping",
         "tabHint_materials": "Filament and sleeves, for the games' totals",
-        "tabHint_sync": "When ↻ Sync runs by itself"
+        "tabHint_sync": "When ↻ Sync runs by itself",
+        "tabHint_features": "Parts of Graal you turn on: the rich editor on phpBB forums"
     },
     "pl": {
         "title": "Ustawienia",
@@ -36,6 +38,7 @@
         "tab_prices": "Waluty",
         "tab_materials": "Materiały",
         "tab_sync": "Synchronizacja",
+        "tab_features": "Funkcje",
         "tabHint_folders": "Gdzie Graal trzyma swoje dane i gdzie są foldery modeli",
         "tabHint_accounts": "Twoje konta na Printables, MakerWorld i BoardGameGeek",
         "tabHint_publish": "Strony, które Publikuj otwiera na każdej stronie",
@@ -43,6 +46,7 @@
         "tabHint_portals": "Portale sprzedażowe, na których sprzedajesz: o co pytają ich formularze, ich języki",
         "tabHint_prices": "Twoje waluty, kursy i podatek od wysyłki",
         "tabHint_materials": "Filament i koszulki, do sum gier",
-        "tabHint_sync": "Kiedy ↻ Synchronizacja działa sama"
+        "tabHint_sync": "Kiedy ↻ Synchronizacja działa sama",
+        "tabHint_features": "Części Graala, które włączasz: edytor tekstu na forach phpBB"
     }
 }

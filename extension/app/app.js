@@ -20,6 +20,7 @@ import {
   applyQueued,
   applyTaughtPortals,
   applyListedOffers,
+  syncForumProfiles,
 } from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
@@ -176,6 +177,8 @@ let panelWork = Promise.resolve();
 async function onPanelChange(ch) {
   // a site profile saved in the capture panel: into the config folder (shops.json)
   if (ch.shopProfiles) await syncShopProfiles(state.store);
+  // a forum recognised, taught or taken off (the rich editor, features/forum-editor): into forums.json
+  if (ch.forumProfiles) await syncForumProfiles();
   // rules taught / practice pages saved in the capture panel that it couldn't write itself
   if (Object.keys(ch).some((k) => (k.startsWith("ruleChange:") || k.startsWith("training:")) && ch[k].newValue))
     await applyQueued();

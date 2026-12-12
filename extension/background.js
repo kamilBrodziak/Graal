@@ -1,5 +1,6 @@
 import { kvGet, clearJob } from "./core/data/store.js";
 import { PAGE_SCRIPTS } from "./core/messages.js";
+import { activeForums, looksPhpbb } from "./features/forum-editor/profiles.js";
 
 // Clicking the toolbar icon opens (or focuses) the Graal app tab.
 chrome.action.onClicked.addListener(async () => {
@@ -35,6 +36,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       if (f && (!sender.tab || f.tabId === sender.tab.id))
         chrome.storage.local.set({ portalFill: { ...f, closed: true } });
     });
+  } else if (msg?.type === "forumEditorOn") {
+    forumEditorOn(msg.tabId);
   } else if (msg?.type === "teachClosed") {
     chrome.storage.local.get("portalTeach").then(({ portalTeach: t }) => {
       if (t && (!sender.tab || t.tabId === sender.tab.id))
@@ -69,6 +72,19 @@ chrome.runtime.onInstalled.addListener(() => {
       title: "Capture this order (shop page)",
       contexts: ["action"],
     });
+    chrome.contextMenus.create({
+      id: FORUM,
+      title: "Graal: use the rich editor on this forum",
+      contexts: ["page", "editable"],
+      visible: false,
+    });
+    chrome.contextMenus.create({
+      id: `${FORUM}-icon`,
+      title: "Use the rich editor on this forum (phpBB)",
+      contexts: ["action"],
+      visible: false,
+    });
+    forumSetup();
   });
 });
 async function capture(tab) {
@@ -82,7 +98,11 @@ async function capture(tab) {
     console.warn("Graal: can't open the order panel here:", e.message);
   }
 }
-chrome.contextMenus.onClicked.addListener((info, tab) => String(info.menuItemId).startsWith(CAPTURE) && capture(tab));
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  const id = String(info.menuItemId);
+  if (id.startsWith(CAPTURE)) capture(tab);
+  else if (id.startsWith(FORUM)) recognise(tab);
+});
 chrome.commands.onCommand.addListener(async (cmd, tab) => {
   if (cmd !== "capture-order") return;
   capture(tab || (await chrome.tabs.query({ active: true, currentWindow: true }))[0]);
@@ -169,3 +189,93 @@ chrome.storage.onChanged.addListener(async (ch, area) => {
     }
   }
 });
+
+// The rich editor on phpBB forums (Settings › Features; features/forum-editor). Its right-click items show while it's
+// on. Recognising a forum: the page you right-clicked is read for phpBB's signs (activeTab: that tab, at that moment),
+// then a small window asks for access to the forum's pages (features/forum-editor/recognise) – with your click, which
+// a right-click menu can't give – and saves the forum. From then on the editor's page script is registered for each
+// forum's pages; turned off, or a forum taken off, it's unregistered (its open pages put the forum's editor back).
+const FORUM = "mg-forum-editor";
+const FORUM_SCRIPT = "mg-forum-editor";
+
+async function forumSetup() {
+  const { appFeatures, forumProfiles } = await chrome.storage.local.get(["appFeatures", "forumProfiles"]);
+  const on = !!appFeatures?.forumEditor;
+  for (const id of [FORUM, `${FORUM}-icon`])
+    chrome.contextMenus.update(id, { visible: on }, () => chrome.runtime.lastError);
+  const matches = [];
+  if (on)
+    for (const p of activeForums(forumProfiles))
+      if (await chrome.permissions.contains({ origins: [`${p.origin}/*`] })) matches.push(`${p.origin}/*`);
+  try {
+    const had = await chrome.scripting.getRegisteredContentScripts({ ids: [FORUM_SCRIPT] });
+    if (had.length) await chrome.scripting.unregisterContentScripts({ ids: [FORUM_SCRIPT] });
+    if (matches.length)
+      await chrome.scripting.registerContentScripts([
+        { id: FORUM_SCRIPT, matches, js: PAGE_SCRIPTS.forumEditor, runAt: "document_idle" },
+      ]);
+  } catch (e) {
+    console.warn("Graal: the rich editor's page script", e);
+  }
+}
+chrome.runtime.onStartup.addListener(forumSetup);
+// Graal reloaded or updated: the page script registered again, so the forums get the new one
+chrome.runtime.onInstalled.addListener(forumSetup);
+chrome.storage.onChanged.addListener((ch, area) => {
+  if (area === "local" && (ch.appFeatures || ch.forumProfiles)) forumSetup();
+});
+chrome.permissions.onRemoved.addListener(forumSetup);
+
+/** The page you right-clicked: phpBB or not, then the window that turns the editor on there. */
+async function recognise(tab) {
+  if (!tab?.id) return;
+  let found = { tabId: tab.id, error: true };
+  if (/^https?:/.test(tab.url || ""))
+    try {
+      const [{ result }] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: phpbbSigns });
+      found = { tabId: tab.id, origin: result.origin, host: result.host, name: result.name, phpbb: looksPhpbb(result) };
+    } catch (e) {
+      console.warn("Graal: can't read this page", e.message);
+    }
+  await chrome.storage.local.set({ forumRecognise: found });
+  await chrome.windows.create({
+    url: chrome.runtime.getURL("features/forum-editor/recognise/recognise.html"),
+    type: "popup",
+    width: 480,
+    height: 360,
+  });
+}
+
+/** Run on the page (no imports): what tells a phpBB forum, its address and its name. */
+function phpbbSigns() {
+  const board = document.querySelector("#site-description h1, .site-description h1")?.textContent?.trim();
+  const og = document.querySelector('meta[property="og:site_name"]')?.getAttribute("content");
+  return {
+    bodyId: document.body?.id || "",
+    generator: document.querySelector('meta[name="generator"]')?.getAttribute("content") || "",
+    links: Array.from(document.querySelectorAll("a[href], form[action]"))
+      .slice(0, 400)
+      .map((a) => a.getAttribute("href") || a.getAttribute("action") || ""),
+    scripts: Array.from(document.scripts)
+      .map((s) => s.src)
+      .filter(Boolean)
+      .slice(0, 60),
+    hasBbtags: Array.from(document.querySelectorAll("script:not([src])")).some((s) =>
+      /\bbbtags\s*=/.test(s.textContent || ""),
+    ),
+    origin: location.origin,
+    host: location.host,
+    name: (board || og || document.title.split(" - ")[0] || location.host).slice(0, 80),
+  };
+}
+
+/** A forum was recognised: its pages get the editor, and the page you're on gets it now. */
+async function forumEditorOn(tabId) {
+  await forumSetup();
+  if (!tabId) return;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: Number(tabId) }, files: PAGE_SCRIPTS.forumEditor });
+  } catch (e) {
+    console.warn("Graal: can't put the rich editor in here:", e.message);
+  }
+}

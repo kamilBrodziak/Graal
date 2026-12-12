@@ -30,6 +30,9 @@ export const DEFAULT_SETTINGS = {
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",
+  // Settings › Features: parts of Graal you turn on (forumEditor: the rich editor on phpBB forums; quoteSpoilerOver:
+  // a post quoted in a reply longer than this many characters goes into a spoiler – features/forum-editor/quote-reply.js)
+  features: { forumEditor: false, quoteSpoilerOver: 1500 },
   // the version that last opened (features/update/update-data.js afterUpdate): a newer one shows What's new once
   seenVersion: "",
 };
@@ -40,6 +43,7 @@ export function withDefaults(saved) {
   s.publishUrls = { ...DEFAULT_SETTINGS.publishUrls, ...(s.publishUrls || {}) };
   s.langs = { ...DEFAULT_SETTINGS.langs, ...(s.langs || {}) };
   s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };
+  s.features = { ...DEFAULT_SETTINGS.features, ...(s.features || {}) };
   if (!Array.isArray(s.sleeves)) s.sleeves = structuredClone(DEFAULT_SLEEVES);
   // the built-in sleeves saved before they had a thickness get theirs (one you cleared stays empty: null)
   for (const p of s.sleeves) {

@@ -72,7 +72,9 @@
     const had = el.value.trim();
     el.focus();
     setNativeValue(el, value);
-    flash(el);
+    // Graal's rich editor on the forum shows the box (hidden, still holding the BBCode): it takes the text from there
+    const shown = el.previousElementSibling?.matches?.("[data-mg-forum-editor]") ? el.previousElementSibling : el;
+    flash(shown);
     return {
       ok: true,
       detail: `${label} filled${had ? ` (replaced "${had.slice(0, 30)}${had.length > 30 ? "…" : ""}")` : ""}`,
