@@ -1,0 +1,37 @@
+{
+  "about": "Which browser test stages (e2e/stages/) cover which code, for npm run test:changed. A changed path under one of `everything` runs every stage; a path matching an area's prefix runs its stages (and what they need: each stage's NEEDS); e2e/stages/<stage>.py runs that stage; a changed file under extension/ that no area names runs everything. Add a feature here when you add one.",
+  "everything": [
+    "extension/app/",
+    "extension/core/",
+    "extension/components/",
+    "extension/manifest.json",
+    "extension/background.js",
+    "e2e/common.py",
+    "e2e/smoke.py",
+    "e2e/stages/__init__.py",
+    "package.json",
+    "package-lock.json",
+    "requirements-dev.txt"
+  ],
+  "areas": {
+    "extension/features/models/": [
+      "models",
+      "publish",
+      "forum",
+      "printables_edit",
+      "library",
+      "model_template",
+      "games"
+    ],
+    "extension/features/publish/": ["publish", "forum", "printables_edit"],
+    "extension/features/sync/": ["sync", "publish", "printables_edit"],
+    "extension/features/games/": ["games", "orders", "games_after", "log_and_games", "sell", "app_language"],
+    "extension/features/orders/": ["games", "orders", "games_after", "log_and_games"],
+    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill"],
+    "extension/features/templates/": ["model_template", "sell_templates"],
+    "extension/features/settings/": ["settings", "app_language", "sell_templates", "teach"],
+    "extension/features/log/": ["log_and_games"],
+    "extension/features/update/": ["updates"],
+    "extension/releases.json": ["updates"]
+  }
+}

@@ -45,6 +45,15 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 });
 
 // "Capture this order" on any page (a shop's order page): right-click menu or the keyboard shortcut. Chrome
+// After an update from Settings (features/update/update-data.js): starting again closed the app's tabs, so the app
+// opens again where you were, and shows What's new.
+chrome.runtime.onInstalled.addListener(async () => {
+  const { reopenAfterUpdate } = await chrome.storage.local.get("reopenAfterUpdate");
+  if (!reopenAfterUpdate) return;
+  await chrome.storage.local.remove("reopenAfterUpdate");
+  await chrome.tabs.create({ url: chrome.runtime.getURL(`app/app.html${reopenAfterUpdate}`) });
+});
+
 // gives access to that one tab, at that moment (activeTab) – MyGrail doesn't run on shops otherwise.
 const CAPTURE = "mg-capture-order";
 // on the page (right-click anywhere) and on the toolbar icon (right-click it)

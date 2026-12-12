@@ -27,6 +27,7 @@ import { refreshBadge } from "../features/log/log-data.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
 import { renderSetup, renderReconnect } from "./setup.js";
 import { setLanguage, moduleLabels, format } from "../core/ui/component/labels.js";
+import { afterUpdate, checkForUpdate, announceOnce } from "../features/update/update-data.js";
 
 // the toasts' words (app.labels.json)
 const labels = await moduleLabels(import.meta.url);
@@ -72,6 +73,7 @@ export async function route() {
     setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
     showLastSync();
+    showUpdates();
     // Settings › Sync: by itself when it's due (no dialog; a toast says what it did), then shown in place
     if (syncDue(state.settings)) runSync(refresh, { auto: true });
   }
@@ -119,6 +121,28 @@ function refresh() {
 }
 
 document.getElementById("sync").addEventListener("click", () => ready && runSync(refresh));
+
+/**
+ * Updates (features/update): once after MyGrail was updated, What's new over the page; a newer release on GitHub
+ * (looked for once a day) is said once, Settings offers it.
+ */
+async function showUpdates() {
+  try {
+    const releases = await afterUpdate();
+    if (releases.length) {
+      await load(new URL("./components/whatsNew/whatsNew.js", import.meta.url));
+      const dialog = Object.assign(document.createElement("g-whats-new"), { releases });
+      dialog.addEventListener("close", () => dialog.remove());
+      document.body.append(dialog);
+      refreshBadge();
+    }
+    await checkForUpdate();
+    const version = await announceOnce();
+    if (version) toast(format(labels.updateAvailable, { version }));
+  } catch (e) {
+    console.error("MyGrail: updates", e);
+  }
+}
 
 /** "Last synced: 30 Nov, 15:40" next to ↻ Sync. */
 function showLastSync() {

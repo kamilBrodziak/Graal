@@ -1,0 +1,16 @@
+{
+  "en": {
+    "downloading": "Downloading the update…",
+    "writing": "Writing the files: {done} of {total}…",
+    "restarting": "Starting MyGrail again…",
+    "wrongVersion": "The download is version {got}, not {version}: try again later",
+    "updated": "MyGrail updated from {from} to {to}"
+  },
+  "pl": {
+    "downloading": "Pobieranie aktualizacji…",
+    "writing": "Zapisywanie plików: {done} z {total}…",
+    "restarting": "Ponowne uruchamianie MyGrail…",
+    "wrongVersion": "Pobrana wersja to {got}, nie {version}: spróbuj później",
+    "updated": "MyGrail zaktualizowany z {from} do {to}"
+  }
+}

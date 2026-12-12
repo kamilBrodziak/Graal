@@ -8,6 +8,7 @@
         "link_order": "Open the order",
         "link_page": "Open the page",
         "link_games": "Open Games",
+        "link_where": "Go there",
         "kind_purchase": "Captured orders",
         "kind_merge": "Merged changes",
         "kind_migration": "Data clean-ups",
@@ -15,7 +16,8 @@
         "kind_fix": "Fixes",
         "kind_rules": "Rules taught",
         "kind_portal": "Portals taught",
-        "kind_publish": "Publishing"
+        "kind_publish": "Publishing",
+        "kind_update": "Updates"
     },
     "pl": {
         "needsLook": "do sprawdzenia",
@@ -26,6 +28,7 @@
         "link_order": "Otwórz zamówienie",
         "link_page": "Otwórz stronę",
         "link_games": "Otwórz Gry",
+        "link_where": "Przejdź tam",
         "kind_purchase": "Zapisane zamówienia",
         "kind_merge": "Scalone zmiany",
         "kind_migration": "Porządki w danych",
@@ -33,6 +36,7 @@
         "kind_fix": "Poprawki",
         "kind_rules": "Nauczone reguły",
         "kind_portal": "Nauczone portale",
-        "kind_publish": "Publikowanie"
+        "kind_publish": "Publikowanie",
+        "kind_update": "Aktualizacje"
     }
 }

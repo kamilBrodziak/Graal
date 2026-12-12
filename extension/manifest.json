@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "MyGrail",
-  "version": "0.1.0",
+  "version": "0.1",
+  "homepage_url": "https://github.com/kamilBrodziak/Graal",
   "description": "Write, store and publish board game insert listings for Printables, MakerWorld and the gry-planszowe.pl forum.",
   "icons": {
     "16": "icons/icon-16.png",
@@ -29,7 +30,10 @@
     "https://makerworld.com/*",
     "https://*.bblmw.com/*",
     "https://boardgamegeek.com/*",
-    "https://api.nbp.pl/*"
+    "https://api.nbp.pl/*",
+    "https://api.github.com/*",
+    "https://github.com/*",
+    "https://*.githubusercontent.com/*"
   ],
   "content_scripts": [
     {

@@ -1,0 +1,57 @@
+# A GitHub release for every new version on main (the publish skill bumps extension/manifest.json's version and
+# writes its notes in extension/releases.json). A version that already has its tag is skipped. The release: tag
+# v<version>, its notes from releases.json, and MyGrail-<version>.zip – the extension folder with install.json (its
+# files, for Settings' Update button).
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Version
+        id: v
+        run: |
+          v=$(node scripts/release.mjs version)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$v" >/dev/null; then echo "new=false" >> "$GITHUB_OUTPUT"; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.v.outputs.new == 'true'
+        run: npm ci
+      - if: steps.v.outputs.new == 'true'
+        run: npm run verify
+      - name: Notes and ZIP
+        if: steps.v.outputs.new == 'true'
+        run: |
+          v=${{ steps.v.outputs.version }}
+          node scripts/release.mjs check
+          {
+            node scripts/release.mjs notes "$v"
+            echo
+            echo "---"
+            echo
+            echo "**Updating:** Settings › **Update to $v** in MyGrail. **New here:** download MyGrail-$v.zip below, unzip it, and load the folder in chrome://extensions (Developer mode › Load unpacked). With git: \`git pull\` on main."
+          } > notes.md
+          node scripts/release.mjs install-info
+          (cd extension && zip -r -X -q "../MyGrail-$v.zip" .)
+      - name: Release
+        if: steps.v.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.v.outputs.version }}
+          gh release create "v$v" "MyGrail-$v.zip" --title "MyGrail $v" --notes-file notes.md --target "$GITHUB_SHA"

@@ -9,19 +9,22 @@ and sell games on sale portals. Everything stays on your computer: no server, no
 
 ## Setup
 
-1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the **`extension`**
-   folder inside MyGrail (not MyGrail itself).
-2. Click the MyGrail icon in the toolbar. The app opens in a tab.
-3. Pick a **config folder** (where MyGrail keeps your data) and your **models folder** (where your model folders
+1. Download the newest `MyGrail-<version>.zip` from the repository's **Releases** page and unzip it (or clone the
+   repository with git).
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder
+   (in a git clone: the **`extension`** folder inside it, not the clone itself).
+3. Click the MyGrail icon in the toolbar. The app opens in a tab.
+4. Pick a **config folder** (where MyGrail keeps your data) and your **models folder** (where your model folders
    are; only read).
-4. Optional, in **Settings**:
+5. Optional, in **Settings**:
    - **Your profiles**: your Printables, MakerWorld and forum names, so MyGrail finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
      instead).
    - **Languages**, **Currencies**, **Materials** (sleeves, filament price), **Portals** (where you sell).
-5. Click **↻ Sync** in the sidebar to bring in your games and published listings.
+6. Click **↻ Sync** in the sidebar to bring in your games and published listings.
 
-After an update, click ↻ on MyGrail's card in `chrome://extensions`.
+To update, use **Settings › Update to <version>** (see [Updates](#updates)); in a git clone, `git pull` on `main`,
+then click ↻ on MyGrail's card in `chrome://extensions`.
 
 ## Features
 
@@ -84,6 +87,13 @@ After an update, click ↻ on MyGrail's card in `chrome://extensions`.
   monthly.
 - **Log** shows what MyGrail did on its own; items that need a look are counted in the sidebar.
 
+### Updates
+
+- **Settings** shows MyGrail's version (top right) and looks for a newer release once a day.
+- **Update to <version>** shows what's new and installs it; MyGrail starts again on the page you were on. The
+  first time, pick MyGrail's folder (the one you loaded in `chrome://extensions`).
+- After an update, **What's new** lists the changes; anything you need to do is also listed in the **Log**.
+
 ## Your data
 
 - Everything is stored as plain files in your config folder: back it up, or move it to another computer or a
@@ -91,12 +101,14 @@ After an update, click ↻ on MyGrail's card in `chrome://extensions`.
 - Earlier versions of each file are kept in `backups/`; copy one back to undo.
 - Changes made elsewhere (another tab, an edit by hand, a sync) are merged, never lost.
 - Your BGG token stays in the browser, never in the folder.
+- Updating MyGrail never touches your config folder.
 
 ## Safety
 
 - MyGrail never presses a site's final Publish / Submit button.
 - On shops it only reads product names, prices and dates: never your address, and it clicks nothing.
 - What it does on its own (a scheduled Sync, applying captured orders, data clean-ups) is listed in the **Log**.
+- Updates come only from the project's GitHub releases; looking for one sends nothing about you.
 
 ## Troubleshooting
 
@@ -106,6 +118,10 @@ After an update, click ↻ on MyGrail's card in `chrome://extensions`.
 - **A shop isn't read right**: fix it in the capture panel and teach the reader; **Why?** shows how it read the
   page.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
+- **Update says the folder isn't MyGrail's**: pick the folder you loaded in `chrome://extensions` (the one with
+  `manifest.json`).
+- **Updating a git clone**: run `git pull` on `main` instead of **Update to…** (it would overwrite the clone's
+  files).
 
 ## For developers
 

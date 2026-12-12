@@ -24,6 +24,7 @@
         "kind_rules": "Rules taught",
         "kind_portal": "Portals taught",
         "kind_publish": "Publishing",
+        "kind_update": "Updates",
         "cantRead": "Couldn't read the log: {error}"
     },
     "pl": {
@@ -51,6 +52,7 @@
         "kind_rules": "Nauczone reguły",
         "kind_portal": "Nauczone portale",
         "kind_publish": "Publikowanie",
+        "kind_update": "Aktualizacje",
         "cantRead": "Nie udało się odczytać dziennika: {error}"
     }
 }

@@ -1,0 +1,10 @@
+<div class="rel" g:for={rows} g:item="r" key={r.version}>
+    <h4>{r.heading} <span class="muted small">{r.date}</span></h4>
+    <div class="sect" g:for={r.sections} g:item="s" key={s.kind}>
+        <div class={s.cls}>{s.heading}</div>
+        <ul>
+            <li g:for={s.items} g:item="i" key={i.key}><a g:if={i.link} href={i.link}>{i.text}</a><template g:else>{i.text}</template></li>
+        </ul>
+    </div>
+</div>
+<p g:if={!rows.length} class="muted">{labels.none}</p>

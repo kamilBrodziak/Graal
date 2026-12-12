@@ -24,7 +24,7 @@ export default [
     languageOptions: { sourceType: "script" },
   },
   {
-    files: ["tests/**/*.{js,mjs}", "eslint.config.js"],
+    files: ["tests/**/*.{js,mjs}", "scripts/**/*.{js,mjs}", "eslint.config.js"],
     languageOptions: { ecmaVersion: "latest", sourceType: "module", globals: { ...globals.node } },
     rules: { "no-unused-vars": ["warn", { args: "none", varsIgnorePattern: "^_" }] },
   },

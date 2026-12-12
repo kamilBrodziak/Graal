@@ -1,0 +1,25 @@
+<div class="ver">
+    <span class="badge" title={labels.versionTitle}>{versionText}</span>
+    <span g:if={hasUpdate} class="updwrap">
+        <g-popup>
+            <button slot="trigger" class="primary updbtn">{updateText}</button>
+            <div class="upd">
+                <g-release-notes releases={notes}></g-release-notes>
+                <p g:if={needsAction} class="warnbox">{labels.actionWarn}</p>
+                <p g:if={!upd.fromRelease} class="warnbox">{labels.gitCopy}</p>
+                <p class="hint">{labels.folderHint}</p>
+                <p g:if={upd.progress} class="muted">{upd.progress}</p>
+                <p g:if={upd.error} class="warnbox error">{upd.error}</p>
+                <div class="foot">
+                    <a href={upd.latest.page} target="_blank" rel="noopener">{labels.onGithub}</a>
+                    <button type="button" class="primary install" disabled={!canInstall} onclick={install}>{installText}</button>
+                </div>
+            </div>
+        </g-popup>
+    </span>
+    <template g:else>
+        <span class="small muted">{statusText}</span>
+        <button g:if={upd.repo} type="button" class="link check" disabled={upd.checking} onclick={checkNow}>{labels.checkNow}</button>
+    </template>
+</div>
+<p g:if={checkError} class="small err">{upd.error}</p>

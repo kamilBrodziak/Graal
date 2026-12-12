@@ -33,7 +33,7 @@ test("paths the extension loads by name exist (getURL, executeScript, import(get
   const broken = [];
   for (const f of files.filter((x) => x.endsWith(".js"))) {
     const s = fs.readFileSync(f, "utf8");
-    for (const m of s.matchAll(/(?:getURL\(|src:)\s*[`"']([^`"'$?#]+\.(?:html|js|css))/g))
+    for (const m of s.matchAll(/(?:getURL\(|src:)\s*[`"']([^`"'$?#]+\.(?:html|js|css))(?=[`"'?#])/g))
       if (!exists(path.join(EXT, m[1]))) broken.push(`${rel(f)}: ${m[1]}`);
     for (const m of s.matchAll(/files:\s*\[([^\]]+)\]/g))
       for (const p of m[1].matchAll(/["']([^"']+\.js)["']/g))

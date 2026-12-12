@@ -1,4 +1,4 @@
-// <g-settings-page>: Settings (#/settings/<tab>) – where they're saved, the rail on the left (the tabs, Find a setting:
+// <g-settings-page>: Settings (#/settings/<tab>) – the version and updates (top right), where they're saved, the rail on the left (the tabs, Find a setting:
 // Ctrl+K) and the tab's settings: Folders, Accounts (Printables, MakerWorld, BoardGameGeek), Publishing (the sites'
 // pages), Languages (the app's, your texts', each site's), Currencies, Materials, Sync. Every tab is drawn (the hidden
 // ones too), so Find a setting sees them all. What they share is settings-data.js.
