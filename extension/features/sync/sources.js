@@ -147,7 +147,7 @@ async function mwGet(path, params = {}) {
 
 /**
  * The design's own print profiles: MakerWorld lets other people add theirs to a design, so only the author's
- * count (the 3MF MyGrail compares and the profile it links). An instance without a known maker is kept.
+ * count (the 3MF Graal compares and the profile it links). An instance without a known maker is kept.
  * @param {any} d a design @param {string | number} [authorUid] known from the listing
  */
 export function authorInstances(d, authorUid) {

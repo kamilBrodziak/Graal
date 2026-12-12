@@ -15,9 +15,9 @@
         "putUpHeading": "Fill its \"new offer\" form on",
         "notTaught": "not taught yet",
         "listedThere": "listed there already",
-        "put_notTaught": "{portal} isn't taught yet: Settings › Portals › Teach… shows MyGrail its \"new offer\" form.",
+        "put_notTaught": "{portal} isn't taught yet: Settings › Portals › Teach… shows Graal its \"new offer\" form.",
         "put_noUrl": "{portal} has no \"new offer\" address (Settings › Portals).",
-        "put_refused": "MyGrail can't open {portal}'s pages without your OK.",
+        "put_refused": "Graal can't open {portal}'s pages without your OK.",
         "put_photosNeedOk": "The photos' folder needs your OK first: open the Photos tab and click Allow.",
         "put_failed": "Couldn't start: {error}"
     },
@@ -37,9 +37,9 @@
         "putUpHeading": "Wypełnij formularz nowego ogłoszenia na",
         "notTaught": "jeszcze nie nauczony",
         "listedThere": "już tam wystawiona",
-        "put_notTaught": "{portal} nie jest jeszcze nauczony: Ustawienia › Portale › Naucz… pokazuje MyGrail jego formularz nowego ogłoszenia.",
+        "put_notTaught": "{portal} nie jest jeszcze nauczony: Ustawienia › Portale › Naucz… pokazuje Graalowi jego formularz nowego ogłoszenia.",
         "put_noUrl": "{portal} nie ma adresu nowego ogłoszenia (Ustawienia › Portale).",
-        "put_refused": "MyGrail nie otworzy stron {portal} bez Twojej zgody.",
+        "put_refused": "Graal nie otworzy stron {portal} bez Twojej zgody.",
         "put_photosNeedOk": "Folder zdjęć potrzebuje najpierw Twojej zgody: otwórz kartę Zdjęcia i kliknij Zezwól.",
         "put_failed": "Nie udało się zacząć: {error}"
     }

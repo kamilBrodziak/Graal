@@ -1,6 +1,6 @@
 // @ts-check
 // Sell offers (the config folder's sell.json: `{ offers: { <id>: offer } }`): what you sell, in the shape the sell
-// template renders (template/samples.js says it), plus what MyGrail keeps about it – the game it's for, where its
+// template renders (template/samples.js says it), plus what Graal keeps about it – the game it's for, where its
 // photos are, where it's listed and whether it sold. A new offer starts from your collection: the game, the
 // expansions you own (not preordered ones) and your own upgrades, the sleeves you put on them, your inserts for it and its BGG facts.
 import { expansionsOf, extrasOf, findGame, shortExpansionName } from "../games/bgg.js";

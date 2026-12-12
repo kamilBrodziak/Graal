@@ -1,7 +1,7 @@
 import { kvGet, clearJob } from "./core/data/store.js";
 import { PAGE_SCRIPTS } from "./core/messages.js";
 
-// Clicking the toolbar icon opens (or focuses) the MyGrail app tab.
+// Clicking the toolbar icon opens (or focuses) the Graal app tab.
 chrome.action.onClicked.addListener(async () => {
   const url = chrome.runtime.getURL("app/app.html");
   const [tab] = await chrome.tabs.query({ url: `${url}*` });
@@ -13,7 +13,7 @@ chrome.action.onClicked.addListener(async () => {
   }
 });
 
-// The site panel asks for a job it couldn't prepare itself (folder access needs a click in a MyGrail tab):
+// The site panel asks for a job it couldn't prepare itself (folder access needs a click in a Graal tab):
 // open the app on #/prepare/<site>/<model>/<mode>, which builds the job and sends you back (focusTab).
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg?.type === "prepare" && sender.tab) {
@@ -54,14 +54,14 @@ chrome.runtime.onInstalled.addListener(async () => {
   await chrome.tabs.create({ url: chrome.runtime.getURL(`app/app.html${reopenAfterUpdate}`) });
 });
 
-// gives access to that one tab, at that moment (activeTab) – MyGrail doesn't run on shops otherwise.
+// gives access to that one tab, at that moment (activeTab) – Graal doesn't run on shops otherwise.
 const CAPTURE = "mg-capture-order";
 // on the page (right-click anywhere) and on the toolbar icon (right-click it)
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({
       id: CAPTURE,
-      title: "MyGrail: capture this order",
+      title: "Graal: capture this order",
       contexts: ["page", "selection", "link", "image"],
     });
     chrome.contextMenus.create({
@@ -79,7 +79,7 @@ async function capture(tab) {
       files: PAGE_SCRIPTS.capture,
     });
   } catch (e) {
-    console.warn("MyGrail: can't open the order panel here:", e.message);
+    console.warn("Graal: can't open the order panel here:", e.message);
   }
 }
 chrome.contextMenus.onClicked.addListener((info, tab) => String(info.menuItemId).startsWith(CAPTURE) && capture(tab));
@@ -104,7 +104,7 @@ async function teachIn(tabId) {
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.teach });
   } catch (e) {
-    console.warn("MyGrail: can't open the teaching panel here:", e.message);
+    console.warn("Graal: can't open the teaching panel here:", e.message);
   }
 }
 chrome.tabs.onRemoved.addListener(async (tabId) => {
@@ -116,7 +116,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 // Putting an offer up on a sale portal (the offer page's "Put up on…"): the portal's "new offer" page in a new tab,
 // the fill panel put in at every page load of that tab until you close it. Once you publish, the tab's address
 // reaching the portal's listing page (its `listingUrl` pattern) is noted for the offer (portalListed:<offer>:<portal>):
-// the app records the listing. MyGrail never presses the form's final button.
+// the app records the listing. Graal never presses the form's final button.
 async function openFill(msg, from) {
   const tab = await chrome.tabs.create({ url: msg.url, ...(from ? { index: from.index + 1 } : {}) });
   await chrome.storage.local.set({ portalFill: { ...msg.fill, tabId: tab.id } });
@@ -149,7 +149,7 @@ async function fillIn(tabId) {
   try {
     await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.fill });
   } catch (e) {
-    console.warn("MyGrail: can't open the fill panel here:", e.message);
+    console.warn("Graal: can't open the fill panel here:", e.message);
   }
 }
 
@@ -165,7 +165,7 @@ chrome.storage.onChanged.addListener(async (ch, area) => {
       const job = await kvGet(`job:${r.site}`);
       if (job?.modelId === r.modelId) await clearJob(r.site);
     } catch (e) {
-      console.warn("MyGrail: clearing the publish job", e);
+      console.warn("Graal: clearing the publish job", e);
     }
   }
 });

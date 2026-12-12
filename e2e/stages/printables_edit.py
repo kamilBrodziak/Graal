@@ -23,7 +23,7 @@ def run(T, v):
     pr2.route("**/*", lambda r: pr_files_answer(r) if r.request.url.startswith("https://api.printables.com/") else r.fulfill(status=200, body=STUB_SITE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
     pr2.goto("https://www.printables.com/model/1898654-puerto-rico")
     pr2.wait_for_timeout(2500)
-    on_model_page = {"launcher": pr2.locator("button[title=MyGrail]").count(), "panel": len([f for f in pr2.frames if f.url.startswith("chrome-extension://")])}
+    on_model_page = {"launcher": pr2.locator("button[title=Graal]").count(), "panel": len([f for f in pr2.frames if f.url.startswith("chrome-extension://")])}
     pr2.goto("https://www.printables.com/model/1898654-puerto-rico/edit")
     pr2.wait_for_timeout(9000)
     eframe = next((f for f in pr2.frames if f.url.startswith("chrome-extension://")), None)

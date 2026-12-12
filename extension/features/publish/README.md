@@ -1,6 +1,6 @@
 # Publish: filling the sites' forms
 
-MyGrail fills Printables', MakerWorld's and the gry-planszowe.pl forum's forms and attaches files. **It never
+Graal fills Printables', MakerWorld's and the gry-planszowe.pl forum's forms and attaches files. **It never
 clicks the site's final Publish / Submit / Wyślij button**; it only watches it to record what you published.
 
 ```

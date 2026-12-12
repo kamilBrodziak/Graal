@@ -1,4 +1,4 @@
-// <g-settings-languages>: Settings › Languages – the language MyGrail itself is shown in (the components' labels), the
+// <g-settings-languages>: Settings › Languages – the language Graal itself is shown in (the components' labels), the
 // languages your texts are translated into besides English (rename, remove: the translations stay in your files; add
 // one from the list or any other by its code) and the language each site gets (its preview tab, Publish).
 import { Component, format } from '../../../../core/ui/component/component.js';

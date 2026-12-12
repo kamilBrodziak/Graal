@@ -45,7 +45,7 @@ export async function syncOrderRules(store) {
   try {
     rules = (await store.orderRules()) || null;
   } catch (e) {
-    console.warn("MyGrail: rules/orders.json can't be read", e);
+    console.warn("Graal: rules/orders.json can't be read", e);
   }
   await chrome.storage.local.set({ orderRules: rules });
   return rules;

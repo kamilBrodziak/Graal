@@ -78,7 +78,7 @@
     'select, [role="combobox"], [aria-haspopup], input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]), button';
   const norm = (t) => (t || "").replace(/\s+/g, " ").trim();
   /**
-   * The site's final buttons (its whole label): MyGrail never presses them (choose.js press refuses), it only
+   * The site's final buttons (its whole label): Graal never presses them (choose.js press refuses), it only
    * watches your click on them to record the publish (main.js).
    */
   const FINAL_BUTTON =

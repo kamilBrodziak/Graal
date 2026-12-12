@@ -1,4 +1,4 @@
-// The MyGrail tab's state: the folders, the loaded data (app/workspace.js loadData), saving, and the start-up
+// The Graal tab's state: the folders, the loaded data (app/workspace.js loadData), saving, and the start-up
 // work (migrations, what the panels queued). Pages and their parts import it; logic modules don't – they get
 // `app` (below) or the data as an argument, and pages outside this tab (the site and capture panels) never load it.
 import { debounceAsync } from "../core/async.js";
@@ -161,7 +161,7 @@ async function load() {
     [labels.listedOffers, () => applyListedOffers()],
   ])
     await step().catch((e) => {
-      console.error(`MyGrail: ${what}`, e);
+      console.error(`Graal: ${what}`, e);
       state.loadErrors.push(format(labels.couldntApply, { what, error: e.message }));
     });
   writeModelIndex();

@@ -51,7 +51,7 @@ def run(T, v):
     tp.locator(".fld", has_text="Title").locator("button", has_text="Try").click()
     sale.wait_for_timeout(400)
     teach["titleTried"] = sale.locator("#title").input_value()
-    assert "MyGrail test" in teach["titleTried"], f"Try didn't type the title: {teach['titleTried']!r}"
+    assert "Graal test" in teach["titleTried"], f"Try didn't type the title: {teach['titleTried']!r}"
     # its "next" button: picked (the click doesn't reach the page), screen 2 added
     tp.locator(".brow").first.locator("button.pickb").click()
     sale.wait_for_timeout(200)

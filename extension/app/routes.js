@@ -1,4 +1,4 @@
-// The MyGrail tab's pages (#/…): pattern -> the page's module, loaded the first time it's opened (with the components
+// The Graal tab's pages (#/…): pattern -> the page's module, loaded the first time it's opened (with the components
 // it uses). Patterns: core/ui/router.js ("model/:id", "settings/:tab?"). Each module exports `page`
 // (app/app.js › route): { tag, open?(at), refresh?() } – structure.test.js checks every one.
 export const ROUTES = {

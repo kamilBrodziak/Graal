@@ -1,4 +1,4 @@
-# MyGrail roadmap
+# Graal roadmap
 
 What's planned next, with the user's decisions (2026-11-30). A new session: read CLAUDE.md first, then the README of
 the feature you work on (extension/features/<feature>/README.md). Remove an item here when it's done; add notes
@@ -16,7 +16,7 @@ under it as decisions are made.
 
 ### Selling
 
-- Done (2026-12-10): the Sell page – offers written in MyGrail first (from the collection: the game, the expansions
+- Done (2026-12-10): the Sell page – offers written in Graal first (from the collection: the game, the expansions
   you own, upgrades, sleeves, your insert model, BGG facts), photos from a folder, listings per portal, sold, the list
   post of the offers still for sale.
 - Done (2026-12-11): translated expansion / upgrade names, a photo cover, the game's blurb from BGG (on Sync; the

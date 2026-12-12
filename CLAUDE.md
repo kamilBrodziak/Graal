@@ -1,4 +1,4 @@
-# MyGrail
+# Graal
 
 Chrome extension (Manifest V3, plain JS modules, no build step) for the user's board game inserts and collection:
 writing, storing and publishing insert listings on Printables, MakerWorld and the Polish forum gry-planszowe.pl; their
@@ -36,15 +36,15 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 - Order reader tests (tests/orders): `npm run orders:accept [page…]` (expected readings), `npm run orders:collection <bgg.json>` + `npm run orders:accept-matching` (what lines match in the user's collection),
   `npm run orders:training-report <config folder>`, `npm run orders:training-import <config folder> [file]`,
   `npm run orders:promote-rules <config>/rules/orders.json`. Always review the diff before accepting.
-- Load in Chrome: `chrome://extensions` → Developer mode → Load unpacked → `MyGrail/extension/` (not
-  `MyGrail/`). No build: after edits reload the extension (and the page, for page scripts).
+- Load in Chrome: `chrome://extensions` → Developer mode → Load unpacked → the repository's `extension/` folder (not
+  the repository itself). No build: after edits reload the extension (and the page, for page scripts).
 
 ## Layout
 
 ```
 extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
-  app/        the MyGrail tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
+  app/        the Graal tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               components/ (the app's own screens: prepare-screen)
@@ -67,8 +67,8 @@ extension/
     log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates): a tile for the model template and the sell template
-    update/   MyGrail's version and updates: releases (versions, notes), github (the newest release), unzip, install
-              (writing a release into MyGrail's own folder), update-data (Settings' version box, What's new)
+    update/   Graal's version and updates: releases (versions, notes), github (the newest release), unzip, install
+              (writing a release into Graal's own folder), update-data (Settings' version box, What's new)
     sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
               list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
@@ -93,7 +93,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   (minor; major only when the user says – asked when something breaks), the notes written in
   `extension/releases.json` (English and Polish; CHANGELOG.md from it: `npm run changelog`), develop fast-forwarded
   onto main, both pushed. `.github/workflows/release.yml` then tags `v<version>` and publishes the GitHub release
-  with `MyGrail-<version>.zip` (the extension folder + install.json).
+  with `Graal-<version>.zip` (the extension folder + install.json).
 - Versions are `major.minor` in `extension/manifest.json` (`npm run version:minor` / `version:major`); each has its
   notes in releases.json (tests/update.test.js checks the manifest's). What a release asks users to do (`action`)
   shows before updating, in What's new and in the Log (features/update/README.md).
@@ -103,7 +103,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
 
 - **Pure logic is separate from the DOM and chrome.\*** (readers, catalog / session / teach, costs, data, problems,
   merge…), so it's unit tested. Pages and panels draw it.
-- **Only the MyGrail tab's pages import `app/state.js`.** Logic modules get what they need as an argument: the
+- **Only the Graal tab's pages import `app/state.js`.** Logic modules get what they need as an argument: the
   data (`state`, or a panel's workspace: publish/job.js, models/context.js) or the app (`app` from state.js:
   publish/results.js, orders/panel-sync.js, games/collection.js). The site and capture panels never load it – the
   site panel reads the config folder with `openWorkspace()` (no start-up work). structure.test.js checks it.
@@ -129,7 +129,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   config folder) are merged on top, per shop by host.
 - **Every config file goes through `JsonFile`** (core/README.md): merge-safe, locked across the extension's pages,
   checked (bgg.json: `checkBgg`), backed up to backups/. Use `state.store.file(path)`; never write files another way.
-- **What MyGrail does on its own is logged**: `state.store.log(kind, text, details, { attention })` (#/log page) –
+- **What Graal does on its own is logged**: `state.store.log(kind, text, details, { attention })` (#/log page) –
   purchases, merges, migrations, rechecks, fixes, rules taught, publish lookups. `attention`: the entry wants a look
   (listed first on the Log page and counted in the sidebar until you mark it seen).
 - **Data clean-ups are migrations** (app/migrations.js): named, in order, safe to run again, logged; recorded in
@@ -146,7 +146,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
 
 ## Keeping README.md up to date
 
-README.md is for people who use MyGrail, not developers: setup and features, easy to scan. After every change,
+README.md is for people who use Graal, not developers: setup and features, easy to scan. After every change,
 check whether it needs an edit, and make it in the same change:
 
 - **Update it** when something a user sees or does changes: a new feature or page, a removed one, a renamed button or

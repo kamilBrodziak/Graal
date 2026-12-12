@@ -6,8 +6,8 @@
     "filesChanged": "The model's files changed since they were read ({what}). Click \"Re-read files\" (Files & photos), check the text, then publish.",
     "filesNew": "new: {files}",
     "filesGone": "gone: {files}",
-    "opened": "Opened {site} – use the MyGrail panel in the bottom-right corner",
-    "openedEdit": "Opened {site} (edit page) – use the MyGrail panel in the bottom-right corner"
+    "opened": "Opened {site} – use the Graal panel in the bottom-right corner",
+    "openedEdit": "Opened {site} (edit page) – use the Graal panel in the bottom-right corner"
   },
   "pl": {
     "forumCopied": "Skopiowano post na forum (BBCode) – wklej go w pole wiadomości na forum",
@@ -16,7 +16,7 @@
     "filesChanged": "Pliki modelu zmieniły się, odkąd zostały odczytane ({what}). Kliknij „Wczytaj pliki ponownie” (Pliki i zdjęcia), sprawdź tekst i opublikuj.",
     "filesNew": "nowe: {files}",
     "filesGone": "usunięte: {files}",
-    "opened": "Otwarto {site} – użyj panelu MyGrail w prawym dolnym rogu",
-    "openedEdit": "Otwarto {site} (strona edycji) – użyj panelu MyGrail w prawym dolnym rogu"
+    "opened": "Otwarto {site} – użyj panelu Graala w prawym dolnym rogu",
+    "openedEdit": "Otwarto {site} (strona edycji) – użyj panelu Graala w prawym dolnym rogu"
   }
 }

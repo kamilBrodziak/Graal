@@ -1,5 +1,5 @@
 // <g-import-page>: #/import – your published Printables models (and their MakerWorld twins) turned into models on the
-// latest template, once, to set MyGrail up. The accounts and Fetch in the toolbar, tiles with what was found, search
+// latest template, once, to set Graal up. The accounts and Fetch in the toolbar, tiles with what was found, search
 // and filters, a row per listing (tick, the MakerWorld match and how sure it is, the model folder), and the import
 // bar at the bottom. What it shares is ../../import-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';

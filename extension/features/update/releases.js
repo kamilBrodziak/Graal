@@ -115,7 +115,7 @@ export function changelogMarkdown(/** @type {Releases} */ all) {
   const out = [
     "# Changelog",
     "",
-    "What changed in each version of MyGrail. Written from extension/releases.json (`npm run changelog`): edit that, not this.",
+    "What changed in each version of Graal. Written from extension/releases.json (`npm run changelog`): edit that, not this.",
     "",
   ];
   for (const r of releasesBetween(all, "0", "999999")) {

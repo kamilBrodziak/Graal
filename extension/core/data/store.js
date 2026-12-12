@@ -17,7 +17,7 @@
 //   shops.json                 order-capture site profiles
 //   rules/orders.json          your additions to the order reader's rules
 //   backups/<file>/<time>.json earlier versions of each file (backups.js)
-//   logs/activity-YYYY-MM.json what MyGrail did (log())
+//   logs/activity-YYYY-MM.json what Graal did (log())
 //
 // Every JSON file goes through JsonFile (json-file.js): a save never overwrites changes made elsewhere.
 
@@ -265,7 +265,7 @@ export class ConfigStore {
 
   /**
    * Adds an entry to the activity log (logs/activity-YYYY-MM.json, keyed by id so tabs never lose each other's):
-   * what MyGrail did on its own or for you – purchases applied, merges, migrations, rechecks, backups. attention:
+   * what Graal did on its own or for you – purchases applied, merges, migrations, rechecks, backups. attention:
    * the entry wants you to look (a merge that kept your side over another's, a recheck with differences): the Log
    * page lists it under "Needs a look" (and the sidebar counts it) until you mark it seen.
    * @param {string} kind e.g. "purchase", "merge", "migration", "recheck" @param {string} text one line @param {any} [details]
@@ -286,7 +286,7 @@ export class ConfigStore {
         };
       });
     } catch (e) {
-      console.warn("MyGrail: couldn't write the activity log", e);
+      console.warn("Graal: couldn't write the activity log", e);
     }
   }
 

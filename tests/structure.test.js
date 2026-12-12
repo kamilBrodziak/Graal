@@ -163,7 +163,7 @@ function moduleGraph(entry) {
   return seen;
 }
 
-// app/state.js is the MyGrail tab's singleton (it loads everything and does start-up work). Logic modules get
+// app/state.js is the Graal tab's singleton (it loads everything and does start-up work). Logic modules get
 // the app or the data as an argument, and pages outside the tab (the site and capture panels) must never load it.
 test("logic modules and the panels never load app/state.js", () => {
   const free = [

@@ -1,7 +1,7 @@
 {
     "en": {
-        "brand": "MyGrail",
-        "notFound": "Model not found – open MyGrail and ↻ Sync, then try again from the site.",
+        "brand": "Graal",
+        "notFound": "Model not found – open Graal and ↻ Sync, then try again from the site.",
         "preparing": "Preparing",
         "starting": "Starting…",
         "allow": "Allow access and prepare",
@@ -11,8 +11,8 @@
         "done": "Done – back to the site…"
     },
     "pl": {
-        "brand": "MyGrail",
-        "notFound": "Nie znaleziono modelu – otwórz MyGrail i zrób ↻ Synchronizację, potem spróbuj ponownie na stronie.",
+        "brand": "Graal",
+        "notFound": "Nie znaleziono modelu – otwórz Graal i zrób ↻ Synchronizację, potem spróbuj ponownie na stronie.",
         "preparing": "Przygotowuję",
         "starting": "Zaczynam…",
         "allow": "Zezwól na dostęp i przygotuj",

@@ -1,6 +1,6 @@
 # Orders: capturing what you bought
 
-Right-click a shop's order page → "MyGrail: capture this order" (or Alt+Shift+M). The panel reads the order,
+Right-click a shop's order page → "Graal: capture this order" (or Alt+Shift+M). The panel reads the order,
 you review each line (which game / expansion / upgrade it is, a new one, or skip) and save: straight into the config
 folder when the panel can reach it, else queued for the app. The Orders page lists orders, flags problems and
 rechecks them against their pages.
@@ -138,7 +138,7 @@ of each and a universal one); qty, unit price, tax on top (its currency with mix
 and a drop zone; a line dragged onto it keeps its price hidden in `from` for ↥); line total, shipping share).
 "+ Add a line" / "+ Add a bundle" under the rows. The
 totals with dotted leaders; the total paid only checks: a stamp (✓ Matches / Off by …) with what would make it match
-(tax on shipping, the difference as a discount). The header: "MyGrail Capture", the reader (a site with a profile)
+(tax on shipping, the difference as a discount). The header: "Graal Capture", the reader (a site with a profile)
 and ⋯ (Why?, ⊘ Exclude, the site profile, Mixed currencies, ↺ Reset); "Teach the reader" suggestions above the
 receipt. The receipt is the panel itself (no card; `--gOrderReceipt*` hooks in capture.css), its save bar sticky
 with a soft shadow. Mixed currencies (Session `mixed`, `curOf`): a currency per line (`l.cur`), for the shipping

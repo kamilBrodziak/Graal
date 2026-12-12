@@ -1,4 +1,4 @@
-// The MyGrail tab: the router (#/…) and app-wide listeners. The pages are app/routes.js (each loaded the first time
+// The Graal tab: the router (#/…) and app-wide listeners. The pages are app/routes.js (each loaded the first time
 // it's opened); first start and reconnect: app/setup.js. A page module exports `page`:
 //   { tag: "g-…-page",
 //     open?(at)  – before it's drawn; at = { params (the pattern's :names), query (?…), redraw (draw it again) };
@@ -123,7 +123,7 @@ function refresh() {
 document.getElementById("sync").addEventListener("click", () => ready && runSync(refresh));
 
 /**
- * Updates (features/update): once after MyGrail was updated, What's new over the page; a newer release on GitHub
+ * Updates (features/update): once after Graal was updated, What's new over the page; a newer release on GitHub
  * (looked for once a day) is said once, Settings offers it.
  */
 async function showUpdates() {
@@ -140,7 +140,7 @@ async function showUpdates() {
     const version = await announceOnce();
     if (version) toast(format(labels.updateAvailable, { version }));
   } catch (e) {
-    console.error("MyGrail: updates", e);
+    console.error("Graal: updates", e);
   }
 }
 

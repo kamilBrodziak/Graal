@@ -1,7 +1,7 @@
 # Sell
 
 Selling your games, their expansions and upgrades, sleeves and inserts on sale portals. So far: the Sell page
-(`#/sell`: your offers, written in MyGrail first; `#/sell/<id>`: one offer), the sell offer template
+(`#/sell`: your offers, written in Graal first; `#/sell/<id>`: one offer), the sell offer template
 (`#/templates/sell`), the list post template (`#/templates/list`: several offers in one post) and the portals
 (Settings › Portals), and putting an offer or the list post up on a portal (filling its taught form: below).
 

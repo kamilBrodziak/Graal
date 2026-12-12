@@ -147,7 +147,7 @@ test("a ZIP's files, stored or deflated; a top folder taken off", async () => {
   );
   assert.deepEqual([...files.keys()], ["manifest.json", "app/app.js"]);
   assert.equal(text(files.get("app/app.js")), "export const x = 1;\n".repeat(50));
-  const nested = await readZip(await makeZip([["MyGrail/manifest.json", "{}", true]]));
+  const nested = await readZip(await makeZip([["Graal/manifest.json", "{}", true]]));
   assert.deepEqual([...nested.keys()], ["manifest.json"]);
   await assert.rejects(readZip(await makeZip([["../evil.js", "x", false]])));
   await assert.rejects(readZip(new Uint8Array(40)));

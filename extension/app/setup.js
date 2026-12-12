@@ -39,7 +39,7 @@ export async function renderReconnect() {
   show("reconnect");
 }
 
-/** What each remembered folder is called and whether Chrome still lets MyGrail in. */
+/** What each remembered folder is called and whether Chrome still lets Graal in. */
 async function readAccess() {
   const of = async (handle) => ({ name: handle?.name || "", ok: (await permissionOf(handle)) === "granted" });
   setup.config = await of(state.configHandle);

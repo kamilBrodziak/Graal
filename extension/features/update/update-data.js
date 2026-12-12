@@ -1,5 +1,5 @@
-// Updating MyGrail (features/update/README.md) · what Settings' version box and What's new share: the version
-// running, the newest release on GitHub and its notes, putting it into MyGrail's folder. Checked when the app opens
+// Updating Graal (features/update/README.md) · what Settings' version box and What's new share: the version
+// running, the newest release on GitHub and its notes, putting it into Graal's folder. Checked when the app opens
 // (once a day; app.js tells you once per version) and on demand.
 import { reactive } from "../../core/vendor/reactivity.js";
 import { kvGet, kvSet, permissionOf } from "../../core/data/store.js";
@@ -73,7 +73,7 @@ export async function announceOnce() {
 }
 
 /**
- * Puts the newest release into MyGrail's folder and starts it again (runs inside a click: the folder may need
+ * Puts the newest release into Graal's folder and starts it again (runs inside a click: the folder may need
  * picking, or access granting again). A failure is shown in the box (upd.error); nothing's lost, try again.
  */
 export async function installUpdate() {
@@ -103,7 +103,7 @@ export async function installUpdate() {
   });
 }
 
-/** MyGrail's own folder: the one picked before (access granted again if needed), else picked now and checked. */
+/** Graal's own folder: the one picked before (access granted again if needed), else picked now and checked. */
 async function extensionFolder() {
   const kept = await kvGet("extensionDir");
   if (kept && (await permissionOf(kept, true)) === "granted") {

@@ -233,7 +233,7 @@ async function main() {
     });
     ed.saved = true;
     // a practice page for the reader's tests (training/ in the config folder; no personal details)
-    savePractice(practicePage(snap, href, s), direct.ok).catch((e) => console.warn("MyGrail: practice page", e));
+    savePractice(practicePage(snap, href, s), direct.ok).catch((e) => console.warn("Graal: practice page", e));
   }
 
   // Ctrl+Enter saves

@@ -1,5 +1,5 @@
 // @ts-check
-// Saving a captured order straight into the config folder from the capture panel, without MyGrail open. The
+// Saving a captured order straight into the config folder from the capture panel, without Graal open. The
 // panel is an extension page, so it can reach the config folder's handle (IndexedDB) and ask for access with your
 // click on Save. When it can't (no folder yet, access refused, or Chrome keeps the panel's storage apart inside a
 // shop's page), the purchase is queued as before and the app applies it when it's next open.
@@ -62,7 +62,7 @@ export async function saveDirect(record, index) {
       url: record.order?.url || record.url || "",
     },
   );
-  // what the panel knows about your collection, and a nudge for open MyGrail tabs to read bgg.json again
+  // what the panel knows about your collection, and a nudge for open Graal tabs to read bgg.json again
   await chrome.storage.local.set({
     gamesIndex: { ...gamesIndex(db, index, index.langs || []), currencies: index.currencies, currency: index.currency },
     bggChangedAt: Date.now(),

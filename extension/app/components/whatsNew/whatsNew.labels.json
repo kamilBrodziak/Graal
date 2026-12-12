@@ -1,13 +1,13 @@
 {
     "en": {
-        "heading": "What's new in MyGrail {version}",
+        "heading": "What's new in Graal {version}",
         "close": "Close",
         "gotIt": "Got it",
         "inLog": "This update needs something from you: it's listed below and in the Log until you mark it seen.",
         "openLog": "Open the Log"
     },
     "pl": {
-        "heading": "Co nowego w MyGrail {version}",
+        "heading": "Co nowego w Graalu {version}",
         "close": "Zamknij",
         "gotIt": "Rozumiem",
         "inLog": "Ta aktualizacja wymaga czegoś od Ciebie: jest to wymienione poniżej i w Logu, dopóki nie oznaczysz jako przejrzane.",

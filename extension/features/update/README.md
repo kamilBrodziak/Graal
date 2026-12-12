@@ -1,6 +1,6 @@
 # Updates
 
-MyGrail's version, finding a newer release, installing it, and What's new afterwards. The release side (how a
+Graal's version, finding a newer release, installing it, and What's new afterwards. The release side (how a
 version is made) is in CLAUDE.md › Versions and releases.
 
 ## Files
@@ -12,7 +12,7 @@ version is made) is in CLAUDE.md › Versions and releases.
   `homepage_url`), the notes as of a release (`raw.githubusercontent.com/<repo>/<tag>/extension/releases.json`),
   downloading its ZIP. Public: no token.
 - `unzip.js` (pure, unit tested): a ZIP's files (stored or deflated, through the browser's DecompressionStream).
-- `install.js`: is a picked folder the MyGrail that's running (manifest.json: name MyGrail, the running
+- `install.js`: is a picked folder the Graal that's running (manifest.json: name Graal, the running
   version)? Writing a release's files into it (manifest.json last), removing the files the running release had
   (its `install.json`) that the new one doesn't.
 - `update-data.js`: what the Settings version box and What's new share (`upd`), the daily check, installing,

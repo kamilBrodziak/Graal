@@ -1,9 +1,9 @@
 {
     "en": {
-        "setUp": "Set up MyGrail",
-        "setUpHint": "Two folders. MyGrail keeps everything as files in them, so nothing is lost if the browser is reset. You can change both later in Settings › Folders.",
+        "setUp": "Set up Graal",
+        "setUpHint": "Two folders. Graal keeps everything as files in them, so nothing is lost if the browser is reset. You can change both later in Settings › Folders.",
         "configFolder": "Config folder",
-        "configHint": "Models, games, orders, rules and backups – read and written. Pick or create one, e.g. D:\\3dPrints\\_MyGrail.",
+        "configHint": "Models, games, orders, rules and backups – read and written. Pick or create one, e.g. D:\\3dPrints\\_Graal.",
         "modelsFolder": "Models folder",
         "optional": "optional",
         "modelsHint": "The folder that holds your model folders (e.g. D:\\3dPrints), not the config folder. Only read; a model can also use any folder (Browse… in its Files).",
@@ -18,10 +18,10 @@
         "chooseAgain": "Moved the folder? Choose folders again"
     },
     "pl": {
-        "setUp": "Konfiguracja MyGrail",
-        "setUpHint": "Dwa foldery. MyGrail trzyma wszystko w plikach w nich, więc nic nie zginie po resecie przeglądarki. Oba zmienisz później w Ustawieniach › Foldery.",
+        "setUp": "Konfiguracja Graala",
+        "setUpHint": "Dwa foldery. Graal trzyma wszystko w plikach w nich, więc nic nie zginie po resecie przeglądarki. Oba zmienisz później w Ustawieniach › Foldery.",
         "configFolder": "Folder konfiguracji",
-        "configHint": "Modele, gry, zamówienia, reguły i kopie zapasowe – odczyt i zapis. Wybierz lub utwórz, np. D:\\3dPrints\\_MyGrail.",
+        "configHint": "Modele, gry, zamówienia, reguły i kopie zapasowe – odczyt i zapis. Wybierz lub utwórz, np. D:\\3dPrints\\_Graal.",
         "modelsFolder": "Folder modeli",
         "optional": "opcjonalny",
         "modelsHint": "Folder z folderami Twoich modeli (np. D:\\3dPrints), nie folder konfiguracji. Tylko odczyt; model może też używać dowolnego folderu (Przeglądaj… w jego Plikach).",

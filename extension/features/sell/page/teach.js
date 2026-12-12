@@ -285,7 +285,7 @@
       c.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: value }));
     }
   }
-  /** A made-up picture (MyGrail's colours, "MyGrail test"): what a fill would hand over, without your files. */
+  /** A made-up picture (Graal's colours, "Graal test"): what a fill would hand over, without your files. */
   async function testPicture() {
     const cv = document.createElement("canvas");
     cv.width = 800;
@@ -295,7 +295,7 @@
     g.fillRect(0, 0, 800, 600);
     g.fillStyle = "#fff";
     g.font = "bold 64px sans-serif";
-    g.fillText("MyGrail test", 190, 320);
+    g.fillText("Graal test", 190, 320);
     const blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.9));
     return new File([blob], "mygrail-test.jpg", { type: "image/jpeg" });
   }
@@ -306,7 +306,7 @@
   function press(el) {
     const b = el.closest(BUTTON) || el;
     const text = clean(b.value || b.innerText || b.textContent || b.getAttribute("aria-label"));
-    if (!finalWords || finalWords.test(text)) throw new Error(`MyGrail doesn't press "${text}"`);
+    if (!finalWords || finalWords.test(text)) throw new Error(`Graal doesn't press "${text}"`);
     el.click();
   }
   const CLICKABLE =

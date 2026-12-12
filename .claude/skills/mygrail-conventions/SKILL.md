@@ -1,9 +1,9 @@
 ---
 name: mygrail-conventions
-description: MyGrail's coding conventions and UI design principles – code style, class structure of components, templates, styles (tokens, shared components), naming. ALWAYS use this skill before writing, reviewing or changing code in the MyGrail extension (components, their .html / .css / .js, the component framework, features, core), and when the user asks about code style, formatting, structure or naming here.
+description: Graal's coding conventions and UI design principles – code style, class structure of components, templates, styles (tokens, shared components), naming. ALWAYS use this skill before writing, reviewing or changing code in the Graal extension (components, their .html / .css / .js, the component framework, features, core), and when the user asks about code style, formatting, structure or naming here.
 ---
 
-# MyGrail conventions
+# Graal conventions
 
 How code in this repo is written. CLAUDE.md says how the code is organised (where things live, saving data, locks,
 messages); docs/component-framework.md how components work. This file is the house style on top of both. `npm run
