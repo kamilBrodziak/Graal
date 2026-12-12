@@ -1,12 +1,12 @@
 {
     "en": {
         "setUp": "Set up Graal",
-        "setUpHint": "Two folders. Graal keeps everything as files in them, so nothing is lost if the browser is reset. You can change both later in Settings › Folders.",
-        "configFolder": "Config folder",
-        "configHint": "Models, games, orders, rules and backups – read and written. Pick or create one, e.g. D:\\3dPrints\\_Graal.",
+        "setUpHint": "Choose the Graal folder, then a profile. Graal keeps everything as files there, so nothing is lost if the browser is reset.",
+        "configFolder": "Graal folder",
+        "configHint": "Holds a folder for each profile (its models, games, orders, rules and backups) – read and written. Pick or create one, e.g. D:\\3dPrints\\_Graal.",
         "modelsFolder": "Models folder",
         "optional": "optional",
-        "modelsHint": "The folder that holds your model folders (e.g. D:\\3dPrints), not the config folder. Only read; a model can also use any folder (Browse… in its Files).",
+        "modelsHint": "The folder that holds this profile's model folders (e.g. D:\\3dPrints), not the Graal folder. Only read; a model can also use any folder (Browse… in its Files). You can set it later in Settings › Folders.",
         "choose": "Choose…",
         "skip": "Skip",
         "reconnect": "Reconnect your folders",
@@ -21,16 +21,24 @@
         "orders": "Orders & prices – what you paid for your games",
         "sell": "Selling – sell offers on sale portals",
         "models": "Models – your 3D-printed inserts, published on Printables and MakerWorld",
-        "start": "Start"
+        "start": "Start",
+        "profile": "Profile",
+        "profiles": "Profiles",
+        "profilesIntro": "Each profile has its own collection, models, settings and folders. Open one, or start a new one from scratch.",
+        "profilesHint": "Open one of the profiles in this folder, or create a new, empty one.",
+        "open": "open now",
+        "namePlaceholder": "New profile's name",
+        "create": "Create",
+        "backTo": "← Back to {name}"
     },
     "pl": {
         "setUp": "Konfiguracja Graala",
-        "setUpHint": "Dwa foldery. Graal trzyma wszystko w plikach w nich, więc nic nie zginie po resecie przeglądarki. Oba zmienisz później w Ustawieniach › Foldery.",
-        "configFolder": "Folder konfiguracji",
-        "configHint": "Modele, gry, zamówienia, reguły i kopie zapasowe – odczyt i zapis. Wybierz lub utwórz, np. D:\\3dPrints\\_Graal.",
+        "setUpHint": "Wybierz folder Graala, potem profil. Graal trzyma wszystko w plikach w nim, więc nic nie zginie po resecie przeglądarki.",
+        "configFolder": "Folder Graala",
+        "configHint": "Zawiera folder każdego profilu (jego modele, gry, zamówienia, reguły i kopie zapasowe) – odczyt i zapis. Wybierz lub utwórz, np. D:\\3dPrints\\_Graal.",
         "modelsFolder": "Folder modeli",
         "optional": "opcjonalny",
-        "modelsHint": "Folder z folderami Twoich modeli (np. D:\\3dPrints), nie folder konfiguracji. Tylko odczyt; model może też używać dowolnego folderu (Przeglądaj… w jego Plikach).",
+        "modelsHint": "Folder z folderami modeli tego profilu (np. D:\\3dPrints), nie folder Graala. Tylko odczyt; model może też używać dowolnego folderu (Przeglądaj… w jego Plikach). Ustawisz go też później w Ustawienia › Foldery.",
         "choose": "Wybierz…",
         "skip": "Pomiń",
         "reconnect": "Połącz ponownie foldery",
@@ -45,6 +53,14 @@
         "orders": "Zamówienia i ceny – ile zapłaciłeś za gry",
         "sell": "Sprzedaż – oferty na portalach sprzedażowych",
         "models": "Modele – Twoje drukowane w 3D inserty, publikowane na Printables i MakerWorld",
-        "start": "Start"
+        "start": "Start",
+        "profile": "Profil",
+        "profiles": "Profile",
+        "profilesIntro": "Każdy profil ma własną kolekcję, modele, ustawienia i foldery. Otwórz jeden albo zacznij nowy od zera.",
+        "profilesHint": "Otwórz jeden z profili w tym folderze albo utwórz nowy, pusty.",
+        "open": "otwarty",
+        "namePlaceholder": "Nazwa nowego profilu",
+        "create": "Utwórz",
+        "backTo": "← Wróć do {name}"
     }
 }

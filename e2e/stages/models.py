@@ -86,7 +86,7 @@ def run(T, v):
     page.wait_for_timeout(1500)  # autosave
     saved = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const d = await (await root.getDirectoryHandle('config')).getDirectoryHandle('models');
+        const d = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('models');
         const out = [];
         for await (const [n, h] of d.entries()) out.push(JSON.parse(await (await h.getFile()).text()));
         return out;

@@ -30,7 +30,7 @@ def run(T, v):
     assert fe["appFeatures"] and fe["appFeatures"]["forumEditor"] is True, f"appFeatures: {fe['appFeatures']}"
     fe["settingsSaved"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('settings.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('settings.json');
         return JSON.parse(await (await f.getFile()).text()).features;
     }""")
     assert fe["settingsSaved"]["forumEditor"] is True and fe["settingsSaved"]["quoteSpoilerOver"] == 1500, fe["settingsSaved"]
@@ -417,7 +417,7 @@ def run(T, v):
     assert HOST in fe["settingsForums"], fe["settingsForums"]
     fe["forumsJson"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('forums.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('forums.json');
         return JSON.parse(await (await f.getFile()).text())['""" + HOST + """']?.taught;
     }""")
     assert fe["forumsJson"] == {"foo": True}, fe["forumsJson"]

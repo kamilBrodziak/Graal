@@ -1,7 +1,8 @@
-// The config folder's data, read: settings, templates (descriptions, sell offers), sale portals, games.json, plans, rates, bgg.json, models. The app
+// The open profile's data (its config folder), read: settings, templates (descriptions, sell offers), sale portals, games.json, plans, rates, bgg.json, models. The app
 // (state.js) loads it and then does its start-up work (migrations, the panels' queues); a site panel opens it
 // read-only to build a publish job (openWorkspace) – no start-up work, nothing written.
-import { ConfigStore, kvGet, permissionOf } from "../core/data/store.js";
+import { ConfigStore, permissionOf } from "../core/data/store.js";
+import { openedProfile } from "../core/data/profiles.js";
 import { defaultTemplate } from "../features/models/template.js";
 import { defaultSellTemplate } from "../features/sell/template/defaults.js";
 import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
@@ -61,14 +62,16 @@ function sellOffers(file, currency) {
  * Throws "NeedsPermission" when a folder needs a click to allow access (the app tab asks then).
  */
 export async function openWorkspace({ modelId } = {}) {
-  const configHandle = await kvGet("configDir");
-  const modelsRoot = (await kvGet("modelsRoot")) || null;
+  const { root, modelsRoot } = await openedProfile();
   const needs = (what) =>
     Object.assign(new Error(what === "config" ? labels.configNeedsOk : labels.modelsNeedsOk), {
       name: "NeedsPermission",
     });
-  if ((await permissionOf(configHandle)) !== "granted") throw needs("config");
+  if ((await permissionOf(root)) !== "granted") throw needs("config");
   if (modelsRoot && (await permissionOf(modelsRoot)) !== "granted") throw needs("models");
-  const store = new ConfigStore(configHandle, { validators: VALIDATORS });
+  // (looked up once access is there)
+  const { dir } = await openedProfile();
+  if (!dir) throw new Error(labels.noProfile);
+  const store = new ConfigStore(dir, { shared: root, validators: VALIDATORS });
   return { store, modelsRoot, ...(await loadData(store, { modelId })) };
 }

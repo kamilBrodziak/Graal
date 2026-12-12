@@ -105,7 +105,7 @@ def run(T, v):
         shop.wait_for_timeout(800)
         capture["practice"] = page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
-            const cfg = await root.getDirectoryHandle('config');
+            const cfg = await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
             const out = [];
             try {
                 const tr = await cfg.getDirectoryHandle('training');
@@ -121,7 +121,7 @@ def run(T, v):
     page.wait_for_timeout(1500)
     capture["applied"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const cfg = await root.getDirectoryHandle('config');
+        const cfg = await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
         const read = async (name) => JSON.parse(await (await (await cfg.getFileHandle(name)).getFile()).text());
         const db = await read('bgg.json');
         // orders live in orders.json (bgg.json keeps none)
@@ -202,7 +202,7 @@ def run(T, v):
     page.wait_for_timeout(1500)
     bundle["applied"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
         const db = JSON.parse(await (await f.getFile()).text());
         return Object.values(db.bundles || {}).map(b => ({ name: b.name, baseId: b.baseId, paid: b.paid && [b.paid.price, b.paid.currency, b.paid.shipping], items: b.items.map(m => m.kind === 'bgg' ? db.items[m.id].name : db.extras[m.id].name + ' (' + db.extras[m.id].kind + ')') }));
     }""")
@@ -317,7 +317,7 @@ def run(T, v):
     prof["file"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
         try {
-          const f = await (await root.getDirectoryHandle('config')).getFileHandle('shops.json');
+          const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('shops.json');
           const p = JSON.parse(await (await f.getFile()).text());
           return Object.fromEntries(Object.entries(p).map(([h, x]) => [h, { layouts: x.layouts.length, item: Object.keys(x.layouts[0].item).filter(k => !k.endsWith('Sample')), fields: Object.keys(x.layouts[0].fields) }]));
         } catch (e) { return String(e); }

@@ -113,12 +113,12 @@ def run(T, v):
     extra_row = deep_text(page.locator(".gopen .ptable tr", has_text="Metal coins").first)
     extras_saved = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
         return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).map(x => [x.name, x.kind, x.names]);
     }""")
     games_json_names = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('games.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('games.json');
         return Object.fromEntries(Object.entries(JSON.parse(await (await f.getFile()).text())).filter(([, g]) => g.names).map(([k, g]) => [k, g.names]));
     }""")
     game_total = row_total()
@@ -137,7 +137,7 @@ def run(T, v):
     page.wait_for_timeout(800)
     linked = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
         return JSON.parse(await (await f.getFile()).text()).items['6'].myBaseId;
     }""")
     preordered_tab = {"tiles": " | ".join(page.locator(".stat-tiles").inner_text().splitlines()), "list": deep_text(page.locator(".glist"))[:240]}

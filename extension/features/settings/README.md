@@ -16,7 +16,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Tab        | Component           | What                                                                                                                |
 | ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Features   | `settingsFeatures`  | parts of Graal on / off, privacy; the forum editor (long quotes in a spoiler: over how many characters), its forums |
-| Folders    | `settingsFolders`   | config folder (change, reload from disk), models folder                                                             |
+| Folders    | `settingsFolders`   | Graal folder (change), the profile (rename: its folder too; delete: to trash/; reload from disk), its models folder |
 | Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                    |
 | Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user                                                         |
 | Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                     |

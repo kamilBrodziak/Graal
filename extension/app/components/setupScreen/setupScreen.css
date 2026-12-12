@@ -107,3 +107,26 @@
 .parts .start {
     justify-self: end;
 }
+/* the profiles in the Graal folder, and a new one's name */
+.plist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.pick small {
+    margin-left: 6px;
+    color: var(--muted);
+}
+.pick.open {
+    border-color: var(--accent);
+}
+.newp {
+    display: flex;
+    gap: 8px;
+}
+.problem {
+    color: var(--warn);
+}
+.back {
+    justify-self: start;
+}

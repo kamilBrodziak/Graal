@@ -52,7 +52,7 @@ def run(T, v):
     page.wait_for_timeout(1500)
     forum_check["templateHeadingPl"] = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const d = await (await (await root.getDirectoryHandle('config')).getDirectoryHandle('templates')).getDirectoryHandle('model');
+        const d = await (await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('templates')).getDirectoryHandle('model');
         const out = [];
         for await (const [n, h] of d.entries()) out.push(JSON.parse(await (await h.getFile()).text()));
         return out.map(t => t.sections.find(s => s.id === 'supports')?.i18n?.pl?.heading);
@@ -87,7 +87,7 @@ def run(T, v):
     plans_ui["noModel"] = deep_text(page.locator("g-plan-row[data-id='p1'] .pfoot"))
     plans_saved = page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('plans.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('plans.json');
         return JSON.parse(await (await f.getFile()).text()).items.map(p => [p.kind, p.game, p.text, p.i18n?.pl?.text, !!p.allIn]);
     }""")
 

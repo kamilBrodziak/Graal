@@ -1,8 +1,19 @@
 <div class="sec">
-    <h3>{labels.config}</h3>
-    <div class="folder"><span class="ico">📁</span><strong class="grow">{ui.configName}</strong><button
-                onclick={changeConfig}>{labels.changeConfig}</button><button onclick={reload}>{labels.reload}</button></div>
+    <h3>{labels.root}</h3>
+    <div class="folder"><span class="ico">📁</span><strong class="grow">{ui.rootName}</strong><button class="change-root"
+                onclick={changeRoot}>{labels.changeConfig}</button></div>
+    <p class="hint">{labels.rootHint}</p>
+</div>
+<div class="sec">
+    <h3>{labels.profile}</h3>
+    <div class="folder"><span class="ico">👤</span><input type="text" class="pname grow" value={nameValue} disabled={busy}
+               oninput={typeName} onkeydown={nameKey} /><button class="rename" disabled={busy}
+                onclick={rename}>{labels.rename}</button><button onclick={reload}>{labels.reload}</button></div>
+    <div class="warnbox problem" g:if={problem}>{problem}</div>
     <p class="hint">{labels.configHint}</p>
+    <g-confirm-bar g:if={askingDelete} class="ask-delete" text={deleteText} points={deletePoints} ok={labels.delete} danger
+                   oncancel={cancelDelete} onconfirm={deleteProfile}></g-confirm-bar>
+    <button type="button" class="link danger delete-profile" g:else disabled={busy} onclick={askDelete}>{labels.deleteProfile}</button>
 </div>
 <div class="sec" g:if={modelsUsed}>
     <h3>{labels.models}</h3>

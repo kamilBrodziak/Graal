@@ -2,7 +2,8 @@
 // Persistence: folder handles (config folder, models folder, `dir:<ref>` = a model's own folder outside
 // the models folder) + publish jobs in IndexedDB, everything else as files in the config folder.
 //
-// Config folder layout:
+// A config folder is a profile's folder (profiles.js: the Graal folder holds one per profile, and the files every
+// profile shares, SHARED_FILES). Config folder layout:
 //   settings.json
 //   bgg.json                   BoardGameGeek collection (games, expansions, statuses, details, what you paid)
 //   orders.json                { "<order id>": order } your orders (shop, shipping, items); in memory bgg's `orders`
@@ -23,6 +24,9 @@
 // Every JSON file goes through JsonFile (json-file.js): a save never overwrites changes made elsewhere.
 
 import { JsonFile } from "./json-file.js";
+
+/** Files kept in the Graal folder itself, shared by every profile (profiles.js): NBP rates are the same for all. */
+export const SHARED_FILES = ["rates.json"];
 const DB_NAME = "mygrail";
 const KV = "kv";
 
@@ -93,12 +97,14 @@ const json = (o) => JSON.stringify(o, null, 2);
 
 export class ConfigStore {
   /**
-   * @param {FileSystemDirectoryHandle} root the config folder
-   * @param {{ onMerged?: (path: string, info: import("./json-file.js").SaveInfo) => void, validators?: Record<string, (v: any) => { errors: string[], warnings: string[] }> }} [opts] onMerged: called when a
-   *   save merged in changes made elsewhere (the app shows it and redraws)
+   * @param {FileSystemDirectoryHandle} root the config folder (a profile's folder)
+   * @param {{ shared?: FileSystemDirectoryHandle, onMerged?: (path: string, info: import("./json-file.js").SaveInfo) => void, validators?: Record<string, (v: any) => { errors: string[], warnings: string[] }> }} [opts] onMerged: called when a
+   *   save merged in changes made elsewhere (the app shows it and redraws); shared: the Graal folder, where
+   *   SHARED_FILES are (without it they're in the config folder)
    */
-  constructor(root, { onMerged, validators = {} } = {}) {
+  constructor(root, { shared, onMerged, validators = {} } = {}) {
     this.root = root;
+    this.shared = shared || root;
     this.onMerged = onMerged;
     /** path -> a check run before each save of that file (errors stop the save), e.g. bgg.json's */
     this.validators = validators;
@@ -113,7 +119,7 @@ export class ConfigStore {
     if (!this.files.has(path))
       this.files.set(
         path,
-        new JsonFile(this.root, path, {
+        new JsonFile(SHARED_FILES.includes(path) ? this.shared : this.root, path, {
           onMerged: this.onMerged,
           // bgg.json's check needs the orders too: bgg() / saveBgg() / updateBgg() run it on both files together
           validate: path === "bgg.json" ? undefined : this.validators[path],

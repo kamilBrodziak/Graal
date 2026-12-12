@@ -1,6 +1,6 @@
 <div class="setup" g:if={firstRun}>
-    <h1>{labels.setUp}</h1>
-    <p class="muted">{labels.setUpHint}</p>
+    <h1>{heading}</h1>
+    <p class="muted">{intro}</p>
     <div class="folders">
         <div class="fr">
             <span class="ic"></span>
@@ -11,19 +11,39 @@
             </div>
             <button type="button" class="primary" g:if={!configChosen} disabled={setup.busy} onclick={chooseConfig}>{labels.choose}</button>
         </div>
-        <div class="fr" g:if={setup.features.myModels}>
+        <div class="fr" g:if={onParts}>
+            <span class="ic"></span>
+            <div class="grow">
+                <strong>{labels.profile}</strong>
+                <div class="small muted"><span class="ok">✓</span> {profileName}</div>
+            </div>
+        </div>
+        <div class="fr" g:if={showModels}>
             <span class="ic"></span>
             <div class="grow">
                 <strong>{labels.modelsFolder}</strong> <span class="badge">{labels.optional}</span>
                 <div class="small muted">{labels.modelsHint}</div>
             </div>
-            <template g:if={configChosen}>
-                <button type="button" class="link" disabled={setup.busy} onclick={skipModels}>{labels.skip}</button>
-                <button type="button" class="primary" disabled={setup.busy} onclick={chooseModels}>{labels.choose}</button>
-            </template>
+            <button type="button" class="link" disabled={setup.busy} onclick={skipModels}>{labels.skip}</button>
+            <button type="button" class="primary" disabled={setup.busy} onclick={chooseModels}>{labels.choose}</button>
         </div>
     </div>
-    <div class="parts" g:if={configChosen}>
+    <div class="parts profiles" g:if={onProfile}>
+        <strong>{labels.profiles}</strong>
+        <div class="small muted">{labels.profilesHint}</div>
+        <div class="plist" g:if={hasProfiles}>
+            <button type="button" g:for={profileRows} g:item="p" key={p.name} class={p.cls} disabled={setup.busy}
+                    onclick={pickProfile}>{p.name}<small g:if={p.open}>{labels.open}</small></button>
+        </div>
+        <div class="newp">
+            <input type="text" class="pname grow" placeholder={labels.namePlaceholder} value={setup.newName} oninput={typeName}
+                   onkeydown={nameKey} />
+            <button type="button" class="primary create" disabled={setup.busy} onclick={createProfile}>{labels.create}</button>
+        </div>
+        <div class="small problem" g:if={setup.problem}>{setup.problem}</div>
+        <button type="button" class="link small back" g:if={fromApp} onclick={back}>{backText}</button>
+    </div>
+    <div class="parts" g:if={onParts}>
         <strong>{labels.parts}</strong>
         <div class="small muted">{labels.partsHint}</div>
         <g-switch-toggle class="sw-orders" checked={setup.features.orders} label={labels.orders} disabled={setup.busy} onchange={setOrders}>

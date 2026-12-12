@@ -3,7 +3,8 @@
 // panel is an extension page, so it can reach the config folder's handle (IndexedDB) and ask for access with your
 // click on Save. When it can't (no folder yet, access refused, or Chrome keeps the panel's storage apart inside a
 // shop's page), the purchase is queued as before and the app applies it when it's next open.
-import { kvGet, ConfigStore } from "../../../core/data/store.js";
+import { ConfigStore } from "../../../core/data/store.js";
+import { openedProfile } from "../../../core/data/profiles.js";
 import { checkBgg } from "../../games/validate.js";
 import { applyPurchase, gamesIndex } from "../purchases.js";
 import { moduleLabels, format } from "../../../core/ui/component/labels.js";
@@ -17,7 +18,7 @@ const labels = await moduleLabels(import.meta.url);
 export async function openConfigStore() {
   let handle;
   try {
-    handle = await kvGet("configDir");
+    handle = /** @type {any} the permission calls are missing from lib.dom */ ((await openedProfile()).root);
   } catch (e) {
     return { store: null, why: format(labels.noStorage, { error: e.message }) };
   }
@@ -30,7 +31,10 @@ export async function openConfigStore() {
   } catch (e) {
     return { store: null, why: `the config folder can't be opened from here (${e.message})` };
   }
-  return { store: new ConfigStore(handle, { validators: { "bgg.json": checkBgg } }) };
+  // the profile open in this browser (looked up once access is there)
+  const { dir } = await openedProfile();
+  if (!dir) return { store: null, why: labels.noProfile };
+  return { store: new ConfigStore(dir, { shared: handle, validators: { "bgg.json": checkBgg } }) };
 }
 
 /**

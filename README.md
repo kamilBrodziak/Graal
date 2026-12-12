@@ -14,8 +14,8 @@ and sell games on sale portals. Everything stays on your computer: no server, no
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder
    (in a git clone: the **`extension`** folder inside it, not the clone itself).
 3. Click the Graal icon in the toolbar. The app opens in a tab.
-4. Pick a **config folder** (where Graal keeps your data), what you'll use (orders and prices, selling, models) and
-   your **models folder** (where your model folders are; only read).
+4. Pick a **Graal folder** (where Graal keeps your data), create a **profile** (its name), choose what you'll use
+   (orders and prices, selling, models) and your **models folder** (where your model folders are; only read).
 5. Optional, in **Settings**:
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
@@ -83,6 +83,15 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
 
+### Profiles
+
+- Each **profile** has its own collection, models, offers, settings and models folder, kept in its own folder inside
+  the Graal folder (`profiles/<name>`); the exchange rates are shared.
+- The sidebar's **👤 <name>** button opens another profile, or **New profile…** (it starts empty, as on the first
+  start). Graal opens on the profile you used last.
+- **Settings › Folders** renames the profile (its folder too), deletes it (its folder goes to the Graal folder's
+  `trash/`, from where you can move it back) or changes the Graal folder.
+
 ### Parts of Graal and privacy
 
 - **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **Models**
@@ -125,12 +134,12 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ## Your data
 
-- Everything is stored as plain files in your config folder: back it up, or move it to another computer or a
-  synced folder (change it in **Settings**).
+- Everything is stored as plain files in your Graal folder, a folder per profile: back it up, or move it to another
+  computer or a synced folder (change it in **Settings › Folders**).
 - Earlier versions of each file are kept in `backups/`; copy one back to undo.
 - Changes made elsewhere (another tab, an edit by hand, a sync) are merged, never lost.
-- Your BGG token stays in the browser, never in the folder.
-- Updating Graal never touches your config folder.
+- Your BGG token stays in the browser (one per profile), never in the folder.
+- Updating Graal never touches your Graal folder.
 
 ## Safety
 
@@ -145,6 +154,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **"Manifest file is missing"**: you picked the Graal folder; choose the `extension` folder inside it.
 - **"Allow access" after a restart**: Chrome asks again for your folders; click it (or pick _Allow on every
   visit_).
+- **Graal asks for a profile when it opens**: the profile's folder was moved or renamed outside Graal; open one of
+  the profiles listed, or rename it back.
 - **A shop isn't read right**: fix it in the capture panel and teach the reader; **Why?** shows how it read the
   page.
 - **A publish step can't find its field**: the site changed; fill that field by hand.

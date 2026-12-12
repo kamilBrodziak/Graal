@@ -119,7 +119,7 @@ def run(T, v):
     tp.locator("footer button.primary").click()
     sale.wait_for_timeout(1500)
     taught = page.evaluate("""async () => {
-        const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+        const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
         return JSON.parse(await (await (await c.getFileHandle('portals.json')).getFile()).text()).portals.olx;
     }""")
     teach["saved"] = [[f["id"] for f in s["fields"]] for s in (taught.get("taught") or {}).get("screens", [])]

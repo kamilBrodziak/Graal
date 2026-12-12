@@ -23,4 +23,5 @@ ORDER = [
     'log_and_games',
     'app_language',
     'updates',
+    'profiles',
 ]

@@ -105,6 +105,8 @@ def main():
         page.route("https://api.github.com/**", lambda r: r.fulfill(status=200, content_type="application/json", body=same))
         page.route("https://raw.githubusercontent.com/**", lambda r: r.fulfill(status=200, content_type="application/json", body="{}"))
         base = f"chrome-extension://{ext_id}/app/app.html"
+        # the profile open (set before the page: a change of it opens the app again)
+        sw.evaluate("chrome.storage.local.set({ profile: 'Tester' })")
         page.goto(base)
         page.wait_for_timeout(500)
         page.screenshot(path=str(out / "01-setup.png"))
@@ -112,8 +114,10 @@ def main():
         # sandbox folders in OPFS
         page.evaluate("""async ([name, bgg]) => {
             const root = await navigator.storage.getDirectory();
-            await root.removeEntry('config', { recursive: true }).catch(() => {});
-            const cfg = await root.getDirectoryHandle('config', { create: true });
+            // the Graal folder with one profile, Tester (its folder: the config folder the stages read)
+            await root.removeEntry('graal', { recursive: true }).catch(() => {});
+            const graal = await root.getDirectoryHandle('graal', { create: true });
+            const cfg = await (await graal.getDirectoryHandle('profiles', { create: true })).getDirectoryHandle('Tester', { create: true });
             const tpl = (await import('../features/models/template.js')).defaultTemplate();
             tpl.sections = tpl.sections.filter((s) => !['forumIntro', 'links', 'plansUpdates', 'plansNew', 'forumOutro'].includes(s.id));
             delete tpl.forumTitlePattern; delete tpl.i18n;
@@ -124,8 +128,8 @@ def main():
             const models = await root.getDirectoryHandle('models', { create: true });
             await models.getDirectoryHandle(name, { create: true });
             const s = await import('../core/data/store.js');
-            await s.kvSet('configDir', cfg);
-            await s.kvSet('modelsRoot', models);
+            await s.kvSet('configDir', graal);
+            await s.kvSet('modelsRoot:Tester', models);
             // never let the extension open the real sites from a test
             const fh = await cfg.getFileHandle('settings.json', { create: true });
             const w = await fh.createWritable();
@@ -187,7 +191,7 @@ def main():
         "materials": {"line": g("materials_line"), "total": g("materials_total"), "off": g("materials_off")},
         "games2": {"tiles": g("games_tiles"), "tabs": g("games_tabs"), "preordered": g("preordered_tab"), "linked": g("linked"), "universal": g("universal_tab"), "wishlist": g("wishlist_tab"),
                    "sell": g("sell_tab"), "converted": g("converted_line"), "total": g("game_total"), "nbpCalls": g("nbp_calls")},
-        "library": g("library"), "settings": g("settings_report"), "features": g("features_report"), "forumEditor": g("forum_editor"), "update": g("update"),
+        "library": g("library"), "settings": g("settings_report"), "features": g("features_report"), "forumEditor": g("forum_editor"), "update": g("update"), "profiles": g("profiles"),
         "forum": {"check": g("forum_check"), "results": g("forum_results"),
                   "filled": {**g("forum_filled"), "message": g("forum_filled")["message"][:700]} if g("forum_filled") else None,
                   "plans": g("plans_saved"), "plansUi": g("plans_ui"), "template": g("tpl_forum")},
