@@ -20,7 +20,8 @@ export function memFolder() {
         if (!files.has(name) && !o?.create) throw Object.assign(new Error("nf"), { name: "NotFoundError" });
         return {
           kind: "file",
-          getFile: async () => ({ text: async () => files.get(name) }),
+          // (written into another file as is: a copy)
+          getFile: async () => ({ text: async () => files.get(name), toString: () => files.get(name) }),
           createWritable: async () => {
             let buf = "";
             return { write: async (d) => void (buf += d), close: async () => void files.set(name, buf) };
@@ -32,7 +33,7 @@ export function memFolder() {
         dirs.delete(name);
       },
       async *entries() {
-        for (const n of files.keys()) yield [n, { kind: "file" }];
+        for (const n of files.keys()) yield [n, await dir.getFileHandle(n)];
         for (const [n, d] of dirs) yield [n, d];
       },
     };

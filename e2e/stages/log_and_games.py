@@ -72,7 +72,7 @@ def run(T, v):
     page.wait_for_timeout(900)
     capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:not(.bundle):has-text('Metal coins')").first)), "saved": page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
-        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
         return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).filter(x => x.name === 'Metal coins').map(x => x.paid && x.paid.variant);
     }""")}
     # drag and drop: Metal coins' grip onto the bundle puts it in; dragged onto the table's header it's out again

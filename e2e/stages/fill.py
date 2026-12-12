@@ -15,7 +15,7 @@ def run(T, v):
     # hands the offer's photos, never presses "Dodaj ogłoszenie"; reaching the listing page records it ----
     fill = {}
     offer_id = page.evaluate("""async () => {
-        const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+        const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
         const s = JSON.parse(await (await (await c.getFileHandle('sell.json')).getFile()).text());
         return Object.keys(s.offers)[0];
     }""")
@@ -78,7 +78,7 @@ def run(T, v):
     for _ in range(20):
         page.wait_for_timeout(500)
         listed = page.evaluate("""async (id) => {
-            const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+            const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
             const s = JSON.parse(await (await (await c.getFileHandle('sell.json')).getFile()).text());
             return s.offers[id]?.listings?.olx?.url || null;
         }""", offer_id)

@@ -38,7 +38,15 @@
     "extension/features/orders/": ["games", "orders", "games_after", "log_and_games", "features"],
     "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features"],
     "extension/features/templates/": ["model_template", "sell_templates", "features"],
-    "extension/features/settings/": ["settings", "app_language", "sell_templates", "teach", "forum_editor", "features"],
+    "extension/features/settings/": [
+      "settings",
+      "app_language",
+      "sell_templates",
+      "teach",
+      "forum_editor",
+      "features",
+      "profiles"
+    ],
     "extension/features/forum-editor/": ["forum_editor"],
     "extension/features/log/": ["log_and_games", "features"],
     "extension/features/update/": ["updates"],

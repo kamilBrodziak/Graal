@@ -1,0 +1,16 @@
+{
+  "en": {
+    "name_empty": "Type a name.",
+    "name_chars": "A name can't have < > : \" / \\ | ? * in it, or end with a dot or a space (it's the folder's name).",
+    "name_reserved": "Windows doesn't allow a folder with that name.",
+    "name_long": "Use at most 40 characters.",
+    "name_taken": "There's a profile with that name already."
+  },
+  "pl": {
+    "name_empty": "Wpisz nazwę.",
+    "name_chars": "Nazwa nie może zawierać < > : \" / \\ | ? * ani kończyć się kropką lub spacją (to nazwa folderu).",
+    "name_reserved": "Windows nie pozwala na folder o tej nazwie.",
+    "name_long": "Użyj najwyżej 40 znaków.",
+    "name_taken": "Profil o tej nazwie już istnieje."
+  }
+}

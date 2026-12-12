@@ -28,7 +28,7 @@ export class SettingsPage extends Component {
     }
 
     get savedIn() {
-        return format(this.labels.savedIn, { folder: ui.configName || '–' });
+        return format(this.labels.savedIn, { folder: ui.profile ? `${ui.rootName}/profiles/${ui.profile}` : '–' });
     }
 
     /** Find a setting: a tab, a section, a field or a switch on any tab. */

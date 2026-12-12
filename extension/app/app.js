@@ -28,7 +28,8 @@ import { effect } from "../core/vendor/reactivity.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { refreshBadge } from "../features/log/log-data.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
-import { renderSetup, renderReconnect } from "./setup.js";
+import { renderSetup, renderReconnect, renderProfiles, renderNewProfile } from "./setup.js";
+import { readProfiles, NEW_PROFILE } from "./profiles.js";
 import { setLanguage, moduleLabels, format } from "../core/ui/component/labels.js";
 import { afterUpdate, checkForUpdate, announceOnce } from "../features/update/update-data.js";
 
@@ -41,6 +42,8 @@ await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
 await load(new URL("./components/tipJar/tipJar.js", import.meta.url));
 // the sidebar's 👁: privacy on / off (Settings › Features)
 await load(new URL("./components/privacyToggle/privacyToggle.js", import.meta.url));
+// the sidebar's profile: open another one, New profile
+await load(new URL("./components/profileSwitch/profileSwitch.js", import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
@@ -76,6 +79,13 @@ export async function route() {
     const s = await init();
     if (s === "setup") return renderSetup();
     if (s === "reconnect") return renderReconnect();
+    if (s === "profile") return renderProfiles();
+    readProfiles();
+    // a profile just created: what you'll use and its models folder first
+    if (sessionStorage.getItem(NEW_PROFILE)) {
+      sessionStorage.removeItem(NEW_PROFILE);
+      return renderNewProfile();
+    }
     ready = true;
     setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
@@ -85,6 +95,8 @@ export async function route() {
     // Settings › Sync: by itself when it's due (no dialog; a toast says what it did), then shown in place
     if (syncDue(state.settings)) runSync(refresh, { auto: true });
   }
+  // the sidebar's New profile: the profiles, with the way back
+  if (hash === "#/profiles") return renderProfiles();
   // the sidebar's count of log entries that want a look
   refreshBadge();
   // an address no route has: the models
@@ -194,7 +206,10 @@ function showLastSync() {
 window.addEventListener("mg:synced", showLastSync);
 // publish results recorded on the sites while the app is open
 chrome.storage.onChanged.addListener((ch, area) => {
-  if (!ready || area !== "local") return;
+  if (area !== "local") return;
+  // another profile opened (here or in another tab): this tab opens again on it (app/profiles.js)
+  if (ch.profile) return location.reload();
+  if (!ready) return;
   // one at a time (a burst of changes doesn't apply the same queue twice); a failure is shown, the queue stays
   panelWork = panelWork
     .then(() => onPanelChange(ch))

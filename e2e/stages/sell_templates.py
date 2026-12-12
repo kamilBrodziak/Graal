@@ -15,7 +15,7 @@ def run(T, v):
     assert page.locator("g-templates-page .tile").count() == 3, "the Templates page should have three tiles"
     # the model templates seeded as templates/v1.json were moved to templates/model/
     tpl_files = page.evaluate("""async () => {
-        const t = await (await (await navigator.storage.getDirectory()).getDirectoryHandle('config')).getDirectoryHandle('templates');
+        const t = await (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('templates');
         const out = [];
         for await (const [n, h] of t.entries()) out.push(h.kind === 'directory' ? n + '/' : n);
         return out.sort();
@@ -39,7 +39,7 @@ def run(T, v):
     page.locator("g-sell-template-section g-tr-field input").first.fill("Sleeves included")
     page.wait_for_timeout(1600)
     sell["saved"] = page.evaluate("""async () => {
-        const d = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('config')).getDirectoryHandle('templates')).getDirectoryHandle('sell');
+        const d = await (await (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('templates')).getDirectoryHandle('sell');
         const t = JSON.parse(await (await (await d.getFileHandle('v1.json')).getFile()).text());
         return t.sections.find(s => s.id === 'sleeves').heading;
     }""")
@@ -57,7 +57,7 @@ def run(T, v):
     page.locator("g-settings-portals .portal[data-portal='olx'] .ph label.switch").first.click()
     page.wait_for_timeout(900)
     sell["portalsJson"] = page.evaluate("""async () => {
-        const c = await (await navigator.storage.getDirectory()).getDirectoryHandle('config');
+        const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
         return JSON.parse(await (await (await c.getFileHandle('portals.json')).getFile()).text());
     }""")
     assert sell["portalsJson"]["portals"]["olx"]["on"] is False, f"portals.json: {sell['portalsJson']}"

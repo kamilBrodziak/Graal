@@ -12,7 +12,9 @@ storage.js      entriesWithPrefix: chrome.storage entries by key prefix (the que
 privacy.js      personal details in page text (PERSONAL, redactLines): practice pages, the fixtures test
 messages.js     every channel between the extension's parts (runtime messages, panel commands, storage keys)
 data/
-  store.js      ConfigStore: the config folder's files; folder handles in IndexedDB (kvGet / kvSet)
+  store.js      ConfigStore: the config folder's files (a profile's folder; SHARED_FILES in the Graal folder);
+                folder handles in IndexedDB (kvGet / kvSet)
+  profiles.js   profiles: a folder each in the Graal folder's profiles/ (names, create, rename, the one open)
   json-file.js  JsonFile: one JSON file – read, merge-safe save, update, lock, check, backup
   merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
   backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)

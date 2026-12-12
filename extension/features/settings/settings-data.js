@@ -20,13 +20,8 @@ export const tabOn = id => TAB_ON[id]?.(features()) ?? true;
 /** The tabs shown, in their order. */
 export const shownTabs = () => TABS.filter(tabOn);
 
-// kept while the app is open: the tab; the folders' names (and the models folder set inside the config folder: a mistake)
-export const ui = reactive({ tab: 'features', configName: '', modelsName: '', modelsInConfig: false });
-
-let redraw = () => {};
-/** What draws the page again (settings-page.js): another config folder brings other settings. */
-export const onRedraw = fn => (redraw = fn);
-export const redrawPage = () => redraw();
+// kept while the app is open: the tab; the Graal folder's and the profile's names, the models folder's (and the models folder set inside the config folder: a mistake)
+export const ui = reactive({ tab: 'features', rootName: '', profile: '', modelsName: '', modelsInConfig: false });
 
 /** The page opens: on the tab the address names (else the one you were on). */
 export function openSettings(tab) {
@@ -43,7 +38,8 @@ export function setTab(tab) {
 }
 
 export async function refreshFolders() {
-    ui.configName = state.configHandle?.name || '';
+    ui.rootName = state.rootHandle?.name || '';
+    ui.profile = state.profile;
     ui.modelsName = state.modelsRoot?.name || '';
     ui.modelsInConfig = await modelsRootIsConfig();
 }

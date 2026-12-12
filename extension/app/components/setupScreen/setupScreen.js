@@ -1,8 +1,11 @@
-// <g-setup-screen setup={…}>: the first start (choose the config folder, then the parts of Graal you'll use – Settings ›
-// Features – and the models folder or skip it; without Models there's no models folder: Start) and
-// reconnecting after a restart (Chrome forgets folder access: each folder with its state, one Allow access). `setup`
-// is app/setup.js's reactive state: { mode, config: { name, ok }, models: { name, ok }, features, busy, and its actions }.
-import { Component, prop } from '../../../core/ui/component/component.js';
+// <g-setup-screen setup={…}>: the first start and the screens around the folders and profiles – choose the Graal
+// folder (one for every profile), then a profile there or a new one (its name is its folder's: unique, whatever the
+// case), then for a new profile the parts of Graal you'll use (Settings › Features) and its models folder or skip it
+// (without Models there's no models folder: Start). The sidebar's New profile opens the profile step, with the way back.
+// Reconnecting after a restart (Chrome forgets folder access): each folder with its state, one Allow access. `setup` is
+// app/setup.js's reactive state: { mode, step, config, models, profiles, current, newName, problem, features, busy,
+// and its actions }.
+import { Component, prop, format } from '../../../core/ui/component/component.js';
 
 export class SetupScreen extends Component {
     setup = prop();
@@ -11,8 +14,49 @@ export class SetupScreen extends Component {
         return this.setup.mode === 'setup';
     }
 
+    get onProfile() {
+        return this.setup.step === 'profile';
+    }
+
+    get onParts() {
+        return this.setup.step === 'parts';
+    }
+
+    /** The sidebar's New profile (a profile is open): the profiles, not a first start. */
+    get fromApp() {
+        return this.onProfile && Boolean(this.setup.current);
+    }
+
+    get heading() {
+        return this.fromApp ? this.labels.profiles : this.labels.setUp;
+    }
+
+    get intro() {
+        return this.fromApp ? this.labels.profilesIntro : this.labels.setUpHint;
+    }
+
     get configChosen() {
         return this.setup.config.ok;
+    }
+
+    get showModels() {
+        return this.onParts && this.setup.features.myModels;
+    }
+
+    get profileName() {
+        return this.setup.current;
+    }
+
+    get hasProfiles() {
+        return this.setup.profiles.length > 0;
+    }
+
+    get profileRows() {
+        return this.setup.profiles.map(name => ({ name, open: name === this.setup.current, cls: name === this.setup.current ? 'pick open' : 'pick' }));
+    }
+
+    get backText() {
+        return format(this.labels.backTo, { name: this.setup.current });
     }
 
     get hasModels() {
@@ -47,12 +91,34 @@ export class SetupScreen extends Component {
         this.setup.chooseConfig();
     }
 
+    skipModels() {
+        this.setup.skipModels();
+    }
+
     chooseModels() {
         this.setup.chooseModels();
     }
 
-    skipModels() {
-        this.setup.skipModels();
+    pickProfile(e, { p }) {
+        if (!p.open) this.setup.pickProfile(p.name);
+        else this.setup.back();
+    }
+
+    typeName(e) {
+        this.setup.newName = e.target.value;
+        this.setup.problem = '';
+    }
+
+    nameKey(e) {
+        if (e.key === 'Enter') this.setup.createProfile();
+    }
+
+    createProfile() {
+        this.setup.createProfile();
+    }
+
+    back() {
+        this.setup.back();
     }
 
     setOrders(e) {

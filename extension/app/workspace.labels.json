@@ -1,10 +1,12 @@
 {
   "en": {
     "configNeedsOk": "Access to the config folder needs your OK",
-    "modelsNeedsOk": "Access to the models folder needs your OK"
+    "modelsNeedsOk": "Access to the models folder needs your OK",
+    "noProfile": "No profile is open: open Graal and choose one"
   },
   "pl": {
     "configNeedsOk": "Dostęp do folderu konfiguracji wymaga Twojej zgody",
-    "modelsNeedsOk": "Dostęp do folderu modeli wymaga Twojej zgody"
+    "modelsNeedsOk": "Dostęp do folderu modeli wymaga Twojej zgody",
+    "noProfile": "Żaden profil nie jest otwarty: otwórz Graala i wybierz profil"
   }
 }

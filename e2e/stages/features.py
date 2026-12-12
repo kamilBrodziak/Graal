@@ -25,14 +25,14 @@ def run(T, v):
     def saved_features():
         return page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
-            const f = await (await root.getDirectoryHandle('config')).getFileHandle('settings.json');
+            const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('settings.json');
             return JSON.parse(await (await f.getFile()).text()).features;
         }""")
 
     def bgg_json():
         return page.evaluate("""async () => {
             const root = await navigator.storage.getDirectory();
-            const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+            const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
             return await (await f.getFile()).text();
         }""")
 

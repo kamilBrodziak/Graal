@@ -1,0 +1,12 @@
+{
+    "en": {
+        "hint": "The profile open: each has its own collection, models, settings and folders",
+        "heading": "Open another profile",
+        "newProfile": "＋ New profile…"
+    },
+    "pl": {
+        "hint": "Otwarty profil: każdy ma własną kolekcję, modele, ustawienia i foldery",
+        "heading": "Otwórz inny profil",
+        "newProfile": "＋ Nowy profil…"
+    }
+}

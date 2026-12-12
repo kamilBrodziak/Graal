@@ -26,6 +26,7 @@ import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.j
 import { applyTaught } from "../features/sell/teach-sync.js";
 import { applyListed } from "../features/sell/fill-sync.js";
 import { syncForums, writeAppFeatures } from "../features/forum-editor/forum-sync.js";
+import { openedProfile, profileKey } from "../core/data/profiles.js";
 
 const labels = await moduleLabels(import.meta.url);
 
@@ -33,8 +34,10 @@ export { DEFAULT_SETTINGS } from "./settings.js";
 
 export const state = {
   store: null,
-  configHandle: null,
-  modelsRoot: null,
+  rootHandle: null, // the Graal folder: a folder per profile, and what they share (core/data/profiles.js)
+  profile: "", // the profile open in this browser (its folder's name)
+  configHandle: null, // the profile's folder: its whole config
+  modelsRoot: null, // the profile's models folder
   settings: {},
   templates: [],
   sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
@@ -51,36 +54,67 @@ export const state = {
   loadErrors: [], // what went wrong applying the panels' queued work when the app loaded (shown once)
 };
 
-/** -> "setup" (no config folder) | "reconnect" (needs a click to re-grant access) | "ready" */
+/**
+ * -> "setup" (no Graal folder) | "reconnect" (needs a click to re-grant access) | "profile" (no profile open, or it's
+ * gone from the Graal folder: choose or create one) | "ready"
+ */
 export async function init() {
-  state.configHandle = await kvGet("configDir");
-  state.modelsRoot = await kvGet("modelsRoot");
-  const p = await permissionOf(state.configHandle);
+  await readFolders();
+  const p = await permissionOf(state.rootHandle);
   if (p === "missing") return "setup";
   if (p !== "granted") return "reconnect";
   if (state.modelsRoot && (await permissionOf(state.modelsRoot)) !== "granted") return "reconnect";
+  // (asked again once access is there: a folder without access can't be looked into)
+  await readFolders();
+  if (!state.configHandle) return "profile";
   await load();
   return "ready";
 }
 
-export async function reconnect() {
-  // must run inside a click handler
-  if ((await permissionOf(state.configHandle, true)) !== "granted") throw new Error(labels.configNotGranted);
-  if (state.modelsRoot && (await permissionOf(state.modelsRoot, true)) !== "granted")
-    throw new Error(labels.modelsNotGranted);
-  await load();
+/** The folders this browser remembers: the Graal folder, the open profile's folder and its models folder. */
+async function readFolders() {
+  const p = await openedProfile();
+  await adoptOldKeys(p.name);
+  state.rootHandle = p.root;
+  state.profile = p.name;
+  state.configHandle = p.dir;
+  state.modelsRoot = p.name ? (await kvGet(profileKey("modelsRoot", p.name))) || null : null;
 }
 
+/** What this browser kept before profiles (one models folder, one BGG token) goes to the first profile opened. */
+async function adoptOldKeys(profile) {
+  if (!profile) return;
+  const models = await kvGet("modelsRoot");
+  if (models) {
+    if (!(await kvGet(profileKey("modelsRoot", profile)))) await kvSet(profileKey("modelsRoot", profile), models);
+    await kvSet("modelsRoot", undefined);
+  }
+  const { bggToken } = await chrome.storage.local.get("bggToken");
+  if (!bggToken) return;
+  const key = profileKey("bggToken", profile);
+  if (!(await chrome.storage.local.get(key))[key]) await chrome.storage.local.set({ [key]: bggToken });
+  await chrome.storage.local.remove("bggToken");
+}
+
+export async function reconnect() {
+  // must run inside a click handler
+  if ((await permissionOf(state.rootHandle, true)) !== "granted") throw new Error(labels.configNotGranted);
+  if (state.modelsRoot && (await permissionOf(state.modelsRoot, true)) !== "granted")
+    throw new Error(labels.modelsNotGranted);
+  await readFolders();
+}
+
+/** Choose the Graal folder (the one holding every profile). The page opens again on it (app/profiles.js). */
 export async function pickConfigFolder() {
   const h = await showDirectoryPicker({ id: "mg-config", mode: "readwrite" });
   await kvSet("configDir", h);
-  state.configHandle = h;
-  await load();
+  state.rootHandle = h;
 }
 
+/** Choose the open profile's models folder. */
 export async function pickModelsRoot() {
   const h = await showDirectoryPicker({ id: "mg-models", mode: "readwrite" });
-  await kvSet("modelsRoot", h);
+  await kvSet(profileKey("modelsRoot", state.profile), h);
   state.modelsRoot = h;
 }
 
@@ -101,6 +135,7 @@ export async function setModelDir(files, handle) {
     return;
   }
   if (path && !path.length) throw new Error(labels.isModelsRoot);
+  if (state.rootHandle && (await state.rootHandle.isSameEntry(handle))) throw new Error(labels.isConfigFolder);
   if (state.configHandle && (await state.configHandle.isSameEntry(handle))) throw new Error(labels.isConfigFolder);
   const ref = newId("d");
   await kvSet(`dir:${ref}`, handle);
@@ -108,18 +143,17 @@ export async function setModelDir(files, handle) {
   files.folderRef = ref;
 }
 
-/** True when the models folder is the config folder or inside it (a setup mistake). */
+/** True when the models folder is the Graal folder or inside it (a setup mistake). */
 export async function modelsRootIsConfig() {
-  if (!state.modelsRoot || !state.configHandle) return false;
-  return (
-    (await state.configHandle.isSameEntry(state.modelsRoot)) || !!(await state.configHandle.resolve(state.modelsRoot))
-  );
+  if (!state.modelsRoot || !state.rootHandle) return false;
+  return (await state.rootHandle.isSameEntry(state.modelsRoot)) || !!(await state.rootHandle.resolve(state.modelsRoot));
 }
 
 async function load() {
   state.loadErrors = [];
   // a save that merged in changes made elsewhere (another tab, an edit by hand): the app shows it and redraws
   state.store = new ConfigStore(state.configHandle, {
+    shared: state.rootHandle,
     onMerged: (path, info) => {
       window.dispatchEvent(new CustomEvent("mg:file-merged", { detail: { path, ...info } }));
       state.store.log(
@@ -409,12 +443,15 @@ export async function savePlans() {
 /* ---------- BoardGameGeek ---------- */
 
 // The token is a credential, not data: it stays in this browser (chrome.storage.local), not in the config folder.
+// Each profile has its own (another BGG account).
 export async function bggToken() {
-  return (await chrome.storage.local.get("bggToken")).bggToken || "";
+  const key = profileKey("bggToken", state.profile);
+  return (await chrome.storage.local.get(key))[key] || "";
 }
 export async function setBggToken(token) {
-  if (token) await chrome.storage.local.set({ bggToken: token });
-  else await chrome.storage.local.remove("bggToken");
+  const key = profileKey("bggToken", state.profile);
+  if (token) await chrome.storage.local.set({ [key]: token });
+  else await chrome.storage.local.remove(key);
 }
 
 /**

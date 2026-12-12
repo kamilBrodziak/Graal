@@ -14,8 +14,10 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
-3. The user's data lives in their config folder (`D:\3dPrints\_MyGrail_` on their machine): bgg.json, models/,
-   templates/ (model/, sell/, list/), portals.json, sell.json, orders.json, forums.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
+3. The user's data lives in their Graal folder (`D:\3dPrints\_MyGrail_` on their machine): a folder per profile,
+   `profiles/<name>/` (the config folder: bgg.json, models/, templates/ (model/, sell/, list/), portals.json, sell.json,
+   orders.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
+   (core/data/profiles.js). Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
 ## Commands
@@ -45,7 +47,7 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the Graal tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
-              work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
+              work, `app`), profiles.js (open / create / rename a profile: every tab opens again on it), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
               features.js (Settings › Features: which parts of Graal are on, privacy),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               components/ (the app's own screens: prepare-screen)

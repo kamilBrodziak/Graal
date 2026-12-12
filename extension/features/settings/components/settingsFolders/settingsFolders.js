@@ -1,15 +1,23 @@
-// <g-settings-folders>: Settings › Folders – the config folder (Graal's data: models, templates, your collection;
-// change it, read the models from disk again) and the models folder (the one your model folders live in: only read),
-// with a warning when the models folder was set to the config folder. The models folder shows with Models or Selling
-// turned on (Settings › Features): an offer's photos can be in it too.
+// <g-settings-folders>: Settings › Folders – the Graal folder (one for every profile: a folder each, and the NBP rates
+// they share; change it), the open profile (its name is its folder's: renamed together; deleted to the Graal folder's
+// trash/ after a question; read its data from disk again)
+// and its models folder (the one your model folders live in: only read), with a warning when the models folder was set
+// to the config folder. The models folder shows with Models or Selling turned on (Settings › Features): an offer's
+// photos can be in it too.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { toast } from '../../../../core/ui/dom.js';
+import { nameProblem, listProfiles } from '../../../../core/data/profiles.js';
 import { state, pickConfigFolder, pickModelsRoot, reloadModels } from '../../../../app/state.js';
-import { ui, refreshFolders, redrawPage } from '../../settings-data.js';
+import { openProfile, renameOpenProfile, deleteOpenProfile, problemText } from '../../../../app/profiles.js';
+import { ui, refreshFolders } from '../../settings-data.js';
 import { features } from '../../../../app/reactive-state.js';
 
 export class SettingsFolders extends Component {
     ui = ui;
+    newName = '';
+    problem = '';
+    busy = false;
+    askingDelete = false;
 
     get modelsUsed() {
         const f = features();
@@ -20,13 +28,69 @@ export class SettingsFolders extends Component {
         return ui.modelsName || this.labels.notSet;
     }
 
-    async changeConfig() {
+    get nameValue() {
+        return this.newName || ui.profile;
+    }
+
+    get deleteText() {
+        return format(this.labels.deleteAsk, { name: ui.profile });
+    }
+
+    get deletePoints() {
+        return [this.labels.deleteWhere, this.labels.deleteAfter];
+    }
+
+    async changeRoot() {
         try {
             await pickConfigFolder();
-            toast(this.labels.configChanged);
-            redrawPage();
+            // the same profile in the folder chosen, or the list of its profiles
+            await openProfile(state.profile);
         } catch (e) {
             if (e.name !== 'AbortError') toast(e.message, 'error');
+        }
+    }
+
+    typeName(e) {
+        this.newName = e.target.value;
+        this.problem = '';
+    }
+
+    nameKey(e) {
+        if (e.key === 'Enter') this.rename();
+    }
+
+    async rename() {
+        const name = this.newName.trim();
+        if (!name || name === ui.profile) return;
+        const problem = nameProblem(name, await listProfiles(state.rootHandle), ui.profile);
+        this.problem = problemText(problem);
+        if (problem) return;
+        this.busy = true;
+        try {
+            await renameOpenProfile(name);
+        } catch (e) {
+            this.busy = false;
+            if (e.name === 'ProfileName') this.problem = problemText(e.problem);
+            else toast(format(this.labels.cantRename, { error: e.message }), 'error');
+        }
+    }
+
+    askDelete() {
+        this.askingDelete = true;
+    }
+
+    cancelDelete() {
+        this.askingDelete = false;
+    }
+
+    async deleteProfile() {
+        this.askingDelete = false;
+        this.busy = true;
+        try {
+            await deleteOpenProfile();
+        } catch (e) {
+            this.busy = false;
+            toast(format(this.labels.cantDelete, { error: e.message }), 'error');
         }
     }
 
