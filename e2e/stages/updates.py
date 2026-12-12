@@ -20,7 +20,7 @@ def run(T, v):
     page.reload()
     page.wait_for_selector("g-whats-new .modal", timeout=10000)
     update = {"whatsNew": deep_text(page.locator("g-whats-new .modal"))[:400]}
-    assert update["whatsNew"].startswith(f"What's new in MyGrail {running}"), f"What's new: {update['whatsNew']!r}"
+    assert update["whatsNew"].startswith(f"What's new in Graal {running}"), f"What's new: {update['whatsNew']!r}"
     page.screenshot(path=str(out / "09w-whats-new.png"))
     page.locator("g-whats-new button.primary").click()
     page.wait_for_timeout(300)
@@ -29,10 +29,10 @@ def run(T, v):
     # installed here (that writes into the extension's folder)
     page.wait_for_selector("g-settings-version .badge", timeout=10000)
     update["badge"] = deep_text(page.locator("g-settings-version .badge"))
-    assert update["badge"] == f"MyGrail {running}", f"the version box: {update['badge']!r}"
+    assert update["badge"] == f"Graal {running}", f"the version box: {update['badge']!r}"
     newer = "99.0"
     latest = {"tag_name": f"v{newer}", "html_url": "https://github.com/example/example/releases/tag/v99.0",
-              "assets": [{"name": f"MyGrail-{newer}.zip", "browser_download_url": "https://github.com/example/example/MyGrail-99.0.zip"}]}
+              "assets": [{"name": f"Graal-{newer}.zip", "browser_download_url": "https://github.com/example/example/Graal-99.0.zip"}]}
     notes = {newer: {"new": ["A made-up feature"], "action": [{"text": "Do a made-up thing", "link": "#/settings/folders"}]}}
     page.route("https://api.github.com/repos/**/releases/latest", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(latest)))
     page.route("https://raw.githubusercontent.com/**/releases.json", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps(notes)))

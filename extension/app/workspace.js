@@ -57,7 +57,7 @@ function sellOffers(file, currency) {
 }
 
 /**
- * The data for a page outside the MyGrail tab (a site panel): { store, modelsRoot, ...loadData }.
+ * The data for a page outside the Graal tab (a site panel): { store, modelsRoot, ...loadData }.
  * Throws "NeedsPermission" when a folder needs a click to allow access (the app tab asks then).
  */
 export async function openWorkspace({ modelId } = {}) {

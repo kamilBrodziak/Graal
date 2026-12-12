@@ -1,6 +1,6 @@
 ---
 name: commit
-description: Commit the current work on develop and push it – checks for what changed, a Conventional Commits message, no version bump. Use when the user says "commit" (or "commit this", "commit and push") in the MyGrail repo. Not for releasing: that's the publish skill.
+description: Commit the current work on develop and push it – checks for what changed, a Conventional Commits message, no version bump. Use when the user says "commit" (or "commit this", "commit and push") in the Graal repo. Not for releasing: that's the publish skill.
 ---
 
 # Commit (develop)
@@ -30,7 +30,7 @@ only when they say "publish" (.claude/skills/publish). Do every step yourself; a
 [Conventional Commits](https://www.conventionalcommits.org/), English, the user's words for features:
 
 ```
-<type>(<area>): <what changed, for someone using MyGrail>
+<type>(<area>): <what changed, for someone using Graal>
 
 - a line per notable change (what and why, not how)
 - …

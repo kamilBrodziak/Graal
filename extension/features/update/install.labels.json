@@ -1,12 +1,12 @@
 {
   "en": {
-    "notExtension": "{folder} isn't MyGrail's folder: pick the folder you loaded in chrome://extensions (the one with manifest.json)",
-    "otherCopy": "{folder} is another copy of MyGrail, not the one running ({version}): pick the folder you loaded in chrome://extensions",
-    "noManifest": "The download has no manifest.json: it isn't a MyGrail release"
+    "notExtension": "{folder} isn't Graal's folder: pick the folder you loaded in chrome://extensions (the one with manifest.json)",
+    "otherCopy": "{folder} is another copy of Graal, not the one running ({version}): pick the folder you loaded in chrome://extensions",
+    "noManifest": "The download has no manifest.json: it isn't a Graal release"
   },
   "pl": {
-    "notExtension": "{folder} to nie folder MyGrail: wybierz folder wczytany w chrome://extensions (ten z manifest.json)",
-    "otherCopy": "{folder} to inna kopia MyGrail, nie ta uruchomiona ({version}): wybierz folder wczytany w chrome://extensions",
-    "noManifest": "Pobrany plik nie ma manifest.json: to nie jest wydanie MyGrail"
+    "notExtension": "{folder} to nie folder Graala: wybierz folder wczytany w chrome://extensions (ten z manifest.json)",
+    "otherCopy": "{folder} to inna kopia Graala, nie ta uruchomiona ({version}): wybierz folder wczytany w chrome://extensions",
+    "noManifest": "Pobrany plik nie ma manifest.json: to nie jest wydanie Graala"
   }
 }

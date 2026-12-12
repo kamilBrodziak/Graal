@@ -1,4 +1,4 @@
-// <g-settings-folders>: Settings › Folders – the config folder (MyGrail's data: models, templates, your collection;
+// <g-settings-folders>: Settings › Folders – the config folder (Graal's data: models, templates, your collection;
 // change it, read the models from disk again) and the models folder (the one your model folders live in: only read),
 // with a warning when the models folder was set to the config folder.
 import { Component, format } from '../../../../core/ui/component/component.js';

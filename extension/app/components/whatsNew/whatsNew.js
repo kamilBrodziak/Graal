@@ -1,4 +1,4 @@
-// <g-whats-new releases={list}>: once after MyGrail was updated – what changed in each version since the one you had
+// <g-whats-new releases={list}>: once after Graal was updated – what changed in each version since the one you had
 // (features/update/update-data.js afterUpdate), over the page. What a version asks you to do is in the Log too. Fires
 // `close` (app.js takes it off the page).
 import { Component, prop, format } from '../../../core/ui/component/component.js';

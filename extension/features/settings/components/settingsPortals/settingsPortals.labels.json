@@ -1,7 +1,7 @@
 {
     "en": {
         "portals": "Sale portals",
-        "hint": "Where your offers go. The sell template writes an offer for each portal that's on: in its format and languages, without what its own form asks for. Teach… shows MyGrail the portal's “new offer” form, so the Sell page can fill it in.",
+        "hint": "Where your offers go. The sell template writes an offer for each portal that's on: in its format and languages, without what its own form asks for. Teach… shows Graal the portal's “new offer” form, so the Sell page can fill it in.",
         "onHint": "You sell here: the sell template previews it",
         "name": "Name",
         "country": "Country",
@@ -39,7 +39,7 @@
         "newPlaceholder": "Another portal's name",
         "add": "+ Add portal",
         "partlyOn": "Partly taught {date}",
-        "teachTitle": "Open its “new offer” page and teach MyGrail its form",
+        "teachTitle": "Open its “new offer” page and teach Graal its form",
         "teachNoUrl": "Add its “new offer” page above first.",
         "teach_noUrl": "Its “new offer” page isn't a web address.",
         "teach_refused": "Teaching needs access to the portal's pages (Chrome asked): without it the panel can't open there.",
@@ -60,7 +60,7 @@
     },
     "pl": {
         "portals": "Portale sprzedażowe",
-        "hint": "Gdzie trafiają Twoje ogłoszenia. Szablon sprzedaży pisze ogłoszenie dla każdego włączonego portalu: w jego formacie i językach, bez tego, o co pyta jego własny formularz. Naucz… pokazuje MyGrail formularz „nowe ogłoszenie” portalu, by strona Sprzedaż mogła go wypełniać.",
+        "hint": "Gdzie trafiają Twoje ogłoszenia. Szablon sprzedaży pisze ogłoszenie dla każdego włączonego portalu: w jego formacie i językach, bez tego, o co pyta jego własny formularz. Naucz… pokazuje Graalowi formularz „nowe ogłoszenie” portalu, by strona Sprzedaż mogła go wypełniać.",
         "onHint": "Sprzedajesz tutaj: szablon sprzedaży go podgląda",
         "name": "Nazwa",
         "country": "Kraj",
@@ -97,7 +97,7 @@
         "newPlaceholder": "Nazwa innego portalu",
         "add": "+ Dodaj portal",
         "partlyOn": "Częściowo nauczony {date}",
-        "teachTitle": "Otwórz stronę „nowe ogłoszenie” i naucz MyGrail jej formularza",
+        "teachTitle": "Otwórz stronę „nowe ogłoszenie” i naucz Graala jej formularza",
         "teachNoUrl": "Najpierw dodaj powyżej jego stronę „nowe ogłoszenie”.",
         "teach_noUrl": "Jego strona „nowe ogłoszenie” nie jest adresem internetowym.",
         "teach_refused": "Uczenie wymaga dostępu do stron portalu (Chrome pytał): bez niego panel się tam nie otworzy.",

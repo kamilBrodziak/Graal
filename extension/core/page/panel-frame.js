@@ -1,4 +1,4 @@
-// A MyGrail panel inside a site's page: an iframe of one of the extension's pages, moved by its header, resized from
+// A Graal panel inside a site's page: an iframe of one of the extension's pages, moved by its header, resized from
 // its bottom corners, kept at the size and place you left it at (every site: the extension's storage, not the page's),
 // and the messages between the panel and the page script that opened it. A classic script (no imports), injected
 // before that page script, which calls globalThis.__mgPanelFrame(…). Used by the order capture panel

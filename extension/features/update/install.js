@@ -1,5 +1,5 @@
 // @ts-check
-// Putting a release into MyGrail's own folder (the one loaded in chrome://extensions): checking it's that folder,
+// Putting a release into Graal's own folder (the one loaded in chrome://extensions): checking it's that folder,
 // writing the release's files, removing the files the release before had and this one doesn't. install.json lists a
 // release's files (in every release ZIP, written by .github/workflows/release.yml); the repository's own says
 // { from: "git" }: a git checkout or a ZIP of the code, which gets nothing removed.
@@ -22,7 +22,7 @@ export async function installInfo() {
 }
 
 /**
- * Throws, saying why, unless `dir` is the folder MyGrail runs from: its manifest.json is MyGrail's, at the version
+ * Throws, saying why, unless `dir` is the folder Graal runs from: its manifest.json is Graal's (or MyGrail's, its old name), at the version
  * running now. @param {FileSystemDirectoryHandle} dir @param {string} version the running version
  */
 export async function checkFolder(dir, version) {
@@ -33,7 +33,9 @@ export async function checkFolder(dir, version) {
   } catch {
     throw new Error(format(labels.notExtension, { folder: dir.name }));
   }
-  if (manifest?.name !== "MyGrail") throw new Error(format(labels.notExtension, { folder: dir.name }));
+  // (the name before 0.2 too: a copy that's updating from it)
+  if (!["Graal", "MyGrail"].includes(manifest?.name))
+    throw new Error(format(labels.notExtension, { folder: dir.name }));
   if (manifest.version !== version) throw new Error(format(labels.otherCopy, { folder: dir.name, version }));
 }
 

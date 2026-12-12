@@ -86,7 +86,7 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
   `itemSource` / `itemText`); `upgradeModel` turns overrides of dropped items into custom items.
 - Titles: with `customTitle === false`, `autoTitle(game, { count, allIn }, template.titlePattern)`; `titleFor`
   per language and site (forum: "Inserty - {{game}}" in Polish).
-- Dates: `createdAt`, `updatedLocal` (last modified in MyGrail), `published[site].date` / `.updated`; compare with
+- Dates: `createdAt`, `updatedLocal` (last modified in Graal), `published[site].date` / `.updated`; compare with
   `Date.parse`. `saveModel(m, { touch: false })` saves bookkeeping without moving "last modified".
 - Folder matching (`matchFolder`): only an exact word match or the single folder containing all the words.
 

@@ -168,8 +168,8 @@ export async function pickButton(role) {
 
 /** Made-up values for trying a field: what a fill would put there. */
 const SAMPLES = {
-  title: "MyGrail test – Example Game + 2 expansions",
-  description: "MyGrail test: your offer's description goes here.\n\n• Example Game (PL)\n• Example Expansion",
+  title: "Graal test – Example Game + 2 expansions",
+  description: "Graal test: your offer's description goes here.\n\n• Example Game (PL)\n• Example Expansion",
   price: "123",
 };
 /** Try a taught field: the sample typed in, a made-up picture for the photos, its answer chosen (a game fact: what
@@ -181,7 +181,7 @@ export async function tryField(f) {
     : f.answer ||
       SAMPLES[f.id] ||
       (f.control === "choice" || f.control === "select" ? f.options?.[0] : "") ||
-      "MyGrail test";
+      "Graal test";
   if (!value) {
     tp.note = { key: "noTryValue", kind: "warn", vars: {} };
     return;

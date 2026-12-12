@@ -1,5 +1,5 @@
 // @ts-check
-// MyGrail's releases on GitHub (the repository is the manifest's homepage_url): the latest one, its notes
+// Graal's releases on GitHub (the repository is the manifest's homepage_url): the latest one, its notes
 // (extension/releases.json at its tag) and its ZIP. Public: no token, no account.
 import { fetchTimeout } from "../../core/net.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";

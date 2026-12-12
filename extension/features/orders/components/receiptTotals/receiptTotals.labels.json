@@ -5,7 +5,7 @@
         "discount": "Order discount",
         "shipping": "Shipping",
         "shippingTitle": "What you paid for delivery (before tax when the tax box is ticked); saved with the order and split equally over its items",
-        "shipTaxTitle": "The shop shows shipping and the discount without tax (Gamefound): add it. Taken from the page's VAT line when there is one, else the rate in MyGrail's Settings › Currencies.",
+        "shipTaxTitle": "The shop shows shipping and the discount without tax (Gamefound): add it. Taken from the page's VAT line when there is one, else the rate in Graal's Settings › Currencies.",
         "taxRate": "+{rate}% tax",
         "taxFromPage": "+ tax (from the page's VAT)",
         "productsShipping": "Products + shipping",

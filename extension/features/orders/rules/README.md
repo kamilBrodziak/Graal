@@ -28,7 +28,7 @@ A list entry is a phrase, matched case-insensitively, as whole words (Polish let
 
 ## Your own rules
 
-`rules/orders.json` in your MyGrail config folder has the same shape as these files merged into one object
+`rules/orders.json` in your Graal config folder has the same shape as these files merged into one object
 (`{ "summary": { "shipping": ["frakt"] } }`). Its lists are added to the built-in ones; an entry starting with `!`
 removes a built-in phrase (`"!razem"`). Changes apply on the next capture (the app copies the file to the panel).
 

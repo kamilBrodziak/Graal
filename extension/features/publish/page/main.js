@@ -1,6 +1,6 @@
 // Runs on printables.com / makerworld.com / gry-planszowe.pl (forum), after dom.js, fill.js, attach.js and
 // choose.js (the manifest loads them in that order; they share globalThis.__mgPublish). When a publish job is
-// waiting, it shows the MyGrail panel (../panel.html, an iframe) and carries out its commands on the page's
+// waiting, it shows the Graal panel (../panel.html, an iframe) and carries out its commands on the page's
 // form (core/messages.js PUBLISH_PANEL). It only fills fields and attaches files: it never presses the site's
 // final Publish / Submit button – it only watches it to record what you published.
 (() => {
@@ -61,7 +61,7 @@
     if (launcher && document.documentElement.contains(launcher)) return;
     launcher = document.createElement("button");
     launcher.textContent = "MG";
-    launcher.title = "MyGrail";
+    launcher.title = "Graal";
     Object.assign(launcher.style, {
       position: "fixed",
       right: "16px",
@@ -112,7 +112,7 @@
   evaluate();
   chrome.storage.onChanged.addListener((ch, area) => area === "local" && ch[`job:${SITE}`] && evaluate());
 
-  /* ---------- recording a publish / update (you click the site's own button; MyGrail never does) ---------- */
+  /* ---------- recording a publish / update (you click the site's own button; Graal never does) ---------- */
   // The click is only noted (`submit:<site>`): a site that refuses the form (a missing field, a draft save that
   // stays) keeps you on it, and nothing is recorded. It becomes the result (`result:<site>:<model>`, which the app
   // writes to the model) once the site takes you off the form – or when you confirm it in the panel.
@@ -122,7 +122,7 @@
   document.addEventListener(
     "click",
     async (e) => {
-      // one of the site's final buttons (dom.js finalButton: the same list MyGrail refuses to press)
+      // one of the site's final buttons (dom.js finalButton: the same list Graal refuses to press)
       const b = MG.finalButton(e.target);
       if (!b || b === launcher || (frame && frame.contains(b))) return;
       const job = (await chrome.storage.local.get(`job:${SITE}`))[`job:${SITE}`];
@@ -165,7 +165,7 @@
     await chrome.storage.local.remove([PENDING, `job:${SITE}`]); // the job is done
     return { ok: true, detail: "Recorded." };
   }
-  const pageChanged = () => confirmSubmit().catch((e) => console.warn("MyGrail: recording the publish", e));
+  const pageChanged = () => confirmSubmit().catch((e) => console.warn("Graal: recording the publish", e));
   pageChanged();
 
   /* ---------- forum: your posts on this page ("Find my posts" in the panel) ---------- */

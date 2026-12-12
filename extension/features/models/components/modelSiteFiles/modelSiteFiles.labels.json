@@ -20,7 +20,7 @@
         "markHint": "The files on {site} are exactly the ones in the folder now: from now on updates compare by content",
         "marked": "Recorded the current files as on {site}",
         "same": "Same files as the folder – an update uploads nothing.",
-        "how": "An update uploads only new and changed files. After you publish or update through the panel, MyGrail remembers each file's content, so the next comparison is exact. Before that it compares with the site's file list: a file newer than the site's upload of it has changed (the same size doesn't prove it's unchanged – moving a hole keeps an STL's size), and names and folders give new, removed and moved files."
+        "how": "An update uploads only new and changed files. After you publish or update through the panel, Graal remembers each file's content, so the next comparison is exact. Before that it compares with the site's file list: a file newer than the site's upload of it has changed (the same size doesn't prove it's unchanged – moving a hole keeps an STL's size), and names and folders give new, removed and moved files."
     },
     "pl": {
         "heading": "Pliki na stronach",
@@ -41,6 +41,6 @@
         "markHint": "Pliki na {site} to dokładnie te z folderu: od teraz aktualizacje porównują zawartość",
         "marked": "Zapisano obecne pliki jako te na {site}",
         "same": "Te same pliki co w folderze – aktualizacja nic nie wyśle.",
-        "how": "Aktualizacja wysyła tylko nowe i zmienione pliki. Po publikacji lub aktualizacji przez panel MyGrail pamięta zawartość każdego pliku, więc kolejne porównanie jest dokładne. Wcześniej porównuje z listą plików na stronie: plik nowszy niż jego wersja na stronie się zmienił (ten sam rozmiar nie dowodzi, że jest niezmieniony), a nazwy i foldery dają nowe, usunięte i przeniesione pliki."
+        "how": "Aktualizacja wysyła tylko nowe i zmienione pliki. Po publikacji lub aktualizacji przez panel Graala pamięta zawartość każdego pliku, więc kolejne porównanie jest dokładne. Wcześniej porównuje z listą plików na stronie: plik nowszy niż jego wersja na stronie się zmienił (ten sam rozmiar nie dowodzi, że jest niezmieniony), a nazwy i foldery dają nowe, usunięte i przeniesione pliki."
     }
 }

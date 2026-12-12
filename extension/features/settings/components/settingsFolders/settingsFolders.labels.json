@@ -1,7 +1,7 @@
 {
     "en": {
         "config": "Config folder",
-        "configHint": "MyGrail's data: your models, the template, thumbnails, your collection, orders, backups and the log.",
+        "configHint": "Graal's data: your models, the template, thumbnails, your collection, orders, backups and the log.",
         "changeConfig": "Change…",
         "configChanged": "Config folder changed – models loaded from the new folder",
         "reload": "Reload from disk",
@@ -15,7 +15,7 @@
     },
     "pl": {
         "config": "Folder konfiguracji",
-        "configHint": "Dane MyGrail: Twoje modele, szablon, miniatury, kolekcja, zamówienia, kopie zapasowe i dziennik.",
+        "configHint": "Dane Graala: Twoje modele, szablon, miniatury, kolekcja, zamówienia, kopie zapasowe i dziennik.",
         "changeConfig": "Zmień…",
         "configChanged": "Zmieniono folder konfiguracji – modele wczytane z nowego folderu",
         "reload": "Wczytaj ponownie z dysku",

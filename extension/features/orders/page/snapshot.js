@@ -18,7 +18,7 @@
     const cs = getComputedStyle(el);
     return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none";
   };
-  // MyGrail's own elements on the page (the panel, its grips, the pick highlight)
+  // Graal's own elements on the page (the panel, its grips, the pick highlight)
   const ours = (el) => !!el?.closest?.("[data-mg-shop], [data-mg-grip], [data-mg-ui]");
   const linesOf = (el) =>
     (el.innerText || "")

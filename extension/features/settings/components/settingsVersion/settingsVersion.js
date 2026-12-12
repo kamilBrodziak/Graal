@@ -1,5 +1,5 @@
 // <g-settings-version>: Settings' top right – the version running, and when GitHub has a newer release, Update to
-// it: what it brings (and asks of you), then the files written into MyGrail's folder and MyGrail started again. With
+// it: what it brings (and asks of you), then the files written into Graal's folder and Graal started again. With
 // no update: when it last looked, Check now. What it shares with What's new: features/update/update-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';

@@ -127,7 +127,7 @@ function showList(idx, note = "") {
 
 export const openUrl = (url) => tell("navigate", { url });
 
-/** Forum: posts on this page that link to your models' pages, saved as results for MyGrail to apply. */
+/** Forum: posts on this page that link to your models' pages, saved as results for Graal to apply. */
 export async function findPosts() {
   const f = pp.forum;
   const r = await busy(f, "busy", () => send("scanPosts"));
@@ -158,7 +158,7 @@ export async function findPosts() {
   });
 }
 
-/* ---------- preparing a job here (or in a MyGrail tab when the folders need a click) ---------- */
+/* ---------- preparing a job here (or in a Graal tab when the folders need a click) ---------- */
 
 let waiting = null; // the model this panel is preparing (a job prepared in another tab is ignored)
 
@@ -181,7 +181,7 @@ export async function prepare(m, mode) {
       pp.prep.failed = e.message;
       return;
     }
-    // reading the folders needs a click Chrome won't take here: a MyGrail tab prepares it and comes back
+    // reading the folders needs a click Chrome won't take here: a Graal tab prepares it and comes back
     pp.prep.elsewhere = true;
     chrome.runtime.sendMessage({ type: "prepare", site, modelId: m.id, mode });
   }
@@ -193,7 +193,7 @@ export async function prepareRow(row) {
   if (m) prepare(m, "new");
 }
 
-// the job prepared in a MyGrail tab shows up here
+// the job prepared in a Graal tab shows up here
 chrome.storage.onChanged.addListener(async (ch, area) => {
   if (area !== "local" || !waiting || ch[`job:${site}`]?.newValue?.modelId !== waiting) return;
   waiting = null;

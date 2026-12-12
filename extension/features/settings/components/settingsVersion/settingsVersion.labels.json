@@ -1,6 +1,6 @@
 {
     "en": {
-        "version": "MyGrail {version}",
+        "version": "Graal {version}",
         "versionTitle": "The version running",
         "updateTo": "Update to {version}",
         "install": "Update to {version} now",
@@ -11,10 +11,10 @@
         "onGithub": "On GitHub",
         "actionWarn": "This update needs something from you afterwards (above): the Log will list it too.",
         "gitCopy": "This copy isn't from a release (a git checkout, or a ZIP of the code). With git, run git pull in its folder instead: updating here overwrites its files.",
-        "folderHint": "The first time, pick MyGrail's folder: the one you loaded in chrome://extensions (with manifest.json). Your data stays where it is."
+        "folderHint": "The first time, pick Graal's folder: the one you loaded in chrome://extensions (with manifest.json). Your data stays where it is."
     },
     "pl": {
-        "version": "MyGrail {version}",
+        "version": "Graal {version}",
         "versionTitle": "Uruchomiona wersja",
         "updateTo": "Aktualizuj do {version}",
         "install": "Aktualizuj teraz do {version}",
@@ -25,6 +25,6 @@
         "onGithub": "Na GitHubie",
         "actionWarn": "Ta aktualizacja wymaga potem czegoś od Ciebie (powyżej): Log też to wymieni.",
         "gitCopy": "Ta kopia nie pochodzi z wydania (kopia git albo ZIP kodu). Z gitem uruchom git pull w jej folderze: aktualizacja tutaj nadpisze jej pliki.",
-        "folderHint": "Za pierwszym razem wybierz folder MyGrail: ten wczytany w chrome://extensions (z manifest.json). Twoje dane zostają tam, gdzie są."
+        "folderHint": "Za pierwszym razem wybierz folder Graala: ten wczytany w chrome://extensions (z manifest.json). Twoje dane zostają tam, gdzie są."
     }
 }

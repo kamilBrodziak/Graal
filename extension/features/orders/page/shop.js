@@ -1,4 +1,4 @@
-// "MyGrail: capture this order" – injected into the current tab only when you ask (context menu,
+// "Graal: capture this order" – injected into the current tab only when you ask (context menu,
 // keyboard shortcut). Shows the review panel (shop.html) and answers its commands: the page snapshot,
 // and picking a value by clicking it. It reads product names, prices and dates only (not your address),
 // and never clicks anything on the shop.

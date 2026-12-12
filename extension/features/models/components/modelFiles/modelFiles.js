@@ -178,7 +178,7 @@ export class ModelFiles extends Component {
             try {
                 if (await modelsRootIsConfig()) notes.push(this.labels.rootIsConfig);
                 else {
-                    // e.g. D:\3dPrints\_MyGrail inside D:\3dPrints: not a model folder
+                    // e.g. D:\3dPrints\_Graal inside D:\3dPrints: not a model folder
                     const cfg = state.configHandle && (await state.modelsRoot.resolve(state.configHandle));
                     dirs = (await listEntries(state.modelsRoot)).dirs.map(d => d.name).filter(n => !(cfg?.length === 1 && cfg[0] === n));
                 }

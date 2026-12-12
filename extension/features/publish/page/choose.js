@@ -58,7 +58,7 @@
   function press(el) {
     // the rule, in code: whatever a step matched, the site's final Publish / Submit / Wyślij is never pressed
     if (MG.finalButton(el))
-      throw new Error(`MyGrail doesn't press the site's "${MG.finalButton(el).textContent.trim()}" button`);
+      throw new Error(`Graal doesn't press the site's "${MG.finalButton(el).textContent.trim()}" button`);
     for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
       const Ev = type.startsWith("pointer") ? PointerEvent : MouseEvent;
       el.dispatchEvent(new Ev(type, { bubbles: true, cancelable: true, view: window }));

@@ -1,6 +1,6 @@
 ---
 name: publish
-description: Release a new MyGrail version – everything tested, the version bumped, release notes written (releases.json, CHANGELOG.md), develop moved onto main and pushed; GitHub Actions then makes the release. Use when the user says "publish" or "release" (a version) in the MyGrail repo.
+description: Release a new Graal version – everything tested, the version bumped, release notes written (releases.json, CHANGELOG.md), develop moved onto main and pushed; GitHub Actions then makes the release. Use when the user says "publish" or "release" (a version) in the Graal repo.
 ---
 
 # Publish (develop -> main, a new version)
@@ -50,7 +50,7 @@ sorts):
 - From the commits since the last release: `feat` -> `new`, `fix` -> `fixed`, `perf` / visible changes ->
   `changed`, every `Action needed:` line -> `action` (`link`: the app page where you do it, `#/…`, when there is
   one). Leave out what users don't see (refactor, tests, CI, docs for developers). Empty kinds: leave them out.
-- One short sentence each, for someone who uses MyGrail (README.md's words, the app's labels), not a commit
+- One short sentence each, for someone who uses Graal (README.md's words, the app's labels), not a commit
   message. English and Polish (`pl`), like the app's labels. No personal data (CLAUDE.md › Rules).
 - A breaking change with no `Action needed:` line: work out with the user what users must do and add it as an
   `action`.
@@ -66,7 +66,7 @@ sorts):
 - Main follows develop: `git checkout main && git merge --ff-only develop && git checkout develop` – a
   fast-forward only; if it can't, stop and ask (main has its own commits).
 - `git push origin develop main` (both; never force).
-- GitHub Actions now verifies main, tags `v<version>` and publishes the release with MyGrail-<version>.zip. Its
+- GitHub Actions now verifies main, tags `v<version>` and publishes the release with Graal-<version>.zip. Its
   page: https://github.com/<owner>/<repo>/actions (the repo is `git remote get-url origin`); a failed run: read
   its log with the user (`gh run view --log-failed` if gh is installed).
 

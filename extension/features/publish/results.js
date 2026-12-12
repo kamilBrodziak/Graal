@@ -24,7 +24,7 @@ async function linkFromMakerWorld(app, model, tries = 4) {
       });
       return;
     } catch (e) {
-      console.warn("MyGrail: MakerWorld link", e);
+      console.warn("Graal: MakerWorld link", e);
     }
   }
 }
@@ -43,7 +43,7 @@ async function profileFromMakerWorld(app, model) {
     model.published.makerworld = { ...model.published.makerworld, profileId };
     await app.saveModel(model, { touch: false });
   } catch (e) {
-    console.warn("MyGrail: MakerWorld print profile", e);
+    console.warn("Graal: MakerWorld print profile", e);
   }
 }
 

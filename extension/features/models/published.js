@@ -23,9 +23,9 @@ export function siteUpdatedAt(model) {
   const ds = SITE_IDS.flatMap((s) => [model.published?.[s]?.updated, model.published?.[s]?.date]).filter(Boolean);
   return ds.sort((a, b) => time(b) - time(a))[0] || "";
 }
-/** Last change in MyGrail. */
+/** Last change in Graal. */
 export const modifiedAt = (model) => model.updatedLocal || model.updatedAt || model.createdAt || "";
-/** Changed in MyGrail after its last publish / update on a site. */
+/** Changed in Graal after its last publish / update on a site. */
 export const changedSincePublished = (model) =>
   !!siteUpdatedAt(model) && time(modifiedAt(model)) > time(siteUpdatedAt(model)) + 60000;
 
@@ -247,7 +247,7 @@ export function matchPosts(idx, posts) {
   return out;
 }
 
-/* ---------- first update of a model published before MyGrail recorded its files ---------- */
+/* ---------- first update of a model published before Graal recorded its files ---------- */
 
 const msOf = (t) => (typeof t === "number" ? t : Date.parse(t || "") || 0);
 const pathOf = (f) => (f.folder ? `${f.folder}/${f.name}` : f.name);

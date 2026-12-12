@@ -1,10 +1,10 @@
 {
   "en": {
     "noAnswer": "No answer from the page (reload it?)",
-    "notFound": "Model not found – open MyGrail and ↻ Sync"
+    "notFound": "Model not found – open Graal and ↻ Sync"
   },
   "pl": {
     "noAnswer": "Strona nie odpowiada (przeładować ją?)",
-    "notFound": "Nie znaleziono modelu – otwórz MyGrail i ↻ Synchronizuj"
+    "notFound": "Nie znaleziono modelu – otwórz Graal i ↻ Synchronizuj"
   }
 }

@@ -1,5 +1,5 @@
 // @ts-check
-// Every channel between MyGrail's parts, in one place. The page scripts (features/publish/page/main.js,
+// Every channel between Graal's parts, in one place. The page scripts (features/publish/page/main.js,
 // features/orders/page/shop.js) are classic scripts and can't import this; tests/structure.test.js checks that each
 // command listed here is handled there.
 
@@ -116,6 +116,6 @@ export const STORAGE = {
     "a listing's address seen after a fill (the tab reached the portal's listing page, or you gave it), waiting for the app",
   bggToken: "your BGG API token (never in the config folder)",
   updateCheck:
-    "the newest MyGrail release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
-  reopenAfterUpdate: "the app page to open again after an update started MyGrail again (background.js)",
+    "the newest Graal release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
+  reopenAfterUpdate: "the app page to open again after an update started Graal again (background.js)",
 };

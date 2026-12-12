@@ -148,7 +148,7 @@ export class JsonFile {
     }
     // a backup that fails (a full disk, no permission) never blocks the save itself
     if (this.backups && disk !== null)
-      await backup(this.root, this.path, disk).catch((e) => console.warn(`MyGrail: no backup of ${this.path}`, e));
+      await backup(this.root, this.path, disk).catch((e) => console.warn(`Graal: no backup of ${this.path}`, e));
     const d = await dirOf(this.root, this.dirs, true);
     const w = await (await d.getFileHandle(this.name, { create: true })).createWritable();
     await w.write(JSON.stringify(value, null, 2));
@@ -176,7 +176,7 @@ export class JsonFile {
         value = assignInPlace(value, merged, this.omit);
         info = { merged: true, conflicts };
         if (conflicts.length)
-          console.warn(`MyGrail: ${this.path} changed elsewhere; this tab's values kept at`, conflicts);
+          console.warn(`Graal: ${this.path} changed elsewhere; this tab's values kept at`, conflicts);
         this.onMerged?.(this.path, info);
       }
       // nothing new for the file (a save with no edit, or only others' changes merged in): no write, no backup

@@ -1,4 +1,4 @@
-# Log: what MyGrail did
+# Log: what Graal did
 
 The Log page (`#/log`): the activity log in the config folder (`logs/activity-YYYY-MM.json`, one file per month,
 entries keyed by id so tabs never lose each other's). Anything that changes your data without you doing it there and

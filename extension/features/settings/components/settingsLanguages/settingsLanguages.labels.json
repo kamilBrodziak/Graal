@@ -1,8 +1,8 @@
 {
     "en": {
         "app": "App language",
-        "appLabel": "MyGrail is shown in",
-        "appHint": "The language of MyGrail itself (the pages built so far). Your models' texts have their own languages, below.",
+        "appLabel": "Graal is shown in",
+        "appHint": "The language of Graal itself (the pages built so far). Your models' texts have their own languages, below.",
         "texts": "Your texts' languages",
         "textsHint": "Texts are written in English; each language here can have its own translation of any text (switch the language at the top of a model, the template or the plans). Removing a language only hides it: its translations stay in your files, and adding it back brings them back.",
         "en": "EN",
@@ -27,8 +27,8 @@
     },
     "pl": {
         "app": "Język aplikacji",
-        "appLabel": "MyGrail jest wyświetlany po",
-        "appHint": "Język samego MyGrail (strony zbudowane do tej pory). Teksty Twoich modeli mają własne języki, niżej.",
+        "appLabel": "Graal jest wyświetlany po",
+        "appHint": "Język samego Graala (strony zbudowane do tej pory). Teksty Twoich modeli mają własne języki, niżej.",
         "texts": "Języki Twoich tekstów",
         "textsHint": "Teksty piszesz po angielsku; każdy język tutaj może mieć własne tłumaczenie każdego tekstu (przełącz język na górze modelu, szablonu lub planów). Usunięcie języka tylko go ukrywa: tłumaczenia zostają w plikach, a ponowne dodanie je przywraca.",
         "english": "English",
