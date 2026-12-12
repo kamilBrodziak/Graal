@@ -1,0 +1,237 @@
+"""What the browser test's stages share: the stub pages, reading text through shadow roots, the made-up collection."""
+import json
+import shutil
+import sys
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+EXT = ROOT / "extension"
+
+
+# Stub upload form, shaped like Printables: the category is a native <select> wrapped in its label (so
+# the label's text includes every option), with Board games in a sub-category <select> that appears after
+# "Toys & Games"; a "Categories" header link that must not be picked; Model origin checkboxes; an image
+# input that adds a preview per file after a delay (records upload order); tags that turn into chips.
+STUB_SITE = """<html><body>
+<header><nav><a href="#">Categories</a></nav></header>
+<main><form onsubmit="return false">
+<h1>stub</h1><label>Name <input placeholder='Name'></label>
+<div contenteditable='true' style='height:200px;border:1px solid #ccc'></div>
+<input id=models type=file accept='.stl,.3mf' multiple>
+<div><input id=photos type=file accept='image/*' multiple><div id=previews></div></div>
+<div><div id=chips></div><input placeholder='Add tag' id=tag></div>
+<div class="form-group"><label for="f-category-22">Main category <span>(required)</span></label><div><div class="select custom-field"><button id="f-category-22" type="button" class=f><span class=placeholder>Select the best fitting</span></button></div></div></div>
+<div id=subbox></div>
+<div class="form-group"><label for="f-license">License</label><div><button id="f-license" type="button" class=f>Select license</button></div></div>
+<fieldset><legend>Model origin - this is a...</legend>
+<label><input type=checkbox id=orig> Original model - I made it</label>
+<label><input type=checkbox id=remix> Remix - based on another model</label></fieldset>
+</form></main>
+<script>
+window.uploaded = [];
+document.getElementById('photos').addEventListener('change', (e) => {
+  for (const f of e.target.files) {
+    window.uploaded.push(f.name);
+    // the site shows a preview a bit later; a slower upload would land out of order if sent together
+    setTimeout(() => { const i = document.createElement('img'); i.alt = ''; i.width = 20; i.height = 20; document.getElementById('previews').append(i); }, 300);
+  }
+});
+document.getElementById('tag').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.value) return;
+  const c = document.createElement('span'); c.textContent = e.target.value; document.getElementById('chips').append(c); e.target.value = '';
+});
+// custom select: a list appended to <body> while open; picking closes it
+function dropdown(btn, options, onPick) {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.dd').forEach((d) => d.remove());
+    const ul = document.createElement('ul'); ul.className = 'dd';
+    for (const o of options) { const li = document.createElement('li'); li.textContent = o; li.onclick = () => { btn.textContent = o; ul.remove(); onPick(o); }; ul.append(li); }
+    document.body.append(ul);
+  });
+}
+dropdown(document.getElementById('f-category-22'), ['Household', 'Hobby & Makers', 'Toys & Games'], (o) => {
+  const box = document.getElementById('subbox'); box.innerHTML = '';
+  if (o !== 'Toys & Games') return;
+  box.innerHTML = '<div class="form-group"><label for="f-sub">Subcategory <span>(required)</span></label><div><button id="f-sub" type="button" class=f>Select</button></div></div>';
+  dropdown(document.getElementById('f-sub'), ['Puzzles & Brain-Teasers', 'Board Games', 'Outdoor Toys'], () => {});
+});
+dropdown(document.getElementById('f-license'), ['Creative Commons — Public Domain', 'Creative Commons — Attribution — Noncommercial — Share Alike', 'Standard Digital File License'], () => {});
+</script></body></html>"""
+
+
+# Stub MakerWorld upload, both steps on one page: the 3MF field comes before the STL field and also
+# accepts models; three picture fields (two single covers + the photo list); a quick-search category
+# (type, then pick from results that only appear for the typed text).
+STUB_MW = """<html><body><main>
+<section><p>Publish 3MF / print profile?</p><label><input type=radio name=p3 value=y>Yes</label><label><input type=radio name=p3 value=n>No</label><div id=tmfbox></div></section>
+<section><h3>Model files (STL, STEP, OBJ)</h3><input id=stl type=file accept='.stl,.step,.obj,.3mf' multiple></section>
+<section><div><span>Web/App cover 4:3</span><input id=c43 type=file accept='image/*'></div>
+<div><span>App cover 3:4</span><input id=c34 type=file accept='image/*'></div>
+<div><span>Real life photos ( 0 / 16 )</span><input id=real type=file accept='image/*' multiple><div id=previews></div></div></section>
+<div class=tags><span class=chip>board games</span><span class=chip>insert</span></div>
+<div class=modelCategory><div><div class=require>Category</div></div><div class=MuiStack-root><div class=MuiAutocomplete-root><div class=MuiFormControl-root><label for=":r2g:" id=":r2g:-label">Quick search by entering category keywords</label><div class=MuiInputBase-root><input id=":r2g:" type=text role=combobox aria-autocomplete=list value=""><div><button tabindex=-1 type=button aria-label=Open title=Open></button></div></div></div></div></div></div>
+<div id=chosen></div>
+</main><script>
+window.realOrder = []; window.events = [];
+const ev = (x) => window.events.push(x);
+document.querySelectorAll('input[name=p3]').forEach((r) => r.addEventListener('change', () => {
+  setTimeout(() => { if (r.value === 'y' && !document.getElementById('tmf')) document.getElementById('tmfbox').innerHTML = "<h3>Upload 3MF</h3><input id=tmf type=file accept='.3mf'>"; }, 400);
+}));
+for (const id of ['c43', 'c34']) document.getElementById(id).addEventListener('change', () => {
+  ev(id + ' popup');
+  const d = document.createElement('div'); d.setAttribute('role', 'dialog'); d.innerHTML = '<p>Crop the cover</p><button>Confirm</button>';
+  document.body.append(d);
+  setTimeout(() => { d.remove(); ev(id + ' confirmed'); }, 3000);
+});
+document.getElementById('real').addEventListener('change', (e) => {
+  for (const f of e.target.files) { window.realOrder.push(f.name); setTimeout(() => { const i = document.createElement('img'); i.width = 10; i.height = 10; document.getElementById('previews').append(i); }, 300); }
+});
+// results load a bit after typing and render in a listbox at the end of <body> (MUI popper)
+const q = document.getElementById(':r2g:');
+q.addEventListener('input', () => {
+  setTimeout(() => {
+    document.querySelectorAll('[role=listbox]').forEach((x) => x.remove());
+    if (q.value.length < 3) return;
+    const ul = document.createElement('ul'); ul.setAttribute('role', 'listbox');
+    for (const t of ['Board Games', 'Board Game Accessories']) {
+      if (!t.toLowerCase().includes(q.value.toLowerCase().slice(0, 5))) continue;
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.innerHTML = '<span>' + t + '</span>';
+      li.onclick = () => { ev('category'); document.getElementById('chosen').textContent = t; q.value = t; ul.remove(); };
+      ul.append(li);
+    }
+    document.body.append(ul);
+  }, 500);
+});
+</script></body></html>"""
+
+
+# Stub forum reply form (gry-planszowe.pl, phpBB), from the user's HTML.
+STUB_FORUM = """<html><body><form id=postform><dl style="clear: left;"><dt><label for="subject">Tytuł:</label></dt>
+<dd><input type="text" name="subject" id="subject" size="45" maxlength="124" tabindex="2" value="Re: Inserty zrobione na drukarce 3d" class="inputbox autowidth"></dd></dl>
+<div id="message-box" class="message-box"><textarea name="message" id="message" rows="15" cols="76" tabindex="4" class="inputbox"></textarea></div>
+<input type=submit name=post value="Wyślij" onclick="window.submitted = true; return false;"></form></body></html>"""
+
+
+# Stub shop order page (like the user's Polish shop screenshots; no address data)
+STUB_SHOP = """<html><body><main>
+<div class=info><p><b>Numer zamówienia:</b> 12345</p><p><b>Status:</b> Zamówienie wysłane</p><p><b>Zapłacono:</b> 175.88 zł</p><p><b>Data złożenia:</b> 21 sierpień 2025</p></div>
+<h2>Zamówione produkty</h2>
+<div class=products>
+<div class=prod><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><h3>Puerto Rico: Expansion I – New Buildings (dodatek)</h3><p>Czas wysyłki: 1 dzień</p><p>1 x szt.</p></div><div class=pr><b>49,95 zł</b> w tym 23% VAT</div></div>
+<div class=prod><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><h3>Puerto Rico - metalowe monety</h3><p>Czas wysyłki: 30 dni</p><p>1 x szt.</p></div><div class=pr><b>89,95 zł</b> w tym 23% VAT</div></div>
+<div class=prod><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><div><h3>Koszulki 63.5x88 (100 szt.)</h3><p>Czas wysyłki: 1 dzień</p><p>1 x szt.</p></div><div class=pr><b>18,99 zł</b> w tym 23% VAT</div></div>
+</div>
+<h2>Podsumowanie</h2>
+<div class=sum><div class=r><span>Produkty:</span><span>158,89 zł</span></div><div class=r><span>Dostawa:</span><span>16,99 zł</span></div></div>
+<p>Suma: <b>175,88 zł</b> z VAT</p>
+</main></body></html>"""
+
+
+# A Gamefound-like pledge: a bundle whose products are cards without a price
+STUB_BUNDLE = """<html><body><main>
+<h2>Original order</h2>
+<div class=orders><div class=ord><div class=head><b>All-In Bundle</b><div>$400.00</div><div>+$92.00 (tax)</div><div>Quantity: 1</div></div>
+<div class=toggle><a href="#" onclick="document.querySelector('.prods').innerHTML = window.CARDS; this.firstChild.textContent = '^hide '; return false">^show <span>products</span> (<span>3</span>)</a></div>
+<div class=prods></div></div></div>
+<script>window.CARDS = '<div class=card><b>Puerto Rico - Base Game</b><div>Quantity: <span>1</span></div><div>English</div></div><div class=card><b>Puerto Rico: Expansion I – New Buildings</b><div>Quantity: <span>1</span></div></div><div class=card><b>Puerto Rico: Premium Coins</b><div>Quantity: <span>1</span></div></div>';</script>
+<div class=group><div class=gh>ITEMS ADDED ON 09/10/2024 00:17</div><div class=it><b>Ricochet Robots: Storage Box</b><div>$55.00</div><div>+$12.65 (tax)</div><div>Quantity: 1</div></div></div>
+<div class=group><div class=gh>ITEMS ADDED ON 10/10/2024 10:00</div><div class=it><b>Puerto Rico: Sleeve Pack</b><div>$5.00</div><div>+$1.15 (tax)</div><div>Quantity: 1</div></div></div>
+<h2>Summary</h2>
+<div class=sum><div class=r><span>Shipping</span><span>$20.00</span></div><div class=r><span>Total</span><span>$590.40</span></div></div>
+</main></body></html>"""
+
+
+# An Allegro-like page for teaching a site profile: the seller's link is its own element, prices are "qty × unit"
+STUB_PROFILE = """<html><body><main>
+<div class=order><div class=seller>Od <a href="#">Planszomaniak</a></div>
+<div class=items>
+<div class=item><span class=t>Puerto Rico: Expansion I – New Buildings</span> <span class=p>1 × 49,95 zł</span></div>
+<div class=item><span class=t>Ricochet</span> <span class=p>2 × 30,00 zł</span></div>
+</div>
+<div class=d><span>Dostawa z</span> <s>14,99 zł</s> <span class=ship>0,00 zł</span></div>
+<div class=tot><span>Razem</span> <span class=total>109,95 zł</span></div></div>
+</main></body></html>"""
+
+
+# A small BGG collection, as the Refresh / CSV import would leave it in bgg.json.
+def bgg_db(game):
+    return {
+        "lastApi": None, "lastCsv": "2026-11-26T10:00:00Z",
+        "items": {
+            "1": {"id": "1", "name": game, "type": "game", "year": 2002, "status": {"own": True, "fortrade": True}, "inCollection": True, "sources": ["csv"],
+                  "designers": ["Andreas Seyfarth"], "publishers": ["alea"], "detailsAt": "2026-11-26T10:00:00Z",
+                  "expansionLinks": [{"id": "2", "name": f"{game}: Expansion I – New Buildings"}, {"id": "3", "name": f"{game}: Expansion II – The Nobles"}]},
+            "2": {"id": "2", "name": f"{game}: Expansion I – New Buildings", "type": "expansion", "status": {"own": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"]},
+            "4": {"id": "4", "name": "Ricochet Robots", "type": "game", "status": {"prevowned": True}, "inCollection": True, "sources": ["csv"]},
+            "5": {"id": "5", "name": "Wished Game", "type": "game", "status": {"wishlist": True}, "inCollection": True, "sources": ["csv"]},
+            "6": {"id": "6", "name": f"{game}: Expansion II – The Nobles", "type": "expansion", "status": {"preordered": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"], "paid": {"price": 50, "currency": "PLN", "date": "2026-11-01"}},
+        },
+    }
+
+
+ERRORS = []
+
+# the text of an element as shown, inside components too (the Games page is built from components with shadow
+# roots: Playwright's locators reach into them, but innerText stops at them)
+DEEP_TEXT = r"""el => {
+    const out = [];
+    const walk = (n) => {
+        if (n.nodeType === 3) return out.push(n.data);
+        if (n.nodeType !== 1 || n.hidden || ['STYLE', 'SCRIPT'].includes(n.tagName)) return;
+        const d = getComputedStyle(n).display;
+        if (d === 'none') return;
+        const block = !d.startsWith('inline') && d !== 'contents';
+        if (block) out.push('\n');
+        if (n.tagName === 'TD' || n.tagName === 'TH') out.push('\t');
+        for (const k of (n.shadowRoot || n).childNodes) walk(k);
+        if (block) out.push('\n');
+    };
+    walk(el);
+    return out.join('').replace(/[ \t]*\n\s*/g, '\n').replace(/[ ]+/g, ' ').trim();
+}"""
+
+
+# the element with the focus, through shadow roots: "TAG:its text"
+FOCUSED = """() => { let a = document.activeElement; while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a ? a.tagName + ":" + (a.textContent || "").trim() : ""; }"""
+
+
+# a sale portal's "new offer" form on two screens (one page: "Dalej" shows the second), for teaching a portal
+STUB_SALE = """<html><body style="font-family:sans-serif;max-width:560px;padding:20px">
+<div id="resume">Masz niedokończone ogłoszenie. <button id="cont" type="button">Tak, chcę kontynuować</button>
+<button id="fresh" type="button" onclick="window.__fresh=true">Nie, zaczynam od nowa</button></div>
+<section id="s1"><h2>Nowe ogłoszenie</h2>
+<label>Tytuł ogłoszenia <input id="title" name="title" maxlength="70" style="width:400px"></label><br><br>
+<label>Kategoria <select id="cat"><option></option><option>Gry planszowe</option><option>Puzzle</option></select></label><br><br>
+<button id="next" type="button" onclick="document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false">Dalej</button></section>
+<section id="s2" hidden><h2>Szczegóły</h2>
+<div id="drop" style="border:2px dashed #999;padding:30px">Dodaj zdjęcia
+<input type="file" id="photos" multiple accept="image/*" style="display:none"
+ onchange="document.getElementById('photocount').textContent=this.files.length"></div>
+<p>Zdjęcia: <span id="photocount">0</span></p>
+<label>Opis <textarea id="desc" name="description" maxlength="9000" rows="4" cols="50"></textarea></label><br><br>
+<label>Cena <input id="price" name="price"></label><br><br>
+<label>Rozmiar paczki <select id="size"><option>S</option><option>M</option><option>L</option></select></label><br><br>
+<p>Stan</p><div id="state"><button type="button" id="used" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true')">Używane</button><button
+ type="button" id="new" aria-pressed="false" onclick="this.setAttribute('aria-pressed','true')">Nowe</button></div><br>
+<p>Liczba graczy</p><div id="players"><input id="playersIn" placeholder="Wybierz" readonly
+ onclick="document.getElementById('plist').hidden=false"><ul role="listbox" id="plist" hidden>
+<li role="option">1 gracz (solo)</li><li role="option">2 graczy</li><li role="option">2-4 graczy</li><li role="option">Inna</li></ul></div><br>
+<script>document.getElementById('plist').onclick=(e)=>{document.getElementById('playersIn').value=e.target.textContent;document.getElementById('plist').hidden=true}</script>
+<button id="publish" type="button" onclick="window.__submitted=true">Dodaj ogłoszenie</button></section>
+</body></html>"""
+
+
+def deep_text(locator):
+    return locator.evaluate(DEEP_TEXT)
+
+
+def deep_texts(locator):
+    return [deep_text(x) for x in locator.all()]
+
+
+def first_line(text):
+    """A row's first line of text, past the drag grip (⠿)."""
+    return next((l for l in text.splitlines() if l.strip() and l.strip() != "⠿"), "")

@@ -1,5 +1,6 @@
 {
   "en": {
+    "updateAvailable": "MyGrail {version} is out: Settings › Update to {version}",
     "cantApplyPanel": "Couldn't apply what a panel saved: {error}",
     "orderAdded": "An order captured on a shop was added",
     "purchasesAdded": "Purchases added from the shop: {n}",
@@ -12,6 +13,7 @@
     "listed": "Recorded {n} listing(s) on the portals (Sell)"
   },
   "pl": {
+    "updateAvailable": "Jest MyGrail {version}: Ustawienia › Aktualizuj do {version}",
     "cantApplyPanel": "Nie udało się zastosować tego, co zapisał panel: {error}",
     "orderAdded": "Dodano zamówienie zapisane w sklepie",
     "purchasesAdded": "Dodane zakupy ze sklepu: {n}",

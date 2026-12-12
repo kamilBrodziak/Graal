@@ -119,3 +119,7 @@ button.small {
         padding-left: 16px;
     }
 }
+.k-update {
+    background: var(--warn-soft);
+    color: var(--warn);
+}

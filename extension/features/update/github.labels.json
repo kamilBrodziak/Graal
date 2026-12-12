@@ -1,0 +1,10 @@
+{
+  "en": {
+    "noAnswer": "GitHub didn't say which version is the newest ({status})",
+    "noDownload": "Couldn't download the update from GitHub ({status})"
+  },
+  "pl": {
+    "noAnswer": "GitHub nie podał, która wersja jest najnowsza ({status})",
+    "noDownload": "Nie udało się pobrać aktualizacji z GitHuba ({status})"
+  }
+}

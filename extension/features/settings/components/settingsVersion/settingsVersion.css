@@ -1,0 +1,43 @@
+:host {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+}
+.ver {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.updwrap {
+    position: relative;
+}
+.upd {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 15;
+    display: grid;
+    gap: 10px;
+    width: min(460px, 80vw);
+    max-height: 70vh;
+    overflow: auto;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.upd p {
+    margin: 0;
+}
+.foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+.err {
+    margin: 0;
+    color: var(--bad);
+    max-width: 420px;
+}

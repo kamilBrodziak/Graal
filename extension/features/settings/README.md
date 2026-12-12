@@ -10,7 +10,8 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
   it without redrawing the page), the folders' names, `persist()` (saves settings.json, then the games index the
   capture panel reads) and `languagesChanged()` (the languages offered everywhere follow Settings › Languages).
 - `components/` – `settingsPage` (the title, the rail: tabs and Find a setting, every tab drawn so Find sees them
-  all) and one component per tab:
+  all), `settingsVersion` (top right: the version running, Update to a newer release – features/update/README.md)
+  and one component per tab:
 
 | Tab        | Component           | What                                                             |
 | ---------- | ------------------- | ---------------------------------------------------------------- |

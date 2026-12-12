@@ -115,4 +115,7 @@ export const STORAGE = {
   "portalListed:<offer>:<portal>":
     "a listing's address seen after a fill (the tab reached the portal's listing page, or you gave it), waiting for the app",
   bggToken: "your BGG API token (never in the config folder)",
+  updateCheck:
+    "the newest MyGrail release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
+  reopenAfterUpdate: "the app page to open again after an update started MyGrail again (background.js)",
 };

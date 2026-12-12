@@ -20,4 +20,5 @@ export const SHARED = [
     'confirmDialog',
     'toastHost',
     'popup',
+    'releaseNotes',
 ];

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "notZip": "The download isn't a ZIP file",
+    "damaged": "The downloaded ZIP file is damaged",
+    "outside": "The ZIP file has a file outside its folder: {name}",
+    "packing": "The ZIP file has a file packed in a way MyGrail can't read: {name}"
+  },
+  "pl": {
+    "notZip": "Pobrany plik nie jest plikiem ZIP",
+    "damaged": "Pobrany plik ZIP jest uszkodzony",
+    "outside": "Plik ZIP ma plik poza swoim folderem: {name}",
+    "packing": "Plik ZIP ma plik spakowany w sposób, którego MyGrail nie umie odczytać: {name}"
+  }
+}

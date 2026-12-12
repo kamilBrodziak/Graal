@@ -7,7 +7,7 @@ import { orderKey, ordersOf } from '../orders/data.js';
 import { busy } from '../../core/async.js';
 
 /** The kinds the app logs, in the order the page lists them. */
-export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'publish'];
+export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'publish', 'update'];
 /** How far back the page reads (months). */
 export const PERIODS = [3, 12, 60];
 const DAY = 86400000;
@@ -122,6 +122,8 @@ export function linksOf(e) {
     if (order) out.push({ id: 'order', href: `#/orders?open=${encodeURIComponent(order.id)}`, external: false });
     else if (URL_RE.test(url || '')) out.push({ id: 'page', href: url, external: true });
     if (e.kind === 'fix' || e.kind === 'purchase') out.push({ id: 'games', href: '#/games', external: false });
+    // what an update asks you to do: the place in the app where you do it
+    if (e.kind === 'update' && e.details?.where) out.push({ id: 'where', href: e.details.where, external: false });
     return out;
 }
 

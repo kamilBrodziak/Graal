@@ -1,0 +1,19 @@
+{
+  "0.1": {
+    "date": "2026-12-12",
+    "new": [
+      {
+        "en": "The first numbered version: insert listings and publishing, your games and what you paid, orders, selling",
+        "pl": "Pierwsza numerowana wersja: opisy insertów i publikowanie, Twoje gry i ile za nie zapłaciłeś, zamówienia, sprzedaż"
+      },
+      {
+        "en": "Settings shows MyGrail's version and offers an update when there's a newer one",
+        "pl": "Ustawienia pokazują wersję MyGrail i proponują aktualizację, gdy jest nowsza"
+      },
+      {
+        "en": "After an update, What's new says what changed, and the Log lists anything you need to do",
+        "pl": "Po aktualizacji okno Co nowego mówi, co się zmieniło, a Log wymienia, co trzeba zrobić"
+      }
+    ]
+  }
+}

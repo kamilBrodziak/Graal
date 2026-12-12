@@ -1,0 +1,15 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{heading}</h2>
+            <button type="button" class="icon" title={labels.close} onclick={done}>×</button>
+        </div>
+        <div class="modal-body">
+            <p g:if={hasAction} class="warnbox">{labels.inLog} <a href="#/log" onclick={done}>{labels.openLog}</a></p>
+            <g-release-notes releases={releases}></g-release-notes>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="primary" g:focus onclick={done}>{labels.gotIt}</button>
+        </div>
+    </div>
+</div>

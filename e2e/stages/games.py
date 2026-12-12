@@ -1,0 +1,154 @@
+"""Games: prices from orders, rates, sleeves, column filters, names, upgrades, tabs, linking an expansion."""
+import json
+
+from common import *  # noqa: F401,F403 (the stubs and helpers)
+
+NEEDS = ['models']
+
+
+def run(T, v):
+    """T: the run (its browser, app page, folders); v: what earlier stages left for later ones."""
+    ctx, page, sw, out, base, folder, import_id = T.ctx, T.page, T.sw, T.out, T.base, T.folder, T.import_id
+    # ---- Games: prices come from orders: "+ add to an order…" opens the order editor (the capture panel in the app) ----
+    page.goto(base + "#/games")
+    page.wait_for_timeout(800)
+
+    def open_game(i=0):
+        """Open the i-th game's row (the table's rows open to inner tabs) unless a game is open already."""
+        if page.locator(".gopen").count() == 0:
+            page.locator(".gtable .grow-row:not(.ghead)").nth(i).locator(".tog").click()
+            page.wait_for_timeout(400)
+
+    def inner(tab):
+        """Switch the open game to one of its inner tabs (Bought, Materials, Insert, Names, Total)."""
+        page.locator(".gopen .itabs button", has_text=tab).first.click()
+        page.wait_for_timeout(300)
+
+    def bought_rows():
+        open_game()
+        inner("Bought")
+        return page.locator(".gopen .ptable tr:has(td)")
+
+    def order_for(row_index, price, currency=None, date="", url="", discount=None):
+        """A new order with this Bought tab row's item, typed in place on the Orders page; back on the Games page after saving."""
+        bought_rows().nth(row_index).locator("a", has_text="add to an order").click()
+        ed = page.locator(".newcard")
+        ed.locator(".nums").first.wait_for(timeout=10000)
+        if currency:
+            ed.locator(".rh-r select").first.select_option(currency)
+            page.wait_for_timeout(300)
+        if date:
+            ed.locator(".rh-r input[type=date]").fill(date)
+        if url:
+            ed.locator(".rh-wide input[type=url]").fill(url)
+        if discount is not None:
+            ed.locator(".rl", has_text="Order discount").locator("input").fill(str(discount))
+        ed.locator(".nums label.f", has_text="Unit price").locator("input").fill(str(price))
+        page.wait_for_timeout(300)
+        shot = out / f"09a-order-editor-{row_index}.png"
+        page.screenshot(path=str(shot))
+        ed.locator(".savebar button.save").click()
+        page.wait_for_selector("g-order-new", state="detached", timeout=10000)
+        page.wait_for_timeout(600)
+        page.goto(base + "#/games")
+        page.wait_for_timeout(800)
+
+    # a fake NBP (never the real one): table A for 2 May 2024 (1-3 May holidays, 4 May a Saturday)
+    order_for(0, 199)
+    # 10 EUR with a 1 EUR discount = 9 EUR (shipping is the order's, on the Orders page)
+    order_for(1, 10, currency="EUR", date="2024-05-04", url="https://shop.example/order/123", discount=1)
+    page.wait_for_timeout(1500)
+    converted_line = deep_text(bought_rows().nth(1).locator(".conv"))
+    # sleeves for the game: 120 Standard CCG (8,95 zł / 100) = 10,74 zł; the insert from the model
+    open_game()
+    inner("Materials")
+    first = page.locator(".gopen")
+    first.locator(".materials button", has_text="+ sleeves").first.click()
+    page.wait_for_timeout(300)
+    first.locator(".materials select").first.select_option("sloyca-63.5x88")
+    page.wait_for_timeout(300)
+    first.locator(".materials input.cnt").first.fill("120")
+    first.locator(".materials input.cnt").first.press("Tab")
+    page.wait_for_timeout(600)
+    # the Bought column's filter (the old Missing one): no purchase date -> Puerto Rico (199 zł, no date)
+    page.locator(".ghead .th", has_text="Bought").locator("button.fn").click()
+    page.locator(".colmenu label", has_text="Without date").click()
+    page.wait_for_timeout(400)
+    missing_rows = [deep_text(r.locator(".gname")) for r in page.locator(".gtable .grow-row:not(.ghead)").all()]
+    missing_badges = page.locator(".gtable .badge.warn").all_inner_texts()
+    page.locator(".fchip").first.click()
+    page.wait_for_timeout(400)
+    row_total = lambda: page.locator(".gtable .grow-row:not(.ghead) .gtotal").first.inner_text()
+    materials_line = deep_text(page.locator(".gopen .materials"))
+    materials_total = row_total()
+    page.locator(".viewbtn").click()
+    page.locator(".viewmenu label.switch", has_text="Sleeves").click()
+    page.wait_for_timeout(500)
+    materials_off = {"total": row_total(), "sleeveRows": page.locator(".materials .slrow select").count()}
+    page.locator(".viewmenu label.switch", has_text="Sleeves").click()
+    page.wait_for_timeout(500)
+    page.locator("h1", has_text="Games").click()
+    # <g-popup>: a click outside closed the View menu; Escape closes a column's menu
+    page.wait_for_timeout(200)
+    assert not page.locator(".viewmenu").is_visible(), "View menu still open after a click outside"
+    page.locator(".ghead .th", has_text="Bought").locator("button.fn").click()
+    page.wait_for_timeout(200)
+    assert page.locator(".colmenu").count() == 1, "column menu didn't open"
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    assert page.locator(".colmenu").count() == 0, "Escape didn't close the column menu"
+    # the game's Polish name: edit it in the Names tab (saved to games.json)
+    inner("Names")
+    page.locator(".gnames button", has_text="✎").first.click()
+    page.locator(".gnames input").fill("Puerto Rico (edycja PL)")
+    page.locator(".gnames input").press("Enter")
+    page.wait_for_timeout(800)
+    game_names = deep_text(page.locator(".gnames").first)
+    # an upgrade with its Polish name
+    inner("Bought")
+    page.locator(".addextra input[placeholder^='Name, e.g.']").first.fill("Metal coins")
+    page.locator(".addextra input.lname").first.fill("Metalowe monety")
+    page.locator(".addextra button", has_text="Add").first.click()
+    page.wait_for_timeout(1000)
+    extra_row = deep_text(page.locator(".gopen .ptable tr", has_text="Metal coins").first)
+    extras_saved = page.evaluate("""async () => {
+        const root = await navigator.storage.getDirectory();
+        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).map(x => [x.name, x.kind, x.names]);
+    }""")
+    games_json_names = page.evaluate("""async () => {
+        const root = await navigator.storage.getDirectory();
+        const f = await (await root.getDirectoryHandle('config')).getFileHandle('games.json');
+        return Object.fromEntries(Object.entries(JSON.parse(await (await f.getFile()).text())).filter(([, g]) => g.names).map(([k, g]) => [k, g.names]));
+    }""")
+    game_total = row_total()
+    games_tiles = page.locator(".stat-tiles").inner_text()
+    games_tabs = page.locator(".ftabs").inner_text()
+    page.locator(".ftabs button", has_text="Preordered").click()
+    page.wait_for_timeout(400)
+    # link the loose expansion to a game by hand (search): open its row, its Bought tab has the link
+    page.locator(".gtable .grow-row[data-key^='l:'] .tog").first.click()
+    page.wait_for_timeout(400)
+    page.locator(".linkline button", has_text="game").first.click()
+    page.locator(".linkline .suggest-wrap input").type("Puerto")
+    page.wait_for_timeout(400)
+    page.locator(".linkline .suggest").screenshot(path=str(out / "09b-link-suggest.png"))
+    page.locator(".linkline .suggest .sg").first.click()
+    page.wait_for_timeout(800)
+    linked = page.evaluate("""async () => {
+        const root = await navigator.storage.getDirectory();
+        const f = await (await root.getDirectoryHandle('config')).getFileHandle('bgg.json');
+        return JSON.parse(await (await f.getFile()).text()).items['6'].myBaseId;
+    }""")
+    preordered_tab = {"tiles": " | ".join(page.locator(".stat-tiles").inner_text().splitlines()), "list": deep_text(page.locator(".glist"))[:240]}
+    page.locator(".ftabs button", has_text="Wishlist").click()
+    page.wait_for_timeout(400)
+    wishlist_tab = {"rows": deep_text(page.locator(".glist"))[:200], "priceInputs": page.locator(".glist .price input").count(), "tilesShown": page.locator(".stat-tiles").is_visible()}
+    page.locator(".ftabs button", has_text="Want to sell").click()
+    page.wait_for_timeout(400)
+    sell_tab = {"rows": deep_text(page.locator(".glist"))[:300], "priceInputs": page.locator(".glist .price input").count(), "tiles": page.locator(".stat-tiles").inner_text()}
+    page.locator(".ftabs button", has_text="Owned").first.click()
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(out / "09-games.png"), full_page=True)
+    here = locals()
+    v.update({k: here[k] for k in ['open_game', 'inner', 'bought_rows', 'converted_line', 'missing_rows', 'missing_badges', 'materials_line', 'materials_total', 'materials_off', 'game_names', 'extra_row', 'extras_saved', 'games_json_names', 'game_total', 'games_tiles', 'games_tabs', 'linked', 'preordered_tab', 'wishlist_tab', 'sell_tab']})

@@ -10,7 +10,7 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, publish, sync, settings, sell), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, publish, sync, settings, sell, update), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
@@ -22,8 +22,13 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 
 - `npm test`: unit tests (Node's runner, `tests/**/*.test.js`; they import the extension's modules directly).
 - `npm run test:e2e`: the browser test (`e2e/smoke.py`: headless Chromium with the extension, an OPFS sandbox as the
-  config folder, stub Printables / MakerWorld / forum / shop pages). Each run starts from a clean config folder. On
-  a failure it prints the page errors it collected. Takes ~4 minutes.
+  config folder, stub Printables / MakerWorld / forum / shop / GitHub pages). Each run starts from a clean config
+  folder. On a failure it prints the page errors it collected. Takes ~4 minutes. It runs in stages, one per area
+  (`e2e/stages/<stage>.py`, their order in `e2e/stages/__init__.py`; `NEEDS`: the stages whose state it builds
+  on): `npm run test:e2e -- --only sell,teach` runs those and what they need; `--list` lists them.
+- `npm run test:changed`: `npm run verify`, then the browser test's stages for what changed since `main`
+  (`e2e/areas.json` maps the code to stages; shared code runs them all; `-- --dry` says which). A new feature or
+  stage: add it to `e2e/areas.json`.
 - `npm run verify`: format check, lint, type check, unit tests.
 - `npm run format` (Prettier, 120 columns; components and the framework: 4 spaces, 200 columns, single quotes, their
   .html via js-beautify – .prettierrc.json overrides), `npm run lint` (ESLint: real mistakes), `npm run check` (tsc on files with
@@ -62,6 +67,8 @@ extension/
     log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates): a tile for the model template and the sell template
+    update/   MyGrail's version and updates: releases (versions, notes), github (the newest release), unzip, install
+              (writing a release into MyGrail's own folder), update-data (Settings' version box, What's new)
     sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
               list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
@@ -70,8 +77,27 @@ extension/
               to a portal's own options)
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
               (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
-e2e/smoke.py  the browser test
+e2e/          the browser test: smoke.py (setup, --only, the report), common.py (stubs, helpers), stages/ (an area
+              each), areas.json (code -> stages, for test:changed)
+scripts/      release.mjs (versions, release notes, install.json), test-changed.mjs
+.github/      workflows: checks.yml (verify on develop and pull requests), release.yml (a release per new version on main)
 ```
+
+## Branches, commits and releases
+
+- **develop** is where work goes; **main** only moves when a version is published (users and the update check
+  see main's releases).
+- **"commit"** (`.claude/skills/commit`): `npm run test:changed`, a Conventional Commits message (`feat(sell): …`;
+  `Action needed:` / `BREAKING CHANGE:` lines for users), push to develop. No version bump.
+- **"publish"** (`.claude/skills/publish`): everything tested (verify + the whole browser test), the version bumped
+  (minor; major only when the user says – asked when something breaks), the notes written in
+  `extension/releases.json` (English and Polish; CHANGELOG.md from it: `npm run changelog`), develop fast-forwarded
+  onto main, both pushed. `.github/workflows/release.yml` then tags `v<version>` and publishes the GitHub release
+  with `MyGrail-<version>.zip` (the extension folder + install.json).
+- Versions are `major.minor` in `extension/manifest.json` (`npm run version:minor` / `version:major`); each has its
+  notes in releases.json (tests/update.test.js checks the manifest's). What a release asks users to do (`action`)
+  shows before updating, in What's new and in the Log (features/update/README.md).
+- A data change code can fix is a migration (app/migrations.js), not something users must do.
 
 ## How code is organised
 
@@ -154,7 +180,8 @@ check whether it needs an edit, and make it in the same change:
   panels). The BGG token stays in chrome.storage. No addresses are read or kept from order pages; practice pages are
   redacted (core/privacy.js); test pages are checked for personal details (tests/orders/privacy.test.js).
 - Don't probe BGG's undocumented internal endpoints.
-- The user makes all git commits; don't commit.
+- Commit and push only when the user says so ("commit", "publish": the skills above); never commit to main except
+  by publishing, never force-push, never tag (the release workflow does).
 - The code is under a personal-use license (LICENSE): don't add third-party code whose license conflicts with it
   without asking.
 

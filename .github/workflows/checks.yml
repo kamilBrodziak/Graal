@@ -1,0 +1,20 @@
+# Checks (npm run verify: format, lint, types, unit tests) on every push to develop and every pull request. The
+# browser test needs a model folder and takes minutes: it runs on your machine (the commit and publish skills).
+name: Checks
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run verify

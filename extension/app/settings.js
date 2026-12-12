@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS = {
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",
+  // the version that last opened (features/update/update-data.js afterUpdate): a newer one shows What's new once
+  seenVersion: "",
 };
 
 /** settings.json as read (or null) -> complete settings (defaults filled in, nested ones too). */

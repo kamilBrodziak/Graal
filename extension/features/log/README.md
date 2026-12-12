@@ -27,6 +27,7 @@ then writes an entry: `state.store.log(kind, text, details, { attention })` (cor
 | `fix`       | Games › Problems                             |                                          |
 | `rules`     | a reading rule taught in the capture panel   |                                          |
 | `publish`   | after publishing (a MakerWorld link found)   |                                          |
+| `update`    | features/update (updated; after an update)   | an update asks you to do something       |
 
 A new kind: its label in both components' labels files (`kind_<kind>`), its colour in logEntry.css (`.k-<kind>`),
 its place in `KINDS` (log-data.js). The texts and details stay in English (docs/component-framework.md › Labels).

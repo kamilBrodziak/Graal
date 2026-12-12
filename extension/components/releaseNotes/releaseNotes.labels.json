@@ -1,0 +1,18 @@
+{
+    "en": {
+        "version": "Version {version}",
+        "kind_action": "⚠ Needs you after updating",
+        "kind_new": "New",
+        "kind_changed": "Changed",
+        "kind_fixed": "Fixed",
+        "none": "No notes for this version."
+    },
+    "pl": {
+        "version": "Wersja {version}",
+        "kind_action": "⚠ Do zrobienia po aktualizacji",
+        "kind_new": "Nowe",
+        "kind_changed": "Zmienione",
+        "kind_fixed": "Poprawione",
+        "none": "Brak opisu tej wersji."
+    }
+}
