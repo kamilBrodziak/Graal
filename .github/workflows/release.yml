@@ -17,9 +17,18 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      # the repository uses SHA-256 commit ids, which actions/checkout can't fetch ("couldn't find remote ref"):
+      # the same by hand
+      - name: Checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          # the whole history and the tags: a version already tagged is skipped
+          git fetch -q --tags origin "+refs/heads/*:refs/remotes/origin/*"
+          git checkout -q "$GITHUB_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -54,4 +63,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v=${{ steps.v.outputs.version }}
-          gh release create "v$v" "Graal-$v.zip" --title "Graal $v" --notes-file notes.md --target "$GITHUB_SHA"
+          gh release create --repo "$GITHUB_REPOSITORY" "v$v" "Graal-$v.zip" --title "Graal $v" --notes-file notes.md --target "$GITHUB_SHA"
