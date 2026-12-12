@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Graal",
-  "version": "0.2",
+  "version": "0.3",
   "homepage_url": "https://github.com/kamilBrodziak/Graal",
   "description": "Write, store and publish board game insert listings for Printables, MakerWorld and the gry-planszowe.pl forum.",
   "icons": {

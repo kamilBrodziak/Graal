@@ -30,5 +30,40 @@
         "pl": "MyGrail nazywa się teraz Graal: folder konfiguracji i dane zostają bez zmian"
       }
     ]
+  },
+  "0.3": {
+    "date": "2026-12-12",
+    "new": [
+      {
+        "en": "A rich text editor on phpBB forums (Settings › Features): turn it on, then right-click a forum and choose to use it there",
+        "pl": "Edytor tekstu na forach phpBB (Ustawienia › Funkcje): włącz go, potem kliknij forum prawym przyciskiem i wybierz, by go tam używać"
+      },
+      {
+        "en": "Write with bold, lists, quotes, spoilers, links, pictures, videos, colours, sizes and smileys as you'll see them; Ctrl+B / I / U / K, Tab for a nested list, \"1. \" or \"- \" starts a list, \":D\" becomes a smiley",
+        "pl": "Pisz z pogrubieniem, listami, cytatami, spoilerami, linkami, obrazkami, filmami, kolorami, rozmiarami i emotkami tak, jak je zobaczysz; Ctrl+B / I / U / K, Tab dla listy zagnieżdżonej, „1. ” lub „- ” zaczyna listę, „:D” zamienia się w emotkę"
+      },
+      {
+        "en": "Beside the editor, your post As you type or As on the forum (the forum's own preview), following your scrolling",
+        "pl": "Obok edytora Twój post Na bieżąco lub Jak na forum (podgląd samego forum), przewijany razem z tekstem"
+      },
+      {
+        "en": "@names and member tags such as [user] suggest the forum's users as you type",
+        "pl": "@nazwy i znaczniki użytkownika, jak [user], podpowiadają użytkowników forum podczas pisania"
+      },
+      {
+        "en": "Replying with a quote puts a long quoted post in a spoiler (over 1500 characters at first; Settings › Features)",
+        "pl": "Odpowiedź z cytatem wkłada długi cytowany post do spoilera (domyślnie powyżej 1500 znaków; Ustawienia › Funkcje)"
+      },
+      {
+        "en": "Copy and paste keep the formatting between editors; Forum editor gives you the forum's own box back at any time",
+        "pl": "Kopiowanie i wklejanie zachowują formatowanie między edytorami; Edytor forum w każdej chwili przywraca pole samego forum"
+      }
+    ],
+    "changed": [
+      {
+        "en": "The publishing panel opens by itself only after Publish to… or Update on…; while you just browse a site, only its small corner button shows",
+        "pl": "Panel publikowania otwiera się sam tylko po Publish to… lub Update on…; gdy tylko przeglądasz stronę, widać jedynie mały przycisk w rogu"
+      }
+    ]
   }
 }
