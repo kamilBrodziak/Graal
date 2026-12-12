@@ -169,7 +169,8 @@ check whether it needs an edit, and make it in the same change:
   is made up (`Jan Kowalski`, `ul. Długa 5`, `seller123`) or replaced with placeholders (`Numer zamówienia: XXXXX`,
   `**** **** **** XXXX`); a real page saved as a test page is redacted first, and tests/orders/privacy.test.js
   (core/privacy.js `PERSONAL`) must pass – add a pattern there when something slips through. When unsure whether
-  something is personal, leave it out.
+  something is personal, leave it out. The one exception: the author's own public tip links in
+  app/components/tipJar/tipJar.js (the sidebar's **Tip**), there on the user's say-so; no other copy of them.
 - Never point automated browsers at the real printables.com / makerworld.com (Cloudflare bot checks), shops or
   etsy.com. The browser test uses stub pages (Playwright doesn't route tabs the extension opens; Recheck isn't in it).
 - Never click a site's final Publish / Submit / Wyślij button; on shops nothing irreversible (the page reader only

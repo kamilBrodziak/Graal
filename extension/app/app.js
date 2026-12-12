@@ -34,6 +34,8 @@ const labels = await moduleLabels(import.meta.url);
 await load(new URL("./components/pageError/pageError.js", import.meta.url));
 // the sidebar's status line (core/data/autosave.js: how the last save went)
 await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
+// the sidebar's "Tip" button, above ↻ Sync
+await load(new URL("./components/tipJar/tipJar.js", import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
