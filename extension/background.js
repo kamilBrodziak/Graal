@@ -85,10 +85,20 @@ chrome.runtime.onInstalled.addListener(() => {
       visible: false,
     });
     forumSetup();
+    captureSetup();
   });
 });
+/** Orders & prices turned off (Settings › Features): no "capture this order" items, the shortcut does nothing. */
+const capturing = async () => (await chrome.storage.local.get("appFeatures")).appFeatures?.orders !== false;
+async function captureSetup() {
+  const on = await capturing();
+  for (const id of [CAPTURE, `${CAPTURE}-icon`])
+    chrome.contextMenus.update(id, { visible: on }, () => chrome.runtime.lastError);
+}
+chrome.runtime.onStartup.addListener(captureSetup);
+chrome.storage.onChanged.addListener((ch, area) => area === "local" && ch.appFeatures && captureSetup());
 async function capture(tab) {
-  if (!tab?.id || !/^https?:/.test(tab.url || "")) return;
+  if (!tab?.id || !/^https?:/.test(tab.url || "") || !(await capturing())) return;
   try {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id },

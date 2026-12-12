@@ -1,6 +1,7 @@
-// <g-setup-screen setup={…}>: the first start (choose the config folder, then the models folder or skip it) and
+// <g-setup-screen setup={…}>: the first start (choose the config folder, then the parts of Graal you'll use – Settings ›
+// Features – and the models folder or skip it; without Models there's no models folder: Start) and
 // reconnecting after a restart (Chrome forgets folder access: each folder with its state, one Allow access). `setup`
-// is app/setup.js's reactive state: { mode, config: { name, ok }, models: { name, ok }, busy, and its actions }.
+// is app/setup.js's reactive state: { mode, config: { name, ok }, models: { name, ok }, features, busy, and its actions }.
 import { Component, prop } from '../../../core/ui/component/component.js';
 
 export class SetupScreen extends Component {
@@ -52,6 +53,18 @@ export class SetupScreen extends Component {
 
     skipModels() {
         this.setup.skipModels();
+    }
+
+    setOrders(e) {
+        this.setup.setFeature('orders', e.detail);
+    }
+
+    setSell(e) {
+        this.setup.setFeature('sell', e.detail);
+    }
+
+    setModels(e) {
+        this.setup.setFeature('models', e.detail);
     }
 
     allowAccess() {

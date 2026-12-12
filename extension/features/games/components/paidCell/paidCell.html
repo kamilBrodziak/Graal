@@ -10,6 +10,9 @@
     <span class="num" g:if={date}>{date}</span>
     <span class="badge warn" g:elseif={isPriced}>{labels.noDate}</span>
 </template>
+<template g:elseif={concealed}>
+    <span class="muted" g:if={linked}>{mask}</span>
+</template>
 <template g:else>
     <a g:if={order} href={order.href} title={labels.orderTitle}>{order.name}</a>
     <template g:if={paid.url}>

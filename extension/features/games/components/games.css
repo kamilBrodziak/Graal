@@ -1,8 +1,9 @@
 /* What the Games page's components share (static sheets = ["../games.css"]): the table's row grid (header and
    rows), the inner tabs' tables, numbers, the ✓ / – marks. */
-/* the table's columns (the rows here; the header through <g-col-head>'s --gColHeadCols, gamesHead.css) */
+/* the table's columns (the rows here; the header through <g-col-head>'s --gColHeadCols, gamesHead.css): the table sets
+   --gGamesCols to the columns of the parts turned on (view.js gridColumns) */
 :host {
-    --gamesCols: 18px 64px minmax(0, 1fr) 170px 112px 54px 128px;
+    --gamesCols: var(--gGamesCols, 18px 64px minmax(0, 1fr) 170px 112px 54px 128px);
 }
 .grow-row {
     display: grid;

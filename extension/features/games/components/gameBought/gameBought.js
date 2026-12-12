@@ -1,6 +1,7 @@
 // <g-game-bought>: the Bought tab – the game (or the one item), its expansions and upgrades in this tab, its bundles
 // (one price for several of its items, members under them), and the form for your own entries. Prices, dates and
-// links are the orders' (read-only here: <g-paid-cell>).
+// links are the orders' (read-only here: <g-paid-cell>). With Orders & prices turned off (Settings › Features) only
+// the items: no prices, dates, orders or bundles.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { confirmModal } from '../../../../core/ui/dom.js';
 import { state } from '../../../../app/state.js';
@@ -9,7 +10,7 @@ import { shortExpansionName, expansionsOf, extrasOf, yearText } from '../../bgg.
 import { bundleOfItem } from '../../costs.js';
 import { statusBadgeList } from '../../badges.js';
 import { forgetItem } from '../../../orders/data.js';
-import { tabOf, bggUrl } from '../../view.js';
+import { tabOf, bggUrl, pricesOn } from '../../view.js';
 import { raw, kindOf, kindKey, isExtra, kidsOf, bundlesOfGame, persist } from '../../games-data.js';
 
 const statusText = it =>
@@ -36,9 +37,14 @@ export class GameBought extends Component {
         return this.bundling ? '' : undefined;
     }
 
+    /** The paid columns: price, when it was bought, its order. */
+    get prices() {
+        return pricesOn();
+    }
+
     /** Items can join and leave this game's bundles here. */
     get bundling() {
-        return this.game && tabOf().edit;
+        return this.game && tabOf().edit && pricesOn();
     }
 
     get addable() {
@@ -50,7 +56,7 @@ export class GameBought extends Component {
         const it = this.item;
         const game = this.game;
         const kids = game ? kidsOf(it) : [];
-        const bundles = game && tabOf().edit ? bundlesOfGame(it) : [];
+        const bundles = this.bundling ? bundlesOfGame(it) : [];
         const inABundle = k => bundles.some(b => (b.items || []).some(m => same(m, k)));
         const rows = [];
         if (!bundles.some(b => (b.items || []).some(m => m.kind === 'bgg' && m.id === it.id))) rows.push(this.itemRow(it, { label: game ? this.labels.kind_baseGame : null }));

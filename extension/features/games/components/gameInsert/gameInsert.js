@@ -2,11 +2,11 @@
 // game's other models ("use for the cost" picks one), and "+ New model for this game".
 import { Component, prop, track, format } from '../../../../core/ui/component/component.js';
 import { state, thumbUrl } from '../../../../app/state.js';
-import { dataVersion } from '../../../../app/reactive-state.js';
-import { formatMoney, filamentCost } from '../../costs.js';
+import { dataVersion, features } from '../../../../app/reactive-state.js';
+import { filamentCost } from '../../costs.js';
 import { SITE_IDS, publishedAt } from '../../../models/published.js';
 import { modelsFor, niceDate } from '../../view.js';
-import { insertModelOf, showInserts, persist } from '../../games-data.js';
+import { insertModelOf, showInserts, persist, money } from '../../games-data.js';
 
 const SITE_NAMES = { printables: 'Printables', makerworld: 'MakerWorld' };
 const grams = m => (Number(m.stats?.filament) > 0 ? `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g` : '');
@@ -47,7 +47,12 @@ export class GameInsert extends Component {
     get cost() {
         const m = this.main?.model;
         const perKg = state.settings.filamentPerKg;
-        return m && grams(m) && perKg ? formatMoney(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '–';
+        return m && grams(m) && perKg ? money(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '–';
+    }
+
+    /** The cost: with Orders & prices turned on (Settings › Features). */
+    get prices() {
+        return features().orders;
     }
 
     get published() {

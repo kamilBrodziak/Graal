@@ -1,9 +1,11 @@
 // <g-orders-page>: the Orders page (#/orders) – the toolbar ("Totals in", + New order), the tabs (All orders /
 // Problems), what the shown orders add up to (tiles), search with the filters that are on, the new order being typed
 // (<g-order-new>), the column headers (sort; filter by date and shop) and a row per order (<g-order-row>); the
-// Recheck tab is <g-order-recheck>. What the components share is in ../../orders-data.js.
+// Recheck tab is <g-order-recheck>. While privacy is on (Settings › Features) the page shows none of it, only the way to
+// turn privacy off. What the components share is in ../../orders-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { state } from '../../../../app/state.js';
+import { state, saveSettings } from '../../../../app/state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { formatMoney } from '../../../games/costs.js';
 import { recheck, problems } from '../../recheck-data.js';
 import { view, raw, filtered, shown, shopOf, paidOf, shippingOf, problemsOf, inCurrency, periods, periodRange, startNew, loadRates } from '../../orders-data.js';
@@ -17,6 +19,11 @@ export class OrdersPage extends Component {
     static sheets = ['../orders.css'];
     view = view;
     recheck = recheck;
+
+    /** Privacy: your orders aren't shown. */
+    get concealed() {
+        return features().privacy;
+    }
 
     get currencies() {
         return [...new Set([...(state.settings.currencies || []), view.currency].filter(Boolean))];
@@ -189,6 +196,11 @@ export class OrdersPage extends Component {
     connectedCallback() {
         view.currency = view.currency || state.settings.currency || 'PLN';
         loadRates();
+    }
+
+    showOrders() {
+        rs.settings.features = { ...rs.settings.features, privacy: false };
+        saveSettings();
     }
 
     setCurrency(e) {

@@ -95,3 +95,15 @@
     align-items: center;
     flex-wrap: wrap;
 }
+/* the parts of Graal you'll use (Settings › Features), once the config folder is chosen */
+.parts {
+    display: grid;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.parts .start {
+    justify-self: end;
+}

@@ -1,9 +1,10 @@
 // <g-templates-page>: the Templates page – large tiles: the description template (the listings of your models on
 // Printables, MakerWorld and the forum), the sell offer template (what your offers on sale portals say) and the list
-// post template (several offers in one post), each with its version, how many sections it has and what uses it.
+// post template (several offers in one post), each with its version, how many sections it has and what uses it – the
+// ones of the parts turned on (Settings › Features: the description template with Models, the others with Selling).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { state, latestTemplate, latestSellTemplate } from '../../../../app/state.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { activePortals } from '../../../sell/portals.js';
 
 export class TemplatesPage extends Component {
@@ -13,9 +14,11 @@ export class TemplatesPage extends Component {
         const list = latestSellTemplate('list');
         const models = state.models.filter(m => m.templateVersion === model.version).length;
         const portals = activePortals(rs.portals).length;
-        return [
+        const on = features();
+        const tiles = [
             {
                 id: 'model',
+                feature: 'myModels',
                 href: '#/templates/model',
                 icon: '🧩',
                 name: this.labels.modelName,
@@ -24,6 +27,7 @@ export class TemplatesPage extends Component {
             },
             {
                 id: 'sell',
+                feature: 'sell',
                 href: '#/templates/sell',
                 icon: '🏷️',
                 name: this.labels.sellName,
@@ -32,6 +36,7 @@ export class TemplatesPage extends Component {
             },
             {
                 id: 'list',
+                feature: 'sell',
                 href: '#/templates/list',
                 icon: '📋',
                 name: this.labels.listName,
@@ -39,5 +44,6 @@ export class TemplatesPage extends Component {
                 facts: [format(this.labels.version, { v: list.version }), format(this.labels.sections, { n: list.sections.length })],
             },
         ];
+        return tiles.filter(t => on[t.feature]);
     }
 }

@@ -23,6 +23,8 @@ import {
   syncForumProfiles,
 } from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
+import { routeOn, routeFeature } from "./features.js";
+import { effect } from "../core/vendor/reactivity.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { refreshBadge } from "../features/log/log-data.js";
 import { runSync, syncDue } from "../features/sync/sync.js";
@@ -37,6 +39,8 @@ await load(new URL("./components/pageError/pageError.js", import.meta.url));
 await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
 // the sidebar's "Tip" button, above ↻ Sync
 await load(new URL("./components/tipJar/tipJar.js", import.meta.url));
+// the sidebar's 👁: privacy on / off (Settings › Features)
+await load(new URL("./components/privacyToggle/privacyToggle.js", import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
@@ -76,6 +80,7 @@ export async function route() {
     setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
     showLastSync();
+    showFeatures();
     showUpdates();
     // Settings › Sync: by itself when it's due (no dialog; a toast says what it did), then shown in place
     if (syncDue(state.settings)) runSync(refresh, { auto: true });
@@ -84,6 +89,14 @@ export async function route() {
   refreshBadge();
   // an address no route has: the models
   const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, "#/");
+  // the start page is the models: with them turned off, the games
+  if (to.pattern === "" && !routeOn(state.settings, "")) return void location.replace("#/games");
+  // a page of a part that's turned off (Settings › Features): said, with the way to turn it on
+  if (!routeOn(state.settings, to.pattern)) {
+    current = null;
+    const off = Object.assign(document.createElement("g-page-error"), { feature: routeFeature(to.pattern) });
+    return void $view.replaceChildren(off);
+  }
   try {
     const { page } = await to.route();
     // another address while the page loaded: that one is drawn instead
@@ -145,6 +158,23 @@ async function showUpdates() {
   } catch (e) {
     console.error("Graal: updates", e);
   }
+}
+
+/**
+ * The sidebar's pages of the parts turned on (Settings › Features, app/features.js): flipping a switch shows or hides
+ * them at once; the page you're on goes when its part is turned off.
+ */
+function showFeatures() {
+  let first = true;
+  effect(() => {
+    const s = rs.settings;
+    JSON.stringify(s.features); // every switch
+    document.querySelectorAll("[data-route]").forEach((a) => (a.hidden = !routeOn(s, a.dataset.route)));
+    const to = matchRoute(ROUTES, location.hash || "#/");
+    // the first time, route() is drawing the page itself
+    if (!first && to && !routeOn(s, to.pattern)) queueMicrotask(route);
+    first = false;
+  });
 }
 
 /** "Last synced: 30 Nov, 15:40" next to ↻ Sync. */

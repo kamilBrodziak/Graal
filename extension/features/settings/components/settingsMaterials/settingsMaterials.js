@@ -1,18 +1,28 @@
 // <g-settings-materials>: Settings › Materials – what a game's total adds besides what you paid (the Games page): the
 // filament price per kg (times your insert model's grams) and the sleeve products (brand, name, size, thickness in
 // microns; the share of packs a game uses),
-// in the default currency.
+// in the default currency. Prices only with Orders & prices, the filament with Models too (Settings › Features).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal } from '../../../../core/ui/dom.js';
 import { newId } from '../../../../core/id.js';
 import { sleeveLabel } from '../../../games/costs.js';
-import { rs } from '../../../../app/reactive-state.js';
+import { rs, features } from '../../../../app/reactive-state.js';
 import { persist } from '../../settings-data.js';
 
 /** A number field's value: a number, or null when it's empty. */
 const numberOf = input => (input.value === '' ? null : Number(input.value));
 
 export class SettingsMaterials extends Component {
+    /** The parts of Graal turned on (Settings › Features): their settings show. */
+    get on() {
+        return features();
+    }
+
+    /** The filament's price: an insert's cost needs Models and Orders & prices. */
+    get filament() {
+        return features().myModels && features().orders;
+    }
+
     get s() {
         return rs.settings;
     }

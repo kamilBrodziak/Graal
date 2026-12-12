@@ -9,22 +9,25 @@
         <g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
     </div>
     <div class="form" g:ref="form">
+        <div data-tab="features" hidden={!on.features}>
+            <g-settings-features></g-settings-features>
+        </div>
         <div data-tab="folders" hidden={!on.folders}>
             <g-settings-folders></g-settings-folders>
         </div>
         <div data-tab="accounts" hidden={!on.accounts}>
             <g-settings-accounts></g-settings-accounts>
         </div>
-        <div data-tab="publish" hidden={!on.publish}>
+        <div data-tab="publish" g:if={shown.publish} hidden={!on.publish}>
             <g-settings-publish></g-settings-publish>
         </div>
         <div data-tab="languages" hidden={!on.languages}>
             <g-settings-languages></g-settings-languages>
         </div>
-        <div data-tab="portals" hidden={!on.portals}>
+        <div data-tab="portals" g:if={shown.portals} hidden={!on.portals}>
             <g-settings-portals></g-settings-portals>
         </div>
-        <div data-tab="prices" hidden={!on.prices}>
+        <div data-tab="prices" g:if={shown.prices} hidden={!on.prices}>
             <g-settings-prices></g-settings-prices>
         </div>
         <div data-tab="materials" hidden={!on.materials}>
@@ -32,9 +35,6 @@
         </div>
         <div data-tab="sync" hidden={!on.sync}>
             <g-settings-sync></g-settings-sync>
-        </div>
-        <div data-tab="features" hidden={!on.features}>
-            <g-settings-features></g-settings-features>
         </div>
     </div>
 </div>

@@ -4,6 +4,7 @@
 import { SITES } from "../features/publish/sites.js";
 import { BASE, setLanguages, DEFAULT_LANGUAGES } from "../core/lang.js";
 import { DEFAULT_RATES, CURRENCIES, DEFAULT_SLEEVES } from "../features/games/costs.js";
+import { FEATURE_DEFAULTS } from "./features.js";
 
 export const DEFAULT_SETTINGS = {
   printablesUserId: "",
@@ -30,9 +31,10 @@ export const DEFAULT_SETTINGS = {
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",
-  // Settings › Features: parts of Graal you turn on (forumEditor: the rich editor on phpBB forums; quoteSpoilerOver:
-  // a post quoted in a reply longer than this many characters goes into a spoiler – features/forum-editor/quote-reply.js)
-  features: { forumEditor: false, quoteSpoilerOver: 1500 },
+  // Settings › Features: parts of Graal you turn on or off (orders, sell, models, myModels, privacy: app/features.js;
+  // forumEditor: the rich editor on phpBB forums; quoteSpoilerOver: a post quoted in a reply longer than this many
+  // characters goes into a spoiler – features/forum-editor/quote-reply.js)
+  features: { ...FEATURE_DEFAULTS, forumEditor: false, quoteSpoilerOver: 1500 },
   // the version that last opened (features/update/update-data.js afterUpdate): a newer one shows What's new once
   seenVersion: "",
 };

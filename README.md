@@ -14,8 +14,8 @@ and sell games on sale portals. Everything stays on your computer: no server, no
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder
    (in a git clone: the **`extension`** folder inside it, not the clone itself).
 3. Click the Graal icon in the toolbar. The app opens in a tab.
-4. Pick a **config folder** (where Graal keeps your data) and your **models folder** (where your model folders
-   are; only read).
+4. Pick a **config folder** (where Graal keeps your data), what you'll use (orders and prices, selling, models) and
+   your **models folder** (where your model folders are; only read).
 5. Optional, in **Settings**:
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
@@ -83,6 +83,14 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
 
+### Parts of Graal and privacy
+
+- **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **Models**
+  (with **My models** under it). Its pages, settings and columns go away; nothing is deleted, and turning it on again
+  brings everything back.
+- **Privacy** (there, or **👁 Prices shown** in the sidebar) hides what you paid, the totals and your orders, e.g.
+  when you share your screen. Your data doesn't change.
+
 ### Rich editor on forums
 
 - Turn it on in **Settings › Features**, then right-click a forum page › **Graal: use the rich editor on this forum**:
@@ -142,6 +150,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
 - **Update says the folder isn't Graal's**: pick the folder you loaded in `chrome://extensions` (the one with
   `manifest.json`).
+- **Orders, Sell, Models or Plans is gone from the sidebar**: its part is turned off; turn it on in **Settings ›
+  Features**.
+- **Prices show •••**: privacy is on; click **👁 Prices hidden** in the sidebar.
 - **The forum editor isn't there**: turn it on in **Settings › Features** and recognise the forum again (right-click
   its page); **Forum editor** shows the text as the forum gets it.
 - **Something in the forum editor doesn't work**: **Forum editor** gives you the forum's own box back for that post.

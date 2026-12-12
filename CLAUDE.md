@@ -46,6 +46,7 @@ extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the Graal tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
+              features.js (Settings › Features: which parts of Graal are on, privacy),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               components/ (the app's own screens: prepare-screen)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
@@ -128,6 +129,10 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   how it went – no status text or save toasts in data modules), a busy / loading flag through `busy(obj, key, fn)`
   (core/async.js: turned off however fn ends). A page draw that looks up orders / bundles / expansions per row runs inside
   `indexed(db, draw)` (features/games/lookup.js): one index per draw instead of a scan per row.
+- **Parts of Graal can be turned off** (Settings › Features, `app/features.js`: Orders & prices, Selling, Models /
+  My models; Privacy): new UI of a part shows only while it's on (`features()` in components; a page: `ROUTE_FEATURES`),
+  and a part that's off is as if its data didn't exist – hidden, never deleted or changed. A price, total or order
+  link shown goes through `priv()` (privacy). features/settings/README.md › Parts of Graal.
 - **Vocabulary and thresholds go in JSON, logic in JS**: the order reader's phrases and matching thresholds are in
   `features/orders/rules/*.json`. Add a phrase before adding code; the user's own rules (rules/orders.json in the
   config folder) are merged on top, per shop by host.

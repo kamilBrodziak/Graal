@@ -2,11 +2,21 @@
     "en": {
         "failed": "Something went wrong: {error}",
         "notFound": "Model \"{id}\" not found.",
-        "backToModels": "Back to models"
+        "backToModels": "Back to models",
+        "featureOff": "This page is part of {feature}, which is turned off.",
+        "turnOn": "Turn it on in Settings › Features",
+        "feature_orders": "Orders & prices",
+        "feature_sell": "Selling",
+        "feature_models": "Models"
     },
     "pl": {
         "failed": "Coś poszło nie tak: {error}",
         "notFound": "Nie znaleziono modelu „{id}”.",
-        "backToModels": "Wróć do modeli"
+        "backToModels": "Wróć do modeli",
+        "featureOff": "Ta strona należy do części {feature}, która jest wyłączona.",
+        "turnOn": "Włącz ją w Ustawienia › Funkcje",
+        "feature_orders": "Zamówienia i ceny",
+        "feature_sell": "Sprzedaż",
+        "feature_models": "Modele"
     }
 }

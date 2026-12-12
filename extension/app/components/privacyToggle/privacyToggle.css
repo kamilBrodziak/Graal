@@ -1,0 +1,13 @@
+:host {
+    display: block;
+}
+
+.priv {
+    width: 100%;
+}
+
+.priv.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+}

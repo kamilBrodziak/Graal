@@ -16,6 +16,7 @@
         "kind_fix": "Fixes",
         "kind_rules": "Rules taught",
         "kind_portal": "Portals taught",
+        "kind_sell": "Sell",
         "kind_publish": "Publishing",
         "kind_update": "Updates"
     },
@@ -36,6 +37,7 @@
         "kind_fix": "Poprawki",
         "kind_rules": "Nauczone reguły",
         "kind_portal": "Nauczone portale",
+        "kind_sell": "Sprzedaż",
         "kind_publish": "Publikowanie",
         "kind_update": "Aktualizacje"
     }

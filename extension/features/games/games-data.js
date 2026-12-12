@@ -2,7 +2,7 @@
 // in, what it was paid, the View switches, materials, costs and the tab's figures, saving. Costs and figures run on
 // the raw data and read `dataVersion` (app/reactive-state.js), so components showing them re-render after any change.
 import { state, saveBgg, priceConverter, ensureRates } from '../../app/state.js';
-import { rs, dataVersion, bumpData, toRaw, live } from '../../app/reactive-state.js';
+import { rs, dataVersion, bumpData, toRaw, live, features, priv } from '../../app/reactive-state.js';
 import { autosave } from '../../core/data/autosave.js';
 import { basesOf, expansionsOf, extrasOf } from './bgg.js';
 import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
@@ -91,6 +91,8 @@ export function insertModelOf(g) {
 // until a rate is known the Settings rate is used and the amount is marked "≈"
 export const currencies = () => [...new Set([...(rs.settings.currencies || ['PLN']), view.currency])];
 export const approx = exact => (exact ? '' : '≈ ');
+/** An amount as the page shows it ("≈ 41,20 PLN" with `prefix` "≈ "): hidden while privacy is on. */
+export const money = (amount, currency, prefix = '') => priv(`${prefix}${formatMoney(amount, currency)}`);
 
 /** A game with its expansions, upgrades, bundles, sleeves and insert in the page currency. */
 export const costOf = g => cached(`g:${g.id}`, () => gameCost(raw(), toRaw(g), view.currency, priceConverter(), materials(), expInTab, { shipping: showShipping() }));
@@ -130,7 +132,7 @@ export function converted(it) {
     const r = priceConverter()(effectivePrice(p).total, p.currency, view.currency, p.date);
     const eff = p.date ? state.rates?.asked?.[p.date] : '';
     return {
-        amount: `${approx(r.exact)}${formatMoney(r.value, view.currency)}`,
+        amount: money(r.value, view.currency, approx(r.exact)),
         exact: r.exact,
         rateDate: eff || p.date || '',
     };
@@ -174,8 +176,13 @@ export function breakdown(g) {
     });
 }
 
-/** What the ⚠ Problems tab lists (problems.js). */
-export const problems = () => cached('problems', () => dataProblems(raw()));
+/** The problems about orders, bundles and prices: not listed while Orders & prices is turned off (Settings › Features). */
+const ORDER_PROBLEMS = new Set(['bundle-missing-item', 'bundle-without-game', 'order-missing-item', 'item-in-two-orders', 'missing-order']);
+/** What the ⚠ Problems tab lists (problems.js), of the parts turned on. */
+export const problems = () => {
+    const orders = features().orders;
+    return cached(`problems:${orders}`, () => dataProblems(raw()).filter(p => orders || !ORDER_PROBLEMS.has(p.kind)));
+};
 
 /* ---------- saving, rates ---------- */
 
@@ -196,7 +203,7 @@ export async function loadRates() {
         .filter(it => priced(it.paid) && (it.paid.currency || 'PLN').toUpperCase() !== 'PLN')
         .map(it => it.paid.date)
         .filter(Boolean);
-    if (!state.settings.autoRates) return;
+    if (!state.settings.autoRates || !features().orders) return;
     try {
         notes.rates = 'checking';
         const n = await ensureRates(dates);

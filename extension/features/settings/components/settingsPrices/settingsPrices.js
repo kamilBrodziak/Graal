@@ -1,16 +1,26 @@
 // <g-settings-prices>: Settings › Currencies – the currencies you use (offered next to prices and for the totals; PLN,
 // the rates' base, and the default one always on), the default currency, the tax added to shipping shown without it,
 // and the exchange rates: NBP's rate of each purchase date (fetched and kept in rates.json) and the rates used until
-// one is fetched.
+// one is fetched. The tax only with Orders & prices, the sell price's share with Selling too (Settings › Features).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { ALL_CURRENCIES } from '../../../games/rates.js';
 import { state } from '../../../../app/state.js';
-import { rs, dataVersion } from '../../../../app/reactive-state.js';
+import { rs, dataVersion, features } from '../../../../app/reactive-state.js';
 import { persist } from '../../settings-data.js';
 
 const BASE_CURRENCY = 'PLN';
 
 export class SettingsPrices extends Component {
+    /** The parts of Graal turned on (Settings › Features): their settings show. */
+    get on() {
+        return features();
+    }
+
+    /** The suggested sell price's share of what you paid: with Orders & prices and Selling. */
+    get sellShare() {
+        return features().orders && features().sell;
+    }
+
     get s() {
         return rs.settings;
     }

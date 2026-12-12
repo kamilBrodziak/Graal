@@ -1,18 +1,23 @@
 // <g-game-row>: one row of the table – cover, game (your names, designer, publisher, how many items lack a price),
-// status, when it was bought (its bundle's date when it's in one), ✓ insert, total; a click opens it (<g-game-detail>).
+// status, when it was bought (its bundle's date when it's in one), ✓ insert, total – the columns of the parts turned on
+// (Settings › Features); a click opens it (<g-game-detail>).
 // kind: "game", "loose" (an expansion whose game is in another tab) or "universal" (a universal upgrade).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
 import { statusBadgeList } from '../../badges.js';
-import { formatMoney } from '../../costs.js';
-import { tabOf, view, modelsFor, people, niceDate, bggUrl } from '../../view.js';
-import { isExtra, kidsOf, lacksHere, localName, paidOf, costOf, itemCost, approx } from '../../games-data.js';
+import { tabOf, view, modelsFor, people, niceDate, bggUrl, columns, pricesOn } from '../../view.js';
+import { isExtra, kidsOf, lacksHere, localName, paidOf, costOf, itemCost, approx, money } from '../../games-data.js';
 
 export class GameRow extends Component {
     static sheets = ['../games.css'];
     item = prop();
     rowKey = prop();
     kind = prop();
+
+    /** The columns shown (view.js columns). */
+    get cols() {
+        return Object.fromEntries(columns().map(c => [c.id, true]));
+    }
 
     get open() {
         return view.open.has(this.rowKey);
@@ -63,7 +68,7 @@ export class GameRow extends Component {
     }
 
     get warn() {
-        if (this.kind !== 'game' || !tabOf().edit) return '';
+        if (this.kind !== 'game' || !tabOf().edit || !pricesOn()) return '';
         const n = this.kids.filter(x => lacksHere(x, 'price')).length;
         return n ? format(this.labels.kidsWithoutPrice, { n }) : '';
     }
@@ -101,7 +106,7 @@ export class GameRow extends Component {
     get total() {
         if (!tabOf().tiles) return null;
         const c = this.kind === 'game' ? costOf(this.item) : itemCost(this.item, this.kind === 'universal' ? 'extra' : 'bgg');
-        return c && (c.count ?? 1) ? `${approx(c.exact)}${formatMoney(c.total, view.currency)}` : '';
+        return c && (c.count ?? 1) ? money(c.total, view.currency, approx(c.exact)) : '';
     }
 
     get totalTitle() {

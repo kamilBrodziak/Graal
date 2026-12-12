@@ -1,9 +1,11 @@
 <table class="ptable">
     <tr data-drop={headDrop} ondragover={dragOver} ondrop={drop}>
         <th>{labels.item}</th>
-        <th class="r">{labels.paid}</th>
-        <th>{labels.bought}</th>
-        <th>{labels.order}</th>
+        <template g:if={prices}>
+            <th class="r">{labels.paid}</th>
+            <th>{labels.bought}</th>
+            <th>{labels.order}</th>
+        </template>
         <th></th>
     </tr>
     <template g:for={rows} g:item="r" key={r.key}>
@@ -26,17 +28,19 @@
                     <g-expansion-link item={r.it} start="1" ondone={moveDone}></g-expansion-link>
                 </div>
             </td>
-            <td class="r">
-                <button g:if={r.inBundle} class="icon out" title={labels.outOfBundleTitle} onclick={takeOut}>↥</button>
-                <span g:elseif={r.inOther} class="small muted">{r.inOther}</span>
-                <g-paid-cell g:else item={r.it} what="price"></g-paid-cell>
-            </td>
-            <td>
-                <g-paid-cell g:if={r.own} item={r.it} what="date"></g-paid-cell>
-            </td>
-            <td>
-                <g-paid-cell g:if={r.own} item={r.it} what="order"></g-paid-cell>
-            </td>
+            <template g:if={prices}>
+                <td class="r">
+                    <button g:if={r.inBundle} class="icon out" title={labels.outOfBundleTitle} onclick={takeOut}>↥</button>
+                    <span g:elseif={r.inOther} class="small muted">{r.inOther}</span>
+                    <g-paid-cell g:else item={r.it} what="price"></g-paid-cell>
+                </td>
+                <td>
+                    <g-paid-cell g:if={r.own} item={r.it} what="date"></g-paid-cell>
+                </td>
+                <td>
+                    <g-paid-cell g:if={r.own} item={r.it} what="order"></g-paid-cell>
+                </td>
+            </template>
             <td class="r">
                 <g-menu-button class="more" items={r.actions} label="⋯" align="right" hint={labels.more} onpick={act}></g-menu-button>
             </td>

@@ -15,7 +15,13 @@
         "needsAccess": "needs access",
         "allowAccess": "Allow access",
         "everyVisit": "Choose “Allow on every visit” if Chrome offers it.",
-        "chooseAgain": "Moved the folder? Choose folders again"
+        "chooseAgain": "Moved the folder? Choose folders again",
+        "parts": "What you'll use",
+        "partsHint": "Turn off what you don't need – its pages and settings go away. You can change this later in Settings › Features.",
+        "orders": "Orders & prices – what you paid for your games",
+        "sell": "Selling – sell offers on sale portals",
+        "models": "Models – your 3D-printed inserts, published on Printables and MakerWorld",
+        "start": "Start"
     },
     "pl": {
         "setUp": "Konfiguracja Graala",
@@ -33,6 +39,12 @@
         "needsAccess": "potrzebny dostęp",
         "allowAccess": "Zezwól na dostęp",
         "everyVisit": "Wybierz „Zezwalaj przy każdej wizycie”, jeśli Chrome to zaproponuje.",
-        "chooseAgain": "Przeniesiony folder? Wybierz foldery ponownie"
+        "chooseAgain": "Przeniesiony folder? Wybierz foldery ponownie",
+        "parts": "Czego będziesz używać",
+        "partsHint": "Wyłącz to, czego nie potrzebujesz – znikną jego strony i ustawienia. Zmienisz to później w Ustawienia › Funkcje.",
+        "orders": "Zamówienia i ceny – ile zapłaciłeś za gry",
+        "sell": "Sprzedaż – oferty na portalach sprzedażowych",
+        "models": "Modele – Twoje drukowane w 3D inserty, publikowane na Printables i MakerWorld",
+        "start": "Start"
     }
 }

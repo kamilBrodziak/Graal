@@ -1,17 +1,24 @@
 // <g-sell-offer-contents offer={offer}>: what the offer sells – its kind, the items (the game, expansions, upgrades,
 // accessories: a name, language, note and own price each), whether they go only as a set, the sleeves on the cards
-// and the inserts that come with it. A new offer has them from your collection; change them freely.
+// and the inserts that come with it (with Models turned on: Settings › Features). A new offer has them from your
+// collection; change them freely.
 import { Component, prop } from '../../../../core/ui/component/component.js';
 import { newId } from '../../../../core/id.js';
 import { changed } from '../../sell-data.js';
+import { features } from '../../../../app/reactive-state.js';
 import { OFFER_TYPES, ITEM_KINDS } from '../../offers.js';
 
 export class SellOfferContents extends Component {
     static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
     offer = prop(null);
 
+    /** The offer's kinds: an insert offer needs Models. */
     get types() {
-        return OFFER_TYPES.map(id => ({ id, label: this.labels[`type_${id}`] }));
+        return OFFER_TYPES.filter(id => id !== 'insert' || this.models).map(id => ({ id, label: this.labels[`type_${id}`] }));
+    }
+
+    get models() {
+        return features().myModels;
     }
 
     get kinds() {

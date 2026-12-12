@@ -1,9 +1,8 @@
 // <g-game-total>: the Total tab – the amount, per play, against the tab's average and rank; what it's made of (a bar
 // and a table by kind); the discounts already taken off and the shipping counted.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { formatMoney } from '../../costs.js';
 import { view } from '../../view.js';
-import { breakdown, approx, showShipping } from '../../games-data.js';
+import { breakdown, approx, showShipping, money } from '../../games-data.js';
 
 // colours of the parts (the bar and the table); their names are the labels part_<kind>
 const PARTS = [
@@ -24,11 +23,11 @@ export class GameTotal extends Component {
     }
 
     get total() {
-        return `${approx(this.b.exact)}${formatMoney(this.b.total, view.currency)}`;
+        return money(this.b.total, view.currency, approx(this.b.exact));
     }
 
     get perPlay() {
-        return this.game.numplays ? formatMoney(this.b.total / this.game.numplays, view.currency) : '';
+        return this.game.numplays ? money(this.b.total / this.game.numplays, view.currency) : '';
     }
 
     get perPlayNote() {
@@ -48,7 +47,7 @@ export class GameTotal extends Component {
     }
 
     get avgText() {
-        return formatMoney(this.b.average, view.currency);
+        return money(this.b.average, view.currency);
     }
 
     get parts() {
@@ -63,7 +62,7 @@ export class GameTotal extends Component {
                 label,
                 amount,
                 n: ['sleeves', 'insert'].includes(k) ? '' : String(ps.length),
-                money: formatMoney(amount, view.currency),
+                money: money(amount, view.currency),
                 share: share(amount),
                 title: `${label}: ${share(amount)}`,
                 bar: `width: ${share(amount)}; background: ${color}`,
@@ -73,11 +72,11 @@ export class GameTotal extends Component {
     }
 
     get discount() {
-        return this.b.discount ? `−${formatMoney(this.b.discount, view.currency)}` : '–';
+        return this.b.discount ? money(this.b.discount, view.currency, '−') : '–';
     }
 
     get shipping() {
-        return showShipping() && this.b.shipping ? `+${formatMoney(this.b.shipping, view.currency)}` : '–';
+        return showShipping() && this.b.shipping ? money(this.b.shipping, view.currency, '+') : '–';
     }
 
     get shippingNote() {

@@ -1,9 +1,10 @@
 // <g-game-detail>: an open row – its big cover, names and people on the left, its inner tabs on the right: Bought,
-// Materials, Insert, Names, Total (a loose expansion and a universal upgrade have fewer). The open tab is kept in
+// Materials, Insert, Names, Total (a loose expansion and a universal upgrade have fewer; the parts turned off in
+// Settings › Features have none: no Insert without Models, no Total without Orders & prices, where Bought is Items). The open tab is kept in
 // `view.inner` while the app is open.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
-import { tabOf, view, INNER, modelsFor } from '../../view.js';
+import { tabOf, view, INNER, modelsFor, innerOn, pricesOn } from '../../view.js';
 import { isExtra, kidsOf, expsOf, localName, showSleeves } from '../../games-data.js';
 
 export class GameDetail extends Component {
@@ -12,8 +13,13 @@ export class GameDetail extends Component {
     rowKey = prop();
     kind = prop();
 
-    /** The inner tabs this row has: id -> its count (null: no count shown). */
+    /** The inner tabs this row has, of the parts turned on (Settings › Features): id -> its count (null: no count shown). */
     get counts() {
+        return Object.fromEntries(Object.entries(this.allCounts).filter(([id]) => innerOn(id)));
+    }
+
+    /** Every inner tab the row could have. */
+    get allCounts() {
         const g = this.item;
         if (this.kind === 'universal') return { bought: null, names: null };
         if (this.kind === 'loose') return { bought: null, materials: null, names: null };
@@ -36,7 +42,9 @@ export class GameDetail extends Component {
 
     get tabs() {
         const counts = this.counts;
-        return INNER.filter(id => id in counts).map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id] }));
+        // without prices the Bought tab only lists what you have
+        const label = id => this.labels[id === 'bought' && !pricesOn() ? 'tab_items' : `tab_${id}`];
+        return INNER.filter(id => id in counts).map(id => ({ id, label: label(id), count: counts[id] }));
     }
 
     get is() {

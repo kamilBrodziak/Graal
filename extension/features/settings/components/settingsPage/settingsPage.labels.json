@@ -22,7 +22,7 @@
         "tabHint_prices": "Your currencies, exchange rates and tax on shipping",
         "tabHint_materials": "Filament and sleeves, for the games' totals",
         "tabHint_sync": "When ↻ Sync runs by itself",
-        "tabHint_features": "Parts of Graal you turn on: the rich editor on phpBB forums"
+        "tabHint_features": "The parts of Graal you use (orders and prices, selling, models), privacy and the rich editor on phpBB forums"
     },
     "pl": {
         "title": "Ustawienia",
@@ -47,6 +47,6 @@
         "tabHint_prices": "Twoje waluty, kursy i podatek od wysyłki",
         "tabHint_materials": "Filament i koszulki, do sum gier",
         "tabHint_sync": "Kiedy ↻ Synchronizacja działa sama",
-        "tabHint_features": "Części Graala, które włączasz: edytor tekstu na forach phpBB"
+        "tabHint_features": "Części Graala, których używasz (zamówienia i ceny, sprzedaż, modele), prywatność i edytor tekstu na forach phpBB"
     }
 }

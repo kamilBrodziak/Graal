@@ -17,6 +17,7 @@ ORDER = [
     'fill',
     'games_after',
     'settings',
+    'features',
     'forum_editor',
     'import_models',
     'log_and_games',

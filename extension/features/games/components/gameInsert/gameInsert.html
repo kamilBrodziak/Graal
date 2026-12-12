@@ -13,7 +13,7 @@
         <div class="small muted">{countsNote}</div>
         <div class="ifacts">
             <div><span class="k">{labels.filament}</span><strong>{main.gramsOrDash}</strong></div>
-            <div><span class="k">{labels.cost}</span><strong>{cost}</strong></div>
+            <div g:if={prices}><span class="k">{labels.cost}</span><strong>{cost}</strong></div>
             <div><span class="k">{labels.published}</span><strong>{published}</strong></div>
         </div>
         <div class="small sites" g:if={sites.length}>

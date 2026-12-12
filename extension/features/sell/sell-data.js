@@ -1,5 +1,7 @@
 // The Sell page (#/sell) and an offer's page (#/sell/<id>): your offers (sell.json, features/sell/offers.js) as the
-// components read and change them, what the preview renders with, and where an offer's photos are.
+// components read and change them, what the preview renders with, and where an offer's photos are. With Models turned
+// off (Settings › Features) insert offers and an offer's inserts are as if they weren't there (kept in sell.json); with
+// Orders & prices off – or privacy on – nothing says what you paid.
 import { reactive, toRaw } from "../../core/vendor/reactivity.js";
 import { autosave } from "../../core/data/autosave.js";
 import { newId } from "../../core/id.js";
@@ -21,7 +23,7 @@ import { renderOffer } from "./template.js";
 import { fillJob } from "./fill.js";
 import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
-import { rs, dataVersion } from "../../app/reactive-state.js";
+import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
 import { search as searchItems } from "../games/bgg.js";
 import { gameCost } from "../games/costs.js";
 import { allItems } from "../games/games-data.js";
@@ -54,10 +56,14 @@ export const portals = () => activePortals(rs.portals, have());
 
 /** Your offers, reactive. */
 export const offers = () => rs.sell.offers;
+/** An offer of the parts turned on: an insert offer only with Models. */
+export const offerShown = (o) => !!o && (o.type !== "insert" || features().myModels);
+/** An offer as the parts turned on have it: without its inserts while Models is turned off. */
+const inParts = (o) => (features().myModels ? o : { ...o, inserts: [] });
 /** The offers the list shows on its tab. */
-export const shownOffers = (which = sv.tab) => offersList(offers(), which);
+export const shownOffers = (which = sv.tab) => offersList(offers(), which).filter(offerShown);
 /** The offer open on its page, or null. */
-export const current = () => offers()[sv.id] || null;
+export const current = () => (offerShown(offers()[sv.id]) ? offers()[sv.id] : null);
 
 /** An offer was changed: it's saved, and its "last changed" moves. */
 export function changed(offer = current()) {
@@ -86,7 +92,7 @@ export function createOffer(pick, type = "game") {
     {
       id,
       type,
-      models: state.models,
+      models: features().myModels ? state.models : [],
       sleeves: state.settings.sleeves || [],
       // the first portal you sell on decides it
       currency: portalCurrency(portals()[0], mainCurrency()),
@@ -114,7 +120,9 @@ export function fillFacts(offer) {
 
 /** Offers you deleted (sell.json `trash`), newest first. */
 export const trashed = () =>
-  Object.values(rs.sell.trash || {}).sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt)));
+  Object.values(rs.sell.trash || {})
+    .filter(offerShown)
+    .sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt)));
 
 /** Delete an offer: it moves to the trash (Sell › Trash brings it back; nothing is deleted for good). */
 export function removeOffer(id) {
@@ -187,15 +195,21 @@ export function paidAmount(offer) {
 }
 
 /** What you paid, in words ("2 344 zł": a hint beside the price), or "". */
-export const paidHint = (offer, lang) => moneyText(paidAmount(offer), offer?.price?.currency || mainCurrency(), lang);
+export const paidHint = (offer, lang) =>
+  features().orders ? priv(moneyText(paidAmount(offer), offer?.price?.currency || mainCurrency(), lang)) : "";
 
 /** The price to ask: Settings › Prices' share of what you paid (null without a price paid). */
-export const suggestedPrice = (offer) => suggestPrice(paidAmount(offer), Number(state.settings.sellShare) || 60);
+export const suggestedPrice = (offer) => {
+  const f = features();
+  // it'd tell what you paid
+  if (!f.orders || f.privacy) return null;
+  return suggestPrice(paidAmount(offer), Number(state.settings.sellShare) || 60);
+};
 
 /** Your sold offers' figures in your main currency (Sell › Sold): count, sold for, paid, the difference. */
 export function soldFigures() {
   const conv = priceConverter();
-  return soldStats(Object.values(offers()), mainCurrency(), (a, f, t, d) => conv(a, f, t, d).value);
+  return soldStats(Object.values(offers()).filter(offerShown), mainCurrency(), (a, f, t, d) => conv(a, f, t, d).value);
 }
 
 /**
@@ -205,9 +219,9 @@ export function soldFigures() {
 export function asPortalGets(thing, template, portal, lang) {
   const conv = priceConverter();
   const to = { currency: portalCurrency(portal, mainCurrency()), lang, convert: (a, f, t) => conv(a, f, t).value };
-  if (template.kind === "list") return { ...thing, offers: thing.offers.map((o) => offerFor(o, to)) };
+  if (template.kind === "list") return { ...thing, offers: thing.offers.map((o) => offerFor(inParts(o), to)) };
   // read through the reactive offer: the preview follows your changes
-  return offerFor(thing, to);
+  return offerFor(inParts(thing), to);
 }
 
 /** The language the preview shows for a portal: the one picked if the portal gets it, else its first. */

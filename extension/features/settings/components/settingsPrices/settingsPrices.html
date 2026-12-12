@@ -12,12 +12,12 @@
                     onchange={setDefault}>
                 <option g:for={mine} g:item="c" key={c} value={c}>{c}</option>
             </select></label>
-        <label class="fld" title={labels.taxHint}><span class="lab"><span>{labels.tax}</span></span><input type="number" class="tax" min="0"
-                   max="100" step="0.1" value={s.shippingTax} onchange={setTax} /></label>
-        <label class="fld" title={labels.sellShareHint}><span class="lab"><span>{labels.sellShare}</span></span><input type="number"
-                   class="sellshare" min="1" max="200" step="1" value={s.sellShare} onchange={setSellShare} /></label>
+        <label class="fld" g:if={on.orders} title={labels.taxHint}><span class="lab"><span>{labels.tax}</span></span><input type="number"
+                   class="tax" min="0" max="100" step="0.1" value={s.shippingTax} onchange={setTax} /></label>
+        <label class="fld" g:if={sellShare} title={labels.sellShareHint}><span class="lab"><span>{labels.sellShare}</span></span><input
+                   type="number" class="sellshare" min="1" max="200" step="1" value={s.sellShare} onchange={setSellShare} /></label>
     </div>
-    <p class="hint">{labels.taxHint}</p>
+    <p class="hint" g:if={on.orders}>{labels.taxHint}</p>
 </div>
 <div class="sec">
     <h3>{labels.rates}</h3>

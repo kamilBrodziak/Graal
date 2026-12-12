@@ -1,0 +1,66 @@
+// @ts-check
+// Settings › Features: the parts of Graal you turn on or off (settings.json `features`). A part that's off is as if
+// its data didn't exist: its pages, settings, columns, problems and background work go, but nothing is deleted or
+// changed, so turning it on again shows everything as it was. Privacy only hides what's shown (prices, totals, order
+// links); the data stays as it is.
+//   orders    Orders & prices: the Orders page, capturing orders, prices, totals, currencies' rates
+//   sell      Selling: offers, the sell and list templates, sale portals
+//   models    Models: for now only with myModels (your own models); later the main switch brings other people's
+//   myModels  My models: templates, creating models, publishing, sync from the sites, inserts on the Games page, plans
+//   privacy   prices, totals and order links hidden (the sidebar's 👁 toggles it too)
+
+/** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off. */
+export const FEATURE_DEFAULTS = { orders: true, sell: true, models: true, myModels: true, privacy: false };
+
+/** What takes a hidden value's place (privacy). */
+export const MASK = "•••";
+
+/**
+ * Which parts are on, the dependencies worked out (My models needs Models).
+ * @param {any} settings @returns {{ orders: boolean, sell: boolean, models: boolean, myModels: boolean, privacy: boolean }}
+ */
+export function featuresOf(settings) {
+  const f = { ...FEATURE_DEFAULTS, ...(settings?.features || {}) };
+  const models = f.models !== false;
+  return {
+    orders: f.orders !== false,
+    sell: f.sell !== false,
+    models,
+    myModels: models && f.myModels !== false,
+    privacy: f.privacy === true,
+  };
+}
+
+/** A text hidden while privacy is on ("" stays ""). @param {any} settings @param {string} text */
+export const masked = (settings, text) => (text && featuresOf(settings).privacy ? MASK : text);
+
+/**
+ * The part a page belongs to (app/routes.js patterns): a page of a part that's off isn't shown. Templates is shown
+ * while any of its templates is.
+ * @type {Record<string, (f: ReturnType<typeof featuresOf>) => boolean>}
+ */
+export const ROUTE_FEATURES = {
+  "": (f) => f.myModels,
+  "model/:id": (f) => f.myModels,
+  templates: (f) => f.myModels || f.sell,
+  "templates/model": (f) => f.myModels,
+  "templates/sell": (f) => f.sell,
+  "templates/list": (f) => f.sell,
+  sell: (f) => f.sell,
+  "sell/:id": (f) => f.sell,
+  import: (f) => f.myModels,
+  plans: (f) => f.myModels,
+  orders: (f) => f.orders,
+  "prepare/:site/:id/:mode?/:tabId?": (f) => f.myModels,
+};
+
+/** A page (its route pattern) shown with these settings. @param {any} settings @param {string} pattern */
+export const routeOn = (settings, pattern) => ROUTE_FEATURES[pattern]?.(featuresOf(settings)) ?? true;
+
+/** The part that turns a route's page on (Settings › Features names it when it's off). @param {string} pattern */
+export const routeFeature = (pattern) =>
+  ["sell", "sell/:id", "templates/sell", "templates/list"].includes(pattern)
+    ? "sell"
+    : pattern === "orders"
+      ? "orders"
+      : "models";

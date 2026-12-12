@@ -37,7 +37,9 @@
         "period_12m": "Last 12 months",
         "period_range": "Between dates…",
         "noMatch": "No order matches.",
-        "noOrders": "No orders yet. Capture one on a shop's order page (right-click › Graal: capture this order), or + New order."
+        "noOrders": "No orders yet. Capture one on a shop's order page (right-click › Graal: capture this order), or + New order.",
+        "privacyOn": "Privacy is on: your orders are hidden.",
+        "showOrders": "Turn privacy off"
     },
     "pl": {
         "orders": "Zamówienia",
@@ -77,6 +79,8 @@
         "period_12m": "Ostatnie 12 miesięcy",
         "period_range": "Między datami…",
         "noMatch": "Żadne zamówienie nie pasuje.",
-        "noOrders": "Jeszcze brak zamówień. Przechwyć je na stronie zamówienia w sklepie (prawy przycisk › Graal: przechwyć to zamówienie) albo + Nowe zamówienie."
+        "noOrders": "Jeszcze brak zamówień. Przechwyć je na stronie zamówienia w sklepie (prawy przycisk › Graal: przechwyć to zamówienie) albo + Nowe zamówienie.",
+        "privacyOn": "Prywatność jest włączona: Twoje zamówienia są ukryte.",
+        "showOrders": "Wyłącz prywatność"
     }
 }
