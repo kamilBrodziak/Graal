@@ -15,5 +15,20 @@
         "pl": "Po aktualizacji okno Co nowego mówi, co się zmieniło, a Log wymienia, co trzeba zrobić"
       }
     ]
+  },
+  "0.2": {
+    "date": "2026-12-12",
+    "new": [
+      {
+        "en": "A Tip button in the sidebar, above ↻ Sync: leave Graal's author a tip through buycoffee.to (BLIK), Revolut or PayPal",
+        "pl": "Przycisk Napiwek na pasku bocznym, nad ↻ Sync: możesz zostawić autorowi Graala napiwek przez buycoffee.to (BLIK), Revolut lub PayPal"
+      }
+    ],
+    "changed": [
+      {
+        "en": "MyGrail is now called Graal: your config folder and data stay as they are",
+        "pl": "MyGrail nazywa się teraz Graal: folder konfiguracji i dane zostają bez zmian"
+      }
+    ]
   }
 }
