@@ -42,6 +42,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
   tags and files step by step.
 - **Update on…** uploads only the files that changed and lists what to remove from the site.
 - Graal never presses the site's final Publish button: you check and publish yourself.
+- While you just browse a site, Graal shows only a small round button in the corner; the panel opens by itself only
+  after **Publish to…** or **Update on…** (or when you click that button).
 
 ### Templates
 
@@ -81,6 +83,23 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
 
+### Rich editor on forums
+
+- Turn it on in **Settings › Features**, then right-click a forum page › **Graal: use the rich editor on this forum**:
+  its message boxes (new topics, replies, private messages, your signature) get a rich text editor instead of the
+  BBCode buttons. Only phpBB forums are supported for now.
+- Beside it, your post **As you type** or **As on the forum** (the forum's own preview).
+- Only the forum's own tags, sizes and smilies are offered; typing **@** suggests names to mention.
+- Word-processor keys: Ctrl+B / I / U (on the word the caret is in), Ctrl+K for a link, Tab / Shift+Tab in a list;
+  `1. ` or `- ` at a line's start makes a list, and a typed `:D` becomes the forum's smiley.
+- Pasting keeps bold, italic, links and lists; copying gives other editors the formatting and plain boxes the BBCode.
+- The preview scrolls along with the editor.
+- **Forum editor** brings back the forum's own BBCode box and buttons; **← Graal's editor** above them returns.
+- Typing inside a tag that names a member (such as `[user]`) offers the forum's names, as **@** does.
+- In the previews a video shows as its picture with a play button (click it to watch).
+- Replying with a quote puts a long quoted post in a spoiler inside the quote (Settings › Features: over how many characters, 1500 at first).
+- Tags it doesn't know stay as written; **Teach these** checks them with the forum.
+
 ### Sync and Log
 
 - **↻ Sync** updates your BGG collection and your listings' links and dates; it can run by itself weekly or
@@ -107,7 +126,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ## Safety
 
-- Graal never presses a site's final Publish / Submit button.
+- Graal never presses a site's final Publish / Submit button; the forum editor only asks the forum for previews,
+  a few at a time.
 - On shops it only reads product names, prices and dates: never your address, and it clicks nothing.
 - What it does on its own (a scheduled Sync, applying captured orders, data clean-ups) is listed in the **Log**.
 - Updates come only from the project's GitHub releases; looking for one sends nothing about you.
@@ -122,6 +142,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
 - **Update says the folder isn't Graal's**: pick the folder you loaded in `chrome://extensions` (the one with
   `manifest.json`).
+- **The forum editor isn't there**: turn it on in **Settings › Features** and recognise the forum again (right-click
+  its page); **Forum editor** shows the text as the forum gets it.
+- **Something in the forum editor doesn't work**: **Forum editor** gives you the forum's own box back for that post.
 - **Updating a git clone**: run `git pull` on `main` instead of **Update to…** (it would overwrite the clone's
   files).
 

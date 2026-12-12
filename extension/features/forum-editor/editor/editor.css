@@ -1,0 +1,17 @@
+/* The rich editor's frame (an iframe in a forum's page, in place of its BBCode buttons). The colours, buttons and
+   fields are the app's (app/app.css, linked first); the editor is <g-forum-editor>. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-size: 14px;
+  /* the editor as one panel on the forum's page, with room around its toolbar and boxes */
+  padding: 8px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+g-forum-editor {
+  height: 100%;
+}

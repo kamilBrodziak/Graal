@@ -1,0 +1,8 @@
+/* The window that turns the rich editor on for a forum (background.js opens it from the right-click menu). */
+body {
+  margin: 0;
+  padding: 18px 20px;
+  font-size: 14px;
+  background: var(--bg);
+  color: var(--text);
+}

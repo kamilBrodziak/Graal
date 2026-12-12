@@ -72,7 +72,8 @@
       "resources": [
         "features/orders/capture/capture.html",
         "features/sell/teach/teach.html",
-        "features/sell/fill/fill.html"
+        "features/sell/fill/fill.html",
+        "features/forum-editor/editor/editor.html"
       ],
       "matches": ["<all_urls>"],
       "use_dynamic_url": true

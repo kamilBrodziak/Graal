@@ -1,0 +1,42 @@
+<div class="tb">
+    <button g:for={buttons} g:item="b" key={b.id} type="button" class="tbtn {b.cls}" title={b.title} onmousedown={keep}
+            onclick={press}>{b.text}</button>
+    <select g:if={hasSizes} class="size" title={labels.hint_size} onchange={pickSize}>
+        <option value="">{labels.size}</option>
+        <option g:for={sizes} g:item="z" key={z.value} value={z.value}>{z.text}</option>
+    </select>
+    <span class="pop" g:if={canColor}>
+        <g-popup>
+            <button slot="trigger" type="button" class="tbtn b-color" title={labels.hint_color}
+                    onmousedown={keep}>{labels.btn_color}</button>
+            <div class="menu swatches">
+                <button g:for={swatches} g:item="s" key={s.c} type="button" class="sw" style={s.style} title={s.c} data-close
+                        onmousedown={keep} onclick={pickColor}></button>
+                <label class="own"><span>{labels.ownColor}</span><input type="color" onchange={pickOwnColor} /></label>
+            </div>
+        </g-popup>
+    </span>
+    <span class="pop" g:if={hasSmilies}>
+        <g-popup>
+            <button slot="trigger" type="button" class="tbtn b-smiley" title={labels.hint_smiley}
+                    onmousedown={keep}>{labels.btn_smiley}</button>
+            <div class="menu smilies">
+                <button g:for={smilies} g:item="s" key={s.code} type="button" class="sm" title={s.title} data-close onmousedown={keep}
+                        onclick={pickSmiley}><img src={s.src} alt={s.code} /></button>
+            </div>
+        </g-popup>
+    </span>
+    <span class="grow"></span>
+    <button type="button" class="tbtn b-native" title={labels.hint_native} onclick={toForum}>{labels.native}</button>
+    <span class="pvtabs">
+        <g-tab-bar look="pills" tabs={tabs} active={fe.tab} onpick={pickTab}></g-tab-bar>
+        <button g:if={onForum} type="button" class="tbtn" title={labels.refreshHint} disabled={fe.loading}
+                onclick={refresh}>{labels.refresh}</button>
+    </span>
+</div>
+<div class="ask" g:if={fe.asking} style={askStyle}>
+    <input type="url" class={addressCls} g:focus value={address} placeholder={askHint} oninput={typeAddress} onkeydown={addressKey} />
+    <button type="button" class="small primary" onclick={putAddress}>{labels.put}</button>
+    <button type="button" class="small link" onclick={cancelAddress}>{labels.cancel}</button>
+    <span class="hint" g:if={bad}>{labels.badAddress}</span>
+</div>

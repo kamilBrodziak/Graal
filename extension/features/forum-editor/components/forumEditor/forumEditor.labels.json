@@ -1,0 +1,30 @@
+{
+    "en": {
+        "none": "There's no message box to edit here.",
+        "unknown": "Not recognised: {tags} – kept as written.",
+        "teach": "Teach these",
+        "teaching": "Trying them on the forum…",
+        "teachHint": "Tries these tags in one preview on the forum (nothing is posted): the ones it shows become editable, the others stay as written",
+        "taughtWorks": "The forum knows {tags}: editable now.",
+        "taughtNot": "The forum doesn't know {tags}: kept as written.",
+        "teachFailed_refused": "The forum asked to slow down: try again in a moment.",
+        "teachFailed_failed": "The forum didn't answer: try again later.",
+        "teachFailed_none": "The forum's preview didn't show them (a message may be too short, or the page needs a subject).",
+        "group": "{name} (group, {n})",
+        "outdated": "This page runs an older part of Graal (smilies, the forum's look, @mentions and Forum editor may not work): reload Graal in chrome://extensions (↻), then this page."
+    },
+    "pl": {
+        "none": "Nie ma tu pola wiadomości do edycji.",
+        "unknown": "Nierozpoznane: {tags} – zostają tak, jak są napisane.",
+        "teach": "Naucz te",
+        "teaching": "Sprawdzam je na forum…",
+        "teachHint": "Sprawdza te znaczniki w jednym podglądzie na forum (nic nie jest wysyłane): te, które pokaże, da się edytować, reszta zostaje tak, jak jest",
+        "taughtWorks": "Forum zna {tags}: teraz da się je edytować.",
+        "taughtNot": "Forum nie zna {tags}: zostają tak, jak są napisane.",
+        "teachFailed_refused": "Forum prosi o zwolnienie: spróbuj za chwilę.",
+        "teachFailed_failed": "Forum nie odpowiedziało: spróbuj później.",
+        "teachFailed_none": "Podgląd forum ich nie pokazał (wiadomość może być za krótka albo strona potrzebuje tytułu).",
+        "group": "{name} (grupa, {n})",
+        "outdated": "Ta strona używa starszej części Graala (emotki, wygląd forum, @wzmianki i Edytor forum mogą nie działać): przeładuj Graala w chrome://extensions (↻), potem tę stronę."
+    }
+}

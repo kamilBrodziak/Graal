@@ -42,6 +42,8 @@ results.js     applySiteResults: what the site's button did -> links, dates, man
   (`published[site].files` manifest, SHA-1); without a manifest `planUpdate` compares with the site's file list
   (Printables `stls { name fileSize created folder }`, MakerWorld `designExtension.model_files`, checked
   2026-11-26). Newer + same size = changed with a "maybe only re-exported" note.
+- The panel opens by itself (page/main.js) only on a new / edit page while a job started in Graal waits (`job:<site>`,
+  at most a day old); elsewhere, and while you just browse, the launcher (the round button) opens it.
 - The panel on an edit page prepares the update itself or asks background.js to open `#/prepare/…` when the
   folders need a click (app/prepare.js). The app keeps `modelIndex` in chrome.storage for the panel.
 - The selectors are text heuristics checked only against the stubs: tune them with the user when a step reports

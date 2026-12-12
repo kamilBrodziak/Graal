@@ -1,0 +1,8 @@
+{
+  "about": "How often the rich editor may ask a forum for something (features/forum-editor/requests.js). preview: the forum's own preview (As on the forum, Teach these); lookup: names for @mentions. One request at a time per forum (every tab), at least gapMs between two, at most perMinute in a minute; after a refusal (429, 503, a Cloudflare check, a flood message) or a failure it waits backoffMs[n] (n: refusals in a row, the last one repeats).",
+  "preview": { "gapMs": 4000, "perMinute": 6 },
+  "lookup": { "gapMs": 600, "perMinute": 30 },
+  "backoffMs": [30000, 120000, 600000],
+  "lookupDelayMs": 350,
+  "timeoutMs": 20000
+}

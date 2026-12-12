@@ -16,13 +16,14 @@
       : "makerworld";
   let frame = null;
 
-  /* ---------- panel: open on new / edit pages, a small launcher everywhere else ---------- */
+  /* ---------- panel: open for a publish you started in Graal, a small launcher everywhere else ---------- */
   // pageInfo (lib/published.js) says what page this is: new, edit (of which model), a model page or other.
   let lib = null;
   const libReady = import(chrome.runtime.getURL("features/models/published.js")).then((m) => (lib = m));
   let launcher = null;
   let openedFor = ""; // the page the panel was opened for
   let collapsedHere = ""; // closed by the user on this page: stays a launcher until the page changes
+  const JOB_FRESH_MS = 24 * 3600000; // a publish started in Graal opens the panel for a day
 
   const PANEL_STYLE = {
     position: "fixed",
@@ -86,9 +87,10 @@
     await libReady;
     const info = lib.pageInfo(SITE, location.href);
     const job = (await chrome.storage.local.get(`job:${SITE}`))[`job:${SITE}`];
-    // new / edit pages open the panel (it finds the model, or offers a list); everything else gets the launcher
-    const wanted =
-      info.kind === "new" || info.kind === "edit" || (job && job.mode === "update" && info.kind === "edit");
+    // a new / edit page opens the panel only for a publish or update you started in Graal (Publish to…, Update), not
+    // while you just browse the site; a job left from long ago doesn't count. Everything else gets the launcher.
+    const started = !!job && Date.now() - (Date.parse(job.at || job.createdAt || "") || 0) < JOB_FRESH_MS;
+    const wanted = started && (info.kind === "new" || info.kind === "edit");
     if (collapsedHere === location.href) return showLauncher();
     if (wanted) return showPanel();
     if (frame && openedFor === location.href) return; // opened from the launcher on this page

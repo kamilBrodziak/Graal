@@ -1,0 +1,19 @@
+.forums {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+.forums li {
+    margin: 3px 0;
+}
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+.sub {
+    margin: 6px 0 10px 24px;
+    padding-left: 12px;
+    border-left: 2px solid var(--line);
+}
+.quote-over {
+    width: 110px;
+}

@@ -10,12 +10,12 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, publish, sync, settings, sell, update), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, publish, sync, settings, sell, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their config folder (`D:\3dPrints\_MyGrail_` on their machine): bgg.json, models/,
-   templates/ (model/, sell/, list/), portals.json, sell.json, orders.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
+   templates/ (model/, sell/, list/), portals.json, sell.json, orders.json, forums.json, rules/orders.json, training/, backups/, logs/. Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
 ## Commands
@@ -69,6 +69,10 @@ extension/
     templates/ Templates page (#/templates): a tile for the model template and the sell template
     update/   Graal's version and updates: releases (versions, notes), github (the newest release), unzip, install
               (writing a release into Graal's own folder), update-data (Settings' version box, What's new)
+    forum-editor/ the rich editor on phpBB forums (Settings › Features): tree (BBCode <-> a tree), render / from-dom
+              (the editor's HTML and the preview's, and back), requests (the preview request, limits.json, Teach these,
+              @mentions), profiles (forums.json), page/editor.js (on the forum: finds the boxes, answers the editor),
+              editor/ (the iframe: editor-data, surface, forum), recognise/ (the window turning it on for a forum)
     sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
               list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
@@ -173,7 +177,8 @@ check whether it needs an edit, and make it in the same change:
   app/components/tipJar/tipJar.js (the sidebar's **Tip**), there on the user's say-so; no other copy of them.
 - Never point automated browsers at the real printables.com / makerworld.com (Cloudflare bot checks), shops or
   etsy.com. The browser test uses stub pages (Playwright doesn't route tabs the extension opens; Recheck isn't in it).
-- Never click a site's final Publish / Submit / Wyślij button; on shops nothing irreversible (the page reader only
+- Never click a site's final Publish / Submit / Wyślij button (the forum editor never clicks anything; its requests
+  are previews only: features/forum-editor/requests.js FORBIDDEN, checked again in its page script); on shops nothing irreversible (the page reader only
   opens collapsed "show products" lists). In code: publish/page/dom.js `FINAL_BUTTON` – choose.js `press()` (the
   page scripts' only click) refuses those buttons, main.js records your click on them; structure.test.js checks it.
 - Every chrome.storage key is listed in core/messages.js `STORAGE` (structure.test.js fails on one that isn't).

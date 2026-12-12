@@ -114,6 +114,52 @@ STUB_FORUM = """<html><body><form id=postform><dl style="clear: left;"><dt><labe
 <input type=submit name=post value="Wyślij" onclick="window.submitted = true; return false;"></form></body></html>"""
 
 
+# A phpBB posting page (prosilver, like gry-planszowe.pl's): the editor's buttons, sizes, smilies, the @mention lookup
+# address, the form's hidden fields, Preview and Send (Send is never pressed by the editor: the stage checks it).
+GIF = "data:image/gif;base64,R0lGODlhAQABAAAAACw="
+STUB_PHPBB = """<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Forum - Nowy temat</title><link rel="stylesheet" href="./styles/theme/stylesheet.css"></head>
+<body id="phpbb" class="section-posting"><a href="./viewforum.php?f=1">Forum</a>
+<form id="postform" method="post" action="./posting.php?mode=post&amp;f=1">
+<div id="postingbox" class="panel"><dl><dt><label for="subject">Tytuł:</label></dt><dd><input type="text" name="subject" id="subject" value=""></dd></dl>
+<script>var form_name = 'postform'; var text_name = 'message'; var load_draft = false; var upload = false;
+var bbcode = new Array(); var bbtags = new Array('[b]','[/b]','[i]','[/i]','[u]','[/u]','[quote]','[/quote]','[code]','[/code]','[list]','[/list]','[list=]','[/list]','[img]','[/img]','[url]','[/url]','[flash=]','[/flash]','[size=]','[/size]','[s]','[/s]','[spoiler]','[/spoiler]','[user]','[/user]');
+var imageTag = false;</script>
+<script>var U_AJAX_MENTION_URL = '\\/app.php\\/mentionloc'; var MIN_MENTION_LENGTH = '1';</script>
+<div id="colour_palette" style="display: none;"></div>
+<div id="format-buttons" class="format-buttons">
+<button type="button" class="button bbcode-b" name="addbbcode0" onclick="bbstyle(0)">B</button>
+<button type="button" class="button bbcode-i" name="addbbcode2" onclick="bbstyle(2)">i</button>
+<button type="button" class="button bbcode-img" name="addbbcode14" onclick="bbstyle(14)">Img</button>
+<button type="button" class="button bbcode-url" name="addbbcode16" onclick="bbstyle(16)">URL</button>
+<button type="button" class="button bbcode-color" name="bbpalette" onclick="change_palette();">Kolor</button>
+<select name="addbbcode20" class="bbcode-size"><option value="50">Malutka</option><option value="85">Mała</option><option value="100" selected>Normalna</option></select>
+<button type="button" class="button bbcode-media" name="addmedia" onclick="bbfontstyle('[media]', '[/media]');">Media</button>
+<button type="button" class="button bbcode-s" name="addbbcode22" onclick="bbstyle(22)">s</button>
+<button type="button" class="button bbcode-spoiler" name="addbbcode24" onclick="bbstyle(24)">spoiler</button>
+<button type="button" class="button bbcode-user" name="addbbcode26" onclick="bbstyle(26)">user</button>
+</div>
+<div id="smiley-box" class="smiley-box"><a href="#" onclick="insert_text(':D', true); return false;"><img src="./images/smilies/icon_biggrin.gif" alt=":D" title="Very Happy"></a>
+<a href="#" onclick="insert_text(':)', true); return false;"><img src=\"""" + GIF + """\" alt=":)" title="Smile"></a>
+<div class="bbcode-status"><hr>BBCode <em>włączony</em></div></div>
+<div id="message-box" class="message-box"><textarea name="message" id="message" rows="15" class="inputbox">Hello [b]forum[/b] and [foo]a custom tag[/foo]</textarea></div>
+</div>
+<input type="hidden" name="creation_time" value="1700000000"><input type="hidden" name="form_token" value="testtoken">
+<input type="submit" name="preview" value="Podgląd" class="button1"><input type="submit" name="post" value="Wyślij" class="button1 default-submit-action" onclick="window.__sent = true; return false;">
+</form></body></html>"""
+
+
+def stub_phpbb_preview(message):
+    """The forum's preview of a message: [b] and [foo] drawn, other tags left as text (as phpBB does)."""
+    import html as _html
+    import re as _re
+    out = _html.escape(message)
+    out = _re.sub(r"\[b\](.*?)\[/b\]", r'<strong class="text-strong">\1</strong>', out, flags=_re.S)
+    out = _re.sub(r"\[foo\](.*?)\[/foo\]", r'<a href="memberlist.php?mode=viewprofile&amp;un=\1" class="foo">\1</a>', out, flags=_re.S)
+    body = out.replace("\n", "<br>")
+    return f"""<html><body id="phpbb"><div id="preview" class="post bg2"><div class="inner"><div class="postbody"><h3>Podgląd</h3>
+<div class="content">{body}</div></div></div></div><form id="postform"></form></body></html>"""
+
+
 # Stub shop order page (like the user's Polish shop screenshots; no address data)
 STUB_SHOP = """<html><body><main>
 <div class=info><p><b>Numer zamówienia:</b> 12345</p><p><b>Status:</b> Zamówienie wysłane</p><p><b>Zapłacono:</b> 175.88 zł</p><p><b>Data złożenia:</b> 21 sierpień 2025</p></div>

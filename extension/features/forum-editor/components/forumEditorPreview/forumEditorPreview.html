@@ -1,0 +1,10 @@
+<div class="pvbox">
+    <iframe class="frame" sandbox="allow-same-origin" srcdoc={doc} title={labels.frameTitle} g:ref="frame" onload={follow}></iframe>
+    <p class="note" g:if={stale}>{labels.stale}</p>
+    <p class="note" g:if={waitText}>{waitText}</p>
+    <p class="note" g:if={fe.loading}>{labels.loading}</p>
+    <p class="note warn" g:if={failText}>{failText}</p>
+    <ul class="errors" g:if={hasErrors}>
+        <li g:for={errors} g:item="x" key={x.key}>{x.text}</li>
+    </ul>
+</div>

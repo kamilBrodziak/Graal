@@ -1,0 +1,32 @@
+{
+    "en": {
+        "title": "Graal · rich editor",
+        "loading": "Reading the page…",
+        "unreadable": "Graal can't read this page.",
+        "notPhpbb": "Only phpBB forums are supported for now.",
+        "notPhpbbHint": "This page doesn't look like a phpBB forum. Open a page of the forum (a topic, or its new post page) and try again.",
+        "isPhpbb": "{name} ({host}) is a phpBB forum.",
+        "access": "Graal will ask Chrome for access to this forum's pages: the editor replaces its message box's buttons on every page with one (new topic, reply, private message, signature). Nothing is ever posted by Graal.",
+        "refused": "Without access to the forum's pages the editor can't be put in.",
+        "turnOn": "Use the rich editor here",
+        "isActive": "The rich editor is on for {host}.",
+        "turnOff": "Stop using it here",
+        "cancel": "Cancel",
+        "close": "Close"
+    },
+    "pl": {
+        "title": "Graal · edytor tekstu",
+        "loading": "Czytam stronę…",
+        "unreadable": "Graal nie może odczytać tej strony.",
+        "notPhpbb": "Na razie obsługiwane są tylko fora phpBB.",
+        "notPhpbbHint": "Ta strona nie wygląda na forum phpBB. Otwórz stronę forum (temat albo nowy post) i spróbuj jeszcze raz.",
+        "isPhpbb": "{name} ({host}) to forum phpBB.",
+        "access": "Graal poprosi Chrome o dostęp do stron tego forum: edytor zastąpi przyciski pola wiadomości na każdej stronie, która je ma (nowy temat, odpowiedź, prywatna wiadomość, podpis). Graal nigdy niczego nie wysyła.",
+        "refused": "Bez dostępu do stron forum edytora nie da się włączyć.",
+        "turnOn": "Używaj tu edytora tekstu",
+        "isActive": "Edytor tekstu jest włączony dla {host}.",
+        "turnOff": "Przestań go tu używać",
+        "cancel": "Anuluj",
+        "close": "Zamknij"
+    }
+}

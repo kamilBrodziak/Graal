@@ -1,7 +1,7 @@
 // <g-settings-page>: Settings (#/settings/<tab>) – the version and updates (top right), where they're saved, the rail on the left (the tabs, Find a setting:
 // Ctrl+K) and the tab's settings: Folders, Accounts (Printables, MakerWorld, BoardGameGeek), Publishing (the sites'
-// pages), Languages (the app's, your texts', each site's), Currencies, Materials, Sync. Every tab is drawn (the hidden
-// ones too), so Find a setting sees them all. What they share is settings-data.js.
+// pages), Languages (the app's, your texts', each site's), Currencies, Materials, Sync, Features (parts of Graal you
+// turn on). Every tab is drawn (the hidden ones too), so Find a setting sees them all. What they share is settings-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { formIndex } from '../../../../core/ui/marks.js';

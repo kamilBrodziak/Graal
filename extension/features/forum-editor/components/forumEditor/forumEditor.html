@@ -1,0 +1,22 @@
+<p class="hint" g:if={fe.none}>{labels.none}</p>
+<div class="fe" g:else>
+    <g-forum-editor-toolbar></g-forum-editor-toolbar>
+    <div class="banner" g:if={fe.outdated}>
+        <span>{labels.outdated}</span>
+    </div>
+    <div class="banner" g:if={hasUnknown}>
+        <span>{unknownText}</span>
+        <button type="button" class="small" disabled={fe.teaching} title={labels.teachHint} onclick={teach}>{teachLabel}</button>
+    </div>
+    <p class="taught" g:if={taughtText}>{taughtText}</p>
+    <div class="cols">
+        <div class="left">
+            <div class="surface" contenteditable="true" g:ref="surface" oninput={edit} onscroll={follow} onkeydown={keys} onfocusout={leave}
+                 onpaste={pasteIn} oncopy={copyOut} oncut={copyOut}></div>
+            <ul class="names" g:if={hasNames} style={namesAt}>
+                <li g:for={names} g:item="n" key={n.key} class={n.cls} onmousedown={pickName}>{n.text}</li>
+            </ul>
+        </div>
+        <g-forum-editor-preview class="right"></g-forum-editor-preview>
+    </div>
+</div>

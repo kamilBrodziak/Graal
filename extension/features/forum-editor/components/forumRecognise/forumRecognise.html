@@ -1,0 +1,29 @@
+<h2>{labels.title}</h2>
+<template g:switch={state}>
+    <p g:case="loading" class="hint">{labels.loading}</p>
+    <template g:case="unreadable">
+        <p class="warn">{labels.unreadable}</p>
+        <div class="row"><button type="button" onclick={shut}>{labels.close}</button></div>
+    </template>
+    <template g:case="notPhpbb">
+        <p class="warn">{labels.notPhpbb}</p>
+        <p class="hint">{labels.notPhpbbHint}</p>
+        <div class="row"><button type="button" onclick={shut}>{labels.close}</button></div>
+    </template>
+    <template g:case="phpbb">
+        <p>{isPhpbb}</p>
+        <p class="hint">{labels.access}</p>
+        <p class="warn" g:if={refused}>{labels.refused}</p>
+        <div class="row">
+            <button type="button" class="primary" onclick={turnOn}>{labels.turnOn}</button>
+            <button type="button" class="link" onclick={shut}>{labels.cancel}</button>
+        </div>
+    </template>
+    <template g:case="active">
+        <p>{isActive}</p>
+        <div class="row">
+            <button type="button" onclick={turnOff}>{labels.turnOff}</button>
+            <button type="button" class="link" onclick={shut}>{labels.close}</button>
+        </div>
+    </template>
+</template>

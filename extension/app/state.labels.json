@@ -11,7 +11,9 @@
     "orderRules": "order rules",
     "couldntApply": "Couldn't apply the {what}: {error}",
     "taughtPortals": "portals taught",
-    "listedOffers": "listings from the portals"
+    "listedOffers": "listings from the portals",
+    "forums": "forums for the rich editor",
+    "features": "Settings › Features"
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -25,6 +27,8 @@
     "orderRules": "reguły zamówień",
     "couldntApply": "Nie udało się zastosować: {what} ({error})",
     "taughtPortals": "nauczone portale",
-    "listedOffers": "ogłoszenia z portali"
+    "listedOffers": "ogłoszenia z portali",
+    "forums": "fora edytora tekstu",
+    "features": "Ustawienia › Funkcje"
   }
 }

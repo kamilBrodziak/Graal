@@ -110,7 +110,9 @@ test("every imported name is exported by its module", () => {
 
 // core/messages.js lists every command; the page scripts that handle them can't import it, so check by name
 test("every listed message is handled where it goes", async () => {
-  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL, TEACH_PANEL } = await import("../extension/core/messages.js");
+  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL, TEACH_PANEL, FORUM_EDITOR } = await import(
+    "../extension/core/messages.js"
+  );
   const src = (p) => fs.readFileSync(path.join(EXT, p), "utf8");
   // the publish page scripts, in the manifest's order
   const content = ["dom", "fill", "attach", "choose", "main"]
@@ -120,6 +122,7 @@ test("every listed message is handled where it goes", async () => {
   const frame = src("core/page/panel-frame.js");
   const shop = src("features/orders/page/shop.js") + frame;
   const teach = src("features/sell/page/teach.js") + frame;
+  const forum = src("features/forum-editor/page/editor.js");
   const bg = src("background.js");
   // a command in the script's `const COMMANDS = { … }` or compared by name
   const commands = (s) => {
@@ -144,6 +147,9 @@ test("every listed message is handled where it goes", async () => {
     ...Object.keys(TEACH_PANEL)
       .filter((c) => !handles(teach, c))
       .map((c) => `sell/page/teach.js: ${c}`),
+    ...Object.keys(FORUM_EDITOR)
+      .filter((c) => !handles(forum, c))
+      .map((c) => `forum-editor/page/editor.js: ${c}`),
   ];
   assert.deepEqual(missing, []);
 });
@@ -260,6 +266,15 @@ test("the publish page scripts never press the site's final button", () => {
   const press = choose.slice(choose.indexOf("function press("), choose.indexOf(".click()"));
   assert.match(press, /if \(MG\.finalButton\(el\)\)\s*throw/);
   assert.match(src("features/publish/page/dom.js"), /FINAL_BUTTON =\s*\/\^\(publish\|/);
+});
+
+// the forum editor on a forum's pages never clicks or submits anything (the forum's Send stays yours), and the
+// requests it makes for the editor refuse an action that posts
+test("the forum editor's page script never clicks or submits", () => {
+  const s = fs.readFileSync(path.join(EXT, "features/forum-editor/page/editor.js"), "utf8");
+  assert.deepEqual(s.match(/\.click\(|\.submit\(|requestSubmit|dispatchEvent\(new (?:Mouse|Pointer)Event/g) || [], []);
+  assert.match(s, /const FORBIDDEN = \["post", "submit", "save"/);
+  assert.match(s, /FORBIDDEN\.includes\(k\)\)\) return \{ __error/);
 });
 
 // teaching a sale portal: the shared page scripts never click; teach.js's only click is its press(), which refuses a

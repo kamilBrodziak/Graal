@@ -1,0 +1,21 @@
+{
+  "about": "The words phpBB (prosilver) puts in a post, by the forum's language (the page's lang): the \"As you type\" preview draws them as the forum does. A language not here gets en.",
+  "en": {
+    "wrote": "{who} wrote:",
+    "code": "Code:",
+    "selectAll": "Select all",
+    "image": "Image",
+    "spoiler": "Spoiler:",
+    "show": "Show",
+    "hide": "Hide"
+  },
+  "pl": {
+    "wrote": "{who} pisze:",
+    "code": "Kod:",
+    "selectAll": "Zaznacz cały",
+    "image": "Obrazek",
+    "spoiler": "Spoiler:",
+    "show": "Pokaż",
+    "hide": "Ukryj"
+  }
+}
