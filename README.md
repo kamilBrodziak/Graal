@@ -86,6 +86,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **↻ Sync** updates your BGG collection and your listings' links and dates; it can run by itself weekly or
   monthly.
 - **Log** shows what Graal did on its own; items that need a look are counted in the sidebar.
+- **Tip** (above **↻ Sync**): if Graal saves you time, leave its author a tip through buycoffee.to (BLIK), Revolut
+  or PayPal.
 
 ### Updates
 

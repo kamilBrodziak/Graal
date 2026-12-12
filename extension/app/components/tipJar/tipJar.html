@@ -1,0 +1,8 @@
+<g-popup>
+    <button slot="trigger" type="button" class="tip" title={labels.hint} aria-haspopup="menu">{labels.button}</button>
+    <div class="menu" role="menu">
+        <div class="mhead">{labels.heading}</div>
+        <a g:for={tips} g:item="t" key={t.key} class={t.key} href={t.url} target="_blank" rel="noopener" role="menuitem" data-close><span
+                  class="nm">{t.name}<small>{t.sub}</small></span></a>
+    </div>
+</g-popup>

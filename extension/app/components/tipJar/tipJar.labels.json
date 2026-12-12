@@ -1,0 +1,24 @@
+{
+    "en": {
+        "button": "Tip",
+        "hint": "Graal is free: if it saves you time, you can buy its author a coffee",
+        "heading": "Leave a tip",
+        "site_buycoffee": "buycoffee.to",
+        "sub_buycoffee": "BLIK, bank transfer or card: no account needed",
+        "site_revolut": "Revolut",
+        "sub_revolut": "Card, Apple Pay / Google Pay or Revolut",
+        "site_paypal": "PayPal",
+        "sub_paypal": "PayPal or card"
+    },
+    "pl": {
+        "button": "Napiwek",
+        "hint": "Graal jest darmowy: jeśli oszczędza Ci czas, możesz postawić autorowi kawę",
+        "heading": "Zostaw napiwek",
+        "site_buycoffee": "buycoffee.to",
+        "sub_buycoffee": "BLIK, przelew lub karta: bez zakładania konta",
+        "site_revolut": "Revolut",
+        "sub_revolut": "Karta, Apple Pay / Google Pay lub Revolut",
+        "site_paypal": "PayPal",
+        "sub_paypal": "PayPal lub karta"
+    }
+}
