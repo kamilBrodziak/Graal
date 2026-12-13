@@ -71,7 +71,9 @@
         "field_titleList": "List post title",
         "field_titleListShort": "Short list post title",
         "field_groupInsert": "Group: insert",
-        "field_groupPortals": "Group: portals"
+        "field_groupPortals": "Group: portals",
+        "field_headingOne": "One insert's heading",
+        "field_materialFormat": "One insert's material"
     },
     "pl": {
         "noLangs": "Jest tylko angielski: dodaj język w Ustawienia › Języki, by przetłumaczyć szablon.",
@@ -138,6 +140,8 @@
         "field_titleList": "Tytuł listy",
         "field_titleListShort": "Krótki tytuł listy",
         "field_groupInsert": "Grupa: insert",
-        "field_groupPortals": "Grupa: portale"
+        "field_groupPortals": "Grupa: portale",
+        "field_headingOne": "Nagłówek jednego insertu",
+        "field_materialFormat": "Materiał jednego insertu"
     }
 }

@@ -309,3 +309,21 @@ test("an offer's inserts' filament: their models' grams", async () => {
   assert.equal(insertGrams({ inserts: [{ model: "m1" }, { model: "m2" }, { name: "typed" }] }, models), 180);
   assert.equal(insertGrams({}, models), 0);
 });
+
+test("an upgrade picked: an accessories offer of it alone; an insert model picked: an insert offer of it", () => {
+  const acc = newOffer(db(), { bggId: "x1", name: "Metal coins" }, { id: "a", type: "accessories" });
+  assert.deepEqual(
+    [acc.game, acc.bggId, acc.items.map((x) => [x.kind, x.name, x.ref])],
+    ["Example Game", "1", [["upgrade", "Metal coins", "x1"]]],
+  );
+  const other = { id: "m2", game: "Example Game", title: "Card holders", expansions: {} };
+  const ins = newOffer(
+    db(),
+    { name: "Card holders", model: "m2" },
+    { id: "i", type: "insert", models: [...MODELS, other] },
+  );
+  assert.deepEqual(
+    [ins.game, ins.bggId, ins.inserts.map((x) => x.model), ins.items],
+    ["Example Game", "1", ["m2"], []],
+  );
+});

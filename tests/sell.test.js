@@ -19,6 +19,7 @@ import {
   ITEM_KINDS,
   upgradeSellTemplate,
   forType,
+  formatBlocks,
 } from "../extension/features/sell/template.js";
 
 setLanguages([{ id: "pl", label: "Polski" }]);
@@ -66,7 +67,22 @@ test("a game offer: the game, its expansions and upgrades grouped under it; slee
   ]);
   assert.equal(contents.parts[1].p, "Sold only as a set.");
   assert.deepEqual(blocks.find((b) => b.sid === "sleeves").parts[0].list, ["220× Sloyca 63.5 × 88 mm, 70 µm"]);
-  assert.match(blocks.find((b) => b.sid === "insert").parts[0].list[0], /\n- Model: https:\/\/www\.printables\.com/);
+  // one insert: the heading names it, its lines one list under it
+  const insert = blocks.find((b) => b.sid === "insert");
+  assert.equal(insert.heading, "Insert for Example Game");
+  assert.deepEqual(insert.parts[0].list, [
+    "Printed in black PLA",
+    "Holds: Example Game, Example Expansion, Second Expansion",
+    "Model: https://www.printables.com/model/1-example",
+  ]);
+  // two: a line each, its lines under it
+  const two = {
+    ...sampleOffer("game"),
+    inserts: [...sampleOffer("game").inserts, { name: "Card box", url: "https://e/2" }],
+  };
+  const both = sellBlocks(two, defaultSellTemplate(), { portal: textPortal() }).find((b) => b.sid === "insert");
+  assert.equal(both.heading, "Insert");
+  assert.match(both.parts[0].list[0], /\n- Model: https:\/\/www\.printables\.com/);
   // sleeves without a thickness: the comma before it goes too
   const offer = { ...sampleOffer("game"), sleeves: [{ count: "100", brand: "Sloyca", size: "41 × 63 mm" }] };
   const sleeves = sellBlocks(offer, defaultSellTemplate(), { portal: textPortal() }).find((b) => b.sid === "sleeves");
@@ -283,4 +299,52 @@ test("a template saved before offer types gets their sections and phrases once; 
   assert.equal(old.titleExpansion, defaultSellTemplate().titleExpansion);
   assert.equal(upgradeSellTemplate(old), false);
   assert.equal(upgradeSellTemplate({ kind: "list", sections: [] }), false);
+});
+
+test("one item alone: no What's included heading – a line with its language or note, else nothing", () => {
+  const t = defaultSellTemplate();
+  const contents = (items) =>
+    sellBlocks({ ...sampleOffer("expansion"), items }, t, { portal: textPortal() }).find((b) => b.sid === "contents");
+  const one = contents([{ kind: "expansion", name: "Big Box", lang: "PL", price: 90 }]);
+  assert.deepEqual([one.heading, one.icon, one.parts], ["", "", [{ p: "**Big Box** (PL)", alone: true }]]);
+  assert.equal(contents([{ kind: "expansion", name: "Big Box" }]), undefined);
+  const two = contents([
+    { kind: "expansion", name: "Big Box" },
+    { kind: "expansion", name: "Small Box" },
+  ]);
+  assert.equal(two.heading, "What's included");
+});
+
+test("a section of one line goes after its heading: the price, one condition, a few short payment methods", () => {
+  const style = { headings: "upper", icons: true, bullet: "•" };
+  const block = (parts) => ({ sid: "s", heading: "Price", icon: "💰", parts });
+  assert.equal(formatBlocks([block([{ p: "250 zł" }])], "text", style), "💰 PRICE: 250 zł");
+  assert.equal(formatBlocks([block([{ p: "250 zł" }])], "bbcode", style), "💰 [b]Price:[/b] 250 zł");
+  assert.equal(
+    formatBlocks([block([{ list: ["Transfer", "BLIK", "Cash"] }])], "text", style),
+    "💰 PRICE: Transfer, BLIK, Cash",
+  );
+  // two lines, a list with lines under an item, a long list: the heading stays above
+  assert.match(formatBlocks([block([{ p: "a\nb" }])], "text", style), /^💰 PRICE\n/);
+  assert.match(formatBlocks([block([{ list: ["Pickup\n- Kraków"] }])], "text", style), /^💰 PRICE\n/);
+  const long = ["Played a few times, very good", "Cards sleeved since the first game", "Complete"];
+  assert.match(formatBlocks([block([{ list: long }])], "text", style), /^💰 PRICE\n/);
+  // the price on one line
+  const t = defaultSellTemplate();
+  const offer = { ...sampleOffer("game"), price: { total: "250 zł", sum: "290 zł", negotiable: true } };
+  const price = sellBlocks(offer, t, { portal: textPortal() }).find((b) => b.sid === "price");
+  assert.deepEqual(price.parts, [{ p: "**250 zł** together, 290 zł separately, negotiable" }]);
+});
+
+test("a price section with the old sentences gets the one-line texts; texts you changed stay", () => {
+  const t = defaultSellTemplate();
+  const price = t.sections.find((s) => s.kind === "price");
+  Object.assign(price, { bundle: "Together {{total}} – separately {{sum}}.", negotiable: "Mine." });
+  price.i18n.pl.negotiable = "Cena do negocjacji.";
+  assert.equal(upgradeSellTemplate(t), true);
+  assert.deepEqual(
+    [price.bundle, price.negotiable, price.i18n.pl.negotiable],
+    ["together, {{sum}} separately", "Mine.", "do negocjacji"],
+  );
+  assert.equal(upgradeSellTemplate(t), false);
 });

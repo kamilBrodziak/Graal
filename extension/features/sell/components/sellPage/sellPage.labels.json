@@ -2,7 +2,7 @@
     "en": {
         "heading": "Sell",
         "sub": "Your offers: write one here first, then put it up on the portals.",
-        "searchGame": "A game from your collection…",
+        "search_game": "A game from your collection…",
         "create": "+ New offer",
         "type_game": "Game",
         "type_expansion": "Expansion",
@@ -39,16 +39,19 @@
         "put_refused": "Graal can't open {portal}'s pages without your OK.",
         "put_photosNeedOk": "The photos' folder needs your OK first: open the Photos tab and click Allow.",
         "put_failed": "Couldn't start: {error}",
-        "searchExpansion": "An expansion from your collection…",
         "copiesLeft": "{n} sold · {left} left",
         "copiesSold": "{n} sold",
         "notListed": "Not listed",
-        "ownExpansion": "your own expansion"
+        "ownExpansion": "your own expansion",
+        "search_expansion": "An expansion from your collection…",
+        "search_accessories": "One of your upgrades, or a game's…",
+        "search_insert": "One of your insert models…",
+        "anyGame": "any game"
     },
     "pl": {
         "heading": "Sprzedaż",
         "sub": "Twoje oferty: najpierw napisz ją tutaj, potem wystaw na portalach.",
-        "searchGame": "Gra z Twojej kolekcji…",
+        "search_game": "Gra z Twojej kolekcji…",
         "create": "+ Nowa oferta",
         "type_game": "Gra",
         "type_expansion": "Dodatek",
@@ -85,10 +88,13 @@
         "put_refused": "Graal nie otworzy stron {portal} bez Twojej zgody.",
         "put_photosNeedOk": "Folder zdjęć potrzebuje najpierw Twojej zgody: otwórz kartę Zdjęcia i kliknij Zezwól.",
         "put_failed": "Nie udało się zacząć: {error}",
-        "searchExpansion": "Dodatek z Twojej kolekcji…",
         "copiesLeft": "sprzedane: {n} · zostało: {left}",
         "copiesSold": "sprzedane: {n}",
         "notListed": "Niewystawione",
-        "ownExpansion": "Twój własny dodatek"
+        "ownExpansion": "Twój własny dodatek",
+        "search_expansion": "Dodatek z Twojej kolekcji…",
+        "search_accessories": "Twoje ulepszenie albo gra…",
+        "search_insert": "Twój model insertu…",
+        "anyGame": "dowolna gra"
     }
 }

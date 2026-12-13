@@ -4,7 +4,7 @@ import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
 
-NEEDS = []
+NEEDS = ["models"]  # the insert search finds the model it made
 
 
 def run(T, v):
@@ -13,6 +13,11 @@ def run(T, v):
     # ---- the Sell page: a new offer from the collection, its price and a listing, the list post, sold ----
     page.goto(base + "#/sell")
     page.wait_for_selector("g-sell-page .newoffer", timeout=10000)
+    # only games you own: one you used to own isn't offered
+    page.locator("g-sell-page g-suggest-field input").type("Ricochet")
+    page.wait_for_timeout(300)
+    assert page.locator("g-sell-page .suggest .sg").count() == 0, "a game you don't own in the New offer search"
+    page.locator("g-sell-page g-suggest-field input").fill("")
     page.locator("g-sell-page g-suggest-field input").type("o")
     page.wait_for_timeout(300)
     first_game = deep_text(page.locator("g-sell-page .suggest .sg").first)
@@ -66,6 +71,25 @@ def run(T, v):
     # ---- an expansion offer: from an expansion in the collection, its base game the game; three copies, one sold ----
     page.goto(base + "#/sell")
     page.wait_for_selector("g-sell-page .newoffer", timeout=10000)
+    # each type's search has its own hint (a missing label shows as "[key]")
+    for t in ("game", "expansion", "accessories", "insert"):
+        page.locator("g-sell-page .newoffer select.type").select_option(t)
+        hint = page.locator("g-sell-page g-suggest-field input").get_attribute("placeholder") or ""
+        assert hint and not hint.startswith("["), f"the search hint for {t}: {hint!r}"
+    # an upgrades offer searches your upgrades, not games
+    page.locator("g-sell-page .newoffer select.type").select_option("accessories")
+    page.locator("g-sell-page g-suggest-field input").type("Puerto")
+    page.wait_for_timeout(300)
+    found = deep_texts(page.locator("g-sell-page .suggest .sg"))
+    assert not any("Puerto Rico" == x.split("\n")[0] for x in found), f"the upgrades search lists games: {found!r}"
+    page.locator("g-sell-page g-suggest-field input").fill("")
+    # an insert offer searches your insert models (the Models stage made one for Puerto Rico)
+    page.locator("g-sell-page .newoffer select.type").select_option("insert")
+    page.locator("g-sell-page g-suggest-field input").type("Puerto")
+    page.wait_for_timeout(300)
+    found = deep_texts(page.locator("g-sell-page .suggest .sg"))
+    assert found and all("Puerto Rico" in x for x in found), f"the insert search: {found!r}"
+    page.locator("g-sell-page g-suggest-field input").fill("")
     page.locator("g-sell-page .newoffer select.type").select_option("expansion")
     page.locator("g-sell-page g-suggest-field input").type("Buildings")
     page.wait_for_timeout(300)

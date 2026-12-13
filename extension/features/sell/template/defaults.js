@@ -58,7 +58,16 @@ export const KIND_FIELDS = {
     "split",
   ],
   sleeves: ["itemFormat", "note"],
-  insert: ["itemFormat", "fitsFormat", "allInFormat", "sleevesFormat", "linkFormat", "note"],
+  insert: [
+    "itemFormat",
+    "headingOne",
+    "materialFormat",
+    "fitsFormat",
+    "allInFormat",
+    "sleevesFormat",
+    "linkFormat",
+    "note",
+  ],
   stock: ["textCopies", "textUnlimited", "textToOrder", "textToOrderNoDays"],
   price: ["totalFormat", "bundle", "negotiable"],
   delivery: ["priceFormat"],
@@ -164,12 +173,72 @@ export function freeItemId(sec, prefix = "item") {
 
 const pl = (o) => ({ i18n: { pl: o } });
 
+/** The price on one line: "250 zł together, 290 zł separately, negotiable" (render.js joins them). */
+const PRICE_TEXTS = {
+  en: { bundle: "together, {{sum}} separately", negotiable: "negotiable" },
+  pl: { bundle: "razem, {{sum}} osobno", negotiable: "do negocjacji" },
+};
+/** The price's texts before it went on one line (sentences of their own): changed to the new ones while unchanged. */
+const OLD_PRICE_TEXTS = {
+  en: { bundle: "Together {{total}} – separately {{sum}}.", negotiable: "Price negotiable." },
+  pl: { bundle: "Razem {{total}} – osobno {{sum}}.", negotiable: "Cena do negocjacji." },
+};
+
+/**
+ * A price section still with the old default sentences ("Price negotiable.") gets the one-line ones; texts you
+ * changed stay. @param {any} t -> whether it changed
+ */
+function upgradePriceTexts(t) {
+  let changed = false;
+  for (const sec of t.sections || []) {
+    if (sec.kind !== "price") continue;
+    for (const lang of ["en", "pl"]) {
+      const own = lang === "en" ? sec : sec.i18n?.pl;
+      if (!own) continue;
+      for (const k of ["bundle", "negotiable"])
+        if (own[k] === OLD_PRICE_TEXTS[lang][k]) {
+          own[k] = PRICE_TEXTS[lang][k];
+          changed = true;
+        }
+    }
+  }
+  return changed;
+}
+
+/**
+ * An insert section without some of the default's lines (what it holds, its sleeves, one insert's heading…) gets
+ * them, in English and Polish; the ones it has stay. @param {any} t -> whether it changed
+ */
+function upgradeInsertFields(t) {
+  let changed = false;
+  for (const sec of t.sections || []) {
+    if (sec.kind !== "insert") continue;
+    const { i18n, ...en } = INSERT_FIELDS;
+    for (const [k, v] of Object.entries(en))
+      if (!(k in sec)) {
+        sec[k] = v;
+        changed = true;
+      }
+    const own = ((sec.i18n ||= {}).pl ||= {});
+    for (const [k, v] of Object.entries(i18n.pl))
+      if (!(k in own)) {
+        own[k] = v;
+        changed = true;
+      }
+  }
+  return changed;
+}
+
 /** The insert section's lines under an insert: what it holds, its sleeves (as the insert model has them). */
 const INSERT_FIELDS = {
+  headingOne: "Insert for {{game}}",
+  materialFormat: "Printed in {{material}}",
   fitsFormat: "Holds: {{fits}}",
   allInFormat: "Holds everything: {{game}} with all its expansions",
   sleevesFormat: "Sleeves: {{sleeves}}",
   ...pl({
+    headingOne: "Insert do gry {{game}}",
+    materialFormat: "Wydrukowany z {{material}}",
     fitsFormat: "Mieści: {{fits}}",
     allInFormat: "Mieści wszystko: {{game}} ze wszystkimi dodatkami",
     sleevesFormat: "Koszulki: {{sleeves}}",
@@ -394,9 +463,8 @@ export function defaultSellTemplate() {
         heading: "Price",
         icon: "💰",
         totalFormat: "**{{total}}**",
-        bundle: "Together {{total}} – separately {{sum}}.",
-        negotiable: "Price negotiable.",
-        ...pl({ heading: "Cena", bundle: "Razem {{total}} – osobno {{sum}}.", negotiable: "Cena do negocjacji." }),
+        ...PRICE_TEXTS.en,
+        ...pl({ heading: "Cena", ...PRICE_TEXTS.pl }),
       },
       ...TYPED_SECTIONS.stock,
       {
@@ -495,7 +563,9 @@ const KIND_TYPES = {
  * wording stays. Changes it in place. @param {any} t -> whether it changed
  */
 export function upgradeSellTemplate(t) {
-  if (!t || t.kind === "list" || "titleExpansion" in t) return false;
+  if (!t || t.kind === "list") return false;
+  const texts = [upgradePriceTexts(t), upgradeInsertFields(t)].some(Boolean);
+  if ("titleExpansion" in t) return texts;
   const fresh = defaultSellTemplate();
   t.titleExpansion = fresh.titleExpansion;
   ((t.i18n ||= {}).pl ||= {}).titleExpansion = fresh.i18n.pl.titleExpansion;
@@ -508,15 +578,6 @@ export function upgradeSellTemplate(t) {
       if (!(sec.items || []).some((it) => it.id === "printed"))
         (sec.items ||= []).push(structuredClone(TYPED_CONDITION.printed[0]));
     }
-    if (sec.kind === "insert")
-      for (const [k, v] of Object.entries(INSERT_FIELDS)) {
-        if (k !== "i18n") {
-          if (!(k in sec)) sec[k] = v;
-          continue;
-        }
-        const own = ((sec.i18n ||= {}).pl ||= {});
-        for (const [pk, pv] of Object.entries(INSERT_FIELDS.i18n.pl)) if (!(pk in own)) own[pk] = pv;
-      }
   }
   const has = (id) => sections.some((s) => s.id === id);
   /** @param {any} sec @param {string} kind the section it goes after (else at the end) */

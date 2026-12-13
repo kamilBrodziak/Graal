@@ -90,7 +90,11 @@ function offerVars(offer, t, ctx) {
 const itemsOn = (sec, st, type) =>
   (sec.items || []).filter((it) => forType(it, type) && (st.items?.[it.id] ?? it.on !== false));
 
-/** Contents: the game first, then its expansions, upgrades and accessories as groups under it (or, with no game, one list). */
+/**
+ * Contents: the game first, then its expansions, upgrades and accessories as groups under it (or, with no game, one
+ * list). One item alone is what the title already says: left out, or – with its edition's language or a note – a
+ * line without the heading (`alone`).
+ */
 function contentsParts(offer, sec, vars) {
   const line = (it) => {
     const pieces = {
@@ -103,6 +107,10 @@ function contentsParts(offer, sec, vars) {
     return fill(sec.itemFormat || FALLBACK.contents, pieces) ?? filled(FALLBACK.contents, pieces);
   };
   const items = offer.items || [];
+  if (items.length === 1 && !offer.allIn) {
+    const it = items[0];
+    return it.lang || it.note ? [{ p: line({ ...it, price: null }), alone: true }] : [];
+  }
   const games = items.filter((x) => x.kind === "game");
   const rest = items.filter((x) => x.kind !== "game");
   const list = [];
@@ -117,7 +125,7 @@ function contentsParts(offer, sec, vars) {
     }
     if (offer.allIn && sec.allIn) list.push(filled(sec.allIn, vars));
   } else list.push(...rest.map(line));
-  /** @type {({ list: string[] } | { p: string })[]} */
+  /** @type {({ list: string[] } | { p: string, alone?: boolean })[]} */
   const parts = [{ list }];
   const several = items.length > 1;
   if (several && offer.setOnly && sec.setOnly) parts.push({ p: filled(sec.setOnly, vars) });
@@ -212,19 +220,32 @@ function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
       return list.length ? [{ list }, { p: filled(sec.note, vars) }] : [];
     }
     case "insert": {
-      const list = (offer.inserts || []).map((x) => {
-        // what it holds: the game and the expansions the insert model is for (or all of them), its sleeves
+      const inserts = offer.inserts || [];
+      // what it holds: the game and the expansions the insert model is for (or all of them), its sleeves, its link
+      const about = (x) => {
         const fits = [vars.game, ...(x.fits || [])].filter(Boolean).join(", ");
         const v = { ...vars, ...x, fits, sleeves: String(tr(x, "sleeves", lang) ?? "") };
-        const head = fill(sec.itemFormat, v) ?? filled(FALLBACK.insert, v);
-        const under = [
+        const lines = [
           x.allIn ? filled(sec.allInFormat || "", v) : x.fits ? filled(sec.fitsFormat || "", v) : "",
           v.sleeves ? filled(sec.sleevesFormat || "", v) : "",
           x.url ? filled(sec.linkFormat || "{{url}}", v) : "",
-        ].filter(Boolean);
-        return [head, ...under.map((l) => `- ${l}`)].join("\n");
+        ];
+        return { v, lines: lines.filter(Boolean) };
+      };
+      const note = { p: filled(sec.note, vars) };
+      // one insert: the heading names it ("Insert for <game>"), its lines one list under it
+      const one = inserts.length === 1 && filled(sec.headingOne || "", { ...vars, ...inserts[0] });
+      if (one) {
+        const { v, lines } = about(inserts[0]);
+        const material = inserts[0].material ? filled(sec.materialFormat || "", v) : "";
+        return [{ list: [material, ...lines].filter(Boolean), heading: one }, note];
+      }
+      const list = inserts.map((x) => {
+        const { v, lines } = about(x);
+        const head = fill(sec.itemFormat, v) ?? filled(FALLBACK.insert, v);
+        return [head, ...lines.map((l) => `- ${l}`)].join("\n");
       });
-      return list.length ? [{ list }, { p: filled(sec.note, vars) }] : [];
+      return list.length ? [{ list }, note] : [];
     }
     case "stock": {
       // how many are left (unlimited: you can get or make more), made to order and how soon
@@ -239,10 +260,12 @@ function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
       const p = offer.price || {};
       if (!p.total) return [];
       const v = { ...vars, total: p.total, sum: p.sum || "" };
-      const out = [filled(sec.totalFormat || "{{total}}", v)];
-      if (p.sum && p.sum !== p.total) out.push(filled(sec.bundle, v));
+      // one line: "250 zł together, 290 zł separately, negotiable"
+      const total = [filled(sec.totalFormat || "{{total}}", v)];
+      if (p.sum && p.sum !== p.total) total.push(filled(sec.bundle, v));
+      const out = [total.filter(Boolean).join(" ")];
       if (p.negotiable) out.push(filled(sec.negotiable, v));
-      return [{ p: out.filter(Boolean).join("\n") }];
+      return [{ p: out.filter(Boolean).join(", ") }];
     }
     case "delivery":
       return deliveryParts(offer, sec, st, vars, portal);
@@ -278,11 +301,21 @@ export function sellBlocks(offer, template, { lang = BASE, portal = null, ctx = 
     if (portalAsks(sec.kind, portal)) continue;
     const st = offer.sections?.[sec.id] || {};
     if (st.off) continue;
-    const parts = sectionParts(offer, sec, st, vars, portal, lang, ctx).filter((x) =>
+    // { p } or { list }; a Contents line alone is { p, alone }
+    const parts = /** @type {any[]} */ (sectionParts(offer, sec, st, vars, portal, lang, ctx)).filter((x) =>
       x.p !== undefined ? String(x.p).trim() : x.list.length,
     );
-    if (parts.length)
-      out.push({ sid: sec.id, kind: sec.kind, heading: filled(sec.heading, vars), icon: sec.icon || "", parts });
+    if (!parts.length) continue;
+    // a line standing alone (one item of Contents) goes without the section's heading; one insert names its own
+    const alone = parts.some((x) => x.alone);
+    const own = parts.find((x) => x.heading)?.heading;
+    out.push({
+      sid: sec.id,
+      kind: sec.kind,
+      heading: alone ? "" : own || filled(sec.heading, vars),
+      icon: alone ? "" : sec.icon || "",
+      parts,
+    });
   }
   return out;
 }
@@ -346,11 +379,46 @@ const withIcons = (blocks, style) =>
     spoiler: false,
   }));
 
+/** The most a list of short items may take to go on one line ("Przelew, BLIK, Gotówka przy odbiorze"). */
+const INLINE_LIST = 60;
+
+/**
+ * A section with one line of its own as that line after its heading: "Price: 250 zł", "Payment: transfer, BLIK, cash"
+ * (a list of a few short items, without lines under them); else null – it keeps its heading above it.
+ * @param {any} b a block
+ */
+export function inlineLine(b) {
+  if (!b.heading || b.parts.length !== 1) return null;
+  const [x] = b.parts;
+  if (x.p !== undefined) return /\n/.test(String(x.p).trim()) ? null : String(x.p).trim();
+  const items = x.list.map(String);
+  if (!items.length || items.some((it) => it.includes("\n"))) return null;
+  if (items.length === 1) return items[0];
+  // a phrase with its own comma reads apart with a dot
+  const joined = items.join(items.some((it) => it.includes(",")) ? " · " : ", ");
+  return [...joined].length <= INLINE_LIST ? joined : null;
+}
+
+/**
+ * Blocks with a section of one line put on the line of its heading ("💰 **Price:** 250 zł"; in capitals where plain
+ * text's headings are). @param {any[]} blocks @param {any} style @param {string} format
+ */
+const inlined = (blocks, style, format) =>
+  blocks.map((b) => {
+    const line = inlineLine(b);
+    if (line === null) return b;
+    const own = String(b.heading).replace(/:\s*$/, "");
+    const head = format === "text" && (style.headings || "upper") === "upper" ? own.toLocaleUpperCase() : own;
+    const icon = style.icons && b.icon ? `${b.icon} ` : "";
+    return { ...b, heading: "", icon: "", parts: [{ p: `${icon}**${head}:** ${line}` }] };
+  });
+
 /** Blocks in the portal's format. @param {any[]} blocks @param {string} format @param {any} style */
 export function formatBlocks(blocks, format, style) {
-  if (format === "bbcode") return blocksToBBCode(withIcons(blocks, style));
-  if (format === "html") return blocksToHtml(withIcons(blocks, style));
-  return blocksToText(blocks, style);
+  const bs = inlined(blocks, style, format);
+  if (format === "bbcode") return blocksToBBCode(withIcons(bs, style));
+  if (format === "html") return blocksToHtml(withIcons(bs, style));
+  return blocksToText(bs, style);
 }
 
 /** The line before a language's part of a description in several languages, as text. @param {any} template @param {string} lang */
