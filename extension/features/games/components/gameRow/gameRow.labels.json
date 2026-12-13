@@ -9,7 +9,10 @@
         "noInsert": "No insert yet",
         "noPrices": "no prices yet",
         "totalTitle": "The game with its expansions, upgrades, sleeves and insert",
-        "openOnBgg": "Open on BGG"
+        "openOnBgg": "Open on BGG",
+        "yourRating": "Your rating on BGG",
+        "bggAverage": "BGG {n}",
+        "bggAverageTitle": "BGG's average rating"
     },
     "pl": {
         "kids": "dodatki i ulepszenia: {n}",
@@ -21,6 +24,9 @@
         "noInsert": "Jeszcze bez insertu",
         "noPrices": "jeszcze bez cen",
         "totalTitle": "Gra z dodatkami, ulepszeniami, koszulkami i insertem",
-        "openOnBgg": "Otwórz na BGG"
+        "openOnBgg": "Otwórz na BGG",
+        "yourRating": "Twoja ocena na BGG",
+        "bggAverage": "BGG {n}",
+        "bggAverageTitle": "Średnia ocena na BGG"
     }
 }

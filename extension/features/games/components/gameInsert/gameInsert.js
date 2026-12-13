@@ -50,12 +50,17 @@ export class GameInsert extends Component {
         return features().myModels;
     }
 
+    /** Other people's inserts are on (Settings › Features). */
+    get othersOn() {
+        return features().models;
+    }
+
     get noInsertFor() {
         return format(this.labels.noInsertFor, { name: this.game.name });
     }
 
     get makeOneText() {
-        return this.myModels ? this.labels.makeOne : this.labels.addOne;
+        return this.myModels && this.othersOn ? this.labels.makeOne : this.myModels ? this.labels.makeOnly : this.labels.addOne;
     }
 
     get countsNote() {

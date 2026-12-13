@@ -31,10 +31,10 @@ export class GameMaterials extends Component {
     }
 
     get models() {
-        return features().models;
+        return features().inserts;
     }
 
-    /** The insert's filament row: a game's, with Models turned on. */
+    /** The insert's filament row: a game's, with inserts turned on (other people's or your models). */
     get hasInsert() {
         return this.isGame && this.models;
     }

@@ -68,3 +68,15 @@ g-fold-card {
 .modal-foot a {
     align-self: center;
 }
+/* a choice is a button with a sentence in it: it wraps (buttons are nowrap in app.css) */
+.mode {
+    display: grid;
+    gap: 4px;
+    text-align: left;
+    padding: 12px 14px;
+    white-space: normal;
+    min-width: 0;
+}
+.modal-body > p {
+    margin: 0;
+}

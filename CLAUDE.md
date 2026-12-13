@@ -59,7 +59,8 @@ extension/
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
-    games/    BGG collection, prices, materials, rates, validate (bgg.json's check), problems, Games page
+    games/    BGG collection (bgg-xml: BGG's XML read, bgg-api: the API client, plays), prices, materials, rates,
+              validate (bgg.json's check), problems, Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
               stats (the sites' counts), templates (template/ parts), template page (template-data), imports, plans, files

@@ -60,7 +60,12 @@ export const state = {
  * -> "setup" (no Graal folder) | "reconnect" (needs a click to re-grant access) | "profile" (no profile open, or it's
  * gone from the Graal folder: choose or create one) | "ready"
  */
-export async function init() {
+/**
+ * Opens the profile: its folders, then its data. opts.opened() runs as soon as the profile is known, before its data
+ * loads (the sidebar's profile switch shows then, not after everything is read).
+ * @param {{ opened?: () => void }} [opts]
+ */
+export async function init(opts = {}) {
   await readFolders();
   const p = await permissionOf(state.rootHandle);
   if (p === "missing") return "setup";
@@ -69,6 +74,7 @@ export async function init() {
   // (asked again once access is there: a folder without access can't be looked into)
   await readFolders();
   if (!state.configHandle) return "profile";
+  opts.opened?.();
   await load();
   return "ready";
 }

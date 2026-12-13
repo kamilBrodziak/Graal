@@ -1,0 +1,18 @@
+<template g:if={hasRatings}>
+    <div class="facts-head">{labels.ratingsHead}</div>
+    <dl class="facts">
+        <template g:for={ratings} g:item="r" key={r.id}>
+            <dt>{r.label}</dt>
+            <dd data-stat={r.id}>{r.value}</dd>
+        </template>
+    </dl>
+</template>
+<p class="small muted" g:else>{labels.noRatings}</p>
+<div class="facts-head">{labels.playsHead}</div>
+<dl class="facts">
+    <template g:for={plays} g:item="p" key={p.id}>
+        <dt>{p.label}</dt>
+        <dd data-play={p.id}>{p.value}</dd>
+    </template>
+</dl>
+<p class="small muted" g:if={noPlaysRead}>{labels.noPlaysRead}</p>

@@ -3,7 +3,18 @@
         <div class="modal-head">
             <h2 class="grow">{headingText}</h2>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" g:if={report.choosing}>
+            <button type="button" class="mode" g:for={modes} g:item="m" key={m.id} data-mode={m.id} onclick={pickMode}>
+                <strong>{m.name}</strong>
+                <span class="small muted">{m.hint}</span>
+            </button>
+            <p class="small muted">{lastFull}</p>
+        </div>
+        <div class="modal-foot" g:if={report.choosing}>
+            <span class="grow"></span>
+            <button type="button" onclick={closeIt}>{labels.cancel}</button>
+        </div>
+        <div class="modal-body" g:if={!report.choosing}>
             <g-stat-tiles g:if={finished} tiles={tiles} cols="4"></g-stat-tiles>
             <g-fold-card g:for={steps} g:item="s" key={s.id} open={s.open} tone={s.tone} onfold={toggle}>
                 <div slot="head" class="sh">

@@ -1,8 +1,12 @@
 # Games: your BGG collection and what you paid
 
 ```
-bgg.js             bgg.json: parsing (XML / CSV), merging, linking expansions, search, the API client (pure)
-collection.js      Sync's BGG step and CSV import, BGG names for models / plans / games.json
+bgg.js             bgg.json: the CSV export, merging (copies by collid), linking expansions, box size, search (pure)
+bgg-xml.js         BGG's XML read: /collection (a row per copy: edition, private info, ratings), /thing (details,
+                   statistics, polls, editions), /plays (pure)
+bgg-api.js         the XML API client: collection (all, or modified since), details, plays; retries BGG's queue
+plays.js           your plays in bgg.json: merging, each game's numplays / lastPlayed, a game's play numbers (pure)
+collection.js      Sync's BGG step (normal / complete) and CSV import, BGG names for models / plans / games.json
 costs.js           prices: gameCost / costStats (tiles), discounts, sleeves and filament, bundles
 rates.js           NBP exchange rates per purchase date (rates.json)
 badges.js          status badges
@@ -17,8 +21,8 @@ components/        the page's components (docs/component-framework.md); games.cs
 
 The page is components (docs/component-framework.md): `gamesPage` (toolbar, tabs, find bar) holds `gamesTiles`,
 `gamesChips`, `gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
-the inner tabs `gameBought` (`paidCell`, `expansionLink`, `addExtra`), `gameMaterials`, `gameInsert`, `gameNames`
-(`nameCell`) and `gameTotal`. They read the data through `rs` (app/reactive-state.js) and games-data.js, and re-render
+the inner tabs `gameBought` (`paidCell`, `expansionLink`, `addExtra`), `gameAbout` (General), `gameMaterials`,
+`gameInsert`, `gameNames` (`nameCell`), `gameStats` and `gameTotal`. They read the data through `rs` (app/reactive-state.js) and games-data.js, and re-render
 when what they read changes: a handler changes the data (through the proxies) and calls `persist()`, nothing else.
 
 ## The table
@@ -26,11 +30,13 @@ when what they read changes: a handler changes the data (through the proxies) an
 - One row per game (`gameRow`): cover, game (your names, designer, publisher, how many items lack a price),
   status, the game's purchase date (its bundle's when it's in one), ✓ insert (`insertsFor`: your models and other people's inserts), total. A loose expansion
   (`l:` key) and a universal upgrade (`u:` key) use the same row.
-- Columns, sorting and filters are in `view.js` (`COLUMNS`, `GAME_SORTS`, `FILTERS`): click a name to sort,
-  the funnel to filter; filters combine (`view.filters`) and show as chips. A new column: add it to `COLUMNS`, give
+- Columns, sorting and filters are in `view.js` (`COLUMNS`, `SORT_MENUS`: the Game column's ⋯ picks name / year /
+  plays / designer, the Rating column's your rating / BGG's average; `FILTERS`): click a name to sort, the funnel to
+  filter; filters combine (`view.filters`) and show as chips. A new column: add it to `COLUMNS`, give
   `.grow-row` a track (components/games.css), a sort key (gamesTable.js) and a cell in gameRow.html; a filter: an
   entry in `FILTERS` and its test in gamesTable.js `tableOf()`.
-- An open row (`gameDetail`) has the inner tabs of `INNER`: Bought, Materials, Insert, Names, Total, each a component.
+- An open row (`gameDetail`) has the inner tabs of `INNER`: Bought, General (BGG's facts, your copies, editions),
+  Materials, Insert, Names, Stats (ratings, ranks, your plays, price per play), Total, each a component.
   `gameDetail.counts` lists the tabs a row has (with their counts); a new tab is an `INNER` entry, a count there and
   its component in gameDetail.html. Open rows and their tabs are kept in `view` while the app is open.
 - The View menu holds the Sleeves / Inserts / Shipping switches (what the totals count).
@@ -48,8 +54,26 @@ when what they read changes: a handler changes the data (through the proxies) an
   undocumented internal endpoints. The token is in chrome.storage `bggToken`, never in the config folder.
 - Years: `year` is your edition's (the collection / CSV give it; with a version chosen on BGG it's the version's), `yearFirst` the first release's (`/thing` details, never written to `year` unless it's empty). `yearText(it)` shows both. Items with details but no `yearFirst` are read again once (`needsDetails`).
 - `paid.variant`: which version you have; ⑂ Variant in the capture panel / order editor. A CSV import or captured price never drops it.
-- `mergeCollection` dedupes by BGG id; entries that leave the collection stay with `inCollection: false`.
-  `fetchCollection`: games and expansions, retrying BGG's 202 queue; `fetchDetails`: 20 ids per request, 5 s apart.
+- `mergeCollection` keeps one entry per BGG id; each collection entry of it (BGG lets a game be in your collection
+  more than once: two editions, one owned and one previously owned) is a copy in `item.copies` (by `collid`: its
+  statuses, edition with the box, private info, rating, comments). The item's `status` is any copy's, `rating` the
+  highest, `paid` stays one price (the orders' item). Entries that leave the collection stay with `inCollection: false`.
+- `fetchCollection`: games and expansions (`version=1&showprivate=1&stats=1`), retrying BGG's 202 queue; with
+  `since` it adds `modifiedsince` (a day before the last API sync). BGG's "modified" is the status's: price, comment
+  and rating edits, and removed games, only come with a complete sync (Sync's dialog: Normal / Complete;
+  `merge…{ partial }` never removes). The automatic sync is a normal one. The first sync, and the first after
+  `COLLECTION_VERSION` grows, is complete.
+- `fetchDetails`: 20 ids per request, 5 s apart, with `stats=1&versions=1`: weight, ranks, owners / wishing; the polls
+  (best / recommended player counts – a count is best when Best has the most votes, recommended when Best +
+  Recommended beat Not recommended –, suggested age, language dependence); mechanics; every edition – only the ones in
+  the app's languages and your copies' are kept (`versions`), with all their languages in `languages`. A complete sync
+  reads every game's details again; otherwise after 180 days, or when `DETAILS_VERSION` grows.
+- Box size (`boxOf`): your copy's edition's (an owned one first), else the size most of the kept editions have. BGG
+  gives inches and pounds: stored in mm and kg. It's the model template's `{{box}}` (features/models/context.js).
+- Plays (`fetchPlays`, `plays.js`): 100 per page, newest first; a normal sync stops at the first page it already knows
+  when the count matches BGG's total (else it reads on: a play logged with an old date, one deleted), a complete one
+  reads all and drops deleted ones. Kept: date, game, quantity, length, location, how many played and whether you won
+  – never other players' names. With plays read, each game's `numplays` / `lastPlayed` come from them.
 - Names: `name` is BGG's English name; your edition's name goes to `item.names[lang]`. `gameNames(lang)` (state.js)
   = BGG names overridden by games.json `names`. A BGG expansion's own name: `item.myNames[lang]`; your entry's
   `extra.names[lang]`; `itemNames(game, bggId, lang)` gives them to the description renderer.

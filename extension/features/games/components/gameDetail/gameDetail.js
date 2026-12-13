@@ -1,5 +1,5 @@
 // <g-game-detail>: an open row – its big cover, names and people on the left, its inner tabs on the right: Bought,
-// Materials, Insert, Names, Total (a loose expansion and a universal upgrade have fewer; the parts turned off in
+// General (BGG's facts, your copies), Materials, Insert, Names, Stats (ratings, plays), Total (a loose expansion and a universal upgrade have fewer; the parts turned off in
 // Settings › Features have none: no Insert without Models, no Total without Orders & prices, where Bought is Items). The open tab is kept in
 // `view.inner` while the app is open.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
@@ -22,13 +22,15 @@ export class GameDetail extends Component {
     get allCounts() {
         const g = this.item;
         if (this.kind === 'universal') return { bought: null, names: null };
-        if (this.kind === 'loose') return { bought: null, materials: null, names: null };
+        if (this.kind === 'loose') return { bought: null, about: null, materials: null, names: null, stats: null };
         const exps = expsOf(g);
         return {
             bought: 1 + kidsOf(g).length,
             materials: showSleeves() ? [g, ...exps].reduce((a, x) => a + (x.sleeves || []).length, 0) : null,
             insert: insertsFor(g).length,
             names: null,
+            about: null,
+            stats: null,
             // tabs with prices have a Total tab; wishlist / other have nothing bought
             ...(tabOf().tiles ? { total: null } : {}),
         };

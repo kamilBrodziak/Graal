@@ -28,9 +28,9 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 ## Parts of Graal (Settings › Features)
 
 `settings.features` turns parts of Graal on or off: `orders` (Orders & prices), `sell` (Selling), `buy` (Buying: off
-until turned on, as it came after the switches), `models` (other people's inserts – the Inserts page – and inserts on
-the Games page) and `myModels` under it (your own models, publishing, plans: on only with `models`; each switch is
-kept, so Models turned on again brings My models back as it was), `privacy`.
+until turned on, as it came after the switches), `models` (Other people's inserts: the Inserts page, the shops'
+right-click item) and `myModels` (My models: your own models, publishing, plans) – separate, either works without the
+other; the Games page's Insert column and tab, and the filament price, show while either is on (`inserts`), `privacy`.
 `app/features.js` reads them (`featuresOf(settings)`; components: `features()` and `priv(text)` from
 app/reactive-state.js). A part that's off is treated as if its data didn't exist – its pages (`ROUTE_FEATURES`: the
 app shows "turned off" instead), sidebar items, settings tabs (`settings-data.js` `TAB_ON`) and sections, columns,

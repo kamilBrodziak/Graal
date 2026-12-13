@@ -6,8 +6,8 @@ import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
 import { norm, statusList, basesOf } from "./bgg.js";
 
-// tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to sell (BGG's "for trade")
-// also shows games that are in Owned. edit: prices and order links can be changed; tiles: cost tiles.
+// tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to play and Want to sell (BGG's
+// "for trade") also show games that are in another tab. edit: prices and order links can be changed; tiles: cost tiles.
 export const st = (it, k) => !!it.status?.[k];
 export const had = (it) => st(it, "own") || st(it, "preordered") || st(it, "prevowned");
 export const TABS = [
@@ -30,10 +30,12 @@ export const TABS = [
     edit: false,
     tiles: false,
   },
+  { id: "wanttoplay", test: (it) => st(it, "wanttoplay"), edit: false, tiles: false },
   { id: "fortrade", test: (it) => st(it, "fortrade"), edit: false, tiles: true },
   {
     id: "other",
-    test: (it) => !!it.inCollection && !had(it) && !["wishlist", "wanttobuy", "fortrade"].some((k) => st(it, k)),
+    test: (it) =>
+      !!it.inCollection && !had(it) && !["wishlist", "wanttobuy", "wanttoplay", "fortrade"].some((k) => st(it, k)),
     edit: false,
     tiles: false,
   },
@@ -54,6 +56,7 @@ export const view = reactive({
   q: "",
   sort: "name", // a column's id; the Game column sorts by `gameSort`
   gameSort: "name",
+  ratingSort: "mine", // the Rating column sorts by your rating or BGG's average (RATING_SORTS)
   desc: false,
   /** column id -> its filter's value: an array for a multi-choice filter, a string otherwise ("" = off) */
   filters: { status: [], bought: "", insert: "", total: "" },
@@ -72,8 +75,9 @@ export const view = reactive({
 export const COLUMNS = [
   { id: "name", width: "minmax(0, 1fr)" },
   { id: "status", width: "170px" },
+  { id: "rating", align: "c", width: "76px" },
   { id: "bought", width: "112px", feature: "orders" },
-  { id: "insert", align: "c", width: "54px", feature: "models" },
+  { id: "insert", align: "c", width: "54px", feature: "inserts" },
   { id: "total", align: "r", width: "128px", feature: "orders" },
 ];
 /** The columns of the parts turned on. */
@@ -85,6 +89,13 @@ export const columns = () => {
 export const gridColumns = () => ["18px", "64px", ...columns().map((c) => c.width)].join(" ");
 /** The Game column sorts by one of these (chosen in its menu). */
 export const GAME_SORTS = ["name", "year", "plays", "designer"];
+/** The Rating column sorts by your rating or BGG's average (chosen in its menu). */
+export const RATING_SORTS = ["mine", "bgg"];
+/** Columns whose ⋯ menu picks what they sort by: the sorts, and the view field holding the one picked. */
+export const SORT_MENUS = {
+  name: { sorts: GAME_SORTS, field: "gameSort" },
+  rating: { sorts: RATING_SORTS, field: "ratingSort" },
+};
 /**
  * Column filters. multi: several choices (any of them matches). editOnly: only on tabs with prices.
  * Bought: Without / With date, Total: Without / With price (or over / under the tab's average) – Without / With look
@@ -121,10 +132,10 @@ export const optsOf = (id, games) =>
 export const usable = (id) =>
   !!FILTERS[id] && (!FILTERS[id].editOnly || tabOf().tiles) && columns().some((c) => c.id === id);
 
-/** The open game's inner tabs. */
-export const INNER = ["bought", "materials", "insert", "names", "total"];
+/** The open game's inner tabs (General: what BGG says about the game; Stats: ratings, ranks and your plays). */
+export const INNER = ["bought", "about", "materials", "insert", "names", "stats", "total"];
 /** The inner tabs a part of Graal has (Settings › Features: off, the tab isn't there). */
-const INNER_FEATURE = { total: "orders", insert: "models" };
+const INNER_FEATURE = { total: "orders", insert: "inserts" };
 export const innerOn = (id) => !INNER_FEATURE[id] || features()[INNER_FEATURE[id]];
 
 export const lacks = (it, what) => {

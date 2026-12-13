@@ -82,3 +82,22 @@ a.plain {
 a.plain:hover {
     text-decoration: underline;
 }
+/* the General and Stats tabs: a label and its value per line */
+.facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 18px;
+    margin: 0;
+    font-size: 13px;
+}
+.facts dt {
+    color: var(--muted);
+}
+.facts dd {
+    margin: 0;
+}
+.facts-head {
+    margin: 14px 0 6px;
+    font-size: 13px;
+    font-weight: 600;
+}

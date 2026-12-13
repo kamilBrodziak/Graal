@@ -65,6 +65,12 @@ function tableOf(labels) {
             designer: (a, b) => designer(a).localeCompare(designer(b)),
         }[view.gameSort],
         status: (a, b) => mainStatus(a).rank - mainStatus(b).rank,
+        // the one picked in the column's menu first, the other between games that tie
+        rating: (a, b) => {
+            const mine = (a.rating || 0) - (b.rating || 0);
+            const bgg = (a.ratings?.average || 0) - (b.ratings?.average || 0);
+            return view.ratingSort === 'bgg' ? bgg || mine : mine || bgg;
+        },
         bought: (a, b) => (paidOf(a)?.date || '').localeCompare(paidOf(b)?.date || ''),
         insert: (a, b) => insertsFor(a).length - insertsFor(b).length,
         total: (a, b) => costOf(a).total - costOf(b).total,

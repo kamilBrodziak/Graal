@@ -12,6 +12,7 @@ test("settings saved before the switches have every part on, privacy and Buying 
     buy: false,
     models: true,
     myModels: true,
+    inserts: true,
     privacy: false,
   });
   assert.deepEqual(featuresOf(null), featuresOf({}));
@@ -20,9 +21,12 @@ test("settings saved before the switches have every part on, privacy and Buying 
   for (const [k, v] of Object.entries(FEATURE_DEFAULTS)) assert.equal(s.features[k], v);
 });
 
-test("My models needs Models; a part turned off stays off", () => {
-  assert.equal(featuresOf({ features: { models: false, myModels: true } }).myModels, false);
-  assert.equal(featuresOf({ features: { myModels: false } }).myModels, false);
+test("My models and other people's inserts are separate; a part turned off stays off", () => {
+  const onlyMine = featuresOf({ features: { models: false } });
+  assert.deepEqual([onlyMine.myModels, onlyMine.models, onlyMine.inserts], [true, false, true]);
+  const onlyOthers = featuresOf({ features: { myModels: false } });
+  assert.deepEqual([onlyOthers.myModels, onlyOthers.models, onlyOthers.inserts], [false, true, true]);
+  assert.equal(featuresOf({ features: { models: false, myModels: false } }).inserts, false);
   assert.equal(featuresOf({ features: { orders: false } }).orders, false);
   assert.equal(featuresOf({ features: { sell: false } }).sell, false);
   assert.equal(featuresOf({ features: { buy: true } }).buy, true);
@@ -41,9 +45,13 @@ test("a page of a part turned off isn't shown; every route is known", () => {
   assert.equal(routeOn(off("sell"), "sell/:id"), false);
   assert.equal(routeOn(off("sell"), "templates/list"), false);
   assert.equal(routeOn(off("sell"), "templates"), true);
-  assert.equal(routeOn({ features: { sell: false, models: false } }, "templates"), false);
+  assert.equal(routeOn({ features: { sell: false, myModels: false } }, "templates"), false);
+  assert.equal(routeOn({ features: { sell: false, models: false } }, "templates"), true);
   assert.equal(routeOn(off("orders"), "orders"), false);
-  assert.equal(routeOn(off("models"), ""), false);
+  assert.equal(routeOn(off("myModels"), ""), false);
+  assert.equal(routeOn(off("models"), ""), true);
+  assert.equal(routeOn(off("models"), "inserts"), false);
+  assert.equal(routeOn(off("myModels"), "inserts"), true);
   assert.equal(routeOn(off("models"), "games"), true);
   assert.equal(routeOn(off("models"), "settings/:tab?"), true);
   assert.equal(routeFeature("sell/:id"), "sell");
@@ -51,7 +59,8 @@ test("a page of a part turned off isn't shown; every route is known", () => {
   assert.equal(routeOn({}, "buy"), false);
   assert.equal(routeOn({ features: { buy: true } }, "buy"), true);
   assert.equal(routeFeature("buy"), "buy");
-  assert.equal(routeFeature("plans"), "models");
+  assert.equal(routeFeature("plans"), "myModels");
+  assert.equal(routeFeature("insert/:id"), "models");
   // every page of the app is either always there or belongs to a part
   for (const pattern of Object.keys(ROUTES)) assert.equal(typeof routeOn({}, pattern), "boolean");
 });

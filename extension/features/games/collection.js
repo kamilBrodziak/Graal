@@ -1,5 +1,6 @@
 // @ts-check
-// Your BGG collection: fetching it with the API (Sync), importing the CSV export, giving models / plans / games.json the BGG names.
+// Your BGG collection: fetching it with the API (Sync: normal – what changed since the last one – or complete), your
+// plays, importing the CSV export, giving models / plans / games.json the BGG names.
 import {
   mergeCollection,
   mergeDetails,
@@ -8,9 +9,14 @@ import {
   parseCollectionCsv,
   fetchCollection,
   fetchDetails,
+  fetchPlays,
   findGame,
   norm,
+  COLLECTION_VERSION,
 } from "./bgg.js";
+import { languageName } from "./bgg-xml.js";
+import { mergePlays, playCounts } from "./plays.js";
+import { LANGS } from "../../core/lang.js";
 import { mergeGameEntry } from "../models/games-json.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 
@@ -26,26 +32,57 @@ export { mergeGameEntry };
 
 export const summary = (r) => format(labels.summary, r) + (r.removed ? format(labels.summaryRemoved, r) : "");
 
-/** Collection + missing details from the XML API. report(text) shows progress. Returns a summary line. */
-/** @param {App} app @param {(text: string) => void} [report] */
-export async function refreshBgg(app, report = () => {}) {
+/**
+ * Collection, missing details and your plays from the XML API. A normal sync asks BGG only for the entries whose
+ * status changed since the last one (removals aren't seen) and only plays newer than the ones kept; a complete one
+ * reads everything again: the whole collection (prices, comments, ratings, games you removed), every game's details
+ * and every play. The first sync, and the first after Graal started keeping copies, is complete.
+ * report(text) shows progress. Returns a summary line.
+ * @param {App} app @param {(text: string) => void} [report] @param {{ complete?: boolean }} [opts]
+ */
+export async function refreshBgg(app, report = () => {}, opts = {}) {
   const { state, saveBgg } = app;
+  const db = state.bgg;
   const user = (state.settings.bggUsername || "").trim();
   const token = await app.bggToken();
   if (!user || !token) throw new Error(labels.noAccount);
-  const items = await fetchCollection(user, token, report); // the whole collection: the Games tabs sort it
-  const r = mergeCollection(state.bgg, items, "api");
-  linkByName(state.bgg);
+  const at = new Date().toISOString();
+  const partial = !opts.complete && !!db.lastApi && (db.collectionVersion || 1) >= COLLECTION_VERSION;
+  const items = await fetchCollection(user, token, report, undefined, { since: partial ? db.lastApi : null });
+  const r = mergeCollection(db, items, "api", { partial, at });
+  linkByName(db);
+  playCounts(db);
   await saveBgg();
-  const ids = needsDetails(state.bgg);
+  const ids = needsDetails(db, opts.complete ? 0 : 180);
+  const langs = [
+    // editions in the app's languages (Settings) and your copies' are kept with a game's details
+    ...LANGS.map((l) => languageName(l.id)).filter(Boolean),
+    ...Object.values(db.items).flatMap((it) => (it.copies || []).flatMap((c) => c.edition?.langs || [])),
+  ];
   if (ids.length) {
     await fetchDetails(ids, token, report, async (details) => {
-      mergeDetails(state.bgg, details);
+      mergeDetails(db, details, { langs: [...new Set(langs)] });
       await saveBgg(); // keep progress if the tab is closed half way
     });
   }
+  // the plays are their own part: when BGG refuses them, the collection is still read
+  const known = opts.complete || !db.plays ? null : new Set(Object.keys(db.plays.items));
+  let p = { added: 0, removed: 0, total: 0 };
+  let playsError = "";
+  try {
+    p = mergePlays(db, await fetchPlays(user, token, report, { known }), at);
+    await saveBgg();
+  } catch (e) {
+    playsError = format(labels.playsFailed, { error: e.message });
+  }
   report("");
-  return `BGG: ${summary(r)}${ids.length ? format(labels.detailsRead, { n: ids.length }) : ""}`;
+  return [
+    `BGG: ${summary(r)}`,
+    ids.length ? format(labels.detailsRead, { n: ids.length }) : "",
+    format(partial ? labels.changedOnly : labels.complete, {}),
+    p.added || p.removed ? format(labels.playsRead, p) : "",
+    playsError,
+  ].join("");
 }
 
 /** Merge a BGG collection CSV export. Returns a summary line. */

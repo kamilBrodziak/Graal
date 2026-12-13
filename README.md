@@ -62,6 +62,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Model template**: the shared description of your listings (sections, items, variables, titles – including the
   forum post title, e.g. `Inserts by <your name> - {{game}}`). Models keep their template version until you click
   **Upgrade**.
+- `{{box}}` is the game's box size from BGG (your edition's); a line using it is left out when BGG has none.
 - **Sell template** and **List post template**: what your sale offers say, and several offers in one post. In the
   sell template, **For offers:** picks which kinds of offer (game, expansion, accessories, insert) get a section or a
   phrase.
@@ -77,7 +78,11 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Games (BoardGameGeek)
 
-- Your collection in tabs (Owned, Preordered, Wishlist…), with search, sorting and filters.
+- Your collection in tabs (Owned, Preordered, Wishlist, Want to play…), with search, sorting and filters; the
+  **Rating** column shows your rating and BGG's average (its ⋯ sorts by either).
+- An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
+  categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
+  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play.
 - What you paid for each game, expansion, upgrade and bundle, with totals per game.
 - Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
   total; the **Insert** tab picks which one.
@@ -119,9 +124,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Parts of Graal and privacy
 
-- **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **Models**
-  (other people's inserts and inserts on the Games page) with **My models** under it (your own models, publishing,
-  plans), and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
+- **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **My
+  models** (inserts you design: publishing, plans) and **Other people's inserts** (ones you print or buy) – each on its
+  own –, and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
   brings everything back.
 - **Privacy** (there, or **👁 Prices shown** in the sidebar) hides what you paid, the totals and your orders, e.g.
   when you share your screen. Your data doesn't change.
@@ -145,8 +150,10 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Sync and Log
 
-- **↻ Sync** updates your BGG collection, your listings' links and dates and the other people's inserts you added; it
-  can run by itself weekly or monthly.
+- **↻ Sync** updates your BGG collection and plays, your listings' links and dates and the other people's inserts you
+  added; it can run by itself weekly or monthly.
+- It asks first: **Normal sync** (only what changed on BGG – quick) or **Complete sync** (everything again, including
+  games you removed on BGG and price or comment edits).
 - **Log** shows what Graal did on its own; items that need a look are counted in the sidebar.
 - **Tip** (above **↻ Sync**): if Graal saves you time, leave its author a tip through buycoffee.to (BLIK), Revolut
   or PayPal.
@@ -185,6 +192,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   the profiles listed, or rename it back.
 - **A shop isn't read right**: fix it in the capture panel and teach the reader; **Why?** shows how it read the
   page.
+- **A game you removed or a price you changed on BGG still shows**: run **↻ Sync** and pick **Complete sync**.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
 - **Update says the folder isn't Graal's**: pick the folder you loaded in `chrome://extensions` (the one with
   `manifest.json`).

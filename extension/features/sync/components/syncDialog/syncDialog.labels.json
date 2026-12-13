@@ -41,7 +41,14 @@
         "noAccount": "{site}: no account in Settings, skipped.",
         "openLog": "Open the Log",
         "close": "Close",
-        "step_inserts": "Other people's inserts: Printables and MakerWorld"
+        "step_inserts": "Other people's inserts: Printables and MakerWorld",
+        "mode_normal": "Normal sync",
+        "modeHint_normal": "BGG: only the games whose status changed since the last sync, and your new plays – quick. Games you removed on BGG, and price or comment edits, wait for a complete sync.",
+        "mode_complete": "Complete sync",
+        "modeHint_complete": "BGG: your whole collection again (prices, comments, ratings, games you removed there), every game's details and every play – takes a few minutes.",
+        "lastFull": "Last complete sync: {when}",
+        "neverFull": "No complete sync yet: the first one reads everything anyway.",
+        "cancel": "Cancel"
     },
     "pl": {
         "syncing": "↻ Synchronizacja",
@@ -85,6 +92,13 @@
         "noAccount": "{site}: brak konta w Ustawieniach, pominięto.",
         "openLog": "Otwórz Dziennik",
         "close": "Zamknij",
-        "step_inserts": "Cudze inserty: Printables i MakerWorld"
+        "step_inserts": "Cudze inserty: Printables i MakerWorld",
+        "mode_normal": "Zwykła synchronizacja",
+        "modeHint_normal": "BGG: tylko gry, których status zmienił się od ostatniej synchronizacji, i nowe rozgrywki – szybko. Gry usunięte z BGG oraz zmiany cen czy komentarzy czekają na pełną synchronizację.",
+        "mode_complete": "Pełna synchronizacja",
+        "modeHint_complete": "BGG: cała kolekcja od nowa (ceny, komentarze, oceny, gry usunięte z BGG), szczegóły każdej gry i wszystkie rozgrywki – trwa kilka minut.",
+        "lastFull": "Ostatnia pełna synchronizacja: {when}",
+        "neverFull": "Nie było jeszcze pełnej synchronizacji: pierwsza i tak czyta wszystko.",
+        "cancel": "Anuluj"
     }
 }

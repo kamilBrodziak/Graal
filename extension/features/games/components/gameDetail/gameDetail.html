@@ -13,6 +13,8 @@
         <g-tab-bar class="itabs-bar" look="underline" tabs={tabs} active={cur} onpick={pick}></g-tab-bar>
         <div class="ipane">
             <g-game-bought g:if={is.bought} item={item} kind={kind}></g-game-bought>
+            <g-game-about g:elseif={is.about} item={item}></g-game-about>
+            <g-game-stats g:elseif={is.stats} item={item}></g-game-stats>
             <g-game-materials g:elseif={is.materials} item={item} kind={kind}></g-game-materials>
             <g-game-insert g:elseif={is.insert} game={item}></g-game-insert>
             <g-game-names g:elseif={is.names} item={item} kind={kind}></g-game-names>

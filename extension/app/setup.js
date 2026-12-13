@@ -131,10 +131,9 @@ function skipModels() {
   finish();
 }
 
-/** A part of Graal turned on or off; My models follows Models (Settings › Features does the same). */
+/** A part of Graal turned on or off (Settings › Features does the same). */
 function setFeature(id, on) {
-  const change = id === "models" ? { models: on, myModels: on } : { [id]: on };
-  state.settings.features = { ...state.settings.features, ...change };
+  state.settings.features = { ...state.settings.features, [id]: on };
   setup.features = featuresOf(state.settings);
   return busyWith(saveSettings);
 }

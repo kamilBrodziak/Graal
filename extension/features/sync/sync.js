@@ -3,7 +3,8 @@
 // Printables and MakerWorld (2 and 3 only with My models turned on: Settings › Features), 4. other people's inserts
 // from Printables and MakerWorld read again (with Models on: features/inserts).
 // Everything is reported in <g-sync-dialog> (components/syncDialog), which reads `report`. It runs when you click
-// ↻ Sync, or by itself when the app opens and Settings › Sync says it's due (`syncDue`): then without the dialog (a
+// ↻ Sync – the dialog first asks which: a normal sync (BGG: only what changed since the last one) or a complete one
+// (BGG: everything again, games you removed there included) – or by itself (a normal one) when the app opens and Settings › Sync says it's due (`syncDue`): then without the dialog (a
 // toast sums it up) and without asking for a CSV.
 import { reactive } from "../../core/vendor/reactivity.js";
 import { load } from "../../core/ui/component/component.js";
@@ -24,17 +25,27 @@ export { syncDue, SYNC_EVERY };
 
 const DIALOG = new URL("./components/syncDialog/syncDialog.js", import.meta.url);
 
+/** The kinds of sync the dialog offers: normal (what changed on BGG) and complete (everything again). */
+export const SYNC_MODES = ["normal", "complete"];
+
 /**
- * What the dialog shows. steps: [{ id: games | names | sites, ok (undefined running · true · false failed · null
+ * What the dialog shows. choosing: it waits for you to pick a kind of sync (SYNC_MODES). steps: [{ id: games | names | sites, ok (undefined running · true · false failed · null
  * skipped), progress, text (an outcome in words, or an error), sum (the step's figures), rows }]; a row is
  * { key, kind: ok | warn | err, type: name | model | unmatched | noAccount | siteError, … }. asking: the BGG
  * question (CSV or skip) is waiting for you.
  */
-export const report = reactive({ open: false, running: false, steps: [], asking: false, opened: [] });
+export const report = reactive({ open: false, choosing: false, running: false, steps: [], asking: false, opened: [] });
 
 let running = false;
 let answer = null;
 let closed = null;
+let chosen = null;
+
+/** The dialog's choice: a kind of sync (SYNC_MODES), or null to close it without syncing. */
+export function chooseSync(mode) {
+  report.choosing = false;
+  chosen?.(mode);
+}
 
 /** The BGG question's answer: a CSV file, or null to skip the games. */
 export function answerCsv(file) {
@@ -44,6 +55,7 @@ export function answerCsv(file) {
 
 export function closeSync() {
   report.open = false;
+  if (report.choosing) chooseSync(null);
   closed?.();
 }
 
@@ -53,15 +65,26 @@ function askCsv() {
   return new Promise((r) => (answer = r));
 }
 
-/** opts.auto: started by itself (no dialog, no questions; a toast at the end). */
+/**
+ * opts.auto: started by itself (a normal sync: no dialog, no questions; a toast at the end). Otherwise the dialog
+ * asks which kind first, and closing it then syncs nothing.
+ */
 export async function runSync(onDone = () => {}, { auto = false } = {}) {
   if (running) return;
   running = true;
-  Object.assign(report, { steps: [], running: true, asking: false, opened: [], open: !auto });
+  Object.assign(report, { steps: [], running: false, choosing: !auto, asking: false, opened: [], open: !auto });
+  let mode = "normal";
   if (!auto) {
     await load(DIALOG);
     if (!document.querySelector("g-sync-dialog")) document.body.append(document.createElement("g-sync-dialog"));
+    mode = await new Promise((r) => (chosen = r));
+    if (!mode) {
+      running = false;
+      report.open = false;
+      return;
+    }
   }
+  report.running = true;
   /** a step of the report (reactive: the dialog shows its progress as it goes) */
   const line = (id, title) => {
     report.steps.push({ id, title, ok: undefined, progress: "", text: "", sum: null, rows: [] });
@@ -78,7 +101,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
     const games = line("games", labels.games);
     try {
       if (s.bggUsername && (await app.bggToken())) {
-        games.done(true, await refreshBgg(app, games.progress));
+        games.done(true, await refreshBgg(app, games.progress, { complete: mode === "complete" }));
       } else {
         const file = auto ? null : await askCsv();
         if (file) games.done(true, await importBggCsv(app, file));

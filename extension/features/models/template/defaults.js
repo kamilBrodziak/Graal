@@ -27,6 +27,8 @@ export const AUTO_VARS = [
   { id: "parts", label: "Printed parts" },
   { id: "plates", label: "Plates" },
   { id: "printSettings", label: "Print settings" },
+  // the game's box (Games › General: your edition's on BGG, else the size most of its editions have)
+  { id: "box", label: "Box size" },
 ];
 
 export const SECTION_KINDS = ["text", "list", "features", "updates", "links", "plans"];
@@ -215,6 +217,14 @@ export function defaultTemplate() {
         heading: "Supports",
         items: [
           { id: "vertical", text: "**Vertical storage**", on: true, match: "vertical storage" },
+          // left out while BGG has no size for the game's box
+          {
+            id: "box",
+            text: "**Box:** {{box}}",
+            on: true,
+            match: "box:",
+            i18n: { pl: { text: "**Pudełko:** {{box}}" } },
+          },
           // text set: one item with the expansions as sub-points; empty: one item per expansion
           { id: "@expansions", text: "**Expansions**" },
           // your upgrades for the game (playmat, metal coins, deluxe tokens…), like the expansions

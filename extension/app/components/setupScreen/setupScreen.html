@@ -50,7 +50,10 @@
         </g-switch-toggle>
         <g-switch-toggle class="sw-sell" checked={setup.features.sell} label={labels.sell} disabled={setup.busy} onchange={setSell}>
         </g-switch-toggle>
-        <g-switch-toggle class="sw-models" checked={setup.features.models} label={labels.models} disabled={setup.busy} onchange={setModels}>
+        <g-switch-toggle class="sw-mymodels" checked={setup.features.myModels} label={labels.models} disabled={setup.busy}
+                         onchange={setModels}>
+        </g-switch-toggle>
+        <g-switch-toggle class="sw-others" checked={setup.features.models} label={labels.others} disabled={setup.busy} onchange={setOthers}>
         </g-switch-toggle>
         <button type="button" class="primary start" g:if={!setup.features.myModels} disabled={setup.busy}
                 onclick={skipModels}>{labels.start}</button>

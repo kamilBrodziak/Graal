@@ -5,7 +5,7 @@
         <p class="small muted">{makeOneText}</p>
         <div class="row wrap">
             <button g:if={myModels} onclick={newModel}>{labels.newModel}</button>
-            <button class="add-insert" onclick={addInsert}>{labels.addInsert}</button>
+            <button class="add-insert" g:if={othersOn} onclick={addInsert}>{labels.addInsert}</button>
         </div>
     </div>
 </div>
@@ -38,7 +38,7 @@
         </div>
         <div class="iafter row wrap">
             <button g:if={myModels} onclick={newModel}>{labels.newModelFor}</button>
-            <button class="add-insert" onclick={addInsert}>{labels.addInsert}</button>
+            <button class="add-insert" g:if={othersOn} onclick={addInsert}>{labels.addInsert}</button>
         </div>
     </div>
 </div>
