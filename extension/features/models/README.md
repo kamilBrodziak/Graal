@@ -84,6 +84,9 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
 - Expansions / upgrades: names shared per game (games.json), on/off per model (`model.expansions[name]`,
   `model.upgrades[name]`), per-model notes. Per-model item text: `model.sections[sid].overrides[itemId]` (read via
   `itemSource` / `itemText`); `upgradeModel` turns overrides of dropped items into custom items.
+- `{{box}}` (AUTO_VARS): the model's game's box size from BGG (context.js `gameBox`: `boxOf` in features/games/bgg.js),
+  given to the renderer as `ctx.box`; an item using it is left out (and not linted) while BGG has no size. The default
+  template's Supports has a Box line; templates saved before it don't – add one there.
 - Titles: with `customTitle === false`, `autoTitle(game, { count, allIn }, template.titlePattern)`; `titleFor`
   per language and site (forum: "Inserty - {{game}}" in Polish).
 - Dates: `createdAt`, `updatedLocal` (last modified in Graal), `published[site].date` / `.updated`; compare with

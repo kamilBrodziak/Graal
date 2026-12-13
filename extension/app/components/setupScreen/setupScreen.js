@@ -130,6 +130,10 @@ export class SetupScreen extends Component {
     }
 
     setModels(e) {
+        this.setup.setFeature('myModels', e.detail);
+    }
+
+    setOthers(e) {
         this.setup.setFeature('models', e.detail);
     }
 

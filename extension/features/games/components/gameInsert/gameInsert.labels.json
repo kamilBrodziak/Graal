@@ -28,7 +28,8 @@
         "status_buy_idea": "idea",
         "status_buy_planned": "to buy",
         "status_buy_ordered": "ordered",
-        "status_buy_have": "have"
+        "status_buy_have": "have",
+        "makeOnly": "Make a model for it: it shows here with its picture, filament and cost."
     },
     "pl": {
         "noInsert": "Jeszcze bez insertu",
@@ -59,6 +60,7 @@
         "status_buy_idea": "pomysł",
         "status_buy_planned": "do kupienia",
         "status_buy_ordered": "zamówiony",
-        "status_buy_have": "mam"
+        "status_buy_have": "mam",
+        "makeOnly": "Zrób do niej model: pokaże się tu z obrazkiem, filamentem i kosztem."
     }
 }

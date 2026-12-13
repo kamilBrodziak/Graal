@@ -206,14 +206,25 @@ def bgg_db(game):
     return {
         "lastApi": None, "lastCsv": "2026-11-26T10:00:00Z",
         "items": {
-            "1": {"id": "1", "name": game, "type": "game", "year": 2002, "status": {"own": True, "fortrade": True}, "inCollection": True, "sources": ["csv"],
-                  "designers": ["Andreas Seyfarth"], "publishers": ["alea"], "detailsAt": "2026-11-26T10:00:00Z",
+            "1": {"id": "1", "name": game, "type": "game", "year": 2002, "status": {"own": True, "fortrade": True, "wanttoplay": True}, "inCollection": True, "sources": ["csv"],
+                  "designers": ["Andreas Seyfarth"], "publishers": ["alea"], "detailsAt": "2026-11-26T10:00:00Z", "detailsVersion": 2,
+                  "minPlayers": 3, "maxPlayers": 5, "minPlayTime": 90, "maxPlayTime": 150, "minAge": 12, "categories": ["Economic"],
+                  "polls": {"best": ["4"], "recommended": ["3", "4", "5"], "age": 12, "language": 1, "votes": 10},
+                  "rating": 8, "ratings": {"average": 7.95, "bayes": 7.8, "rank": 40, "usersRated": 70000, "weight": 3.27, "weightVotes": 5000},
+                  "copies": [{"collid": "101", "status": {"own": True, "fortrade": True, "wanttoplay": True},
+                              "edition": {"id": "555", "name": "Example edition", "year": 2014, "langs": ["Polish"], "publishers": ["alea"], "box": {"w": 296, "l": 296, "d": 72, "kg": 1.9}},
+                              "from": "Example Shop", "rating": 8}],
+                  "numplays": 2, "lastPlayed": "2026-11-20",
                   "expansionLinks": [{"id": "2", "name": f"{game}: Expansion I – New Buildings"}, {"id": "3", "name": f"{game}: Expansion II – The Nobles"}]},
             "2": {"id": "2", "name": f"{game}: Expansion I – New Buildings", "type": "expansion", "status": {"own": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"]},
             "4": {"id": "4", "name": "Ricochet Robots", "type": "game", "status": {"prevowned": True}, "inCollection": True, "sources": ["csv"]},
             "5": {"id": "5", "name": "Wished Game", "type": "game", "status": {"wishlist": True}, "inCollection": True, "sources": ["csv"]},
             "6": {"id": "6", "name": f"{game}: Expansion II – The Nobles", "type": "expansion", "status": {"preordered": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"], "paid": {"price": 50, "currency": "PLN", "date": "2026-11-01"}},
         },
+        "plays": {"total": 2, "at": "2026-11-26T10:00:00Z", "items": {
+            "p1": {"id": "p1", "date": "2026-11-20", "gameId": "1", "name": game, "quantity": 1, "length": 120, "location": "", "players": 4, "won": True, "incomplete": False},
+            "p2": {"id": "p2", "date": "2025-06-01", "gameId": "1", "name": game, "quantity": 1, "length": None, "location": "", "players": 3, "won": False, "incomplete": False},
+        }},
     }
 
 

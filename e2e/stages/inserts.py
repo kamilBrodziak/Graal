@@ -165,7 +165,7 @@ def run(T, v):
     page.wait_for_timeout(300)
     assert page.locator("g-inserts-page .tile.ins").count() == 1
 
-    # ---- My models off: the Inserts page stays; Models off: it goes ----
+    # ---- My models off: the Inserts page stays; other people's inserts off: it goes, My models stays ----
     def flip(cls):
         page.goto(base + "#/settings/features")
         page.wait_for_timeout(500)
@@ -176,7 +176,7 @@ def run(T, v):
     assert page.locator(".appnav [data-nav=inserts]").is_visible() and not page.locator(".appnav [data-nav=library]").is_visible()
     flip("sw-mymodels")
     flip("sw-models")
-    assert not page.locator(".appnav [data-nav=inserts]").is_visible()
+    assert not page.locator(".appnav [data-nav=inserts]").is_visible() and page.locator(".appnav [data-nav=library]").is_visible()
     flip("sw-models")
     assert page.locator(".appnav [data-nav=inserts]").is_visible() and page.locator(".appnav [data-nav=library]").is_visible()
     v["inserts_report"] = rep

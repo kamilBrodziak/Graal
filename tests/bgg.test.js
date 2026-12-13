@@ -196,8 +196,9 @@ test("years: the collection's (your edition's) stays, details add the first rele
   // only known from details (not in the collection): its year is the first release's
   assert.equal(db.items["4000"].year, 2009);
   assert.equal(yearText(db.items["4000"]), "2009");
-  // details read before yearFirst existed are read again once
-  delete db.items["3076"].yearFirst;
+  // details read before a field was kept (an older detailsVersion) are read again once
+  assert.ok(!needsDetails(db).includes("3076"));
+  delete db.items["3076"].detailsVersion;
   assert.ok(needsDetails(db).includes("3076"));
   assert.equal(yearText({ year: 2016, yearFirst: 2016 }), "2016");
   assert.equal(yearText({}), "");

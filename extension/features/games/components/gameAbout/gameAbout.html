@@ -1,0 +1,32 @@
+<p class="small muted" g:if={noDetails}>{labels.noDetails}</p>
+<template g:else>
+    <p class="small" g:if={item.blurb}>{item.blurb}</p>
+    <dl class="facts">
+        <template g:for={facts} g:item="f" key={f.id}>
+            <dt>{f.label}</dt>
+            <dd data-fact={f.id}>{f.value}</dd>
+        </template>
+    </dl>
+</template>
+<template g:if={hasCopies}>
+    <div class="facts-head">{labels.yourCopies}</div>
+    <dl class="facts copies">
+        <template g:for={copies} g:item="c" key={c.key}>
+            <dt>{c.name}</dt>
+            <dd>
+                <span g:for={c.badges} g:item="b" key={b.key} class="badge {b.cls}">{b.label}</span>
+                <div class="small muted" g:for={c.lines} g:item="l" key={l}>{l}</div>
+            </dd>
+        </template>
+    </dl>
+</template>
+<template g:if={editions.length}>
+    <div class="facts-head">{labels.editions}</div>
+    <dl class="facts">
+        <template g:for={editions} g:item="v" key={v.key}>
+            <dt>{v.name}</dt>
+            <dd class="small muted">{v.line}</dd>
+        </template>
+    </dl>
+    <p class="small muted" g:if={moreEditions}>{moreEditions}</p>
+</template>

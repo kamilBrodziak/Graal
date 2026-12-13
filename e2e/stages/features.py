@@ -103,12 +103,15 @@ def run(T, v):
     assert rep["templatesNoSell"] == ["model"], rep["templatesNoSell"]
     flip("sw-sell")
 
-    # ---- Models off: no Models / Plans pages (the start page is the games), no Insert column, no Publishing tab ----
+    # ---- the two insert switches are separate: other people's inserts off leaves My models as it is ----
     flip("sw-models")
     f = saved_features()
     assert f["models"] is False, f
-    assert not page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_checked()
-    assert page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
+    assert page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_checked()
+    assert not page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
+    assert nav_shown("library") and not nav_shown("inserts")
+    # ---- My models off too: no Models / Plans pages (the start page is the games), no Insert column, no Publishing tab ----
+    flip("sw-mymodels")
     assert not nav_shown("library") and not nav_shown("plans")
     rep["railNoModels"] = rail()
     assert not any(t.startswith("Publishing") for t in rep["railNoModels"]), rep["railNoModels"]
@@ -118,6 +121,7 @@ def run(T, v):
     assert rep["startNoModels"] == "#/games", rep["startNoModels"]
     rep["headNoModels"] = deep_text(page.locator(".ghead"))
     assert "Insert" not in rep["headNoModels"], rep["headNoModels"]
+    flip("sw-mymodels")
     flip("sw-models")
 
     # ---- everything back on: the pages and the data as they were ----

@@ -1,6 +1,5 @@
 // <g-settings-features>: Settings › Features – parts of Graal you turn on (app/features.js): Orders & prices, Selling, Buying,
-// Models (other people's inserts, inserts on the Games page) with My models under it (your own: greyed out while Models
-// is off), Privacy (also the sidebar's 👁); a part
+// Other people's inserts and My models (your own) – separate, each on its own –, Privacy (also the sidebar's 👁); a part
 // turned off only hides – its data stays, and shows again when it's turned on. Then the rich editor on phpBB forums
 // (features/forum-editor): the switch (its right-click items show while it's on), under it how long a quoted post may
 // be before a reply puts it in a spoiler, and the forums it works on, each of which you can take off. The forums are chrome.storage `forumProfiles` (the app copies them to forums.json).
@@ -59,7 +58,6 @@ export class SettingsFeatures extends Component {
         this.setFeature({ buy: e.detail });
     }
 
-    /** Models turned on brings My models back as it was (it's kept while Models is off). */
     setModels(e) {
         this.setFeature({ models: e.detail });
     }

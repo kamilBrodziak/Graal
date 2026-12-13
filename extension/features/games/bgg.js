@@ -3,43 +3,50 @@
 // into one local database keyed by BGG id, so fetching or importing again never duplicates a game.
 //
 // bgg.json in the config folder:
-//   { items: { "<id>": Item }, extras: { "<id>": Extra }, lastApi, lastCsv }
+//   { items: { "<id>": Item }, extras: { "<id>": Extra }, plays: Plays (plays.js), lastApi, lastFull, lastCsv,
+//     collectionVersion }
 // Extra (your own entries, not on BGG): { id, baseId, name, kind: "expansion" | "upgrade", paid }
 // Item:
 //   { id, name, type: "game" | "expansion", year (your edition's, from the collection; the first release's when
 //     only details know it), yearFirst (the first release's, from /thing details; null when BGG has none),
-//     image, thumbnail, designers[], publishers[], categories[] (BGG's: "Card Game", "Economic"…),
+//     image, thumbnail, designers[], publishers[], categories[] (BGG's: "Card Game", "Economic"…), mechanics[],
 //     minPlayers, maxPlayers, minPlayTime, maxPlayTime (minutes), minAge (from /thing details; null when BGG has none),
-//     status: { own, prevowned, preordered, wishlist, wanttobuy, want, wanttoplay, fortrade },
+//     polls: { best[], recommended[] (player counts), age, language (1–5), votes } (the community's, /thing),
+//     languages[] (BGG has an edition in), versions[] (editions in your languages: { id, name, year, langs,
+//     publishers, box: { w, l, d (mm), kg } }; boxOf: the box size),
+//     status: { own, prevowned, preordered, wishlist, wanttobuy, want, wanttoplay, fortrade } (any of its copies'),
+//     copies: [Copy] (its entries in your BGG collection: the same game can be there more than once),
+//     rating (yours, 1–10; the highest of its copies'), ratings: { average, bayes, usersRated, rank, ranks[],
+//     owned, trading, wanting, wishing, weight, weightVotes, comments } (BGG's community numbers),
 //     names: { pl: "Zaginiona wyspa Arnak" } (your edition's name per language; `name` is BGG's English one),
 //     paid: { price, currency, date, variant? } (what you paid, from the CSV export or typed on the Games page;
 //     variant: which version you have, e.g. "Gamefound Edition"),
-//     inCollection, numplays, baseIds[] (expansion -> base games), baseNames{id: name},
+//     inCollection, numplays, lastPlayed, baseIds[] (expansion -> base games), baseNames{id: name},
 //     expansionLinks[{id, name}] (base game -> all its expansions on BGG, owned or not),
-//     detailsAt (when thing details were last read), sources[] ("api" | "csv") }
+//     detailsAt (when thing details were last read), detailsVersion, sources[] ("api" | "csv") }
+// Copy: { collid, status, modified, edition: { id, name, year, langs[], publishers[], box } | null, paid, value
+//   (BGG's "current value"), from (acquired from), quantity, location, rating, comment, privateComment, condition,
+//   wishlistComment, wishlistPriority }
 //
-// Pure functions only (no fetch / DOM), except fetchCollection / fetchDetails which take a fetch function.
+// Pure functions only (no fetch / DOM); the API client is bgg-api.js, BGG's XML is read in bgg-xml.js.
 import { norm, searchByName } from "../../core/search.js";
-import { fetchTimeout } from "../../core/net.js";
 import { lookup } from "./lookup.js";
-import { moduleLabels, format } from "../../core/ui/component/labels.js";
+import { moduleLabels } from "../../core/ui/component/labels.js";
+import { STATUSES, STATUS_KEYS, localNames, num, flag } from "./bgg-xml.js";
+
+export {
+  STATUSES,
+  langCodes,
+  decodeEntities,
+  xmlError,
+  parseCollectionXml,
+  parseThingXml,
+  parsePlaysXml,
+  blurbOf,
+} from "./bgg-xml.js";
+export { XML_API, fetchCollection, fetchDetails, fetchPlays } from "./bgg-api.js";
 
 const labels = await moduleLabels(import.meta.url);
-
-export const XML_API = "https://boardgamegeek.com/xmlapi2";
-
-/** Status flags in display order: [key, label, colour class]. */
-export const STATUSES = [
-  ["own", "ok"],
-  ["preordered", "accent"],
-  ["prevowned", "muted"],
-  ["fortrade", "warn"],
-  ["wishlist", "info"],
-  ["wanttobuy", "info"],
-  ["want", "info"],
-  ["wanttoplay", "info"],
-];
-const STATUS_KEYS = STATUSES.map((s) => s[0]);
 
 export function emptyDb() {
   return { items: {}, extras: {}, lastApi: null, lastCsv: null };
@@ -49,172 +56,8 @@ export function emptyDb() {
 export const KEEP = ["own", "preordered", "prevowned"];
 export const kept = (it) => KEEP.some((k) => it.status?.[k]);
 
-/** BGG's language names -> our language codes (an edition in one of these gets its name stored as names[code]). */
-const LANG_CODES = {
-  polish: "pl",
-  english: "en",
-  german: "de",
-  french: "fr",
-  spanish: "es",
-  italian: "it",
-  czech: "cs",
-  dutch: "nl",
-  portuguese: "pt",
-  japanese: "ja",
-  chinese: "zh",
-  korean: "ko",
-  russian: "ru",
-  hungarian: "hu",
-  ukrainian: "uk",
-};
-export function langCodes(languages) {
-  return String(languages || "")
-    .split(/[;,]/)
-    .map((x) => LANG_CODES[x.trim().toLowerCase()])
-    .filter(Boolean);
-}
-
-/** { pl: "Zaginiona wyspa Arnak" } when your edition's name differs from BGG's English name and its language is known. */
-function localNames(name, original, languages) {
-  if (!original || !name || name === original) return undefined;
-  const codes = langCodes(languages).filter((c) => c !== "en");
-  return codes.length ? Object.fromEntries(codes.map((c) => [c, name])) : undefined;
-}
-
 /** A name of the item in a language (falls back to the English name). */
 export const nameIn = (it, lang) => (lang && it?.names?.[lang]) || it?.name || "";
-
-/* ---------- XML (tiny parser for BGG's flat structure; works without DOMParser so tests run in Node) ---------- */
-
-export function decodeEntities(s) {
-  return String(s ?? "")
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
-
-function attrs(tag) {
-  const out = {};
-  for (const m of tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"/g)) out[m[1]] = decodeEntities(m[2]);
-  return out;
-}
-
-/** [{ attrs, body }] for each <item ...>...</item> (or self-closing <item/>). */
-function xmlItems(xml) {
-  const out = [];
-  const re = /<item\b([^>]*?)(\/>|>([\s\S]*?)<\/item>)/g;
-  for (const m of String(xml).matchAll(re)) out.push({ attrs: attrs(m[1]), body: m[3] || "" });
-  return out;
-}
-
-const childText = (body, tag) => {
-  const m = body.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`));
-  return m ? decodeEntities(m[1].replace(/^<!\[CDATA\[|\]\]>$/g, "")).trim() : "";
-};
-const childAttrs = (body, tag) => [...body.matchAll(new RegExp(`<${tag}\\b([^>]*?)/?>`, "g"))].map((m) => attrs(m[1]));
-
-/** BGG error/queue messages in an XML body, or "". */
-export function xmlError(xml) {
-  const s = String(xml);
-  const m =
-    s.match(/<error\b[^>]*>\s*<message>([\s\S]*?)<\/message>/) ||
-    s.match(/<errors?>[\s\S]*?<message>([\s\S]*?)<\/message>/) ||
-    s.match(/^\s*(?:<\?xml[^>]*>\s*)?<message>([\s\S]*?)<\/message>/);
-  return m ? decodeEntities(m[1]).trim() : "";
-}
-
-const num = (v) => (v === undefined || v === null || v === "" || isNaN(Number(v)) ? null : Number(v));
-const flag = (v) => v === "1" || v === 1 || v === true || v === "true";
-
-/** /collection response -> items. `type` overrides the subtype (BGG reports expansions as "boardgame" unless filtered). */
-export function parseCollectionXml(xml, type = null) {
-  // version=1 nests an <item> (your edition) inside <version>: keep only its languages, so items stay flat
-  const flat = String(xml).replace(/<version>([\s\S]*?)<\/version>/g, (m, inner) => {
-    const langs = childAttrs(inner, "link")
-      .filter((l) => l.type === "language")
-      .map((l) => l.value)
-      .join(";");
-    return `<versionlangs value="${langs.replace(/"/g, "")}"/>`;
-  });
-  return xmlItems(flat).map(({ attrs: a, body }) => {
-    const st = childAttrs(body, "status")[0] || {};
-    const shown = childText(body, "name");
-    const original = childText(body, "originalname");
-    const langs = (childAttrs(body, "versionlangs")[0] || {}).value || "";
-    const pi = childAttrs(body, "privateinfo")[0] || {};
-    return {
-      id: String(a.objectid),
-      name: original || shown,
-      names: localNames(shown, original, langs),
-      paid: pi.pricepaid
-        ? { price: num(pi.pricepaid), currency: pi.pp_currency || "", date: pi.acquisitiondate || "" }
-        : undefined,
-      type: type || (a.subtype === "boardgameexpansion" ? "expansion" : "game"),
-      year: num(childText(body, "yearpublished")),
-      image: childText(body, "image"),
-      thumbnail: childText(body, "thumbnail"),
-      numplays: num(childText(body, "numplays")),
-      status: Object.fromEntries(STATUS_KEYS.map((k) => [k, flag(st[k])])),
-    };
-  });
-}
-
-/**
- * A game's blurb from BGG's description: its first paragraph (BGG encodes the text twice: "&amp;#10;"), up to
- * `max` characters – cut at the last sentence that fits, else at a word with "…".
- * @param {string} description @param {number} [max]
- */
-export function blurbOf(description, max = 320) {
-  const text = decodeEntities(description || "");
-  const para =
-    text
-      .split(/\n\s*\n|\n/)
-      .map((p) => p.replace(/\s+/g, " ").trim())
-      .find((p) => p.length > 1) || "";
-  if (para.length <= max) return para;
-  const cut = para.slice(0, max);
-  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-  if (end > max / 3) return cut.slice(0, end + 1);
-  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:]$/, "")}…`;
-}
-
-/** /thing response -> details per item. */
-export function parseThingXml(xml) {
-  return xmlItems(xml).map(({ attrs: a, body }) => {
-    const names = childAttrs(body, "name");
-    const links = childAttrs(body, "link");
-    const of = (t) => links.filter((l) => l.type === t);
-    const exp = of("boardgameexpansion");
-    // a number BGG gives as <minplayers value="1"/>; 0 (not known) is null
-    const val = (tag) => num((childAttrs(body, tag)[0] || {}).value) || null;
-    return {
-      id: String(a.id),
-      type: a.type === "boardgameexpansion" ? "expansion" : "game",
-      name: (names.find((n) => n.type === "primary") || names[0] || {}).value || "",
-      year: num((childAttrs(body, "yearpublished")[0] || {}).value),
-      image: childText(body, "image"),
-      thumbnail: childText(body, "thumbnail"),
-      blurb: blurbOf(childText(body, "description")),
-      designers: of("boardgamedesigner")
-        .map((l) => l.value)
-        .filter((v) => v !== "(Uncredited)"),
-      publishers: of("boardgamepublisher").map((l) => l.value),
-      categories: of("boardgamecategory").map((l) => l.value),
-      minPlayers: val("minplayers"),
-      maxPlayers: val("maxplayers"),
-      minPlayTime: val("minplaytime") ?? val("playingtime"),
-      maxPlayTime: val("maxplaytime") ?? val("playingtime"),
-      minAge: val("minage"),
-      // on an expansion, inbound links point to its base game(s); on a base game, outbound ones list its expansions
-      baseLinks: exp.filter((l) => l.inbound === "true").map((l) => ({ id: String(l.id), name: l.value })),
-      expansionLinks: exp.filter((l) => l.inbound !== "true").map((l) => ({ id: String(l.id), name: l.value })),
-    };
-  });
-}
 
 /* ---------- CSV export ---------- */
 
@@ -245,8 +88,9 @@ export function parseCsv(text) {
 }
 
 /**
- * BGG collection CSV export -> items. Columns are looked up by header name (objectname, objectid,
- * own, prevowned, …, yearpublished, itemtype / subtype). Throws when it doesn't look like a BGG export.
+ * BGG collection CSV export -> one row per entry, like parseCollectionXml. Columns are looked up by header name
+ * (objectname, objectid, collid, own, prevowned, …, yearpublished, itemtype / subtype, rating, pricepaid, version_…).
+ * Throws when it doesn't look like a BGG export.
  */
 export function parseCollectionCsv(text) {
   const [head, ...rows] = parseCsv(text);
@@ -255,6 +99,11 @@ export function parseCollectionCsv(text) {
   if (col.objectid === undefined || col.objectname === undefined) throw new Error(labels.notExport);
   const get = (r, k) => (col[k] === undefined ? "" : (r[col[k]] ?? "").trim());
   const typeCol = ["itemtype", "subtype", "objecttype"].find((k) => col[k] !== undefined);
+  const list = (v) =>
+    v
+      .split(/[;,]/)
+      .map((x) => x.trim())
+      .filter(Boolean);
   return rows
     .filter((r) => get(r, "objectid"))
     .map((r) => {
@@ -262,8 +111,11 @@ export function parseCollectionCsv(text) {
       const shown = get(r, "objectname");
       const original = get(r, "originalname");
       const price = num(get(r, "pricepaid"));
+      const value = num(get(r, "currvalue"));
+      const edition = get(r, "version_nickname") || get(r, "version_languages") || get(r, "version_publishers");
       return {
         id: get(r, "objectid"),
+        collid: get(r, "collid"),
         name: original || shown,
         names: localNames(shown, original, get(r, "version_languages")),
         paid: price !== null ? { price, currency: get(r, "pp_currency"), date: get(r, "acquisitiondate") } : undefined,
@@ -271,62 +123,159 @@ export function parseCollectionCsv(text) {
         year: num(get(r, "yearpublished")) || null,
         numplays: num(get(r, "numplays")),
         status: Object.fromEntries(STATUS_KEYS.map((k) => [k, flag(get(r, k))])),
+        wishlistPriority: flag(get(r, "wishlist")) ? num(get(r, "wishlistpriority")) : null,
+        edition: edition
+          ? {
+              id: "",
+              name: get(r, "version_nickname"),
+              year: num(get(r, "version_yearpublished")) || null,
+              langs: list(get(r, "version_languages")),
+              publishers: list(get(r, "version_publishers")),
+              box: null,
+            }
+          : null,
+        rating: num(get(r, "rating")) || null,
+        ratings:
+          col.average !== undefined
+            ? {
+                average: num(get(r, "average")) || null,
+                bayes: num(get(r, "baverage")) || null,
+                rank: num(get(r, "rank")) || null,
+                ...(col.avgweight !== undefined ? { weight: num(get(r, "avgweight")) || null } : {}),
+                ...(col.numowned !== undefined ? { owned: num(get(r, "numowned")) } : {}),
+              }
+            : undefined,
+        from: get(r, "acquiredfrom"),
+        quantity: num(get(r, "quantity")),
+        value: value ? { price: value, currency: get(r, "cv_currency") } : null,
+        location: get(r, "invlocation"),
+        comment: get(r, "comment"),
+        privateComment: get(r, "privatecomment"),
+        condition: get(r, "conditiontext"),
+        wishlistComment: get(r, "wishlistcomment"),
       };
     });
 }
 
 /* ---------- merging (dedupe by BGG id) ---------- */
 
+/** bgg.json's collection from before copies (collid) were kept: the next API sync reads all of it. */
+export const COLLECTION_VERSION = 2;
+/** Details from before a field was kept (statistics, polls, editions…) are read again. */
+export const DETAILS_VERSION = 2;
+
 const setIf = (obj, k, v) => {
   if (v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)) return;
   obj[k] = v;
 };
 
+const COPY_FIELDS = [
+  "collid",
+  "modified",
+  "edition",
+  "paid",
+  "value",
+  "from",
+  "quantity",
+  "location",
+  "rating",
+  "comment",
+  "privateComment",
+  "condition",
+  "wishlistComment",
+  "wishlistPriority",
+];
+
+/** A collection entry as a copy: its statuses that are on, and what it has (empty fields left out). */
+function copyOf(x) {
+  /** @type {Record<string, any>} */
+  const c = { status: Object.fromEntries(STATUS_KEYS.filter((k) => x.status?.[k]).map((k) => [k, true])) };
+  for (const k of COPY_FIELDS) setIf(c, k, x[k]);
+  return c;
+}
+
 /**
- * Merge a full collection listing into the db. Same id = same entry, so repeated fetches / imports
- * update in place. Entries missing from the listing stay (models may point at them) but leave the collection.
+ * Merge a collection listing into the db: one entry per game (same id = same entry, so repeated fetches / imports
+ * update in place), each of its rows a copy (`copies`, by collid). A full listing (partial false): entries missing
+ * from it stay (models may point at them) but leave the collection. A partial one (BGG's "modified since"): only the
+ * copies in it change. opts.at: when the listing was asked for (the next partial sync asks from then).
  * Returns { added, updated, removed }.
+ * @param {any} db @param {any[]} incoming @param {"api" | "csv"} source
+ * @param {{ partial?: boolean, at?: string }} [opts]
  */
-export function mergeCollection(db, incoming, source) {
-  const seen = new Set();
+export function mergeCollection(db, incoming, source, opts = {}) {
+  const { partial = false, at = new Date().toISOString() } = opts;
+  /** @type {Map<string, any[]>} */
+  const groups = new Map();
+  for (const x of incoming) if (x.id) (groups.get(x.id) || groups.set(x.id, []).get(x.id)).push(x);
   let added = 0;
   let updated = 0;
   let removed = 0;
-  for (const x of incoming) {
-    if (!x.id || seen.has(x.id)) continue;
-    seen.add(x.id);
-    const it = db.items[x.id];
+  for (const [id, rows] of groups) {
+    const it = db.items[id];
     if (it) updated++;
     else added++;
-    const t = it || (db.items[x.id] = { id: x.id, sources: [] });
-    setIf(t, "name", x.name);
-    if (x.names) t.names = { ...(t.names || {}), ...x.names };
+    const t = it || (db.items[id] = { id, sources: [] });
+    // the copy you have (owned / preordered) names the game: its edition's names and year
+    const main = rows.find((r) => r.status?.own || r.status?.preordered) || rows[0];
+    setIf(t, "name", main.name);
+    for (const r of rows) if (r.names) t.names = { ...(t.names || {}), ...r.names };
     // never overwrite a price typed in the app; a variant typed there stays
-    if (x.paid && !t.paid?.price && t.paid?.price !== 0)
-      t.paid = { ...x.paid, ...(t.paid?.variant ? { variant: t.paid.variant } : {}) };
-    if (x.type && !(t.detailsAt && t.type)) t.type = x.type; // thing details know the type for sure
-    setIf(t, "year", x.year);
-    setIf(t, "image", x.image);
-    setIf(t, "thumbnail", x.thumbnail);
-    if (x.numplays !== undefined && x.numplays !== null) t.numplays = x.numplays;
-    t.status = { ...x.status };
+    const paid = rows.find((r) => r.paid)?.paid;
+    if (paid && !t.paid?.price && t.paid?.price !== 0)
+      t.paid = { ...paid, ...(t.paid?.variant ? { variant: t.paid.variant } : {}) };
+    if (main.type && !(t.detailsAt && t.type)) t.type = main.type; // thing details know the type for sure
+    setIf(t, "year", main.year);
+    setIf(t, "image", main.image);
+    setIf(t, "thumbnail", main.thumbnail);
+    const plays = rows.map((r) => r.numplays).filter((n) => n !== undefined && n !== null);
+    if (plays.length) t.numplays = Math.max(...plays);
+    const fresh = rows.filter((r) => r.collid).map(copyOf);
+    if (fresh.length) {
+      const old = new Map((t.copies || []).map((c) => [c.collid, c]));
+      // a CSV export has no box sizes: the ones the API read stay
+      if (source === "csv")
+        for (const c of fresh)
+          if (c.edition && !c.edition.box && old.get(c.collid)?.edition?.box)
+            c.edition.box = old.get(c.collid).edition.box;
+      t.copies = partial
+        ? [...(t.copies || []).filter((c) => !fresh.some((f) => f.collid === c.collid)), ...fresh]
+        : fresh;
+    }
+    const statuses = fresh.length ? t.copies.map((c) => c.status) : rows.map((r) => r.status);
+    t.status = Object.fromEntries(STATUS_KEYS.map((k) => [k, statuses.some((s) => !!s?.[k])]));
+    const ratings = (fresh.length ? t.copies : rows).map((c) => c.rating).filter((n) => n);
+    t.rating = ratings.length ? Math.max(...ratings) : null;
+    if (main.ratings) t.ratings = { ...(t.ratings || {}), ...main.ratings };
     t.inCollection = true;
     if (!t.sources.includes(source)) t.sources.push(source);
   }
-  for (const it of Object.values(db.items)) {
-    if (it.inCollection && !seen.has(it.id)) {
-      it.inCollection = false;
-      it.status = {};
-      removed++;
+  if (!partial)
+    for (const it of Object.values(db.items)) {
+      if (it.inCollection && !groups.has(it.id)) {
+        it.inCollection = false;
+        it.status = {};
+        it.copies = [];
+        removed++;
+      }
     }
-  }
-  if (source === "api") db.lastApi = new Date().toISOString();
-  else db.lastCsv = new Date().toISOString();
+  if (source === "api") {
+    db.lastApi = at;
+    if (!partial) {
+      db.lastFull = at;
+      db.collectionVersion = COLLECTION_VERSION;
+    }
+  } else db.lastCsv = at;
   return { added, updated, removed };
 }
 
-/** Add /thing details (designers, publishers, expansion links…) to existing entries. */
-export function mergeDetails(db, details) {
+/**
+ * Add /thing details (designers, publishers, expansion links, statistics, polls, editions…) to existing entries.
+ * opts.langs: BGG's language names whose editions are kept (with your copies' editions); every edition without it.
+ * @param {any} db @param {any[]} details @param {{ langs?: string[] }} [opts]
+ */
+export function mergeDetails(db, details, opts = {}) {
+  const keep = opts.langs ? new Set(opts.langs.map((l) => l.toLowerCase())) : null;
   for (const d of details) {
     const t = db.items[d.id] || (db.items[d.id] = { id: d.id, sources: [], status: {}, inCollection: false });
     t.type = d.type;
@@ -339,35 +288,71 @@ export function mergeDetails(db, details) {
     t.designers = d.designers;
     t.publishers = d.publishers;
     t.categories = d.categories || [];
+    t.mechanics = d.mechanics || [];
     t.blurb = d.blurb || "";
     for (const k of ["minPlayers", "maxPlayers", "minPlayTime", "maxPlayTime", "minAge"]) t[k] = d[k] ?? null;
+    if (d.polls) t.polls = d.polls;
+    if (d.ratings) t.ratings = { ...(t.ratings || {}), ...d.ratings };
+    if (d.languages) t.languages = d.languages;
+    if (d.versions) {
+      const yours = new Set((t.copies || []).map((c) => c.edition?.id).filter(Boolean));
+      t.versions = d.versions.filter(
+        (v) => !keep || yours.has(v.id) || v.langs.some((l) => keep.has(String(l).toLowerCase())),
+      );
+    }
     if (d.type === "expansion") {
       t.baseIds = d.baseLinks.map((l) => l.id);
       t.baseNames = Object.fromEntries(d.baseLinks.map((l) => [l.id, l.name]));
     } else t.expansionLinks = d.expansionLinks;
     t.detailsAt = new Date().toISOString();
+    t.detailsVersion = DETAILS_VERSION;
   }
 }
 
-/** Ids of collection entries without details yet (or older than maxAgeDays). */
+/** Ids of collection entries without details yet, from before a field was kept, or older than maxAgeDays. */
 export function needsDetails(db, maxAgeDays = 180) {
   const old = Date.now() - maxAgeDays * 864e5;
-  return (
-    Object.values(db.items)
-      // read again: details from before a field was kept (yearFirst; the facts a sale portal asks for: minAge; the
-      // description's blurb for a sell offer)
-      .filter(
-        (it) =>
-          it.inCollection &&
-          (!it.detailsAt ||
-            !("yearFirst" in it) ||
-            !("minAge" in it) ||
-            !("blurb" in it) ||
-            Date.parse(it.detailsAt) < old),
-      )
-      .map((it) => it.id)
-  );
+  return Object.values(db.items)
+    .filter(
+      (it) =>
+        it.inCollection &&
+        (!it.detailsAt || (it.detailsVersion || 1) < DETAILS_VERSION || Date.parse(it.detailsAt) < old),
+    )
+    .map((it) => it.id);
 }
+
+/**
+ * The game's box: your copy's edition's (an owned one first), else BGG's editions in your languages (the size most of
+ * them have). -> { w, l, d, kg, edition, yours } or null.
+ */
+export function boxOf(it) {
+  const copies = [...(it?.copies || [])].sort((a, b) => Number(!!b.status?.own) - Number(!!a.status?.own));
+  const mine = copies.find((c) => c.edition?.box);
+  if (mine) return { ...mine.edition.box, edition: mine.edition.name || "", yours: true };
+  const sized = (it?.versions || []).filter((v) => v.box);
+  if (!sized.length) return null;
+  const key = (b) => `${b.w}x${b.l}x${b.d}`;
+  const count = new Map();
+  for (const v of sized) count.set(key(v.box), (count.get(key(v.box)) || 0) + 1);
+  const top = sized.reduce((a, v) => (count.get(key(v.box)) > count.get(key(a.box)) ? v : a));
+  return { ...top.box, edition: top.name || "", yours: false };
+}
+
+/** "1–3, 5" from player counts ("1", "2", "3", "5", "6+": a poll's). @param {string[]} counts */
+export function countsText(counts) {
+  /** @type {{ from?: number, to?: number, text?: string }[]} */
+  const out = [];
+  for (const c of counts || []) {
+    const n = Number(c);
+    const last = out[out.length - 1];
+    if (Number.isInteger(n) && last && last.to === n - 1) last.to = n;
+    else out.push(Number.isInteger(n) ? { from: n, to: n } : { text: c });
+  }
+  return out.map((r) => r.text || (r.from === r.to ? String(r.from) : `${r.from}–${r.to}`)).join(", ");
+}
+
+/** "296 × 296 × 72 mm" (a box from boxOf), or "". */
+export const boxText = (box) => (box ? `${box.w} × ${box.l} × ${box.d} mm` : "");
 
 /** "2024" or "2024, original 2016" (your edition's year, and the first release's when it differs). */
 export function yearText(it) {
@@ -533,78 +518,4 @@ export function search(items, query, { ownedOnly = false, limit = 12 } = {}) {
     filter: (it) => !ownedOnly || isOwned(it),
     rank: (it) => mainStatus(it).rank,
   });
-}
-
-/* ---------- XML API (needs a token from https://boardgamegeek.com/using_the_xml_api) ---------- */
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-async function getXml(url, token, report, fetchFn) {
-  for (let attempt = 0; attempt < 10; attempt++) {
-    const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
-    if (res.status === 202) {
-      // BGG queues collection requests and asks to come back later
-      report(labels.preparing);
-      await sleep(Math.min(3000 + attempt * 2000, 15000));
-      continue;
-    }
-    if (res.status === 429 || res.status === 503) {
-      report(labels.slowDown);
-      await sleep(10000 + attempt * 5000);
-      continue;
-    }
-    if (res.status === 401 || res.status === 403) throw new Error(labels.badToken);
-    if (!res.ok) throw new Error(format(labels.http, { status: res.status }));
-    const text = await res.text();
-    const err = xmlError(text);
-    if (err && !/<item\b/.test(text)) {
-      if (/try again later|accepted and will be processed/i.test(err)) {
-        await sleep(4000);
-        continue;
-      }
-      throw new Error(`BGG: ${err}`);
-    }
-    return text;
-  }
-  throw new Error(labels.noAnswer);
-}
-
-/** The user's whole collection: base games and expansions (two requests, so expansions are labelled right). */
-/** @param {string} username @param {string} token @param {(text: string) => void} [report] @param {typeof fetch} [fetchFn] */
-export async function fetchCollection(username, token, report = () => {}, fetchFn = fetchTimeout) {
-  const u = encodeURIComponent(username);
-  report(labels.fetchingGames);
-  // version=1: your edition (its language, for the local name); showprivate=1: price paid, when BGG allows it
-  const extra = "&version=1&showprivate=1";
-  const games = parseCollectionXml(
-    await getXml(
-      `${XML_API}/collection?username=${u}&subtype=boardgame&excludesubtype=boardgameexpansion${extra}`,
-      token,
-      report,
-      fetchFn,
-    ),
-    "game",
-  );
-  await sleep(2500);
-  report(labels.fetchingExpansions);
-  const exps = parseCollectionXml(
-    await getXml(`${XML_API}/collection?username=${u}&subtype=boardgameexpansion${extra}`, token, report, fetchFn),
-    "expansion",
-  );
-  return [...games, ...exps];
-}
-
-/** Thing details for ids, 20 per request with a pause between (BGG's rate limit). onBatch(details) after each. */
-/**
- * @param {string[]} ids @param {string} token @param {(text: string) => void} [report]
- * @param {(items: any[]) => void} [onBatch] @param {typeof fetch} [fetchFn]
- */
-export async function fetchDetails(ids, token, report = () => {}, onBatch = () => {}, fetchFn = fetchTimeout) {
-  for (let i = 0; i < ids.length; i += 20) {
-    const batch = ids.slice(i, i + 20);
-    report(format(labels.readingDetails, { n: Math.min(i + 20, ids.length), total: ids.length }));
-    const details = parseThingXml(await getXml(`${XML_API}/thing?id=${batch.join(",")}`, token, report, fetchFn));
-    await onBatch(details);
-    if (i + 20 < ids.length) await sleep(5000);
-  }
 }

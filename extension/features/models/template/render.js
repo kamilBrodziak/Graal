@@ -19,13 +19,15 @@ import { enabledExpansions, expansionItems, upgradeItems } from "./expansions.js
 
 /**
  * The description as blocks: { sid, heading (markdown), parts: [{ p: text } | { list: [items] }], spoiler }.
- * opts = { lang, site }; ctx = { files: [stl names], expansions: [game expansion names], gameNames: {game: name in lang}, plans }
+ * opts = { lang, site }; ctx = { files: [stl names], expansions: [game expansion names], gameNames: {game: name in lang}, plans,
+ * box: the game's box size ({{box}}) }
  */
 export function renderBlocks(model, template, ctx = {}, opts = {}) {
   const { lang = BASE, site } = opts;
   const t = localizeTemplate(template, lang);
   const m = localizeModel(model, lang, ctx.gameNames);
   const vars = buildVars(m, t);
+  if (ctx.box && !vars.box) vars.box = ctx.box;
   const out = [];
   const push = (sec, heading, parts) => {
     parts = parts.filter((x) => (x.p !== undefined ? String(x.p).trim() : x.list.length));

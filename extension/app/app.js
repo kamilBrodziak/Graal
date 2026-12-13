@@ -77,11 +77,11 @@ export async function route() {
       ),
     );
   if (!ready) {
-    const s = await init();
+    // the sidebar's profile switch as soon as the profile is known, while its data still loads
+    const s = await init({ opened: () => readProfiles().catch((e) => console.error("Graal: profiles", e)) });
     if (s === "setup") return renderSetup();
     if (s === "reconnect") return renderReconnect();
     if (s === "profile") return renderProfiles();
-    readProfiles();
     // a profile just created: what you'll use and its models folder first
     if (sessionStorage.getItem(NEW_PROFILE)) {
       sessionStorage.removeItem(NEW_PROFILE);

@@ -1,8 +1,10 @@
-// <g-sync-dialog>: ↻ Sync's dialog – each step as a fold card (a mark, its name, how it went; open: a row per change),
+// <g-sync-dialog>: ↻ Sync's dialog – first the kind of sync to run (normal: what changed on BGG since the last one;
+// complete: everything again, games removed on BGG included), then each step as a fold card (a mark, its name, how it went; open: a row per change),
 // the BGG question inline while it waits (import the collection's CSV or skip the games), and when it's done tiles
 // with what changed. It reads ../../sync.js `report`; the automatic sync has no dialog (a toast).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { report, answerCsv, closeSync } from '../../sync.js';
+import { rs } from '../../../../app/reactive-state.js';
+import { report, answerCsv, closeSync, chooseSync, SYNC_MODES } from '../../sync.js';
 
 const SITE = { printables: 'Printables', makerworld: 'MakerWorld' };
 const MARK = { ok: 'mark ok', warn: 'mark warn', err: 'mark err' };
@@ -11,11 +13,22 @@ export class SyncDialog extends Component {
     report = report;
 
     get headingText() {
-        return this.report.running ? this.labels.syncing : this.labels.done;
+        return this.report.running || this.report.choosing ? this.labels.syncing : this.labels.done;
     }
 
     get finished() {
-        return !this.report.running;
+        return !this.report.running && !this.report.choosing;
+    }
+
+    /** The kinds of sync to pick from, each with what it does. */
+    get modes() {
+        return SYNC_MODES.map(id => ({ id, name: this.labels[`mode_${id}`], hint: this.labels[`modeHint_${id}`] }));
+    }
+
+    /** When the last complete sync of the BGG collection was. */
+    get lastFull() {
+        const at = rs.bgg?.lastFull;
+        return at ? format(this.labels.lastFull, { when: new Date(at).toLocaleString() }) : this.labels.neverFull;
     }
 
     get tiles() {
@@ -53,6 +66,10 @@ export class SyncDialog extends Component {
                 rows: open ? st.rows.map(r => this.rowOf(r)) : [],
             };
         });
+    }
+
+    pickMode(e, { m }) {
+        chooseSync(m.id);
     }
 
     toggle(e, { s }) {

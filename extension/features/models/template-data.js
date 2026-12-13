@@ -78,6 +78,7 @@ export function sampleModel() {
 }
 
 export const sampleCtx = (lang = tp.lang) => ({
+    box: '296 × 296 × 72 mm',
     files: SAMPLE_FILES,
     expansions: ['Example Expansion'],
     plans: state.plans.items.length ? state.plans.items : SAMPLE_PLANS,

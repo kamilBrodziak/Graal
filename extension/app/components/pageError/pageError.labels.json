@@ -8,7 +8,8 @@
         "feature_orders": "Orders & prices",
         "feature_sell": "Selling",
         "feature_buy": "Buying",
-        "feature_models": "Models"
+        "feature_models": "Other people's inserts",
+        "feature_myModels": "My models"
     },
     "pl": {
         "failed": "Coś poszło nie tak: {error}",
@@ -19,6 +20,7 @@
         "feature_orders": "Zamówienia i ceny",
         "feature_sell": "Sprzedaż",
         "feature_buy": "Kupowanie",
-        "feature_models": "Modele"
+        "feature_models": "Cudze inserty",
+        "feature_myModels": "Moje modele"
     }
 }

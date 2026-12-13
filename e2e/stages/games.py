@@ -1,4 +1,5 @@
-"""Games: prices from orders, rates, sleeves, column filters, names, upgrades, tabs, linking an expansion."""
+"""Games: prices from orders, rates, sleeves, column filters, names, upgrades, tabs, linking an expansion, BGG's facts
+(General), ratings and plays (Stats), the Rating column and the Want to play tab."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -147,8 +148,39 @@ def run(T, v):
     page.locator(".ftabs button", has_text="Want to sell").click()
     page.wait_for_timeout(400)
     sell_tab = {"rows": deep_text(page.locator(".glist"))[:300], "priceInputs": page.locator(".glist .price input").count(), "tiles": page.locator(".stat-tiles").inner_text()}
+    # Want to play: the games with that status, in another tab too
+    page.locator(".ftabs button", has_text="Want to play").click()
+    page.wait_for_timeout(400)
+    play_tab = deep_text(page.locator(".glist"))[:200]
+    assert folder.name in play_tab and "Ricochet" not in play_tab, play_tab
     page.locator(".ftabs button", has_text="Owned").first.click()
     page.wait_for_timeout(400)
+    # the Rating column: yours and BGG's average; General: BGG's facts and your copy's box; Stats: ratings and plays
+    rating_cell = deep_text(page.locator(".gtable .grow-row:not(.ghead) .grate").first)
+    assert "★ 8" in rating_cell and "BGG 8.0" in rating_cell, rating_cell
+    # the Rating column's ⋯: sort by your rating (first) or BGG's average – its name then says so
+    page.locator(".ghead .th", has_text="Rating").locator("button.fn").click()
+    page.locator(".colmenu label", has_text="BGG's average").click()
+    page.wait_for_timeout(400)
+    rating_head = deep_text(page.locator(".ghead"))
+    assert "Rating · BGG's average" in rating_head, rating_head
+    page.locator(".colmenu label", has_text="Your rating").click()
+    page.wait_for_timeout(400)
+    assert "Rating · " not in deep_text(page.locator(".ghead"))
+    page.locator(".ghead .th", has_text="Rating").locator("button.fn").click()  # closes the menu
+    page.wait_for_timeout(300)
+    open_game()
+    inner("General")
+    general_tab = deep_text(page.locator(".gopen g-game-about"))
+    for part in ["3–5 · best with 4 · recommended 3–5", "296 × 296 × 72 mm", "Example edition", "Example Shop", "No in-game text"]:
+        assert part in general_tab, (part, general_tab)
+    inner("Stats")
+    stats_tab = deep_text(page.locator(".gopen g-game-stats"))
+    for part in ["★ 8", "#40", "3.27 / 5", "1 of 2", "2026: 1"]:
+        assert part in stats_tab, (part, stats_tab)
+    assert page.locator(".gopen g-game-stats [data-play=count]").inner_text() == "2", stats_tab
+    page.locator(".gopen").screenshot(path=str(out / "09c-game-stats.png"))
+    inner("Bought")
     page.screenshot(path=str(out / "09-games.png"), full_page=True)
     here = locals()
-    v.update({k: here[k] for k in ['open_game', 'inner', 'bought_rows', 'converted_line', 'missing_rows', 'missing_badges', 'materials_line', 'materials_total', 'materials_off', 'game_names', 'extra_row', 'extras_saved', 'games_json_names', 'game_total', 'games_tiles', 'games_tabs', 'linked', 'preordered_tab', 'wishlist_tab', 'sell_tab']})
+    v.update({k: here[k] for k in ['open_game', 'inner', 'bought_rows', 'converted_line', 'missing_rows', 'missing_badges', 'materials_line', 'materials_total', 'materials_off', 'game_names', 'extra_row', 'extras_saved', 'games_json_names', 'game_total', 'games_tiles', 'games_tabs', 'linked', 'preordered_tab', 'wishlist_tab', 'sell_tab', 'general_tab', 'stats_tab']})

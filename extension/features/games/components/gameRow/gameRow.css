@@ -21,6 +21,11 @@
     gap: 4px;
     flex-wrap: wrap;
 }
+.grate {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+}
 .gbought {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;

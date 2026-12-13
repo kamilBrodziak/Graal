@@ -6,7 +6,9 @@
         "tab_insert": "Insert",
         "tab_names": "Names",
         "tab_total": "Total",
-        "tab_items": "Items"
+        "tab_items": "Items",
+        "tab_about": "General",
+        "tab_stats": "Stats"
     },
     "pl": {
         "plays": "rozgrywki: {n}",
@@ -15,6 +17,8 @@
         "tab_insert": "Insert",
         "tab_names": "Nazwy",
         "tab_total": "Suma",
-        "tab_items": "Elementy"
+        "tab_items": "Elementy",
+        "tab_about": "Ogólne",
+        "tab_stats": "Statystyki"
     }
 }

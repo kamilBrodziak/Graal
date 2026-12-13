@@ -1,5 +1,5 @@
 // <g-game-row>: one row of the table – cover, game (your names, designer, publisher, how many items lack a price),
-// status, when it was bought (its bundle's date when it's in one), ✓ insert, total – the columns of the parts turned on
+// status, your rating and BGG's average, when it was bought (its bundle's date when it's in one), ✓ insert, total – the columns of the parts turned on
 // (Settings › Features); a click opens it (<g-game-detail>).
 // kind: "game", "loose" (an expansion whose game is in another tab) or "universal" (a universal upgrade).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
@@ -75,6 +75,17 @@ export class GameRow extends Component {
 
     get badges() {
         return this.kind === 'universal' ? [{ key: 'u', cls: 'badge', label: this.labels.universal }] : statusBadgeList(this.item, true);
+    }
+
+    /** Your rating ("" when you haven't rated it; your own entries have none). */
+    get myRating() {
+        return this.kind === 'universal' || !this.item.rating ? '' : `★ ${this.item.rating}`;
+    }
+
+    /** BGG's average rating, one decimal ("" when BGG has none yet). */
+    get bggRating() {
+        const avg = this.kind === 'universal' ? null : this.item.ratings?.average;
+        return avg ? format(this.labels.bggAverage, { n: avg.toFixed(1) }) : '';
     }
 
     /** What dates it: the game's paid, or its bundle's. */

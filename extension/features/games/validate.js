@@ -12,7 +12,7 @@ export function checkBgg(db) {
   const errors = [];
   const warnings = [];
   if (!isObj(db)) return { errors: ["not an object"], warnings };
-  for (const k of ["items", "extras", "bundles", "orders"])
+  for (const k of ["items", "extras", "bundles", "orders", "plays"])
     if (db[k] !== undefined && !isObj(db[k])) errors.push(`${k} is not an object`);
   if (errors.length) return { errors, warnings };
 
@@ -37,6 +37,7 @@ export function checkBgg(db) {
     }
     if (String(it.id) !== id) errors.push(`items.${id} has id ${JSON.stringify(it.id)}`);
     paid(`items.${id}`, it.paid);
+    if (it.copies !== undefined && !Array.isArray(it.copies)) errors.push(`items.${id}.copies is not a list`);
   }
   for (const [id, x] of Object.entries(db.extras || {})) {
     if (!isObj(x)) {

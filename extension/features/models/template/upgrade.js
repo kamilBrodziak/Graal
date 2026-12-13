@@ -9,6 +9,7 @@ const labels = await moduleLabels(import.meta.url);
 /** Warnings shown in the editor (missing vars of enabled items, etc). */
 export function lintModel(model, template, ctx = {}) {
   const vars = buildVars(model, template);
+  if (ctx.box && !vars.box) vars.box = ctx.box;
   const warn = [];
   for (const sec of template.sections) {
     if (model.sections?.[sec.id]?.off || sec.kind !== "list") continue;
@@ -16,9 +17,11 @@ export function lintModel(model, template, ctx = {}) {
       if (it.id.startsWith("@") || !itemOn(model, sec, it, ctx)) continue;
       const src = itemSource(model, sec, it);
       if (fillVars(src, vars) === null) {
+        // the box size is BGG's: a game without one just leaves its line out
         const missing = varsUsed(src).filter(
-          (k) => !String(vars[k] ?? "").trim() && !new RegExp(`\\{\\{\\s*${k}\\?`).test(src),
+          (k) => k !== "box" && !String(vars[k] ?? "").trim() && !new RegExp(`\\{\\{\\s*${k}\\?`).test(src),
         );
+        if (!missing.length) continue;
         warn.push(format(labels.hidden, { section: sec.heading || sec.id, item: it.id, vars: missing.join(", ") }));
       }
     }

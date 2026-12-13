@@ -7,13 +7,10 @@
     <p class="hint">{labels.sellHint}</p>
     <g-switch-toggle class="sw-buy" checked={on.buy} label={labels.buy} onchange={setBuy}></g-switch-toggle>
     <p class="hint">{labels.buyHint}</p>
+    <g-switch-toggle class="sw-mymodels" checked={on.myModels} label={labels.myModels} onchange={setMyModels}></g-switch-toggle>
+    <p class="hint">{labels.myModelsHint}</p>
     <g-switch-toggle class="sw-models" checked={on.models} label={labels.models} onchange={setModels}></g-switch-toggle>
     <p class="hint">{labels.modelsHint}</p>
-    <div class="sub">
-        <g-switch-toggle class="sw-mymodels" checked={on.myModels} disabled={!on.models} label={labels.myModels} hint={labels.myModelsTitle}
-                         onchange={setMyModels}></g-switch-toggle>
-        <p class="hint">{labels.myModelsHint}</p>
-    </div>
 </div>
 <div class="sec" g:if={on.orders}>
     <h3>{labels.privacy}</h3>

@@ -1,6 +1,10 @@
 # Sync (↻ in the top bar)
 
-BGG is only fetched by Sync (`sync.js`): the BGG API (or, without a token, a dialog: Import CSV / Skip), then
+BGG is only fetched by Sync (`sync.js`). The dialog first asks which kind (`SYNC_MODES`): **Normal** (BGG: entries
+whose status changed since the last sync, new plays) or **Complete** (BGG: the whole collection, every game's details,
+every play; games removed on BGG leave the collection) – closing it syncs nothing; the automatic sync is a normal one.
+Then the BGG API (collection, details, plays: features/games/README.md › BGG; or, without a token, a dialog: Import
+CSV / Skip), then
 `fixGameNames` (models, plans and games.json picked by a local name get BGG's English name + id), then Printables +
 MakerWorld listings (`sources.js`: `printablesDates`, `makerworldModels`) paired with models by `matchListings`
 (site id first, then title) for links and dates, and their counts (downloads, likes, makes, views / collections /

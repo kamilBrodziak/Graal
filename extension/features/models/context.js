@@ -3,7 +3,7 @@
 // upgrades, names in another language, a site's language, the context the templates render with. Pure: they take
 // the data ({ settings, templates, games, bgg, plans }: the app's state, or a panel's workspace) as an argument.
 import { BASE } from "../../core/lang.js";
-import { findGame, expansionsOf, extrasOf, shortExpansionName } from "../games/bgg.js";
+import { findGame, expansionsOf, extrasOf, shortExpansionName, boxOf, boxText } from "../games/bgg.js";
 
 /**
  * @typedef {{ settings: any, templates: any[], games: Record<string, any>, bgg: any, plans: { items: any[] } }} Data
@@ -68,8 +68,16 @@ export function itemNames(data, game, bggId, lang) {
   return out;
 }
 
+/** The model's game's box ("296 × 296 × 72 mm": {{box}}), or "". @param {Data} data */
+export function gameBox(data, model) {
+  if (!data.bgg) return "";
+  const g = (model.bggId && data.bgg.items[model.bggId]) || findGame(data.bgg, { bggId: undefined, name: model.game });
+  return g ? boxText(boxOf(g)) : "";
+}
+
 /** What a model's texts render with in `lang` (templates' variables, plans, names). @param {Data} data */
 export const ctxFor = (data, model, lang) => ({
+  box: gameBox(data, model),
   files: model.files?.stlNames || [],
   expansions: gameExpansions(data, model.game),
   upgrades: gameUpgrades(data, model.game, model.bggId),

@@ -2,7 +2,7 @@
     "en": {
         "vars": "Variables",
         "usage": "Use a variable in any text as {name}. An item whose variable is empty is left out; {optional} is optional and may be empty.",
-        "auto": "Filled from each model's files:",
+        "auto": "Filled in for each model (from its files, and its game on BGG):",
         "name": "Name",
         "label": "Label in the model's Numbers tab",
         "default": "Default value",
@@ -16,12 +16,13 @@
         "auto_bedY": "Min. bed Y (mm)",
         "auto_parts": "Printed parts",
         "auto_plates": "Plates",
-        "auto_printSettings": "Print settings"
+        "auto_printSettings": "Print settings",
+        "auto_box": "The game's box size (BGG)"
     },
     "pl": {
         "vars": "Zmienne",
         "usage": "Zmiennej użyjesz w dowolnym tekście jako {name}. Pozycja z pustą zmienną jest pomijana; {optional} jest opcjonalna i może być pusta.",
-        "auto": "Wypełniane z plików modelu:",
+        "auto": "Wypełniane dla każdego modelu (z jego plików i jego gry na BGG):",
         "name": "Nazwa",
         "label": "Etykieta w karcie Liczby modelu",
         "default": "Wartość domyślna",
@@ -35,6 +36,7 @@
         "auto_bedY": "Min. stół Y (mm)",
         "auto_parts": "Drukowane części",
         "auto_plates": "Płyty",
-        "auto_printSettings": "Ustawienia druku"
+        "auto_printSettings": "Ustawienia druku",
+        "auto_box": "Wymiary pudełka gry (BGG)"
     }
 }

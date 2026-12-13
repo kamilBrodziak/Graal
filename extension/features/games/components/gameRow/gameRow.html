@@ -16,6 +16,10 @@
     <div class="gstatus">
         <span g:for={badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
     </div>
+    <div class="grate" g:if={cols.rating}>
+        <strong class="num" g:if={myRating} title={labels.yourRating}>{myRating}</strong>
+        <span class="small muted num" g:if={bggRating} title={labels.bggAverageTitle}>{bggRating}</span>
+    </div>
     <div class="gbought" g:if={cols.bought}>
         <span class="num" g:if={boughtDate}>{boughtDate}</span>
         <span class="badge warn" g:elseif={boughtWarn}>{boughtWarn}</span>
