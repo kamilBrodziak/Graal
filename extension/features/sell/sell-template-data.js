@@ -12,7 +12,7 @@ import { BASE, LANGS, tr } from "../../core/lang.js";
 import { stripMd } from "../../core/md.js";
 import { marks, reveal } from "../../core/ui/marks.js";
 import { activePortals, portalList } from "./portals.js";
-import { newSellSection, freeSellId, SAMPLE_VARS, TEMPLATE_KINDS } from "./template.js";
+import { newSellSection, freeSellId, SAMPLE_VARS, TEMPLATE_KINDS, OFFER_TYPES, forType } from "./template.js";
 
 export const TABS = ["titles", "vars", "sections", "portals", "translations", "versions"];
 
@@ -220,6 +220,27 @@ export function setSectionOn(sec, portalId, on) {
   if (!on) off.push(portalId);
   if (off.length) sec.off = off;
   else delete sec.off;
+}
+
+/**
+ * The offer types a section (or an item of one) is for, each { id, on, locked }: the last one on can't be switched
+ * off (no types at all would mean every type).
+ */
+export function typesOf(obj) {
+  const on = OFFER_TYPES.filter((t) => forType(obj, t));
+  return OFFER_TYPES.map((id) => ({
+    id,
+    on: on.includes(id),
+    locked: sp.readOnly || (on.length === 1 && on[0] === id),
+  }));
+}
+
+/** A section (or an item) for an offer type, or not: `types` lists them while it isn't for every one. */
+export function setForType(obj, type, on) {
+  const now = OFFER_TYPES.filter((t) => (t === type ? on : forType(obj, t)));
+  if (!now.length) return;
+  if (now.length === OFFER_TYPES.length) delete obj.types;
+  else obj.types = now;
 }
 
 /* ---------- versions ---------- */

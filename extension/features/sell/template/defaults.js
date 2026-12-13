@@ -2,10 +2,22 @@
 // Sell offer templates · the section kinds (what each one's texts are), the offer types, text styles for portals
 // without formatting, and the default template (English, with Polish translations).
 
-/** What an offer can be: a game (with whatever comes with it), accessories / upgrades only, or inserts only. */
-export const OFFER_TYPES = ["game", "accessories", "insert"];
+/**
+ * What an offer can be: a game (with whatever comes with it), an expansion without its base game, accessories /
+ * upgrades only, or an insert only. A section of the template, and an item of one, can be for some of them only
+ * (`types`; none: every type).
+ */
+export const OFFER_TYPES = ["game", "expansion", "accessories", "insert"];
 /** The title pattern of each offer type (a field of the template, translatable; a portal may have its own). */
-export const TITLE_FIELDS = { game: "titleGame", accessories: "titleAccessories", insert: "titleInsert" };
+export const TITLE_FIELDS = {
+  game: "titleGame",
+  expansion: "titleExpansion",
+  accessories: "titleAccessories",
+  insert: "titleInsert",
+};
+
+/** Whether a section (or an item of one) is for an offer of this type: `types` lists them, none = every type. @param {any} x @param {string} [type] */
+export const forType = (x, type) => !type || !x?.types?.length || x.types.includes(type);
 /** The parts the title patterns' {{expansions}}, {{insert}} and {{sleeves}} are made of. */
 export const TITLE_PARTS = [
   "titleExpansions",
@@ -25,6 +37,7 @@ export const SELL_KINDS = [
   "delivery",
   "payment",
   "exchange",
+  "stock",
   "text",
   "list",
 ];
@@ -45,7 +58,8 @@ export const KIND_FIELDS = {
     "split",
   ],
   sleeves: ["itemFormat", "note"],
-  insert: ["itemFormat", "linkFormat", "note"],
+  insert: ["itemFormat", "fitsFormat", "allInFormat", "sleevesFormat", "linkFormat", "note"],
+  stock: ["textCopies", "textUnlimited", "textToOrder", "textToOrderNoDays"],
   price: ["totalFormat", "bundle", "negotiable"],
   delivery: ["priceFormat"],
   exchange: ["textNo", "textYes", "textTopUp", "textWishlist", "wantedFormat"],
@@ -88,6 +102,8 @@ export const OFFER_VARS = [
   "publisher",
   "bggUrl",
   "blurb",
+  "copies",
+  "days",
 ];
 
 /** A new section of this kind, as the template page adds it. @param {string} kind @param {string} id */
@@ -106,7 +122,14 @@ export function newSellSection(kind, id) {
     },
     contents: { heading: "What's included", itemFormat: "**{{name}}**{{lang?}}{{note?}}{{price?}}" },
     sleeves: { heading: "Sleeves", itemFormat: "{{count}}× {{brand}} {{size}}, {{thickness?}}" },
-    insert: { heading: "Insert", itemFormat: "**{{name}}**" },
+    insert: { heading: "Insert", itemFormat: "**{{name}}**", fitsFormat: "{{fits}}" },
+    stock: {
+      heading: "Availability",
+      textCopies: "{{copies}} available",
+      textUnlimited: "",
+      textToOrder: "",
+      textToOrderNoDays: "",
+    },
     price: { heading: "Price", totalFormat: "**{{total}}**" },
     exchange: { heading: "Exchange", textNo: "", textYes: "", textTopUp: "", textWishlist: "" },
     offers: {
@@ -141,12 +164,119 @@ export function freeItemId(sec, prefix = "item") {
 
 const pl = (o) => ({ i18n: { pl: o } });
 
+/** The insert section's lines under an insert: what it holds, its sleeves (as the insert model has them). */
+const INSERT_FIELDS = {
+  fitsFormat: "Holds: {{fits}}",
+  allInFormat: "Holds everything: {{game}} with all its expansions",
+  sleevesFormat: "Sleeves: {{sleeves}}",
+  ...pl({
+    fitsFormat: "Mieści: {{fits}}",
+    allInFormat: "Mieści wszystko: {{game}} ze wszystkimi dodatkami",
+    sleevesFormat: "Koszulki: {{sleeves}}",
+  }),
+};
+
+/** Condition phrases for some offer types only (an insert isn't played, and has no cards). */
+const TYPED_CONDITION = {
+  shrink: [
+    {
+      id: "shrink",
+      text: "New, still in shrink",
+      on: false,
+      types: ["game", "expansion", "accessories"],
+      ...pl({ text: "Nowa, w folii" }),
+    },
+  ],
+  played: [
+    {
+      id: "played",
+      text: "Played a few times, in very good condition",
+      on: true,
+      types: ["game", "expansion"],
+      ...pl({ text: "Kilka partii, stan bardzo dobry" }),
+    },
+  ],
+  sleeved: [
+    {
+      id: "sleeved",
+      text: "Cards sleeved since the first game",
+      on: true,
+      types: ["game", "expansion"],
+      ...pl({ text: "Karty w koszulkach od pierwszej partii" }),
+    },
+  ],
+  complete: [
+    {
+      id: "complete",
+      text: "Complete, components counted",
+      on: true,
+      types: ["game", "expansion"],
+      ...pl({ text: "Komplet, elementy przeliczone" }),
+    },
+  ],
+  printed: [
+    {
+      id: "printed",
+      text: "Freshly printed and cleaned up – no stringing",
+      on: true,
+      types: ["insert"],
+      ...pl({ text: "Świeżo wydrukowany i oczyszczony – bez nitek" }),
+    },
+  ],
+};
+
+/** Sections for some offer types only: what an expansion needs, what accessories fit, how many there are. */
+const TYPED_SECTIONS = {
+  requires: [
+    {
+      id: "requires",
+      kind: "text",
+      heading: "",
+      icon: "",
+      types: ["expansion"],
+      text: "⚠️ This is an expansion: you need the base game, {{game}}, to play it.",
+      ...pl({ text: "⚠️ To dodatek: do gry potrzebna jest podstawka, {{game}}." }),
+    },
+  ],
+  fits: [
+    {
+      id: "fits",
+      kind: "text",
+      heading: "",
+      icon: "",
+      types: ["accessories"],
+      text: "For {{game}}: the game itself isn't included.",
+      ...pl({ text: "Do gry {{game}}: samej gry nie ma w zestawie." }),
+    },
+  ],
+  stock: [
+    {
+      id: "stock",
+      kind: "stock",
+      heading: "Availability",
+      icon: "🏷️",
+      textCopies: "{{copies}} available",
+      textUnlimited: "Available – more on request, ask for several.",
+      textToOrder: "Made to order: ready to ship in {{days}} days.",
+      textToOrderNoDays: "Made to order.",
+      ...pl({
+        heading: "Dostępność",
+        textCopies: "Dostępne: {{copies}} szt.",
+        textUnlimited: "Dostępne – więcej na zamówienie, zapytaj o kilka.",
+        textToOrder: "Na zamówienie: wysyłka w ciągu {{days}} dni.",
+        textToOrderNoDays: "Na zamówienie.",
+      }),
+    },
+  ],
+};
+
 export function defaultSellTemplate() {
   return {
     version: 1,
     kind: "sell",
     savedAt: new Date().toISOString(),
     titleGame: "{{game}}{{expansions}}{{insert}}{{sleeves}}",
+    titleExpansion: "{{items}} – expansion to {{game}}",
     titleAccessories: "{{items}} – {{game}}",
     titleInsert: "Insert / organizer for {{game}}",
     titleExpansions: " + {{names}}",
@@ -158,6 +288,7 @@ export function defaultSellTemplate() {
     style: { ...DEFAULT_STYLE },
     portals: {},
     ...pl({
+      titleExpansion: "{{items}} – dodatek do {{game}}",
       titleAccessories: "{{items}} – {{game}}",
       titleInsert: "Insert / organizer do {{game}}",
       titleExpansions: " + {{names}}",
@@ -176,6 +307,7 @@ export function defaultSellTemplate() {
         kind: "contents",
         heading: "What's included",
         icon: "📦",
+        types: ["game", "expansion", "accessories"],
         itemFormat: "**{{name}}**{{lang?}}{{note?}}{{price?}}",
         langFormat: " ({{lang}})",
         noteFormat: " – {{note}}",
@@ -196,6 +328,8 @@ export function defaultSellTemplate() {
           split: "Możliwa sprzedaż osobno.",
         }),
       },
+      ...TYPED_SECTIONS.requires,
+      ...TYPED_SECTIONS.fits,
       {
         id: "condition",
         kind: "condition",
@@ -203,25 +337,11 @@ export function defaultSellTemplate() {
         icon: "✨",
         ...pl({ heading: "Stan" }),
         items: [
-          { id: "shrink", text: "New, still in shrink", on: false, ...pl({ text: "Nowa, w folii" }) },
-          {
-            id: "played",
-            text: "Played a few times, in very good condition",
-            on: true,
-            ...pl({ text: "Kilka partii, stan bardzo dobry" }),
-          },
-          {
-            id: "sleeved",
-            text: "Cards sleeved since the first game",
-            on: true,
-            ...pl({ text: "Karty w koszulkach od pierwszej partii" }),
-          },
-          {
-            id: "complete",
-            text: "Complete, components counted",
-            on: true,
-            ...pl({ text: "Komplet, elementy przeliczone" }),
-          },
+          ...TYPED_CONDITION.shrink,
+          ...TYPED_CONDITION.played,
+          ...TYPED_CONDITION.sleeved,
+          ...TYPED_CONDITION.complete,
+          ...TYPED_CONDITION.printed,
           { id: "smokeFree", text: "Smoke-free home", on: false, ...pl({ text: "Dom bez dymu papierosowego" }) },
           { id: "petFree", text: "Pet-free home", on: false, ...pl({ text: "Dom bez zwierząt" }) },
         ],
@@ -231,6 +351,7 @@ export function defaultSellTemplate() {
         kind: "sleeves",
         heading: "Sleeves",
         icon: "🃏",
+        types: ["game", "expansion"],
         itemFormat: "{{count}}× {{brand}} {{size}}, {{thickness?}}",
         note: "",
         ...pl({ heading: "Koszulki" }),
@@ -241,10 +362,12 @@ export function defaultSellTemplate() {
         heading: "Insert",
         icon: "🖨️",
         itemFormat: "**{{name}}** – printed in {{material}}",
+        ...INSERT_FIELDS,
         linkFormat: "Model: {{url}}",
         note: "Everything fits in the box, sleeved cards included.",
         ...pl({
           itemFormat: "**{{name}}** – wydrukowany z {{material}}",
+          ...INSERT_FIELDS.i18n.pl,
           note: "Wszystko mieści się w pudełku, także karty w koszulkach.",
         }),
       },
@@ -253,6 +376,7 @@ export function defaultSellTemplate() {
         kind: "about",
         heading: "About the game",
         icon: "🎲",
+        types: ["game", "expansion"],
         ...pl({ heading: "O grze" }),
         items: [
           { id: "blurb", text: "{{blurb}}" },
@@ -274,6 +398,7 @@ export function defaultSellTemplate() {
         negotiable: "Price negotiable.",
         ...pl({ heading: "Cena", bundle: "Razem {{total}} – osobno {{sum}}.", negotiable: "Cena do negocjacji." }),
       },
+      ...TYPED_SECTIONS.stock,
       {
         id: "delivery",
         kind: "delivery",
@@ -353,4 +478,55 @@ export function defaultSellTemplate() {
       },
     ],
   };
+}
+
+/** The types each kind of section is for in the default template (the rest: every type). */
+const KIND_TYPES = {
+  contents: ["game", "expansion", "accessories"],
+  sleeves: ["game", "expansion"],
+  about: ["game", "expansion"],
+};
+
+/**
+ * A sell template saved before offer types had their own sections (it has no `titleExpansion`): it gets the
+ * expansion's title, the types the default template gives its sections and condition phrases (about and sleeves for
+ * a game or an expansion…), the insert's lines (what it holds, its sleeves), and the sections for some types only
+ * (what an expansion needs, what accessories are for, availability) – where it has none of that id. Your own
+ * wording stays. Changes it in place. @param {any} t -> whether it changed
+ */
+export function upgradeSellTemplate(t) {
+  if (!t || t.kind === "list" || "titleExpansion" in t) return false;
+  const fresh = defaultSellTemplate();
+  t.titleExpansion = fresh.titleExpansion;
+  ((t.i18n ||= {}).pl ||= {}).titleExpansion = fresh.i18n.pl.titleExpansion;
+  const sections = (t.sections ||= []);
+  for (const sec of sections) {
+    if (!("types" in sec) && KIND_TYPES[sec.kind]) sec.types = [...KIND_TYPES[sec.kind]];
+    if (sec.kind === "condition") {
+      for (const it of sec.items || [])
+        if (!("types" in it) && TYPED_CONDITION[it.id]) it.types = TYPED_CONDITION[it.id][0].types;
+      if (!(sec.items || []).some((it) => it.id === "printed"))
+        (sec.items ||= []).push(structuredClone(TYPED_CONDITION.printed[0]));
+    }
+    if (sec.kind === "insert")
+      for (const [k, v] of Object.entries(INSERT_FIELDS)) {
+        if (k !== "i18n") {
+          if (!(k in sec)) sec[k] = v;
+          continue;
+        }
+        const own = ((sec.i18n ||= {}).pl ||= {});
+        for (const [pk, pv] of Object.entries(INSERT_FIELDS.i18n.pl)) if (!(pk in own)) own[pk] = pv;
+      }
+  }
+  const has = (id) => sections.some((s) => s.id === id);
+  /** @param {any} sec @param {string} kind the section it goes after (else at the end) */
+  const putAfter = (sec, kind) => {
+    if (has(sec.id)) return;
+    const at = sections.findIndex((s) => s.kind === kind);
+    sections.splice(at < 0 ? sections.length : at + 1, 0, structuredClone(sec));
+  };
+  putAfter(TYPED_SECTIONS.fits[0], "contents");
+  putAfter(TYPED_SECTIONS.requires[0], "contents");
+  putAfter(TYPED_SECTIONS.stock[0], "price");
+  return true;
 }

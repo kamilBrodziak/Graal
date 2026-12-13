@@ -17,6 +17,8 @@ import {
   newSellSection,
   SELL_KINDS,
   ITEM_KINDS,
+  upgradeSellTemplate,
+  forType,
 } from "../extension/features/sell/template.js";
 
 setLanguages([{ id: "pl", label: "Polski" }]);
@@ -235,4 +237,50 @@ test("a list template saved before the offers' groups gets them; the default isn
     ["Moje oferty", "Wystawione na:", undefined],
   );
   assert.equal(upgradeListTemplate(defaultListTemplate()), false);
+});
+
+test("sections and phrases for some offer types: an insert gets no sleeves or played-game condition, a game no requires-line", () => {
+  const t = defaultSellTemplate();
+  const ids = (offer) => sellBlocks(offer, t, { portal: textPortal() }).map((b) => b.sid);
+  const insert = ids({ ...sampleOffer("insert"), sleeves: [{ count: "10", brand: "B", size: "1", microns: "" }] });
+  assert.ok(insert.includes("insert") && !insert.includes("sleeves") && !insert.includes("about"), insert.join());
+  const game = ids(sampleOffer("game"));
+  assert.ok(game.includes("about") && !game.includes("requires") && !game.includes("fits"), game.join());
+  assert.ok(ids(sampleOffer("expansion")).includes("requires"));
+  const condition = (offer) =>
+    blocksToText(sellBlocks(offer, t, { portal: textPortal() }).filter((b) => b.sid === "condition"));
+  assert.doesNotMatch(condition(sampleOffer("insert")), /Played a few times/);
+  assert.match(condition(sampleOffer("insert")), /Freshly printed/);
+  assert.match(condition(sampleOffer("game")), /Played a few times/);
+  // no types: every type; an offer without a type is a game
+  assert.deepEqual(
+    [forType({}, "insert"), forType({ types: ["game"] }, "insert"), forType({ types: [] }, "insert")],
+    [true, false, true],
+  );
+});
+
+test("a template saved before offer types gets their sections and phrases once; your own wording stays", () => {
+  const old = defaultSellTemplate();
+  delete old.titleExpansion;
+  old.sections = old.sections.filter((s) => !["requires", "fits", "stock"].includes(s.id));
+  for (const s of old.sections) {
+    delete s.types;
+    for (const it of s.items || []) delete it.types;
+  }
+  const insert = old.sections.find((s) => s.kind === "insert");
+  delete insert.fitsFormat;
+  insert.sleevesFormat = "My sleeves line: {{sleeves}}";
+  old.sections.find((s) => s.id === "condition").items = old.sections
+    .find((s) => s.id === "condition")
+    .items.filter((it) => it.id !== "printed");
+  assert.equal(upgradeSellTemplate(old), true);
+  const byId = Object.fromEntries(old.sections.map((s) => [s.id, s]));
+  assert.deepEqual(byId.about.types, ["game", "expansion"]);
+  assert.deepEqual(byId.requires.types, ["expansion"]);
+  assert.equal(old.sections.indexOf(byId.stock), old.sections.indexOf(byId.price) + 1);
+  assert.deepEqual([insert.fitsFormat, insert.sleevesFormat], ["Holds: {{fits}}", "My sleeves line: {{sleeves}}"]);
+  assert.ok(byId.condition.items.some((it) => it.id === "printed"));
+  assert.equal(old.titleExpansion, defaultSellTemplate().titleExpansion);
+  assert.equal(upgradeSellTemplate(old), false);
+  assert.equal(upgradeSellTemplate({ kind: "list", sections: [] }), false);
 });

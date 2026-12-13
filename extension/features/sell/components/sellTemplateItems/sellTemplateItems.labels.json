@@ -21,7 +21,13 @@
         "controlled": "Where the portal handles delivery",
         "rule_keep": "Keep it",
         "rule_noPrice": "Keep it, without the price",
-        "rule_drop": "Leave it out"
+        "rule_drop": "Leave it out",
+        "types_all": "All",
+        "typesHint": "Which types of offer get this phrase",
+        "type_game": "Game",
+        "type_expansion": "Expansion",
+        "type_accessories": "Accessories",
+        "type_insert": "Insert"
     },
     "pl": {
         "head_list": "Pozycje",
@@ -45,6 +51,12 @@
         "controlled": "Gdy wysyłkę obsługuje portal",
         "rule_keep": "Zostaw",
         "rule_noPrice": "Zostaw, bez ceny",
-        "rule_drop": "Pomiń"
+        "rule_drop": "Pomiń",
+        "types_all": "Wszystkie",
+        "typesHint": "Które rodzaje ogłoszeń dostają tę frazę",
+        "type_game": "Gra",
+        "type_expansion": "Dodatek",
+        "type_accessories": "Akcesoria",
+        "type_insert": "Insert"
     }
 }

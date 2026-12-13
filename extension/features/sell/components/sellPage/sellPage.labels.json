@@ -5,6 +5,7 @@
         "searchGame": "A game from your collection…",
         "create": "+ New offer",
         "type_game": "Game",
+        "type_expansion": "Expansion",
         "type_accessories": "Upgrades / accessories",
         "type_insert": "Insert only",
         "tab_open": "For sale",
@@ -37,7 +38,12 @@
         "put_noUrl": "{portal} has no \"new offer\" address (Settings › Portals).",
         "put_refused": "Graal can't open {portal}'s pages without your OK.",
         "put_photosNeedOk": "The photos' folder needs your OK first: open the Photos tab and click Allow.",
-        "put_failed": "Couldn't start: {error}"
+        "put_failed": "Couldn't start: {error}",
+        "searchExpansion": "An expansion from your collection…",
+        "copiesLeft": "{n} sold · {left} left",
+        "copiesSold": "{n} sold",
+        "notListed": "Not listed",
+        "ownExpansion": "your own expansion"
     },
     "pl": {
         "heading": "Sprzedaż",
@@ -45,6 +51,7 @@
         "searchGame": "Gra z Twojej kolekcji…",
         "create": "+ Nowa oferta",
         "type_game": "Gra",
+        "type_expansion": "Dodatek",
         "type_accessories": "Ulepszenia / akcesoria",
         "type_insert": "Sam insert",
         "tab_open": "Na sprzedaż",
@@ -77,6 +84,11 @@
         "put_noUrl": "{portal} nie ma adresu nowego ogłoszenia (Ustawienia › Portale).",
         "put_refused": "Graal nie otworzy stron {portal} bez Twojej zgody.",
         "put_photosNeedOk": "Folder zdjęć potrzebuje najpierw Twojej zgody: otwórz kartę Zdjęcia i kliknij Zezwól.",
-        "put_failed": "Nie udało się zacząć: {error}"
+        "put_failed": "Nie udało się zacząć: {error}",
+        "searchExpansion": "Dodatek z Twojej kolekcji…",
+        "copiesLeft": "sprzedane: {n} · zostało: {left}",
+        "copiesSold": "sprzedane: {n}",
+        "notListed": "Niewystawione",
+        "ownExpansion": "Twój własny dodatek"
     }
 }

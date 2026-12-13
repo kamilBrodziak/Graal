@@ -1,6 +1,7 @@
 {
     "en": {
         "paid": "You paid {price}",
+        "filament": "Filament: {price}",
         "total": "Price",
         "totalPlaceholder": "250",
         "sum": "Sold separately (the items' sum)",
@@ -19,10 +20,22 @@
         "currencyHint": "The price's currency: a portal that shows another one gets it converted at today's rate",
         "priceHeading": "Price and exchange",
         "suggested": "Suggested: {price} – {share}% of what you paid (Settings › Prices).",
-        "use": "Use it"
+        "use": "Use it",
+        "availHeading": "Availability",
+        "availHint": "How many you sell: once every copy has sold, the offer leaves the list post and moves to Sold. The template's Availability section words it.",
+        "copies": "Copies for sale",
+        "unlimited": "Unlimited",
+        "unlimitedHint": "You can get or make more: it never sells out",
+        "toOrder": "Made to order",
+        "toOrderHint": "Printed or got when someone buys it",
+        "days": "Ready in (days)",
+        "daysPlaceholder": "5",
+        "soldLeft": "{n} sold – {left} left.",
+        "soldSoFar": "{n} sold so far."
     },
     "pl": {
         "paid": "Zapłacono {price}",
+        "filament": "Filament: {price}",
         "total": "Cena",
         "totalPlaceholder": "250",
         "sum": "Osobno (suma pozycji)",
@@ -41,6 +54,17 @@
         "currencyHint": "Waluta ceny: portal z inną walutą dostaje ją przeliczoną po dzisiejszym kursie",
         "priceHeading": "Cena i wymiana",
         "suggested": "Proponowana: {price} – {share}% tego, ile zapłacono (Ustawienia › Ceny).",
-        "use": "Użyj"
+        "use": "Użyj",
+        "availHeading": "Dostępność",
+        "availHint": "Ile sztuk sprzedajesz: gdy sprzedadzą się wszystkie, ogłoszenie znika z posta z listą i przechodzi do Sprzedanych. Słowa daje sekcja Dostępność szablonu.",
+        "copies": "Sztuk na sprzedaż",
+        "unlimited": "Bez limitu",
+        "unlimitedHint": "Możesz dokupić albo dorobić: nigdy się nie wyprzeda",
+        "toOrder": "Na zamówienie",
+        "toOrderHint": "Drukowane albo kupowane, gdy ktoś zamówi",
+        "days": "Gotowe w (dni)",
+        "daysPlaceholder": "5",
+        "soldLeft": "Sprzedane: {n} – zostało {left}.",
+        "soldSoFar": "Sprzedane do tej pory: {n}."
     }
 }

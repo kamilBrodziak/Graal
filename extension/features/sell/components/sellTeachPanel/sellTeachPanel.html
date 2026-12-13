@@ -37,6 +37,8 @@
             </div>
             <template g:if={r.ask}>
                 <input type="text" class={r.askCls} value={r.answer} placeholder={r.answerHint} list={r.listId} onchange={answer} />
+                <input g:for={r.typeAnswers} g:item="a" key={a.t} type="text" class="fortype" value={a.value} placeholder={a.hint}
+                       title={a.hint} list={r.listId} onchange={answerFor} />
                 <datalist id={r.listId}>
                     <option g:for={r.options} g:item="o" key={o.k} value={o.o}></option>
                 </datalist>

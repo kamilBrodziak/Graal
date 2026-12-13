@@ -9,7 +9,8 @@ import { fillVars, escapeHtml, itemTree } from "../../../core/md.js";
 import { BASE, langLabel, localizeTemplate, tr } from "../../../core/lang.js";
 import { blocksToBBCode, blocksToHtml } from "../../models/template/render.js";
 import { portalAsks } from "../portals.js";
-import { DEFAULT_STYLE, EXCHANGE_MODES, TITLE_FIELDS } from "./defaults.js";
+import { DEFAULT_STYLE, EXCHANGE_MODES, TITLE_FIELDS, forType } from "./defaults.js";
+import { copiesLeft, soldOut } from "../stock.js";
 import { OFFER_GROUPS } from "./list.js";
 
 /** What each kind falls back to when its format needs a value the offer doesn't have. */
@@ -59,7 +60,7 @@ const cut = (text, max) =>
 function listVars(list, t, ctx) {
   const vars = {};
   for (const v of t.vars || []) vars[v.id] = v.default ?? "";
-  const open = (list.offers || []).filter((o) => !o.sold);
+  const open = (list.offers || []).filter((o) => !soldOut(o));
   const games = [...new Set(open.map((o) => ctx.gameNames?.[o.game] || o.game).filter(Boolean))];
   Object.assign(vars, { games: games.join(", "), count: String(open.length) });
   for (const [k, v] of Object.entries(list.vars || {})) if (v !== undefined && v !== null && v !== "") vars[k] = v;
@@ -76,6 +77,8 @@ function offerVars(offer, t, ctx) {
     game: ctx.gameNames?.[offer.game] || offer.game || "",
     items: names.join(", "),
     total: offer.price?.total || "",
+    copies: String(copiesLeft(offer) ?? ""),
+    days: offer.toOrder && Number(offer.days) > 0 ? String(offer.days) : "",
   });
   for (const [k, v] of Object.entries(offer.vars || {})) if (v !== undefined && v !== null && v !== "") vars[k] = v;
   // the template page's sample: your variables still empty get a made-up value
@@ -83,8 +86,9 @@ function offerVars(offer, t, ctx) {
   return vars;
 }
 
-/** The items of an item section this offer has on: its own ticks, else the template's defaults. */
-const itemsOn = (sec, st) => (sec.items || []).filter((it) => st.items?.[it.id] ?? it.on !== false);
+/** The items of an item section this offer has on (the ones for its type): its own ticks, else the template's defaults. */
+const itemsOn = (sec, st, type) =>
+  (sec.items || []).filter((it) => forType(it, type) && (st.items?.[it.id] ?? it.on !== false));
 
 /** Contents: the game first, then its expansions, upgrades and accessories as groups under it (or, with no game, one list). */
 function contentsParts(offer, sec, vars) {
@@ -122,10 +126,10 @@ function contentsParts(offer, sec, vars) {
 }
 
 /** Delivery: the methods on, each with its price (or the offer's), and its places as a list under it. */
-function deliveryParts(sec, st, vars, portal) {
+function deliveryParts(offer, sec, st, vars, portal) {
   const controlled = portal?.delivery === "controlled";
   const list = [];
-  for (const m of itemsOn(sec, st)) {
+  for (const m of itemsOn(sec, st, offer.type)) {
     const rule = controlled ? m.controlled || "keep" : "keep";
     if (rule === "drop") continue;
     const method = filled(m.text, vars);
@@ -146,7 +150,7 @@ function deliveryParts(sec, st, vars, portal) {
  */
 function offersParts(list, sec, vars, portal, lang, ctx) {
   const list_ = (list.offers || [])
-    .filter((offer) => !offer.sold)
+    .filter((offer) => !soldOut(offer))
     .map((offer) => {
       const own = offerVars(offer, { vars: [] }, { gameNames: ctx.gameNames });
       const listed = Object.entries(offer.listings || {}).filter(([id, l]) => l?.url && id !== portal?.id);
@@ -194,9 +198,9 @@ function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
     case "list":
     case "condition":
     case "payment":
-      return [{ list: lines([...itemsOn(sec, st).map((it) => it.text), ...(st.custom || [])]) }];
+      return [{ list: lines([...itemsOn(sec, st, offer.type).map((it) => it.text), ...(st.custom || [])]) }];
     case "about":
-      return [{ p: lines(itemsOn(sec, st).map((it) => it.text)).join("\n") }];
+      return [{ p: lines(itemsOn(sec, st, offer.type).map((it) => it.text)).join("\n") }];
     case "contents":
       return contentsParts(offer, sec, vars);
     case "sleeves": {
@@ -209,12 +213,27 @@ function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
     }
     case "insert": {
       const list = (offer.inserts || []).map((x) => {
-        const v = { ...vars, ...x };
+        // what it holds: the game and the expansions the insert model is for (or all of them), its sleeves
+        const fits = [vars.game, ...(x.fits || [])].filter(Boolean).join(", ");
+        const v = { ...vars, ...x, fits, sleeves: String(tr(x, "sleeves", lang) ?? "") };
         const head = fill(sec.itemFormat, v) ?? filled(FALLBACK.insert, v);
-        const link = x.url ? filled(sec.linkFormat || "{{url}}", v) : "";
-        return link ? `${head}\n- ${link}` : head;
+        const under = [
+          x.allIn ? filled(sec.allInFormat || "", v) : x.fits ? filled(sec.fitsFormat || "", v) : "",
+          v.sleeves ? filled(sec.sleevesFormat || "", v) : "",
+          x.url ? filled(sec.linkFormat || "{{url}}", v) : "",
+        ].filter(Boolean);
+        return [head, ...under.map((l) => `- ${l}`)].join("\n");
       });
       return list.length ? [{ list }, { p: filled(sec.note, vars) }] : [];
+    }
+    case "stock": {
+      // how many are left (unlimited: you can get or make more), made to order and how soon
+      const left = copiesLeft(offer);
+      const out = [
+        left === null ? filled(sec.textUnlimited || "", vars) : left > 1 ? filled(sec.textCopies || "", vars) : "",
+      ];
+      if (offer.toOrder) out.push(filled((vars.days ? sec.textToOrder : sec.textToOrderNoDays) || "", vars));
+      return [{ p: out.filter(Boolean).join("\n") }];
     }
     case "price": {
       const p = offer.price || {};
@@ -226,7 +245,7 @@ function sectionParts(offer, sec, st, vars, portal, lang = BASE, ctx = {}) {
       return [{ p: out.filter(Boolean).join("\n") }];
     }
     case "delivery":
-      return deliveryParts(sec, st, vars, portal);
+      return deliveryParts(offer, sec, st, vars, portal);
     case "offers":
       return offersParts(offer, sec, vars, portal, lang, ctx);
     case "exchange": {
@@ -254,6 +273,7 @@ export function sellBlocks(offer, template, { lang = BASE, portal = null, ctx = 
   const vars = template.kind === "list" ? listVars(offer, t, ctx) : offerVars(offer, t, ctx);
   const out = [];
   for (const sec of t.sections) {
+    if (template.kind !== "list" && !forType(sec, offer.type || "game")) continue;
     if (portal && (sec.off || []).includes(portal.id)) continue;
     if (portalAsks(sec.kind, portal)) continue;
     const st = offer.sections?.[sec.id] || {};

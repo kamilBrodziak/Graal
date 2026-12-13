@@ -7,7 +7,12 @@
         "sold": "Sold",
         "soldHint": "Left out of the list post from now on",
         "soldAt": "When",
-        "soldPrice": "For"
+        "soldPrice": "For",
+        "salesHeading": "Sales",
+        "salesHint": "A line per copy sold. {left} left: once none is, the offer drops out of the list post.",
+        "salesHintUnlimited": "A line per copy sold. Unlimited: it stays in the list post.",
+        "addSale": "+ A copy sold",
+        "removeSale": "Remove the sale"
     },
     "pl": {
         "heading": "Ogłoszenia",
@@ -17,6 +22,11 @@
         "sold": "Sprzedana",
         "soldHint": "Od teraz pomijana w poście z listą",
         "soldAt": "Kiedy",
-        "soldPrice": "Za ile"
+        "soldPrice": "Za ile",
+        "salesHeading": "Sprzedaże",
+        "salesHint": "Linijka na każdą sprzedaną sztukę. Zostało: {left}; gdy nie zostanie żadna, ogłoszenie znika z posta z listą.",
+        "salesHintUnlimited": "Linijka na każdą sprzedaną sztukę. Bez limitu: zostaje w poście z listą.",
+        "addSale": "+ Sprzedana sztuka",
+        "removeSale": "Usuń sprzedaż"
     }
 }

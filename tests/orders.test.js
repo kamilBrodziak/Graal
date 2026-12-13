@@ -75,6 +75,9 @@ test("game totals leave shipping out unless asked; an item belongs to one order"
   const conv = (a) => ({ value: a, exact: true });
   assert.equal(gameCost(db, db.items.g, "PLN", conv).total, 180);
   assert.equal(gameCost(db, db.items.g, "PLN", conv, null, null, { shipping: true }).total, 191);
+  // only some of the items (a sell offer of the expansion alone; of the game and its upgrade)
+  assert.equal(gameCost(db, db.items.g, "PLN", conv, null, null, { only: new Set(["e"]) }).total, 50);
+  assert.equal(gameCost(db, db.items.g, "PLN", conv, null, null, { only: new Set(["g", "x"]) }).total, 130);
   const o2 = orderFor(db, { url: "https://new.pl/1", date: "2025-05-05" });
   addToOrder(db, o2, "extra", "x");
   assert.equal(ordersOf(db).find((o) => o.shop === "shop.pl").items.length, 2);

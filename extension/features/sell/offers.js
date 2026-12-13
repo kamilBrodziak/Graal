@@ -3,11 +3,14 @@
 // template renders (template/samples.js says it), plus what Graal keeps about it – the game it's for, where its
 // photos are, where it's listed and whether it sold. A new offer starts from your collection: the game, the
 // expansions you own (not preordered ones) and your own upgrades, the sleeves you put on them, your inserts for it and its BGG facts.
-import { expansionsOf, extrasOf, findGame, shortExpansionName } from "../games/bgg.js";
+// An expansion offer starts from the expansion (from BGG or your own), its game being the base game.
+import { basesOf, expansionsOf, extrasOf, findGame, shortExpansionName } from "../games/bgg.js";
 import { gameFacts } from "./facts.js";
+import { OFFER_TYPES } from "./template/defaults.js";
+import { copiesLeft, lastSale, salesOf, soldOut } from "./stock.js";
 
-/** What an offer is: a game with what comes with it, upgrades / accessories only, an insert only. */
-export const OFFER_TYPES = ["game", "accessories", "insert"];
+/** What an offer is: a game with what comes with it, an expansion alone, upgrades / accessories only, an insert only. */
+export { OFFER_TYPES };
 /** The item kinds an offer lists (template/render.js contents). */
 export const ITEM_KINDS = ["game", "expansion", "upgrade", "accessory"];
 
@@ -63,25 +66,61 @@ export function offerSleeves(items, products) {
 }
 
 /**
- * Your insert models for a game: [{ name, material, url, model }] (its Printables page, else MakerWorld's).
+ * Your insert models for a game: [{ name, material, url, model, fits, allIn, sleeves, i18n }] – its Printables page,
+ * else MakerWorld's; what it holds as the model says (the expansions ticked on it, or all of them), the sleeves it's
+ * made for (the model's {{sleeves}}, translated where the model has it).
  * @param {any[]} models @param {{ id?: string, name: string, names?: Record<string, string> }} game
  */
 export function insertsFor(models, game) {
   const names = new Set([game.name, ...Object.values(game.names || {})].map(norm));
   return (models || [])
     .filter((m) => (m.bggId && m.bggId === game.id) || names.has(norm(m.game)))
-    .map((m) => ({
-      name: m.title || m.game,
-      material: "",
-      url: m.published?.printables?.url || m.published?.makerworld?.url || "",
-      model: m.id,
-    }));
+    .map((m) => {
+      const i18n = Object.fromEntries(
+        Object.entries(m.i18n || {})
+          .filter(([, x]) => x?.vars?.sleeves)
+          .map(([lang, x]) => [lang, { sleeves: x.vars.sleeves }]),
+      );
+      return {
+        name: m.title || m.game,
+        material: "",
+        url: m.published?.printables?.url || m.published?.makerworld?.url || "",
+        model: m.id,
+        fits: Object.keys(m.expansions || {}).filter((n) => m.expansions[n]),
+        allIn: !!m.allIn,
+        sleeves: m.vars?.sleeves || "",
+        ...(Object.keys(i18n).length ? { i18n } : {}),
+      };
+    });
+}
+
+/**
+ * The filament the offer's inserts take, in grams (their insert models' figure: models/files.js), or 0.
+ * @param {any} offer @param {any[]} models
+ */
+export function insertGrams(offer, models) {
+  let grams = 0;
+  for (const x of offer?.inserts || []) {
+    const m = x.model && (models || []).find((m) => m.id === x.model);
+    grams += Number(m?.stats?.filament) || 0;
+  }
+  return grams;
+}
+
+/** An expansion picked for an expansion offer (a bgg.json expansion or your own one) and its base game. @param {any} db @param {string} id */
+function expansionAndBase(db, id) {
+  const own = db.extras?.[id];
+  const exp = own?.kind === "expansion" ? own : db.items[id]?.type === "expansion" ? db.items[id] : null;
+  const baseId = own ? own.baseId : basesOf(exp)[0];
+  return { exp, own: !!own, base: (baseId && db.items[baseId]) || null };
 }
 
 /**
  * A new offer for a game in your collection (bgg.json), as it is now: the game, its expansions you have, your own
  * expansions and upgrades for it, their sleeves, your inserts for it and its facts. `type` "accessories" offers only
- * the upgrades, "insert" only the insert. Prices are yours to fill in.
+ * the upgrades, "insert" only the insert (as many copies as asked for: you can print more); "expansion" is for the
+ * expansion picked (`pick.bggId`: a bgg.json expansion or your own one), its game the base game. Prices are yours
+ * to fill in.
  * @param {any} db bgg.json's data @param {{ bggId?: string, name: string }} pick
  * `currency`: the price's (your first portal's currency).
  * @param {{ id: string, type?: string, models?: any[], sleeves?: any[], currency?: string, now?: string }} opts
@@ -91,23 +130,33 @@ export function newOffer(
   pick,
   { id, type = "game", models = [], sleeves = [], currency = "PLN", now = new Date().toISOString() },
 ) {
-  const game = findGame(db, { bggId: pick.bggId, name: pick.name });
-  const name = game?.name || pick.name;
+  const picked = type === "expansion" ? expansionAndBase(db, pick.bggId || "") : null;
+  const game = picked ? picked.base : findGame(db, { bggId: pick.bggId, name: pick.name });
+  const name = game?.name || (picked ? "" : pick.name);
   /** @type {{ id?: string, kind: string, name: string, ref?: string, lang?: string, note?: string, price?: number | null }[]} */
   const items = [];
-  const exps = game ? expansionsOf(db, game.id).filter((e) => e.inCollection && e.status?.own) : [];
-  const extras = game ? extrasOf(db, game.id) : [];
+  const exps = game && !picked ? expansionsOf(db, game.id).filter((e) => e.inCollection && e.status?.own) : [];
+  const extras = game && !picked ? extrasOf(db, game.id) : [];
+  if (picked)
+    items.push({
+      kind: "expansion",
+      name: picked.own ? picked.exp.name : shortExpansionName(picked.exp?.name || pick.name, name),
+      ref: picked.exp?.id,
+    });
   if (type === "game") {
     items.push({ kind: "game", name, ref: game?.id });
     for (const e of exps) items.push({ kind: "expansion", name: shortExpansionName(e.name, name), ref: e.id });
     for (const x of extras.filter((x) => x.kind === "expansion"))
       items.push({ kind: "expansion", name: x.name, ref: x.id });
   }
-  if (type !== "insert")
+  if (type === "game" || type === "accessories")
     for (const x of extras.filter((x) => x.kind === "upgrade"))
       items.push({ kind: "upgrade", name: x.name, ref: x.id });
   items.forEach((x, i) => Object.assign(x, { id: `i${i + 1}` }));
-  const inserts = game ? insertsFor(models, game) : [];
+  const inserts = game && !picked ? insertsFor(models, game) : [];
+  // an expansion from BGG has its own facts and page; the base game's fill in what it hasn't
+  const own = picked && !picked.own ? aboutGame(picked.exp) : {};
+  const about = { ...aboutGame(game), ...Object.fromEntries(Object.entries(own).filter(([, v]) => v)) };
   return {
     id,
     type,
@@ -118,9 +167,17 @@ export function newOffer(
     items,
     allIn: false,
     setOnly: type === "game",
-    sleeves: type === "game" ? offerSleeves([game || {}, ...exps], sleeves) : [],
-    inserts: type === "accessories" ? [] : inserts.slice(0, 1),
-    about: aboutGame(game),
+    sleeves:
+      type === "game"
+        ? offerSleeves([game || {}, ...exps], sleeves)
+        : picked
+          ? offerSleeves([picked.exp || {}], sleeves)
+          : [],
+    inserts: type === "game" || type === "insert" ? inserts.slice(0, 1) : [],
+    about,
+    copies: type === "insert" ? null : 1,
+    toOrder: false,
+    days: null,
     price: { amount: null, sum: null, currency, negotiable: true },
     exchange: "no",
     wanted: "",
@@ -128,7 +185,7 @@ export function newOffer(
     sections: {},
     photos: { folder: "", order: [], excluded: [] },
     listings: {},
-    sold: null,
+    sales: [],
     notes: "",
   };
 }
@@ -185,22 +242,38 @@ export function offerFor(offer, { currency, lang = "en", convert = (a) => a }) {
     ...offer,
     items: (offer.items || []).map((/** @type {any} */ it) => ({ ...it, price: word(it.price) })),
     price: { ...offer.price, total: word(offer.price?.amount), sum: word(offer.price?.sum) },
-    sold: offer.sold ? { ...offer.sold, price: word(offer.sold.amount) } : null,
+    sales: salesOf(offer).map((/** @type {any} */ x) => ({ ...x, price: word(x.amount) })),
     converted: other ? { from, to: currency } : null,
   };
 }
 
 /**
- * An offer saved while prices were text ("250 zł"): its prices as numbers, in `currency` (yours). Changes it in place.
+ * An offer saved before what it has now: prices as text ("250 zł") get numbers, in `currency` (yours); a single
+ * `sold` becomes its one sale (`sales`). Changes it in place.
  * @param {any} offer @param {string} currency -> whether it changed
  */
 export function upgradeOffer(offer, currency) {
-  const p = offer?.price;
-  if (!p || "amount" in p) return false;
-  offer.price = { amount: parseAmount(p.total), sum: parseAmount(p.sum), currency, negotiable: p.negotiable !== false };
-  for (const it of offer.items || []) it.price = parseAmount(it.price);
-  if (offer.sold) offer.sold = { at: offer.sold.at, amount: parseAmount(offer.sold.price) };
-  return true;
+  if (!offer) return false;
+  let changed = false;
+  const p = offer.price;
+  if (p && !("amount" in p)) {
+    offer.price = {
+      amount: parseAmount(p.total),
+      sum: parseAmount(p.sum),
+      currency,
+      negotiable: p.negotiable !== false,
+    };
+    for (const it of offer.items || []) it.price = parseAmount(it.price);
+    if (offer.sold) offer.sold = { at: offer.sold.at, amount: parseAmount(offer.sold.price) };
+    changed = true;
+  }
+  if ("sold" in offer) {
+    const sold = offer.sold;
+    offer.sales = sold ? [{ id: "s1", at: sold.at || "", amount: sold.amount ?? null, paid: sold.paid ?? null }] : [];
+    delete offer.sold;
+    changed = true;
+  }
+  return changed;
 }
 
 /**
@@ -236,8 +309,9 @@ export function suggestPrice(paid, share) {
 }
 
 /**
- * What your sold offers brought: { count, sold, paid, diff } in `currency` (each converted at its sale's date),
- * `paid` counting only the offers with a price paid recorded when sold (and `diff` only those).
+ * What your sales brought: { count, sold, paid, diff } in `currency` (each converted at its sale's date) – every copy
+ * sold, of sold-out offers and of ones still for sale; `paid` counting only the sales with a price paid recorded (and
+ * `diff` only those).
  * @param {any[]} offers @param {string} currency @param {(amount: number, from: string, to: string, date: string) => number} convert
  */
 export function soldStats(offers, currency, convert) {
@@ -245,20 +319,20 @@ export function soldStats(offers, currency, convert) {
   let paid = 0;
   let soldWithPaid = 0;
   let count = 0;
-  for (const o of offers) {
-    if (!o?.sold) continue;
-    count++;
-    const from = o.price?.currency || currency;
-    const at = o.sold.at || "";
-    const amount = parseAmount(o.sold.amount);
-    const v = amount === null ? 0 : convert(amount, from, currency, at);
-    sold += v;
-    const p = parseAmount(o.sold.paid);
-    if (p !== null) {
-      paid += convert(p, from, currency, at);
-      soldWithPaid += v;
+  for (const o of offers)
+    for (const sale of salesOf(o)) {
+      count++;
+      const from = o.price?.currency || currency;
+      const at = sale.at || "";
+      const amount = parseAmount(sale.amount);
+      const v = amount === null ? 0 : convert(amount, from, currency, at);
+      sold += v;
+      const p = parseAmount(sale.paid);
+      if (p !== null) {
+        paid += convert(p, from, currency, at);
+        soldWithPaid += v;
+      }
     }
-  }
   return { count, sold, paid, diff: soldWithPaid - paid };
 }
 
@@ -274,24 +348,40 @@ export function localNames(offer, gameNames, itemNames) {
       ...it,
       name: (it.kind === "game" ? gameNames[it.name] : itemNames[it.name]) || it.name,
     })),
+    inserts: (offer.inserts || []).map((/** @type {any} */ x) => ({
+      ...x,
+      fits: (x.fits || []).map((/** @type {string} */ n) => itemNames[n] || n),
+    })),
   };
 }
 
-/** What the offers list shows of an offer: for sale (listed on n portals) or sold. @param {any} offer */
-export function offerState(offer) {
-  const listed = Object.values(offer?.listings || {}).filter((l) => l?.url).length;
-  return { sold: !!offer?.sold, listed, draft: !offer?.sold && !listed };
+/** What an offer is called on the Sell pages: its game, or an expansion offer's expansion and its game. @param {any} offer */
+export function offerName(offer) {
+  const exp =
+    offer?.type === "expansion" ? (offer.items || []).find((/** @type {any} */ x) => x.kind === "expansion")?.name : "";
+  return exp ? (offer.game ? `${exp} – ${offer.game}` : exp) : offer?.game || "";
 }
 
 /**
- * Offers in the order the Sell page lists them: for sale first (newest first), then sold (latest sale first).
+ * What the offers list shows of an offer: sold out, or for sale (listed on n portals, `sold` copies of it already,
+ * `left` still: null = unlimited). @param {any} offer
+ */
+export function offerState(offer) {
+  const listed = Object.values(offer?.listings || {}).filter((l) => l?.url).length;
+  const sold = salesOf(offer).length;
+  const out = soldOut(offer);
+  return { sold: out, listed, draft: !out && !listed && !sold, sales: sold, left: copiesLeft(offer) };
+}
+
+/**
+ * Offers in the order the Sell page lists them: for sale first (newest first), then sold out (latest sale first).
  * @param {Record<string, any>} offers @param {"open" | "sold" | "all"} [which]
  */
 export function offersList(offers, which = "all") {
   const all = Object.values(offers || {}).filter(Boolean);
-  const open = all.filter((o) => !o.sold).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  const open = all.filter((o) => !soldOut(o)).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   const sold = all
-    .filter((o) => o.sold)
-    .sort((a, b) => String(b.sold?.at || "").localeCompare(String(a.sold?.at || "")));
+    .filter((o) => soldOut(o))
+    .sort((a, b) => String(lastSale(b)?.at || "").localeCompare(String(lastSale(a)?.at || "")));
   return which === "open" ? open : which === "sold" ? sold : [...open, ...sold];
 }

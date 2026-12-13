@@ -47,6 +47,9 @@ def run(T, v):
     pick_on_page("Category", "#cat")
     tp.locator(".fld", has_text="Category").locator("input.answer").fill("Gry planszowe")
     tp.locator(".fld", has_text="Category").locator("input.answer").press("Tab")
+    # an insert goes in another category (empty for the others: the same as a game's)
+    tp.locator(".fld", has_text="Category").locator("input.fortype").nth(2).fill("Akcesoria")
+    tp.locator(".fld", has_text="Category").locator("input.fortype").nth(2).press("Tab")
     pick_on_page("Title", "#title")
     tp.locator(".fld", has_text="Title").locator("button", has_text="Try").click()
     sale.wait_for_timeout(400)
@@ -127,6 +130,8 @@ def run(T, v):
     assert teach["saved"][0] == ["category", "title"] and teach["saved"][1][:3] == ["photos", "description", "price"] and teach["saved"][1][-2:] == ["condition", "players"], f"taught: {teach['saved']}"
     t2 = taught["taught"]["screens"][1]["fields"]
     assert t2[-2]["options"] == ["Używane", "Nowe"] and t2[-1]["options"][-1] == "Inna", f"options: {t2[-2:]}"
+    cat = taught["taught"]["screens"][0]["fields"][0]
+    assert cat.get("answers") == {"insert": "Akcesoria"}, f"the category per offer type: {cat}"
     assert taught["taught"]["startOver"]["text"] == "Nie, zaczynam od nowa", f"start over: {taught['taught'].get('startOver')}"
     assert taught["taught"]["screens"][0]["next"]["text"] == "Dalej" and taught["taught"]["final"]["text"] == "Dodaj ogłoszenie", f"buttons: {taught['taught']}"
     assert teach["titleMax"] == 70, f"the title's limit from the form: {teach['titleMax']}"

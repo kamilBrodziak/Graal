@@ -6,6 +6,7 @@ import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { teachStatus } from '../../teaching.js';
 import { latestSellTemplate } from '../../../../app/state.js';
 import { sv, current, removeOffer, OFFER_TABS, portals, startFill } from '../../sell-data.js';
+import { offerName } from '../../offers.js';
 
 export class SellOfferPage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -24,7 +25,7 @@ export class SellOfferPage extends Component {
     }
 
     get heading() {
-        return this.offer.game || this.labels.noGame;
+        return offerName(this.offer) || this.labels.noGame;
     }
 
     get facts() {

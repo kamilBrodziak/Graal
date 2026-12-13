@@ -19,6 +19,7 @@ import {
     forget,
     move,
     setAnswer,
+    setTypeAnswer,
     addOwn,
     dropOwn,
     goScreen,
@@ -33,7 +34,7 @@ import {
     readOptions,
     sampleChoice,
 } from '../../teach/teach-data.js';
-import { OWN_KINDS, needsAnswer, isFact } from '../../teaching.js';
+import { OWN_KINDS, CATEGORY_TYPES, needsAnswer, isFact } from '../../teaching.js';
 
 export class SellTeachPanel extends Component {
     tp = tp;
@@ -81,6 +82,8 @@ export class SellTeachPanel extends Component {
                 hereTitle: here ? this.labels.onPage : this.labels.notOnPage,
                 ask: must || fact,
                 answer: f.answer || '',
+                // the category another type of offer goes in (empty: the same as a game's)
+                typeAnswers: f.id === 'category' ? CATEGORY_TYPES.map(t => ({ t, value: f.answers?.[t] || '', hint: format(this.labels.answerFor, { type: this.labels[`type_${t}`] }) })) : [],
                 answerHint: fact ? this.labels.answerFact : f.id === 'category' ? this.labels.answerCategory : this.labels.answerOwn,
                 // a list whose options are read off the page (the site's own: open it first)
                 canRead: f.control === 'choice',
@@ -248,6 +251,10 @@ export class SellTeachPanel extends Component {
 
     answer(e, { r }) {
         setAnswer(r.id, e.currentTarget.value.trim());
+    }
+
+    answerFor(e, { r, a }) {
+        setTypeAnswer(r.id, a.t, e.currentTarget.value.trim());
     }
 
     dropOwnIt(e, { r }) {

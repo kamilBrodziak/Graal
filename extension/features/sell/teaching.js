@@ -12,7 +12,7 @@
 //            startOver: button | null (the portal offers to continue an unfinished offer first: a fill starts over) }
 // screen = { id, url, fields: [field], next: button | null }   (next: how to reach the screen after it)
 // field  = { id ("title"… or your own field's id), name? (your own field's), answer? (what a fill puts in: your own
-//            fields, the category), sel (CSS), control, label (the page's name for it), sample, max? (the page's
+//            fields, the category), answers? (the category's for an offer type: { insert: … }), sel (CSS), control, label (the page's name for it), sample, max? (the page's
 //            character limit), min? (its least), drop? (the photo area, when a file field appears only once it's
 //            used), multiple?, options? (a list's choices: read off the page) }
 // control = "input" | "textarea" | "editable" | "select" | "choice" (radio buttons, a row of buttons, the site's own
@@ -20,6 +20,7 @@
 // A game fact's field (players, play time…: facts.js) is chosen per offer from the game's BGG facts among its
 // options; its answer, when given, is what's chosen when none fits.
 // button = { sel, text }
+import { OFFER_TYPES } from "./template/defaults.js";
 import { newId } from "../../core/id.js";
 import { FACTS } from "./facts.js";
 
@@ -90,11 +91,21 @@ export function setField(draft, i, field) {
   const w = findField(draft, field.id);
   if (w && w.screen === i) {
     const old = draft.screens[i].fields[w.at];
-    draft.screens[i].fields[w.at] = { ...field, name: field.name ?? old.name, answer: field.answer ?? old.answer };
+    draft.screens[i].fields[w.at] = {
+      ...field,
+      name: field.name ?? old.name,
+      answer: field.answer ?? old.answer,
+      answers: field.answers ?? old.answers,
+    };
     return;
   }
   const old = w ? draft.screens[w.screen].fields.splice(w.at, 1)[0] : null;
-  draft.screens[i].fields.push({ ...field, name: field.name ?? old?.name, answer: field.answer ?? old?.answer });
+  draft.screens[i].fields.push({
+    ...field,
+    name: field.name ?? old?.name,
+    answer: field.answer ?? old?.answer,
+    answers: field.answers ?? old?.answers,
+  });
 }
 
 /** A field forgotten. @param {any} draft @param {string} id */
@@ -153,6 +164,9 @@ export const missingAnswers = (draft) =>
     .flatMap((/** @type {any} */ s) => s.fields)
     .filter((/** @type {any} */ f) => needsAnswer(f) && !String(f.answer ?? "").trim())
     .map((/** @type {any} */ f) => f.id);
+
+/** The offer types the category can be taught another answer for (`answers: { <type>: option }`; empty: `answer`). */
+export const CATEGORY_TYPES = OFFER_TYPES.filter((t) => t !== "game");
 
 /** A field whose answer you give: your own ones (not a checkbox: on is its answer) and the category. @param {any} f */
 export const needsAnswer = (f) =>

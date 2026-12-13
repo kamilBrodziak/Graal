@@ -14,9 +14,10 @@ const SWAP_RE = /(zamian|zamieni|exchange|swap|trade|tausch)/i;
 
 /**
  * The job a fill panel works through. `offer`: the offer as the portal gets it – { title, text, format, price (a
- * number in the portal's currency, or null), isNew, facts (facts.js gameFacts) }.
+ * number in the portal's currency, or null), isNew, facts (facts.js gameFacts; empty for an insert or accessories),
+ * type (the offer's type: the category taught for it) }.
  * @param {{ id: string, name: string, url: string, listingUrl?: string, taught: any }} portal
- * @param {{ title: string, text: string, format: string, price: number | null, isNew: boolean, facts: any }} offer
+ * @param {{ title: string, text: string, format: string, price: number | null, isNew: boolean, facts: any, type?: string }} offer
  * @param {{ offerId: string, photos: number, lang: string, at?: string }} opts
  */
 export function fillJob(portal, offer, { offerId, photos, lang, at = new Date().toISOString() }) {
@@ -69,6 +70,11 @@ export function valueFor(f, job) {
       return o.price !== null && o.price !== undefined ? { value: String(o.price) } : { skip: "noValue" };
     case "photos":
       return job.photos ? { files: true } : { skip: "noPhotos" };
+    case "category": {
+      // the category taught for the offer's type (an insert may go in another one than a game), else the one
+      const v = f.answers?.[o.type || "game"] || f.answer;
+      return v ? { value: v } : { skip: "noValue" };
+    }
     case "condition": {
       const v = optionLike(f, o.isNew ? NEW_RE : USED_RE) || f.answer;
       return v ? { value: v } : { skip: "noValue" };

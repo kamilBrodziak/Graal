@@ -36,6 +36,9 @@ def run(T, v):
     page.wait_for_timeout(200)
     page.locator("g-sell-template-rail .oi", has_text="Sleeves").first.click()
     page.wait_for_timeout(300)
+    # an offer template's section is for some offer types (sleeves: a game or an expansion)
+    types_on = [t.is_checked() for t in page.locator("g-sell-template-section .fortypes g-switch-toggle input").all()]
+    assert types_on == [True, True, False, False], f"the Sleeves section's offer types: {types_on}"
     page.locator("g-sell-template-section g-tr-field input").first.fill("Sleeves included")
     page.wait_for_timeout(1600)
     sell["saved"] = page.evaluate("""async () => {

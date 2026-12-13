@@ -2,6 +2,7 @@
     "en": {
         "heading": "What it sells",
         "type_game": "Game",
+        "type_expansion": "Expansion",
         "type_accessories": "Upgrades / accessories",
         "type_insert": "Insert only",
         "kind_game": "Game",
@@ -30,11 +31,16 @@
         "insertName": "Name",
         "material": "Material (black PLA…)",
         "url": "Link (its model page)",
-        "addInsert": "+ Insert"
+        "addInsert": "+ Insert",
+        "restartAsk": "Start what it sells again for: {type}?",
+        "restartWhat": "Its items, sleeves, inserts, copies and facts come from your collection again, as a new offer of this kind would have them.",
+        "restartKeeps": "The price, photos, listings, sales and your notes stay.",
+        "restart": "Start again"
     },
     "pl": {
         "heading": "Co sprzedaje",
         "type_game": "Gra",
+        "type_expansion": "Dodatek",
         "type_accessories": "Ulepszenia / akcesoria",
         "type_insert": "Sam insert",
         "kind_game": "Gra",
@@ -63,6 +69,10 @@
         "insertName": "Nazwa",
         "material": "Materiał (czarny PLA…)",
         "url": "Link (strona modelu)",
-        "addInsert": "+ Insert"
+        "addInsert": "+ Insert",
+        "restartAsk": "Zacząć zawartość od nowa dla: {type}?",
+        "restartWhat": "Pozycje, koszulki, inserty, liczba sztuk i informacje o grze wezmą się znowu z kolekcji, jak w nowym ogłoszeniu tego rodzaju.",
+        "restartKeeps": "Cena, zdjęcia, ogłoszenia, sprzedaże i Twoje notatki zostają.",
+        "restart": "Zacznij od nowa"
     }
 }
