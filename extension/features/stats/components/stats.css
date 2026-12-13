@@ -1,0 +1,14 @@
+/* a tab's statistics: cards flow down columns (each under the one before it, no gaps beside a tall one); a wide
+   one goes across them all (they come first in a tab) */
+.sgrid {
+    columns: 380px;
+    column-gap: 14px;
+}
+.sgrid > g-stat-card {
+    break-inside: avoid;
+    margin-bottom: 14px;
+}
+.sgrid > .wide,
+.snone {
+    column-span: all;
+}

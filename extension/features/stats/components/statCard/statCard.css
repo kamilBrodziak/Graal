@@ -1,0 +1,117 @@
+:host {
+    min-width: 0;
+}
+.scard {
+    margin: 0;
+}
+/* a long name keeps its line: the modes go under it */
+.scard > .head {
+    flex-wrap: wrap;
+}
+.scard h3 {
+    flex: 1 0 auto;
+    margin: 0;
+    font-size: 15px;
+    white-space: nowrap;
+}
+.snote {
+    margin: -4px 0 10px;
+}
+.sempty {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 4px 0;
+}
+.sinput {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+.sinput input {
+    width: 110px;
+}
+/* columns over time: the bar grows from the bottom */
+.scols {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    height: 150px;
+}
+/* a few years don't stretch across the whole card: they stand in its middle */
+.scol {
+    flex: 1;
+    max-width: 96px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.sbar {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+}
+.sbar span {
+    width: 100%;
+    background: var(--accent);
+    border-radius: 3px 3px 0 0;
+}
+.sval,
+.slab {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+/* ranked lists: name, bar, figure */
+.slist + .slist {
+    margin-top: 12px;
+}
+.shead {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+.srow {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 13px;
+    padding: 3px 0;
+}
+.sname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ssub {
+    margin-left: 6px;
+    font-size: 12px;
+}
+.sbarh {
+    height: 6px;
+    background: var(--soft);
+    border-radius: 99px;
+    overflow: hidden;
+}
+.sbarh span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+}
+.stext {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

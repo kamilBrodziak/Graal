@@ -1,10 +1,12 @@
 // <g-game-stats>: the Stats tab – your rating against BGG's (average, Geek rating, ranks, how many rated, own, want
 // and wish for it, its weight) and your plays (from Sync: how many, on how many days, first and last, time played,
-// wins, the usual player count, per year) with the price per play where prices are shown.
+// wins, the usual player count, per year) with the price per play and per hour where prices are shown, and the plays
+// still needed to reach your target per play (the Stats page's).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { playsByGame, playStats } from '../../plays.js';
 import { tabOf, view, niceDate } from '../../view.js';
 import { raw, costOf, money } from '../../games-data.js';
+import { rs } from '../../../../app/reactive-state.js';
 
 const one = n => (n === null || n === undefined ? '' : Number(n).toFixed(n % 1 ? 2 : 0));
 const count = n => (n === null || n === undefined ? '' : Number(n).toLocaleString());
@@ -58,6 +60,8 @@ export class GameStats extends Component {
             ['players', s?.players ? String(s.players) : ''],
             ['perYear', s?.perYear.length ? s.perYear.map(([y, c]) => `${y}: ${c}`).join(' · ') : ''],
             ['perPlay', this.perPlay],
+            ['perHour', this.perHour],
+            ['toTarget', this.toTarget],
         ];
         return rows.filter(([, v]) => v).map(([id, value]) => ({ id, label: L[`play_${id}`], value }));
     }
@@ -65,9 +69,31 @@ export class GameStats extends Component {
     /** What the game cost you per play (with its expansions, upgrades, sleeves and insert: the Total tab's). */
     get perPlay() {
         const n = this.playNumbers?.count ?? this.item.numplays;
-        if (!n || !tabOf().tiles || this.item.type === 'expansion') return '';
-        const c = costOf(this.item);
-        return c.total ? money(c.total / n, view.currency) : '';
+        const total = this.cost;
+        return n && total ? money(total / n, view.currency) : '';
+    }
+
+    /** What an hour of play cost you (the hours logged in your plays). */
+    get perHour() {
+        const minutes = this.playNumbers?.minutes;
+        const total = this.cost;
+        return minutes && total ? money(total / (minutes / 60), view.currency) : '';
+    }
+
+    /** How many more plays until a play has cost no more than your target (the Stats page's Plays to your target). */
+    get toTarget() {
+        const target = Number(rs.settings.statsPlayTarget);
+        const total = this.cost;
+        if (!(target > 0) || !total) return '';
+        const n = this.playNumbers?.count ?? this.item.numplays ?? 0;
+        const needed = Math.ceil(total / target - 1e-9) - n;
+        return needed > 0 ? format(this.labels.morePlays, { n: needed, v: money(target, view.currency) }) : format(this.labels.reached, { v: money(target, view.currency) });
+    }
+
+    /** The game's total (the Total tab's) where prices are shown, else 0. */
+    get cost() {
+        if (!tabOf().tiles || this.item.type === 'expansion') return 0;
+        return costOf(this.item).total;
     }
 
     get noPlaysRead() {

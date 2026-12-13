@@ -1,0 +1,10 @@
+{
+    "en": {
+        "shown": "Show",
+        "shownHint": "Show this statistic on the Stats page"
+    },
+    "pl": {
+        "shown": "Pokazuj",
+        "shownHint": "Pokazuj tę statystykę na stronie Statystyki"
+    }
+}

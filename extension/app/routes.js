@@ -10,6 +10,7 @@ export const ROUTES = {
   "templates/list": () => import("../features/sell/list-template-page.js"),
   inserts: () => import("../features/inserts/inserts-page.js"),
   "insert/:id": () => import("../features/inserts/insert-page.js"),
+  stats: () => import("../features/stats/stats-page.js"),
   buy: () => import("../features/buy/buy-page.js"),
   sell: () => import("../features/sell/sell-page.js"),
   "sell/:id": () => import("../features/sell/offer-page.js"),

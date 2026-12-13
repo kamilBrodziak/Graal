@@ -28,6 +28,7 @@
     "extension/features/sync/": ["sync", "publish", "printables_edit", "features", "inserts"],
     "extension/features/games/": [
       "games",
+      "stats",
       "inserts",
       "orders",
       "games_after",
@@ -36,7 +37,7 @@
       "app_language",
       "features"
     ],
-    "extension/features/orders/": ["games", "orders", "games_after", "log_and_games", "features"],
+    "extension/features/orders/": ["games", "orders", "stats", "games_after", "log_and_games", "features"],
     "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features"],
     "extension/features/templates/": ["model_template", "sell_templates", "features"],
     "extension/features/settings/": [
@@ -51,6 +52,7 @@
     "extension/features/forum-editor/": ["forum_editor"],
     "extension/features/log/": ["log_and_games", "features"],
     "extension/features/buy/": ["buy"],
+    "extension/features/stats/": ["stats"],
     "extension/features/inserts/": ["inserts", "games", "features"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]
