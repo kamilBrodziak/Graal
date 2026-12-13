@@ -1,0 +1,30 @@
+.gameline {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+}
+.gname {
+    font-size: 15px;
+}
+.exps {
+    gap: 3px;
+}
+.exp {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+}
+.status {
+    margin-bottom: 6px;
+}
+.variants {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--muted);
+}
+.notes {
+    width: 100%;
+    box-sizing: border-box;
+}

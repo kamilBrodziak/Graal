@@ -1,0 +1,16 @@
+{
+  "en": {
+    "notALink": "That isn't a web address: paste the insert's link (Printables, MakerWorld or a shop's product page).",
+    "noModelId": "No model number in this {site} link: open the model's page and copy its address.",
+    "cantFetch": "Couldn't open the page: {error}",
+    "refused": "The shop didn't let Graal read the page (HTTP {status}). Open it in a tab, right-click it and choose Graal: add this insert.",
+    "readingInsert": "Insert {n} of {total}…"
+  },
+  "pl": {
+    "notALink": "To nie jest adres strony: wklej link do insertu (Printables, MakerWorld albo strona produktu w sklepie).",
+    "noModelId": "W tym linku do {site} nie ma numeru modelu: otwórz stronę modelu i skopiuj jej adres.",
+    "cantFetch": "Nie udało się otworzyć strony: {error}",
+    "refused": "Sklep nie pozwolił Graalowi odczytać strony (HTTP {status}). Otwórz ją w karcie, kliknij prawym przyciskiem i wybierz Graal: dodaj ten insert.",
+    "readingInsert": "Insert {n} z {total}…"
+  }
+}

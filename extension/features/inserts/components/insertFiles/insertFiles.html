@@ -1,0 +1,29 @@
+<div class="sec">
+    <h3>{labels.files}</h3>
+    <ul class="sitefiles" g:if={siteFiles.length}>
+        <li g:for={siteFiles} g:item="f" key={f.key}><span class="badge">{f.kind}</span> {f.name} <span class="muted small">{f.size}</span>
+        </li>
+    </ul>
+    <p class="hint" g:else>{labels.noSiteFiles}</p>
+    <div class="folder">
+        <span class="ico">📁</span>
+        <span class="grow small" g:if={hasRoot}>{folderText}</span>
+        <span class="grow small muted" g:else>{labels.noFolder} <a href="#/settings/folders">{labels.settingsFolders}</a></span>
+    </div>
+    <div class="row wrap acts" g:if={hasRoot}>
+        <button class="save-photos" disabled={working} onclick={savePhotos}>{photosText}</button>
+        <button class="download" g:if={makerworld} disabled={working} title={labels.downloadTitle}
+                onclick={download}>{labels.download}</button>
+        <a class="btn files-page" href={filesPage} target="_blank" rel="noopener">{labels.filesPage}</a>
+        <button class="add-files" disabled={working} title={labels.addFilesTitle} onclick={addFiles}>{labels.addFiles}</button>
+        <button class="analyze" g:if={local.length} disabled={working} title={labels.analyzeTitle}
+                onclick={analyze}>{labels.analyze}</button>
+    </div>
+    <p class="hint" g:if={printablesHint}>{labels.printablesHint}</p>
+    <p class="small muted progress" g:if={progress}>{progress}</p>
+    <div class="warnbox files-error" g:if={error}>{error}</div>
+    <ul class="local" g:if={local.length}>
+        <li g:for={local} g:item="n" key={n}>{n}</li>
+    </ul>
+    <p class="small analysis" g:if={analysisText}>{analysisText}</p>
+</div>

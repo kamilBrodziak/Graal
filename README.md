@@ -36,6 +36,18 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Duplicate** starts a new model from an existing one.
 - Changes save by themselves.
 
+### Inserts (other people's)
+
+- Paste a link from Printables, MakerWorld or a shop on the **Inserts** page: Graal reads its title, description,
+  photos, files and print profiles (filament, time), or the shop's price.
+- On a shop that doesn't let Graal in (Etsy and others), right-click the product's page › **Graal: add this insert**.
+- The game and its expansions are picked from the title (change them on the insert's page); mark it **To print** /
+  **Printed** or **To buy** / **Ordered** / **Have**.
+- A printed insert's filament, or what a bought one cost, counts in its game's total on the **Games** page.
+- **Save photos** and **Add files…** keep them in the inserts folder (**Settings › Folders**); MakerWorld's 3MF
+  downloads with your MakerWorld login; **Analyze** reads the filament from the files.
+- **↻ Sync** reads the Printables and MakerWorld ones again.
+
 ### Publishing
 
 - **Publish to…** checks that nothing is missing, opens the site's upload page, and a panel fills in the text,
@@ -67,7 +79,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - Your collection in tabs (Owned, Preordered, Wishlist…), with search, sorting and filters.
 - What you paid for each game, expansion, upgrade and bundle, with totals per game.
-- Sleeves and your insert's filament count in a game's total.
+- Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
+  total; the **Insert** tab picks which one.
 - Prices in other currencies are converted at the NBP rate of the purchase date.
 
 ### Buy
@@ -107,7 +120,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 ### Parts of Graal and privacy
 
 - **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **Models**
-  (with **My models** under it), and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
+  (other people's inserts and inserts on the Games page) with **My models** under it (your own models, publishing,
+  plans), and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
   brings everything back.
 - **Privacy** (there, or **👁 Prices shown** in the sidebar) hides what you paid, the totals and your orders, e.g.
   when you share your screen. Your data doesn't change.
@@ -131,8 +145,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Sync and Log
 
-- **↻ Sync** updates your BGG collection and your listings' links and dates; it can run by itself weekly or
-  monthly.
+- **↻ Sync** updates your BGG collection, your listings' links and dates and the other people's inserts you added; it
+  can run by itself weekly or monthly.
 - **Log** shows what Graal did on its own; items that need a look are counted in the sidebar.
 - **Tip** (above **↻ Sync**): if Graal saves you time, leave its author a tip through buycoffee.to (BLIK), Revolut
   or PayPal.
@@ -157,7 +171,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - Graal never presses a site's final Publish / Submit button; the forum editor only asks the forum for previews,
   a few at a time.
-- On shops it only reads product names, prices and dates: never your address, and it clicks nothing.
+- On shops it only reads products (names, descriptions, photos, prices) and order dates: never your address, and it
+  clicks nothing.
 - What it does on its own (a scheduled Sync, applying captured orders, data clean-ups) is listed in the **Log**.
 - Updates come only from the project's GitHub releases; looking for one sends nothing about you.
 

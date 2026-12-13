@@ -40,7 +40,8 @@
         "unmatchedAfter": " on {site} – import it from Settings, or paste its link into the model",
         "noAccount": "{site}: no account in Settings, skipped.",
         "openLog": "Open the Log",
-        "close": "Close"
+        "close": "Close",
+        "step_inserts": "Other people's inserts: Printables and MakerWorld"
     },
     "pl": {
         "syncing": "↻ Synchronizacja",
@@ -83,6 +84,7 @@
         "unmatchedAfter": " na {site} – zaimportuj go w Ustawieniach albo wklej jego link w modelu",
         "noAccount": "{site}: brak konta w Ustawieniach, pominięto.",
         "openLog": "Otwórz Dziennik",
-        "close": "Zamknij"
+        "close": "Zamknij",
+        "step_inserts": "Cudze inserty: Printables i MakerWorld"
     }
 }

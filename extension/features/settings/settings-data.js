@@ -21,7 +21,7 @@ export const tabOn = id => TAB_ON[id]?.(features()) ?? true;
 export const shownTabs = () => TABS.filter(tabOn);
 
 // kept while the app is open: the tab; the Graal folder's and the profile's names, the models folder's (and the models folder set inside the config folder: a mistake)
-export const ui = reactive({ tab: 'features', rootName: '', profile: '', modelsName: '', modelsInConfig: false });
+export const ui = reactive({ tab: 'features', rootName: '', profile: '', modelsName: '', modelsInConfig: false, insertsName: '' });
 
 /** The page opens: on the tab the address names (else the one you were on). */
 export function openSettings(tab) {
@@ -42,6 +42,7 @@ export async function refreshFolders() {
     ui.profile = state.profile;
     ui.modelsName = state.modelsRoot?.name || '';
     ui.modelsInConfig = await modelsRootIsConfig();
+    ui.insertsName = state.insertsRoot?.name || '';
 }
 
 /** The languages changed: they're offered everywhere, and a site whose language went gets English. */

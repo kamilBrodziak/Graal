@@ -3,11 +3,12 @@
 // trash/ after a question; read its data from disk again)
 // and its models folder (the one your model folders live in: only read), with a warning when the models folder was set
 // to the config folder. The models folder shows with Models or Selling turned on (Settings › Features): an offer's
-// photos can be in it too.
+// photos can be in it too. With Models on, the inserts folder: other people's inserts' photos and files are saved in it
+// (a folder each, by game), apart from your own models.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { toast } from '../../../../core/ui/dom.js';
 import { nameProblem, listProfiles } from '../../../../core/data/profiles.js';
-import { state, pickConfigFolder, pickModelsRoot, reloadModels } from '../../../../app/state.js';
+import { state, pickConfigFolder, pickModelsRoot, pickInsertsRoot, reloadModels } from '../../../../app/state.js';
 import { openProfile, renameOpenProfile, deleteOpenProfile, problemText } from '../../../../app/profiles.js';
 import { ui, refreshFolders } from '../../settings-data.js';
 import { features } from '../../../../app/reactive-state.js';
@@ -26,6 +27,14 @@ export class SettingsFolders extends Component {
 
     get modelsName() {
         return ui.modelsName || this.labels.notSet;
+    }
+
+    get insertsUsed() {
+        return features().models;
+    }
+
+    get insertsName() {
+        return ui.insertsName || this.labels.notSet;
     }
 
     get nameValue() {
@@ -97,6 +106,15 @@ export class SettingsFolders extends Component {
     async reload() {
         await reloadModels();
         toast(format(this.labels.reloaded, { n: state.models.length }));
+    }
+
+    async changeInserts() {
+        try {
+            await pickInsertsRoot();
+            await refreshFolders();
+        } catch (e) {
+            if (e.name !== 'AbortError') toast(e.message, 'error');
+        }
     }
 
     async changeModels() {

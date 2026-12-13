@@ -21,7 +21,7 @@
                 <div class="viewmenu">
                     <g-switch-toggle data-setting="gamesSleeves" checked={sleeves} label={labels.sleeves} hint={labels.sleevesTitle}
                                      onchange={setSwitch}></g-switch-toggle>
-                    <g-switch-toggle g:if={on.myModels} data-setting="gamesInserts" checked={inserts} label={labels.inserts}
+                    <g-switch-toggle g:if={on.models} data-setting="gamesInserts" checked={inserts} label={labels.inserts}
                                      hint={labels.insertsTitle} onchange={setSwitch}></g-switch-toggle>
                     <g-switch-toggle g:if={on.orders} data-setting="gamesShipping" checked={shipping} label={labels.shipping}
                                      hint={labels.shippingTitle} onchange={setSwitch}></g-switch-toggle>

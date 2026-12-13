@@ -73,7 +73,7 @@ export const COLUMNS = [
   { id: "name", width: "minmax(0, 1fr)" },
   { id: "status", width: "170px" },
   { id: "bought", width: "112px", feature: "orders" },
-  { id: "insert", align: "c", width: "54px", feature: "myModels" },
+  { id: "insert", align: "c", width: "54px", feature: "models" },
   { id: "total", align: "r", width: "128px", feature: "orders" },
 ];
 /** The columns of the parts turned on. */
@@ -124,7 +124,7 @@ export const usable = (id) =>
 /** The open game's inner tabs. */
 export const INNER = ["bought", "materials", "insert", "names", "total"];
 /** The inner tabs a part of Graal has (Settings › Features: off, the tab isn't there). */
-const INNER_FEATURE = { total: "orders", insert: "myModels" };
+const INNER_FEATURE = { total: "orders", insert: "models" };
 export const innerOn = (id) => !INNER_FEATURE[id] || features()[INNER_FEATURE[id]];
 
 export const lacks = (it, what) => {

@@ -1,0 +1,10 @@
+{
+  "en": {
+    "siteHttp": "{site} didn't answer (HTTP {status})",
+    "notFound": "{site} has no model with this number (removed, or private)"
+  },
+  "pl": {
+    "siteHttp": "{site} nie odpowiada (HTTP {status})",
+    "notFound": "{site} nie ma modelu o tym numerze (usunięty albo prywatny)"
+  }
+}

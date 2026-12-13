@@ -10,6 +10,7 @@ import { shippingShare } from '../orders/data.js';
 import { dataProblems } from './problems.js';
 import { tabOf, view, lacks, modelsFor } from './view.js';
 import { reactive } from '../../core/vendor/reactivity.js';
+import { insertsOfGame, counts, kindOf as insertKind, insertCost } from '../inserts/insert.js';
 
 /** bgg.json's data, raw (for pure modules and lookups); a render that reads it re-renders after any change (dataVersion). */
 export const raw = () => (dataVersion.value, state.bgg);
@@ -76,7 +77,12 @@ export const materials = () => ({
     currency: state.settings.currency || 'PLN',
     sleeves: showSleeves() ? state.settings.sleeves || [] : [],
     filamentPerKg: showInserts() ? state.settings.filamentPerKg : 0,
-    insertGrams: g => Number(insertModelOf(g)?.stats?.filament) || 0,
+    insertGrams: g => gramsOf(usedInsert(g)),
+    // a bought insert: its price (the Inserts switch off: nothing)
+    insertPrice: g => {
+        const u = showInserts() && usedInsert(g);
+        return u?.insert && insertKind(u.insert) === 'buy' ? insertCost(u.insert) : null;
+    },
 });
 /** Models of a game with a filament amount (the ones an insert's cost can come from). */
 export const withFilament = g => modelsFor(g).filter(m => Number(m.stats?.filament) > 0);
@@ -84,6 +90,33 @@ export const withFilament = g => modelsFor(g).filter(m => Number(m.stats?.filame
 export function insertModelOf(g) {
     const ms = withFilament(g);
     return ms.find(m => m.id === g.insertModel) || ms.sort((a, b) => (b.updatedLocal || '').localeCompare(a.updatedLocal || ''))[0] || null;
+}
+/** Other people's inserts for a game (the Inserts page; none while Models is turned off), reactive. */
+export const othersFor = g => (features().models ? insertsOfGame(rs.inserts.inserts, g.id) : []);
+/** Every insert for a game: your models and other people's inserts (the ✓ column, its filter and sort). */
+export const insertsFor = g => [...modelsFor(g), ...othersFor(g)];
+/** The `insertModel` value that picks someone else's insert for a game's cost. */
+export const insertPick = ins => `ins:${ins.id}`;
+/**
+ * The insert a game's total counts: the one you picked (a model of yours, or someone else's insert you printed or
+ * bought), else your most recently changed model with filament, else the last of the others' you have.
+ * -> { model } | { insert } | null
+ */
+export function usedInsert(g) {
+    const pick = String(g.insertModel || '');
+    const others = othersFor(g).filter(counts);
+    const picked = pick.startsWith('ins:') && others.find(i => i.id === pick.slice(4));
+    if (picked) return { insert: picked };
+    const m = insertModelOf(g);
+    if (m) return { model: m };
+    const last = others.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))[0];
+    return last ? { insert: last } : null;
+}
+/** The grams of filament an insert used (a model of yours, or someone else's printed one). */
+export function gramsOf(u) {
+    if (u?.model) return Number(u.model.stats?.filament) || 0;
+    if (u?.insert && insertKind(u.insert) === 'print') return Number(u.insert.grams) || 0;
+    return 0;
 }
 
 /* ---------- costs ---------- */

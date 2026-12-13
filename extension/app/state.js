@@ -38,12 +38,14 @@ export const state = {
   profile: "", // the profile open in this browser (its folder's name)
   configHandle: null, // the profile's folder: its whole config
   modelsRoot: null, // the profile's models folder
+  insertsRoot: null, // the profile's folder for other people's inserts: their photos and files (features/inserts)
   settings: {},
   templates: [],
   sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
   listTemplates: [], // templates/list/: the list post template's versions (features/sell/template/list.js)
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
+  inserts: { inserts: {} }, // inserts.json: other people's inserts (features/inserts/insert.js)
   games: {},
   models: [],
   thumbUrls: new Map(),
@@ -79,6 +81,7 @@ async function readFolders() {
   state.profile = p.name;
   state.configHandle = p.dir;
   state.modelsRoot = p.name ? (await kvGet(profileKey("modelsRoot", p.name))) || null : null;
+  state.insertsRoot = p.name ? (await kvGet(profileKey("insertsRoot", p.name))) || null : null;
 }
 
 /** What this browser kept before profiles (one models folder, one BGG token) goes to the first profile opened. */
@@ -116,6 +119,15 @@ export async function pickModelsRoot() {
   const h = await showDirectoryPicker({ id: "mg-models", mode: "readwrite" });
   await kvSet(profileKey("modelsRoot", state.profile), h);
   state.modelsRoot = h;
+}
+
+/** Choose the open profile's inserts folder (other people's inserts: their photos and files are saved in it). */
+export async function pickInsertsRoot() {
+  const h = await showDirectoryPicker({ id: "mg-inserts", mode: "readwrite" });
+  if (state.rootHandle && ((await state.rootHandle.isSameEntry(h)) || (await state.rootHandle.resolve(h))))
+    throw new Error(labels.insertsIsConfig);
+  await kvSet(profileKey("insertsRoot", state.profile), h);
+  state.insertsRoot = h;
 }
 
 /* ---------- a model's own folder ---------- */
@@ -395,6 +407,9 @@ async function saveSellVersion(t, version) {
   state[SELL_TEMPLATES[kind]] = await state.store.templates(kind);
   return next;
 }
+
+/** Save inserts.json (other people's inserts). */
+export const saveInserts = () => state.store.file("inserts.json").save(state.inserts);
 
 /** Save sell.json (your sell offers). */
 export const saveSell = () => state.store.file("sell.json").save(state.sell);

@@ -1,6 +1,7 @@
 import { kvGet, clearJob } from "./core/data/store.js";
 import { PAGE_SCRIPTS } from "./core/messages.js";
 import { activeForums, looksPhpbb } from "./features/forum-editor/profiles.js";
+import { grab } from "./features/inserts/grab.js";
 
 // Clicking the toolbar icon opens (or focuses) the Graal app tab.
 chrome.action.onClicked.addListener(async () => {
@@ -84,6 +85,11 @@ chrome.runtime.onInstalled.addListener(() => {
       contexts: ["action"],
       visible: false,
     });
+    chrome.contextMenus.create({
+      id: INSERT,
+      title: "Graal: add this insert",
+      contexts: ["page", "link", "image"],
+    });
     forumSetup();
     captureSetup();
   });
@@ -94,6 +100,8 @@ async function captureSetup() {
   const on = await capturing();
   for (const id of [CAPTURE, `${CAPTURE}-icon`])
     chrome.contextMenus.update(id, { visible: on }, () => chrome.runtime.lastError);
+  const models = (await chrome.storage.local.get("appFeatures")).appFeatures?.models !== false;
+  chrome.contextMenus.update(INSERT, { visible: models }, () => chrome.runtime.lastError);
 }
 chrome.runtime.onStartup.addListener(captureSetup);
 chrome.storage.onChanged.addListener((ch, area) => area === "local" && ch.appFeatures && captureSetup());
@@ -112,11 +120,46 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   const id = String(info.menuItemId);
   if (id.startsWith(CAPTURE)) capture(tab);
   else if (id.startsWith(FORUM)) recognise(tab);
+  else if (id === INSERT) addInsert(tab, info.linkUrl);
 });
 chrome.commands.onCommand.addListener(async (cmd, tab) => {
   if (cmd !== "capture-order") return;
   capture(tab || (await chrome.tabs.query({ active: true, currentWindow: true }))[0]);
 });
+
+// "Add this insert" (Models turned on): someone else's insert into the Inserts page. A Printables / MakerWorld model (the
+// page, or a link to one you right-clicked) is noted by its address – the app reads it through the sites' APIs; a
+// shop's product page is read right here, in the tab (activeTab: that tab, at that moment – a shop that turns Graal's
+// own requests away shows you the page), by features/inserts/grab.js. The app then opens on the Inserts page, which adds it.
+const INSERT = "mg-add-insert";
+const MODEL_LINK =
+  /^https:\/\/([a-z0-9-]+\.)?(printables\.com\/model\/\d+|makerworld\.com(\.cn)?\/[a-z-]*\/?models\/\d+)/i;
+async function addInsert(tab, linkUrl) {
+  const key = `insertCaptured:${Date.now()}`;
+  const url = MODEL_LINK.test(linkUrl || "") ? linkUrl : tab?.url || "";
+  if (MODEL_LINK.test(url)) await chrome.storage.local.set({ [key]: { url } });
+  else if (tab?.id && /^https?:/.test(tab.url || ""))
+    try {
+      // (shops.json read here: the worker can't import JSON modules or wait at a module's top level)
+      const shops = await (await fetch(chrome.runtime.getURL("features/inserts/shops.json"))).json();
+      const [{ result }] = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: grab,
+        args: [shops],
+      });
+      await chrome.storage.local.set({ [key]: { reading: result } });
+    } catch (e) {
+      console.warn("Graal: can't read this page", e.message);
+      return;
+    }
+  else return;
+  const app = chrome.runtime.getURL("app/app.html");
+  const [open] = await chrome.tabs.query({ url: `${app}*` });
+  if (open) {
+    await chrome.tabs.update(open.id, { active: true, url: `${app}#/inserts` });
+    await chrome.windows.update(open.windowId, { focused: true });
+  } else await chrome.tabs.create({ url: `${app}#/inserts`, ...(tab ? { index: tab.index + 1 } : {}) });
+}
 
 // Teaching a sale portal (Settings › Portals › Teach…): its "new offer" page in a new tab, and the teaching panel put
 // in at every page load of that tab – a form of several pages, a login first – until the panel or the tab is closed.

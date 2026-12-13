@@ -23,3 +23,9 @@
     <p class="hint">{labels.modelsHint}</p>
     <p class="hint">{labels.whereHint}</p>
 </div>
+<div class="sec inserts-folder" g:if={insertsUsed}>
+    <h3>{labels.inserts}</h3>
+    <div class="folder"><span class="ico">📁</span><strong class="grow">{insertsName}</strong><button class="change-inserts"
+                onclick={changeInserts}>{labels.changeModels}</button></div>
+    <p class="hint">{labels.insertsHint}</p>
+</div>

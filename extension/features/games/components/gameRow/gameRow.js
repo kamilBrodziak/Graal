@@ -5,8 +5,8 @@
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
 import { statusBadgeList } from '../../badges.js';
-import { tabOf, view, modelsFor, people, niceDate, bggUrl, columns, pricesOn } from '../../view.js';
-import { isExtra, kidsOf, lacksHere, localName, paidOf, costOf, itemCost, approx, money } from '../../games-data.js';
+import { tabOf, view, people, niceDate, bggUrl, columns, pricesOn } from '../../view.js';
+import { isExtra, kidsOf, lacksHere, localName, paidOf, costOf, itemCost, approx, money, insertsFor } from '../../games-data.js';
 
 export class GameRow extends Component {
     static sheets = ['../games.css'];
@@ -94,8 +94,9 @@ export class GameRow extends Component {
         return this.kind === 'game';
     }
 
+    /** Your models for the game and other people's inserts for it (the ✓ column). */
     get models() {
-        return modelsFor(this.item);
+        return insertsFor(this.item);
     }
 
     get modelTitles() {

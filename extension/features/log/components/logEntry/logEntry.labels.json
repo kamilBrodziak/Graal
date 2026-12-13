@@ -18,7 +18,8 @@
         "kind_portal": "Portals taught",
         "kind_sell": "Sell",
         "kind_publish": "Publishing",
-        "kind_update": "Updates"
+        "kind_update": "Updates",
+        "kind_inserts": "Inserts"
     },
     "pl": {
         "needsLook": "do sprawdzenia",
@@ -39,6 +40,7 @@
         "kind_portal": "Nauczone portale",
         "kind_sell": "Sprzedaż",
         "kind_publish": "Publikowanie",
-        "kind_update": "Aktualizacje"
+        "kind_update": "Aktualizacje",
+        "kind_inserts": "Inserty"
     }
 }

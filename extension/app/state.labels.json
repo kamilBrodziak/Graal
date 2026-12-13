@@ -13,7 +13,8 @@
     "taughtPortals": "portals taught",
     "listedOffers": "listings from the portals",
     "forums": "forums for the rich editor",
-    "features": "Settings › Features"
+    "features": "Settings › Features",
+    "insertsIsConfig": "That's the Graal folder. Pick another folder for the inserts' photos and files (e.g. D:\\3dPrints\\Others)."
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -29,6 +30,7 @@
     "taughtPortals": "nauczone portale",
     "listedOffers": "ogłoszenia z portali",
     "forums": "fora edytora tekstu",
-    "features": "Ustawienia › Funkcje"
+    "features": "Ustawienia › Funkcje",
+    "insertsIsConfig": "To folder Graala. Wybierz inny folder na zdjęcia i pliki insertów (np. D:\\3dPrints\\Cudze)."
   }
 }

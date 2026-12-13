@@ -24,7 +24,7 @@ when what they read changes: a handler changes the data (through the proxies) an
 ## The table
 
 - One row per game (`gameRow`): cover, game (your names, designer, publisher, how many items lack a price),
-  status, the game's purchase date (its bundle's when it's in one), ✓ insert (`modelsFor`), total. A loose expansion
+  status, the game's purchase date (its bundle's when it's in one), ✓ insert (`insertsFor`: your models and other people's inserts), total. A loose expansion
   (`l:` key) and a universal upgrade (`u:` key) use the same row.
 - Columns, sorting and filters are in `view.js` (`COLUMNS`, `GAME_SORTS`, `FILTERS`): click a name to sort,
   the funnel to filter; filters combine (`view.filters`) and show as chips. A new column: add it to `COLUMNS`, give
@@ -40,7 +40,7 @@ when what they read changes: a handler changes the data (through the proxies) an
 - **⚠ Problems** shows only when `dataProblems(db)` finds something: an upgrade whose game is gone, a bundle or order
   pointing at an item that doesn't exist, an item in two orders, a price whose order was deleted. Each has a fix
   (saved at once, logged; the file before it is in backups/).
-- The Insert column's filter **No insert yet** lists games with no model for them (`modelsFor`).
+- The Insert column's filter **No insert yet** lists games with no insert for them: no model of yours, no one else's (`insertsFor`).
 
 ## BGG
 
@@ -80,8 +80,10 @@ when what they read changes: a handler changes the data (through the proxies) an
 - Bundles: drag an item's grip (⠿) onto a bundle to put it in, out of one (onto another row or the header) to take it
   out; ↥ takes it out too, the bundle's + adds items not shown in this tab (shared `<g-menu-button>`).
 - Materials (Settings › Materials, default currency): sleeve products (`DEFAULT_SLEEVES`: the user's Sloyca prices,
-  26 Nov 2026) and filament per kg; `item.sleeves = [{ productId, count }]`; a game's insert = its model's filament
-  grams × price per kg. No API has sleeve sizes / counts per game: entered by hand.
+  26 Nov 2026) and filament per kg; `item.sleeves = [{ productId, count }]`; a game's insert (games-data.js
+  `usedInsert`: the one picked on the Insert tab – `insertModel`, a model id or `ins:<id>` for someone else's – else
+  your most recently changed model with filament, else the last of the others' printed or bought) = its filament
+  grams × price per kg, or a bought one's price (what you paid, else the shop's: costs.js `materials.insertPrice`). No API has sleeve sizes / counts per game: entered by hand.
 - Rates: NBP table A (api.nbp.pl, free, checked 2026-11-26), one request per up to 93 days; a price uses the rate of
   its purchase date (weekends / holidays: the last working day before); cached in rates.json; Settings rates
   (marked "≈") when unknown. Frankfurter (ECB) is the alternative if NBP goes away.

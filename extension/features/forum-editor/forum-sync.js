@@ -27,6 +27,7 @@ export async function writeAppFeatures(settings) {
     forumEditor: !!settings?.features?.forumEditor,
     quoteSpoilerOver: Number(settings?.features?.quoteSpoilerOver) || 0,
     orders: featuresOf(settings).orders,
+    models: featuresOf(settings).models,
     lang: settings?.uiLanguage || "en",
   };
   const { appFeatures } = await chrome.storage.local.get("appFeatures");

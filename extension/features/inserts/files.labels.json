@@ -1,0 +1,22 @@
+{
+  "en": {
+    "noFolder": "Choose the inserts folder first (Settings › Folders): photos and files are saved there.",
+    "needsOk": "Graal needs your OK to use the inserts folder ({folder}) again.",
+    "photo": "Photo {n} of {total}…",
+    "noProfile": "This model has no print profile to download.",
+    "asking": "Asking MakerWorld…",
+    "downloading": "Downloading the 3MF…",
+    "needsLogin": "MakerWorld wants you logged in to download: log in on makerworld.com in this browser and try again, or download it there and add the file.",
+    "httpError": "The download failed (HTTP {status})"
+  },
+  "pl": {
+    "noFolder": "Najpierw wybierz folder insertów (Ustawienia › Foldery): tam zapisują się zdjęcia i pliki.",
+    "needsOk": "Graal potrzebuje Twojej zgody, żeby znów używać folderu insertów ({folder}).",
+    "photo": "Zdjęcie {n} z {total}…",
+    "noProfile": "Ten model nie ma profilu druku do pobrania.",
+    "asking": "Pytam MakerWorld…",
+    "downloading": "Pobieram 3MF…",
+    "needsLogin": "MakerWorld wymaga zalogowania, by pobrać: zaloguj się na makerworld.com w tej przeglądarce i spróbuj ponownie albo pobierz go tam i dodaj plik.",
+    "httpError": "Pobieranie nie powiodło się (HTTP {status})"
+  }
+}

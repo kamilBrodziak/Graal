@@ -1,0 +1,22 @@
+.sitefiles,
+.local {
+    margin: 0 0 10px;
+    padding-left: 0;
+    list-style: none;
+    font-size: 13px;
+    display: grid;
+    gap: 3px;
+}
+.folder {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 8px 0;
+}
+.acts {
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.files-error {
+    white-space: pre-line;
+}

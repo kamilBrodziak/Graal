@@ -40,7 +40,8 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
   if (!game) return { total: 0, parts: [], count: 0, exact: true };
   const c = asConv(conv);
   const parts = [];
-  // materials = { currency, sleeves: products, filamentPerKg, insertGrams(game) } (Settings › Materials)
+  // materials = { currency, sleeves: products, filamentPerKg, insertGrams(game), insertPrice(game) } (Settings ›
+  // Materials; insertPrice: a bought insert's { amount, currency, date })
   const mat = (amount, kind, name) => {
     if (!amount) return;
     const r = c(amount, materials.currency, currency, "");
@@ -84,6 +85,11 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
       "Sleeves",
     );
     mat(filamentCost(materials.insertGrams?.(game), materials.filamentPerKg), "insert", "Insert");
+    const bought = materials.insertPrice?.(game);
+    if (bought && Number(bought.amount) > 0) {
+      const r = c(Number(bought.amount), bought.currency, currency, bought.date || "");
+      parts.push({ name: "Insert", kind: "insert", amount: r.value, exact: r.exact });
+    }
   }
   return {
     total: parts.reduce((s, p) => s + p.amount, 0),

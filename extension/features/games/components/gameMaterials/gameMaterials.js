@@ -6,7 +6,8 @@ import { state } from '../../../../app/state.js';
 import { rs, features } from '../../../../app/reactive-state.js';
 import { shortExpansionName } from '../../bgg.js';
 import { sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
-import { expsOf, insertModelOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
+import { expsOf, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
+import { insertCost, kindOf } from '../../../inserts/insert.js';
 
 export class GameMaterials extends Component {
     static sheets = ['../games.css'];
@@ -30,7 +31,7 @@ export class GameMaterials extends Component {
     }
 
     get models() {
-        return features().myModels;
+        return features().models;
     }
 
     /** The insert's filament row: a game's, with Models turned on. */
@@ -62,16 +63,28 @@ export class GameMaterials extends Component {
         }));
     }
 
-    /** The insert's filament: the model it comes from, its grams and cost. */
+    /** The insert: the model it comes from (yours, or someone else's insert), its grams and cost – or a bought one's price. */
     get insert() {
-        const m = insertModelOf(this.item);
-        if (!m) return null;
+        const u = usedInsert(this.item);
+        if (!u) return null;
         const perKg = rs.settings.filamentPerKg;
+        if (u.model) {
+            const m = u.model;
+            return {
+                href: `#/model/${encodeURIComponent(m.id)}`,
+                title: m.title || m.id,
+                grams: `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g`,
+                cost: perKg && this.prices ? money(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '',
+            };
+        }
+        const ins = u.insert;
+        const cost = insertCost(ins, { filamentPerKg: perKg, currency: state.settings.currency || 'PLN' });
+        const grams = gramsOf(u);
         return {
-            href: `#/model/${encodeURIComponent(m.id)}`,
-            title: m.title || m.id,
-            grams: `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g`,
-            cost: perKg && this.prices ? money(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '',
+            href: `#/insert/${encodeURIComponent(ins.id)}`,
+            title: ins.title || ins.id,
+            grams: kindOf(ins) === 'print' ? (grams ? `${grams} g` : '–') : this.labels.bought,
+            cost: cost && this.prices ? money(cost.amount, cost.currency) : '',
         };
     }
 

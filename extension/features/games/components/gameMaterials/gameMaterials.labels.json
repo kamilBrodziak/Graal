@@ -11,11 +11,12 @@
         "addRow": "+ sleeves",
         "addRowTitle": "Sleeves this game / expansion needs (several rows for different card sizes)",
         "sleevesOff": "Sleeves are off (View menu): not shown and not counted.",
-        "insertFilament": "Insert filament",
+        "insertFilament": "Insert",
         "insertsOff": "Inserts are off (View menu): not counted.",
         "setPrice": "(set the filament price in Settings › Materials)",
         "from": "from",
-        "noModel": "No model with a filament amount (Insert tab)."
+        "noModel": "No insert with a filament amount or a price yet (Insert tab).",
+        "bought": "bought"
     },
     "pl": {
         "baseGame": "{name} (gra podstawowa)",
@@ -29,10 +30,11 @@
         "addRow": "+ koszulki",
         "addRowTitle": "Koszulki potrzebne tej grze / temu dodatkowi (kilka wierszy dla różnych rozmiarów kart)",
         "sleevesOff": "Koszulki są wyłączone (menu Widok): nie pokazane i nie liczone.",
-        "insertFilament": "Filament insertu",
+        "insertFilament": "Insert",
         "insertsOff": "Inserty są wyłączone (menu Widok): nie liczone.",
         "setPrice": "(ustaw cenę filamentu w Ustawienia › Materials)",
         "from": "z",
-        "noModel": "Brak modelu z ilością filamentu (zakładka Insert)."
+        "noModel": "Jeszcze bez insertu z ilością filamentu albo ceną (zakładka Insert).",
+        "bought": "kupiony"
     }
 }

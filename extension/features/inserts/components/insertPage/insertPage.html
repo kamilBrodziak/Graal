@@ -1,0 +1,41 @@
+<template g:if={missing}>
+    <div class="mhd">
+        <h1>{labels.notFoundHeading}</h1>
+    </div>
+    <p class="muted">{labels.notFound} <a href="#/inserts">{labels.back}</a></p>
+</template>
+<template g:else>
+    <div class="mhd">
+        <h1>{heading}</h1>
+        <div class="acts">
+            <a class="btn open-site" href={ins.url} target="_blank" rel="noopener">{openText}</a>
+            <button class="refresh" disabled={refreshing} title={labels.refreshTitle} onclick={refresh}>{refreshText}</button>
+            <button class="danger trash" onclick={askTrash}>{labels.trash}</button>
+        </div>
+    </div>
+    <div class="msub">
+        <a href="#/inserts">{labels.back}</a>
+        <span g:for={facts} g:item="f" key={f}>{f}</span>
+    </div>
+    <g-confirm-bar g:if={asking} text={trashText} ok={labels.trash} danger oncancel={cancelTrash} onconfirm={trashIt}></g-confirm-bar>
+    <div class="warnbox fetch-error" g:if={error}>{error}</div>
+    <div class="iwrap">
+        <div class="gallery">
+            <div class="big" g:if={bigStyle} style={bigStyle}></div>
+            <div class="big none" g:else>{labels.noPhotos}</div>
+            <div class="thumbs" g:if={thumbs.length}>
+                <button g:for={thumbs} g:item="t" key={t.key} type="button" class={t.cls} style={t.style} title={t.title}
+                        onclick={pickPhoto}></button>
+            </div>
+            <div class="desc" g:if={descHtml}>
+                <g-rich-text html={descHtml} look="pv"></g-rich-text>
+            </div>
+            <p class="muted" g:else>{labels.noDescription}</p>
+            <div class="chips" g:if={ins.tags.length}><span class="chip" g:for={ins.tags} g:item="t" key={t}>{t}</span></div>
+        </div>
+        <div class="side">
+            <g-insert-about ins={ins}></g-insert-about>
+            <g-insert-files g:if={printed} ins={ins}></g-insert-files>
+        </div>
+    </div>
+</template>
