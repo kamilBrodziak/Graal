@@ -11,13 +11,14 @@ Selling your games, their expansions and upgrades, sleeves and inserts on sale p
 offers.js            sell offers (pure): newOffer (from the collection, per offer type: game – the game, the expansions
                      you own (not preordered ones), your upgrades, the sleeves on them, your insert models, BGG
                      facts –; expansion – the expansion picked, BGG's or your own, its base game as the game –;
-                     accessories – the upgrades –; insert – the insert model: what it holds, its sleeves),
+                     accessories – the upgrade picked, or a game's upgrades –; insert – the insert model picked:
+                     what it holds, its sleeves –),
                      offerSleeves, insertsFor, aboutGame, offersList (for sale newest first, then sold out),
                      offerState, offerName
 stock.js             (pure) copies and sales: copiesOf / copiesLeft (null: unlimited), soldOut, lastSale
 sell-data.js         what the Sell pages' components share: the tab, the offer open, the preview's portal; sell.json
                      saved by itself (`persist`, what: "sell"); createOffer / restartOffer (the contents again for a
-                     changed type) / removeOffer, findGames (expansions for an expansion offer), paidAmount / paidHint
+                     changed type) / removeOffer, findGames (per type: games, expansions, upgrades, insert models), paidAmount / paidHint
                      (what it cost you: its items – games/costs.js gameCost `only` – and its inserts' filament,
                      offers.js insertGrams × Settings › Materials), salePaid, renderCtx, listPost (the offers still for sale)
 sell-page.js         #/sell: mounts <g-sell-page>; offer-page.js #/sell/<id>: <g-sell-offer-page>
@@ -45,7 +46,7 @@ components/          sellTemplatePage (header, + Section), sellTemplateRail (tab
                      portal), sellTemplateTitles, sellTemplateVars, sellTemplateSection (+ sellTemplateItems: phrases,
                      lines, delivery methods), sellTemplatePortals (text style, per-portal titles and sections),
                      sellTemplateTranslations, sellTemplateVersions, sellTemplatePreview;
-                     sellPage (the offers, New offer – Want to sell games first –, the List post tab), sellOfferPage (an
+                     sellPage (the offers, New offer – games you own, Want to sell first –, the List post tab), sellOfferPage (an
                      offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
                      – amount, currency, exchange, notes –, sellOfferDetails – facts, the template's sections for it –,
                      sellOfferPhotos, sellOfferListings – listings and sales), sellPreview (an offer or the list post
@@ -87,7 +88,9 @@ The template page shares the model template page's shell styles (`models/compone
   use should make a new version (app/state.js `saveSellTemplate`).
 - Sections: `{ id, kind, heading, icon, off?: [portal ids], types?: [offer types], …the kind's fields (KIND_FIELDS),
 items? }`. Kinds: contents, condition, sleeves, insert (its lines: what it holds – `{{fits}}`, or all of it –, its
-  sleeves, its link), about, price, stock (Availability: copies left, unlimited, made to order – `{{copies}}`,
+  sleeves, its link; one insert: `headingOne` is the heading, its material and those lines one list under it;
+  several: a line each, `itemFormat`, its lines under it; missing fields added when read: `upgradeInsertFields`),
+  about, price, stock (Availability: copies left, unlimited, made to order – `{{copies}}`,
   `{{days}}`), delivery, payment, exchange, text, list. `types`: the offer types that get the section (none: every
   type); an item has its own `types` too (a condition phrase for a game only). The editor's **For offers:** switches
   (sell-template-data.js `typesOf` / `setForType`: the last type on can't go). A template from before types
@@ -95,6 +98,13 @@ items? }`. Kinds: contents, condition, sleeves, insert (its lines: what it holds
   it has no `titleExpansion` yet). Item kinds
   (list, condition, payment: phrases ticked per offer, `on` = ticked to start with; about: lines; delivery: methods
   `{ text, price, places, on, controlled: keep | noPrice | drop }`).
+- A section of one line goes after its heading ("💰 **Price:** 250 zł"; render.js `inlineLine` / formatBlocks, every
+  format): one paragraph line, one list item, or a few short items without lines under them (joined with commas, up
+  to `INLINE_LIST` characters). The price is one line: the total, `bundle` after it, `negotiable` after a comma; a
+  template with the old sentences ("Price negotiable.") gets the new texts while you haven't changed them
+  (defaults.js `upgradePriceTexts`, run by `upgradeSellTemplate`).
+- Contents with one item (an expansion or an upgrade alone, a game alone) repeats the title: left out, or – the item
+  with its language or a note – that line alone without the heading (render.js `alone`).
 - A section is left out for an offer of a type it isn't for (`types`; an item likewise), on a portal when the
   template says so (`off`), when the portal's own form asks for the same
   (`fields.price` / `condition` / `exchange`), or when the offer switches it off. On a portal that handles delivery

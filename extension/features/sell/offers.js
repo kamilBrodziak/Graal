@@ -73,25 +73,26 @@ export function offerSleeves(items, products) {
  */
 export function insertsFor(models, game) {
   const names = new Set([game.name, ...Object.values(game.names || {})].map(norm));
-  return (models || [])
-    .filter((m) => (m.bggId && m.bggId === game.id) || names.has(norm(m.game)))
-    .map((m) => {
-      const i18n = Object.fromEntries(
-        Object.entries(m.i18n || {})
-          .filter(([, x]) => x?.vars?.sleeves)
-          .map(([lang, x]) => [lang, { sleeves: x.vars.sleeves }]),
-      );
-      return {
-        name: m.title || m.game,
-        material: "",
-        url: m.published?.printables?.url || m.published?.makerworld?.url || "",
-        model: m.id,
-        fits: Object.keys(m.expansions || {}).filter((n) => m.expansions[n]),
-        allIn: !!m.allIn,
-        sleeves: m.vars?.sleeves || "",
-        ...(Object.keys(i18n).length ? { i18n } : {}),
-      };
-    });
+  return (models || []).filter((m) => (m.bggId && m.bggId === game.id) || names.has(norm(m.game))).map(insertOf);
+}
+
+/** An insert model as an offer's insert (insertsFor says what it has). @param {any} m */
+export function insertOf(m) {
+  const i18n = Object.fromEntries(
+    Object.entries(m.i18n || {})
+      .filter(([, x]) => x?.vars?.sleeves)
+      .map(([lang, x]) => [lang, { sleeves: x.vars.sleeves }]),
+  );
+  return {
+    name: m.title || m.game,
+    material: "",
+    url: m.published?.printables?.url || m.published?.makerworld?.url || "",
+    model: m.id,
+    fits: Object.keys(m.expansions || {}).filter((n) => m.expansions[n]),
+    allIn: !!m.allIn,
+    sleeves: m.vars?.sleeves || "",
+    ...(Object.keys(i18n).length ? { i18n } : {}),
+  };
 }
 
 /**
@@ -119,9 +120,10 @@ function expansionAndBase(db, id) {
  * A new offer for a game in your collection (bgg.json), as it is now: the game, its expansions you have, your own
  * expansions and upgrades for it, their sleeves, your inserts for it and its facts. `type` "accessories" offers only
  * the upgrades, "insert" only the insert (as many copies as asked for: you can print more); "expansion" is for the
- * expansion picked (`pick.bggId`: a bgg.json expansion or your own one), its game the base game. Prices are yours
- * to fill in.
- * @param {any} db bgg.json's data @param {{ bggId?: string, name: string }} pick
+ * expansion picked (`pick.bggId`: a bgg.json expansion or your own one), its game the base game. An upgrade picked
+ * (`pick.bggId`: your own upgrade) makes an accessories offer of it alone, an insert model picked (`pick.model`) an
+ * insert offer of it, each for its own game. Prices are yours to fill in.
+ * @param {any} db bgg.json's data @param {{ bggId?: string, name: string, model?: string }} pick
  * `currency`: the price's (your first portal's currency).
  * @param {{ id: string, type?: string, models?: any[], sleeves?: any[], currency?: string, now?: string }} opts
  */
@@ -131,8 +133,17 @@ export function newOffer(
   { id, type = "game", models = [], sleeves = [], currency = "PLN", now = new Date().toISOString() },
 ) {
   const picked = type === "expansion" ? expansionAndBase(db, pick.bggId || "") : null;
-  const game = picked ? picked.base : findGame(db, { bggId: pick.bggId, name: pick.name });
-  const name = game?.name || (picked ? "" : pick.name);
+  const ownUpgrade = db.extras?.[pick.bggId || ""];
+  const upgrade = type === "accessories" && ownUpgrade?.kind === "upgrade" ? ownUpgrade : null;
+  const model = type === "insert" && pick.model ? (models || []).find((m) => m.id === pick.model) : null;
+  const game = picked
+    ? picked.base
+    : upgrade
+      ? (upgrade.baseId && db.items[upgrade.baseId]) || null
+      : model
+        ? findGame(db, { bggId: model.bggId, name: model.game })
+        : findGame(db, { bggId: pick.bggId, name: pick.name });
+  const name = game?.name || (picked || upgrade ? "" : model ? model.game || "" : pick.name);
   /** @type {{ id?: string, kind: string, name: string, ref?: string, lang?: string, note?: string, price?: number | null }[]} */
   const items = [];
   const exps = game && !picked ? expansionsOf(db, game.id).filter((e) => e.inCollection && e.status?.own) : [];
@@ -149,11 +160,12 @@ export function newOffer(
     for (const x of extras.filter((x) => x.kind === "expansion"))
       items.push({ kind: "expansion", name: x.name, ref: x.id });
   }
-  if (type === "game" || type === "accessories")
+  if (upgrade) items.push({ kind: "upgrade", name: upgrade.name, ref: upgrade.id });
+  else if (type === "game" || type === "accessories")
     for (const x of extras.filter((x) => x.kind === "upgrade"))
       items.push({ kind: "upgrade", name: x.name, ref: x.id });
   items.forEach((x, i) => Object.assign(x, { id: `i${i + 1}` }));
-  const inserts = game && !picked ? insertsFor(models, game) : [];
+  const inserts = model ? [insertOf(model)] : game && !picked ? insertsFor(models, game) : [];
   // an expansion from BGG has its own facts and page; the base game's fill in what it hasn't
   const own = picked && !picked.own ? aboutGame(picked.exp) : {};
   const about = { ...aboutGame(game), ...Object.fromEntries(Object.entries(own).filter(([, v]) => v)) };
@@ -161,7 +173,7 @@ export function newOffer(
     id,
     type,
     game: name,
-    bggId: game?.id || pick.bggId || "",
+    bggId: game?.id || (upgrade || model ? "" : pick.bggId || ""),
     createdAt: now,
     updatedAt: now,
     items,

@@ -81,7 +81,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 ### Sell
 
 - Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
-  own, upgrades / accessories, or an insert (what it holds and its sleeves come from your insert model).
+  own, one of your upgrades, or one of your insert models (what it holds and its sleeves come from the model).
 - **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
   order** with the days it takes; **Listings** records each copy sold.
 - A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.

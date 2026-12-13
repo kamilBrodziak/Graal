@@ -54,12 +54,17 @@ export class SellPage extends Component {
     }
 
     get searchPlaceholder() {
-        return this.type === 'expansion' ? this.labels.searchExpansion : this.labels.searchGame;
+        return this.labels[`search_${this.type}`];
     }
 
-    /** Each game's status badge (Want to sell, Own…) beside its name; your own expansion (not from BGG) says so. */
+    /** Beside each name: a game's status badge (Want to sell, Own…); your own expansion says so; an upgrade or an insert
+     * model its game. */
     get gameMeta() {
-        return g => (g.kind === 'expansion' ? [{ key: 'own', cls: 'small muted', label: this.labels.ownExpansion }] : statusBadgeList(g, true));
+        return g => {
+            if (g.model || g.kind === 'upgrade') return [{ key: 'game', cls: 'small muted', label: g.model ? g.game || '' : rs.bgg.items[g.baseId]?.name || this.labels.anyGame }];
+            if (g.kind === 'expansion') return [{ key: 'own', cls: 'small muted', label: this.labels.ownExpansion }];
+            return statusBadgeList(g, true);
+        };
     }
 
     get onSold() {
@@ -197,7 +202,7 @@ export class SellPage extends Component {
     }
 
     pickGame(e) {
-        this.picked = { id: e.detail.id, name: e.detail.name };
+        this.picked = { id: e.detail.id, name: e.detail.name, model: e.detail.model };
     }
 
     typeGame(e) {

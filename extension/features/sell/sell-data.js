@@ -73,12 +73,38 @@ export function changed(offer = current()) {
   persist();
 }
 
-/** Games in your collection for "New offer" (for an expansion offer: expansions, BGG's and your own): the ones you
- * want to sell (BGG "fortrade") first, then by name. */
+/** A game's names to search by (its own and its translations), keyed apart from an item's own. */
+const gameNamesOf = (game) =>
+  game ? Object.fromEntries([game.name, ...Object.values(game.names || {})].map((n, i) => [`game${i}`, n])) : {};
+
+/** What "New offer" searches for an offer type: games you own (the ones you want to sell – BGG
+ * "fortrade" – first), expansions you own (BGG's) and your own ones, your upgrades or your insert models. */
 export const findGames = (q, type = "game") => {
+  // an upgrade or an insert model is found by its game's name too (in any language it has): "SETI" finds SETI's
+  if (type === "accessories")
+    return searchItems(
+      Object.values(rs.bgg.extras || {})
+        .filter((x) => x.kind === "upgrade")
+        .map((x) => ({ ...x, names: { ...x.names, ...gameNamesOf(rs.bgg.items[x.baseId]) } })),
+      q,
+      { limit: 10 },
+    );
+  if (type === "insert")
+    return searchItems(
+      (features().myModels ? state.models : []).map((m) => ({
+        id: m.id,
+        model: m.id,
+        name: m.title || m.game,
+        game: m.game,
+        names: { game: m.game || "" },
+      })),
+      q,
+      { limit: 10 },
+    );
   const exp = type === "expansion";
   const own = exp ? Object.values(rs.bgg.extras || {}).filter((x) => x.kind === "expansion") : [];
-  return searchItems([...allItems().filter((x) => (x.type === "expansion") === exp && x.inCollection), ...own], q, {
+  // only what you own: a wishlist or preordered game isn't yours to sell
+  return searchItems([...allItems().filter((x) => (x.type === "expansion") === exp && x.status?.own), ...own], q, {
     limit: 200,
   })
     .sort((a, b) => Number(!!b.status?.fortrade) - Number(!!a.status?.fortrade) || a.name.localeCompare(b.name))
@@ -90,7 +116,7 @@ export function createOffer(pick, type = "game") {
   const id = newId("o");
   const offer = newOffer(
     toRaw(state.bgg),
-    { bggId: pick.id || "", name: pick.name },
+    { bggId: pick.model ? "" : pick.id || "", name: pick.name, model: pick.model },
     {
       id,
       type,
@@ -114,7 +140,10 @@ export function createOffer(pick, type = "game") {
 export function restartOffer(offer) {
   const db = toRaw(state.bgg);
   const type = offer.type || "game";
+  /** @type {{ bggId: string, name: string, model?: string }} */
   let pick = { bggId: offer.bggId || "", name: offer.game || "" };
+  // an insert offer: the insert model it has
+  if (type === "insert" && offer.inserts?.[0]?.model) pick.model = offer.inserts[0].model;
   if (type === "expansion") {
     const listed = (offer.items || []).find((x) => x.kind === "expansion" && x.ref)?.ref;
     const owned = offer.bggId ? expansionsOf(db, offer.bggId).find((e) => e.inCollection && e.status?.own)?.id : "";
