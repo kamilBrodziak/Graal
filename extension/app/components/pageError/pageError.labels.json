@@ -7,6 +7,7 @@
         "turnOn": "Turn it on in Settings › Features",
         "feature_orders": "Orders & prices",
         "feature_sell": "Selling",
+        "feature_buy": "Buying",
         "feature_models": "Models"
     },
     "pl": {
@@ -17,6 +18,7 @@
         "turnOn": "Włącz ją w Ustawienia › Funkcje",
         "feature_orders": "Zamówienia i ceny",
         "feature_sell": "Sprzedaż",
+        "feature_buy": "Kupowanie",
         "feature_models": "Modele"
     }
 }

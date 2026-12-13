@@ -1,4 +1,4 @@
-// <g-settings-features>: Settings › Features – parts of Graal you turn on (app/features.js): Orders & prices, Selling,
+// <g-settings-features>: Settings › Features – parts of Graal you turn on (app/features.js): Orders & prices, Selling, Buying,
 // Models with My models under it (greyed out: for now it follows Models), Privacy (also the sidebar's 👁); a part
 // turned off only hides – its data stays, and shows again when it's turned on. Then the rich editor on phpBB forums
 // (features/forum-editor): the switch (its right-click items show while it's on), under it how long a quoted post may
@@ -57,6 +57,10 @@ export class SettingsFeatures extends Component {
 
     setSell(e) {
         this.setFeature({ sell: e.detail });
+    }
+
+    setBuy(e) {
+        this.setFeature({ buy: e.detail });
     }
 
     /** My models follows Models for now (other people's models will be the main switch's own part). */

@@ -1,0 +1,12 @@
+{
+    "en": {
+        "openOnBgg": "Open on BGG",
+        "missingOne": "1 missing",
+        "missingMany": "{n} missing"
+    },
+    "pl": {
+        "openOnBgg": "Otwórz na BGG",
+        "missingOne": "brakuje 1",
+        "missingMany": "brakuje: {n}"
+    }
+}

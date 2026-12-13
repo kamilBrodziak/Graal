@@ -1,0 +1,4 @@
+{
+  "about": "Words that make an expansion a promo (a promo card, pack or tile) when they're a word of its name, in any case and without accents (core/search.js norm): the Buy page's Hide promos (missing.js isPromo). Add a word before adding code.",
+  "words": ["promo", "promos", "promotional", "promokarta", "promokarty", "promocyjna", "promocyjne", "promocyjny"]
+}

@@ -49,6 +49,7 @@
     ],
     "extension/features/forum-editor/": ["forum_editor"],
     "extension/features/log/": ["log_and_games", "features"],
+    "extension/features/buy/": ["buy"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]
   }

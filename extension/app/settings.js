@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = {
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",
-  // Settings › Features: parts of Graal you turn on or off (orders, sell, models, myModels, privacy: app/features.js;
+  // Settings › Features: parts of Graal you turn on or off (orders, sell, buy, models, myModels, privacy: app/features.js;
   // forumEditor: the rich editor on phpBB forums; quoteSpoilerOver: a post quoted in a reply longer than this many
   // characters goes into a spoiler – features/forum-editor/quote-reply.js)
   features: { ...FEATURE_DEFAULTS, forumEditor: false, quoteSpoilerOver: 1500 },

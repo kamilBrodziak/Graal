@@ -18,6 +18,7 @@ ORDER = [
     'games_after',
     'settings',
     'features',
+    'buy',
     'forum_editor',
     'import_models',
     'log_and_games',
