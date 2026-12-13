@@ -1,0 +1,22 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.buy}</h1>
+</div>
+<g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>
+<div class="card" g:if={nothingAtAll}>
+    <h2>{labels.nothing}</h2>
+    <p class="hint">{labels.nothingHint}</p>
+</div>
+<template g:else>
+    <div class="toolbar bfind">
+        <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
+        <g-switch-toggle class="sw-promos" checked={hidePromos} label={labels.hidePromos} hint={labels.hidePromosTitle}
+                         onchange={setHidePromos}></g-switch-toggle>
+        <span class="grow"></span>
+        <button hidden={!anyOpen} onclick={collapse}>{labels.collapseAll}</button>
+    </div>
+    <div class="btable">
+        <g-buy-row g:for={rows} g:item="r" key={r.key} game={r.game} missing={r.missing} row-key={r.key}></g-buy-row>
+        <div class="bempty" g:if={emptyText}>{emptyText}</div>
+    </div>
+</template>
+<p class="hint" g:if={unread}>{unread}</p>

@@ -70,6 +70,13 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Sleeves and your insert's filament count in a game's total.
 - Prices in other currencies are converted at the NBP rate of the purchase date.
 
+### Buy
+
+- Turn it on in **Settings › Features** (**Buying**).
+- **Missing expansions**: each game you own, with the expansions BGG lists for it that you don't have yet; click a
+  game to see them (a link to each on BGG, and its status when it's on your wishlist). **Hide promos** leaves out
+  promo cards and packs.
+
 ### Orders
 
 - **Capture an order:** on a shop's order page, right-click → **Graal: capture this order** (or Alt+Shift+M).
@@ -100,7 +107,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 ### Parts of Graal and privacy
 
 - **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **Models**
-  (with **My models** under it). Its pages, settings and columns go away; nothing is deleted, and turning it on again
+  (with **My models** under it), and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
   brings everything back.
 - **Privacy** (there, or **👁 Prices shown** in the sidebar) hides what you paid, the totals and your orders, e.g.
   when you share your screen. Your data doesn't change.

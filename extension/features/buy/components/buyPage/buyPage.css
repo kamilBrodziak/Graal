@@ -1,0 +1,17 @@
+/* the tabs keep their distance to the find bar */
+.pagetabs {
+    margin-bottom: 14px;
+}
+.bfind input[type='search'] {
+    max-width: 340px;
+}
+.btable {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.bempty {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}

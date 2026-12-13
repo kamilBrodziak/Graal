@@ -1,0 +1,31 @@
+<div class={rowCls} data-key={rowKey} onclick={toggle}>
+    <span class="tog" g:if={open}>▾</span>
+    <span class="tog" g:else>▸</span>
+    <img g:if={img} class="bthumb" src={img} alt="" loading="lazy" />
+    <span g:else class="bthumb noimg">?</span>
+    <div class="bcell">
+        <div>
+            <a class="bname plain" href={bgg} target="_blank" rel="noopener" title={labels.openOnBgg}>{game.name}</a><span class="muted"
+                  g:if={year}> ({year})</span>
+        </div>
+        <div class="small muted" g:if={subline}>{subline}</div>
+        <div class="small muted" g:if={people}>{people}</div>
+    </div>
+    <span class="badge bcount">{count}</span>
+</div>
+<div class="bopen" g:if={open}>
+    <div class="bexp" g:for={expansions} g:item="x" key={x.key}>
+        <img g:if={x.img} class="ethumb" src={x.img} alt="" loading="lazy" />
+        <span g:else class="ethumb noimg">+</span>
+        <div class="bcell">
+            <div>
+                <a class="plain" href={x.url} target="_blank" rel="noopener" title={labels.openOnBgg}>{x.name}</a><span class="muted"
+                      g:if={x.year}> ({x.year})</span>
+            </div>
+            <div class="small muted" g:if={x.local}>{x.local}</div>
+        </div>
+        <div class="bstatus">
+            <span g:for={x.badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
+        </div>
+    </div>
+</div>

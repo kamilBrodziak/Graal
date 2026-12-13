@@ -1,0 +1,28 @@
+{
+    "en": {
+        "buy": "Buy",
+        "tab_expansions": "Missing expansions",
+        "search": "Search games and expansions (any language)…",
+        "collapseAll": "Collapse all",
+        "nothing": "Nothing missing",
+        "nothingHint": "Here are the expansions of the games you own (on BGG) that you don't have yet. They come from BGG with your collection: ↻ Sync (in the sidebar) reads them.",
+        "noMatch": "No game or expansion matches the search.",
+        "unread": "BGG's details of {n} owned games weren't read yet, so their expansions aren't listed: ↻ Sync reads them.",
+        "hidePromos": "Hide promos",
+        "hidePromosTitle": "Leave out promo cards, packs and tiles (a name with \"Promo\" in it)",
+        "onlyPromos": "Only promos are missing: Hide promos leaves them out."
+    },
+    "pl": {
+        "buy": "Kupno",
+        "tab_expansions": "Brakujące dodatki",
+        "search": "Szukaj gier i dodatków (w dowolnym języku)…",
+        "collapseAll": "Zwiń wszystko",
+        "nothing": "Niczego nie brakuje",
+        "nothingHint": "Tu są dodatki do posiadanych gier (na BGG), których jeszcze nie masz. Przychodzą z BGG razem z kolekcją: odczytuje je ↻ Sync (w pasku bocznym).",
+        "noMatch": "Żadna gra ani dodatek nie pasuje do wyszukiwania.",
+        "unread": "Szczegóły z BGG posiadanych gier (liczba: {n}) nie zostały jeszcze odczytane, więc ich dodatków tu nie ma: odczyta je ↻ Sync.",
+        "hidePromos": "Ukryj promki",
+        "hidePromosTitle": "Pomiń promokarty, paczki i kafelki promocyjne (nazwa ze słowem „Promo”)",
+        "onlyPromos": "Brakuje tylko promek: Ukryj promki je pomija."
+    }
+}

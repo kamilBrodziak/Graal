@@ -191,7 +191,7 @@ def main():
         "materials": {"line": g("materials_line"), "total": g("materials_total"), "off": g("materials_off")},
         "games2": {"tiles": g("games_tiles"), "tabs": g("games_tabs"), "preordered": g("preordered_tab"), "linked": g("linked"), "universal": g("universal_tab"), "wishlist": g("wishlist_tab"),
                    "sell": g("sell_tab"), "converted": g("converted_line"), "total": g("game_total"), "nbpCalls": g("nbp_calls")},
-        "library": g("library"), "settings": g("settings_report"), "features": g("features_report"), "forumEditor": g("forum_editor"), "update": g("update"), "profiles": g("profiles"),
+        "library": g("library"), "settings": g("settings_report"), "features": g("features_report"), "buy": g("buy_report"), "forumEditor": g("forum_editor"), "update": g("update"), "profiles": g("profiles"),
         "forum": {"check": g("forum_check"), "results": g("forum_results"),
                   "filled": {**g("forum_filled"), "message": g("forum_filled")["message"][:700]} if g("forum_filled") else None,
                   "plans": g("plans_saved"), "plansUi": g("plans_ui"), "template": g("tpl_forum")},

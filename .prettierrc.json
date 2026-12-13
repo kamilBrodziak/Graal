@@ -18,6 +18,7 @@
         "extension/features/models/template-data.js",
         "extension/features/models/plans-data.js",
         "extension/features/log/log-data.js",
+        "extension/features/buy/buy-data.js",
         "extension/features/settings/settings-data.js",
         "tests/component.test.js",
         "tools/**"

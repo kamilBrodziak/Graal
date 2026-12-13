@@ -5,19 +5,22 @@
 // links); the data stays as it is.
 //   orders    Orders & prices: the Orders page, capturing orders, prices, totals, currencies' rates
 //   sell      Selling: offers, the sell and list templates, sale portals
+//   buy       Buying: the Buy page (what's missing from your collection: expansions of the games you own); off
+//             until you turn it on
 //   models    Models: for now only with myModels (your own models); later the main switch brings other people's
 //   myModels  My models: templates, creating models, publishing, sync from the sites, inserts on the Games page, plans
 //   privacy   prices, totals and order links hidden (the sidebar's 👁 toggles it too)
 
-/** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off. */
-export const FEATURE_DEFAULTS = { orders: true, sell: true, models: true, myModels: true, privacy: false };
+/** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off; Buying (newer
+ * than the switches) off. */
+export const FEATURE_DEFAULTS = { orders: true, sell: true, buy: false, models: true, myModels: true, privacy: false };
 
 /** What takes a hidden value's place (privacy). */
 export const MASK = "•••";
 
 /**
  * Which parts are on, the dependencies worked out (My models needs Models).
- * @param {any} settings @returns {{ orders: boolean, sell: boolean, models: boolean, myModels: boolean, privacy: boolean }}
+ * @param {any} settings @returns {{ orders: boolean, sell: boolean, buy: boolean, models: boolean, myModels: boolean, privacy: boolean }}
  */
 export function featuresOf(settings) {
   const f = { ...FEATURE_DEFAULTS, ...(settings?.features || {}) };
@@ -25,6 +28,7 @@ export function featuresOf(settings) {
   return {
     orders: f.orders !== false,
     sell: f.sell !== false,
+    buy: f.buy === true,
     models,
     myModels: models && f.myModels !== false,
     privacy: f.privacy === true,
@@ -51,6 +55,7 @@ export const ROUTE_FEATURES = {
   import: (f) => f.myModels,
   plans: (f) => f.myModels,
   orders: (f) => f.orders,
+  buy: (f) => f.buy,
   "prepare/:site/:id/:mode?/:tabId?": (f) => f.myModels,
 };
 
@@ -61,6 +66,6 @@ export const routeOn = (settings, pattern) => ROUTE_FEATURES[pattern]?.(features
 export const routeFeature = (pattern) =>
   ["sell", "sell/:id", "templates/sell", "templates/list"].includes(pattern)
     ? "sell"
-    : pattern === "orders"
-      ? "orders"
+    : pattern === "orders" || pattern === "buy"
+      ? pattern
       : "models";
