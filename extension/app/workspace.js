@@ -1,4 +1,4 @@
-// The open profile's data (its config folder), read: settings, templates (descriptions, sell offers), sale portals, games.json, plans, rates, bgg.json, models. The app
+// The open profile's data (its config folder), read: settings, templates (descriptions, sell offers), sale portals, games.json, plans, rates, bgg.json, models, other people's inserts. The app
 // (state.js) loads it and then does its start-up work (migrations, the panels' queues); a site panel opens it
 // read-only to build a publish job (openWorkspace) – no start-up work, nothing written.
 import { ConfigStore, permissionOf } from "../core/data/store.js";
@@ -44,6 +44,7 @@ export async function loadData(store, { modelId } = {}) {
     listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
     sell: sellOffers((await store.file("sell.json").read()) || {}, settings.currency),
+    inserts: { inserts: {}, ...((await store.file("inserts.json").read()) || {}) },
     games: await store.games(),
     plans,
     rates: (await store.rates()) || emptyRates(),

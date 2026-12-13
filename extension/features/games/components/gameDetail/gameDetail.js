@@ -4,8 +4,8 @@
 // `view.inner` while the app is open.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
-import { tabOf, view, INNER, modelsFor, innerOn, pricesOn } from '../../view.js';
-import { isExtra, kidsOf, expsOf, localName, showSleeves } from '../../games-data.js';
+import { tabOf, view, INNER, innerOn, pricesOn } from '../../view.js';
+import { isExtra, kidsOf, expsOf, localName, showSleeves, insertsFor } from '../../games-data.js';
 
 export class GameDetail extends Component {
     static sheets = ['../games.css'];
@@ -27,7 +27,7 @@ export class GameDetail extends Component {
         return {
             bought: 1 + kidsOf(g).length,
             materials: showSleeves() ? [g, ...exps].reduce((a, x) => a + (x.sleeves || []).length, 0) : null,
-            insert: modelsFor(g).length,
+            insert: insertsFor(g).length,
             names: null,
             // tabs with prices have a Total tab; wishlist / other have nothing bought
             ...(tabOf().tiles ? { total: null } : {}),

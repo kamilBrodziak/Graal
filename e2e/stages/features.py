@@ -43,7 +43,8 @@ def run(T, v):
     page.wait_for_timeout(500)
     rep["rail"] = rail()
     assert rep["rail"][0].startswith("Features"), rep["rail"]
-    assert page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
+    # My models is a switch of its own (under Models: greyed out only while Models is off)
+    assert not page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
     page.screenshot(path=str(out / "features-settings.png"), full_page=True)
 
     # ---- Orders & prices off: no Orders page, capture, prices, Bought / Total columns, privacy button ----
@@ -105,8 +106,9 @@ def run(T, v):
     # ---- Models off: no Models / Plans pages (the start page is the games), no Insert column, no Publishing tab ----
     flip("sw-models")
     f = saved_features()
-    assert f["models"] is False and f["myModels"] is False, f
+    assert f["models"] is False, f
     assert not page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_checked()
+    assert page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
     assert not nav_shown("library") and not nav_shown("plans")
     rep["railNoModels"] = rail()
     assert not any(t.startswith("Publishing") for t in rep["railNoModels"]), rep["railNoModels"]
@@ -120,7 +122,7 @@ def run(T, v):
 
     # ---- everything back on: the pages and the data as they were ----
     f = saved_features()
-    assert all(f[k] for k in ("orders", "sell", "models", "myModels")) and not f["privacy"], f
+    assert all(f.get(k, True) for k in ("orders", "sell", "models", "myModels")) and not f["privacy"], f
     assert nav_shown("library") and nav_shown("orders") and nav_shown("sell")
     assert bgg_json() == before, "bgg.json changed while switching parts of Graal"
 

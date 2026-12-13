@@ -25,9 +25,10 @@
       "features"
     ],
     "extension/features/publish/": ["publish", "forum", "printables_edit"],
-    "extension/features/sync/": ["sync", "publish", "printables_edit", "features"],
+    "extension/features/sync/": ["sync", "publish", "printables_edit", "features", "inserts"],
     "extension/features/games/": [
       "games",
+      "inserts",
       "orders",
       "games_after",
       "log_and_games",
@@ -50,6 +51,7 @@
     "extension/features/forum-editor/": ["forum_editor"],
     "extension/features/log/": ["log_and_games", "features"],
     "extension/features/buy/": ["buy"],
+    "extension/features/inserts/": ["inserts", "games", "features"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]
   }

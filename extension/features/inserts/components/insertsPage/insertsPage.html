@@ -1,0 +1,35 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.inserts}</h1>
+</div>
+<div class="card addbar">
+    <div class="row">
+        <input type="url" class="link grow" placeholder={labels.linkPlaceholder} value={iv.link} disabled={iv.adding} oninput={typeLink}
+               onkeydown={linkKey} />
+        <button class="primary add" disabled={iv.adding} onclick={add}>{addText}</button>
+    </div>
+    <p class="small muted add-for" g:if={addForText}>{addForText} <button class="link small" onclick={clearAddFor}>{labels.anyGame}</button>
+    </p>
+    <div class="warnbox add-error" g:if={iv.error}>{iv.error}</div>
+    <p class="hint">{labels.addHint}</p>
+    <p class="hint no-folder" g:if={noFolder}>{labels.noFolder} <a href="#/settings/folders">{labels.settingsFolders}</a></p>
+</div>
+<g-tab-bar class="pagetabs" tabs={tabs} active={iv.tab} onpick={pickTab}></g-tab-bar>
+<div class="toolbar">
+    <input type="search" placeholder={labels.search} value={iv.q} oninput={search} />
+</div>
+<div class="tiles" g:if={cards.length}>
+    <a class="tile ins" g:for={cards} g:item="c" key={c.id} href={c.href}>
+        <div class="img" style={c.style}></div>
+        <div class="body">
+            <div class="t">{c.title}</div>
+            <div class="meta"><span class={c.sourceCls}>{c.source}</span><span>{c.by}</span></div>
+            <div class="meta"><span class="game">{c.game}</span></div>
+            <div class="meta"><span class={c.statusCls}>{c.status}</span><span class="num" g:if={c.amount}>{c.amount}</span></div>
+        </div>
+    </a>
+</div>
+<div class="card empty" g:elseif={nothingYet}>
+    <h2>{labels.nothing}</h2>
+    <p class="hint">{labels.nothingHint}</p>
+</div>
+<p class="muted empty" g:else>{labels.noMatch}</p>

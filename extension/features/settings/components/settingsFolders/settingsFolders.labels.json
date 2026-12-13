@@ -20,7 +20,9 @@
         "deleteWhere": "Its folder goes to the Graal folder's trash/ – move it back to profiles/ to restore it.",
         "deleteAfter": "Graal then shows your other profiles to open one, or to create a new one.",
         "delete": "Delete",
-        "cantDelete": "Couldn't delete the profile: {error}"
+        "cantDelete": "Couldn't delete the profile: {error}",
+        "inserts": "Inserts folder",
+        "insertsHint": "Where the photos and files of other people's inserts (the Inserts page) are saved: a folder each, by game. Keep it apart from your own models' folders."
     },
     "pl": {
         "configHint": "Dane tego profilu, w jego własnym folderze (nazwanym jak profil): Twoje modele, szablony, miniatury, kolekcja, zamówienia, kopie zapasowe i dziennik. Zmiana nazwy zmienia nazwę folderu; Graal otworzy się ponownie.",
@@ -43,6 +45,8 @@
         "deleteWhere": "Jego folder trafi do trash/ w folderze Graala – przenieś go z powrotem do profiles/, żeby go przywrócić.",
         "deleteAfter": "Potem Graal pokaże pozostałe profile, żeby otworzyć jeden albo utworzyć nowy.",
         "delete": "Usuń",
-        "cantDelete": "Nie udało się usunąć profilu: {error}"
+        "cantDelete": "Nie udało się usunąć profilu: {error}",
+        "inserts": "Folder insertów",
+        "insertsHint": "Tu zapisują się zdjęcia i pliki cudzych insertów (strona Inserty): każdy w swoim folderze, według gry. Trzymaj go osobno od folderów własnych modeli."
     }
 }

@@ -1,0 +1,63 @@
+<div class="sec">
+    <h3>{labels.game}</h3>
+    <div class="fld">
+        <div class="gameline" g:if={hasGame}>
+            <strong class="gname">{ins.gameName}</strong>
+            <button class="link small change-game" onclick={changeGame}>{labels.change}</button>
+            <button class="link small" onclick={clearGame}>{labels.none}</button>
+        </div>
+        <g-suggest-field g:else class="game-pick" find={findGame} sub={gameSub} placeholder={labels.searchGame} focus-first={picking}
+                         onpick={pickGame}></g-suggest-field>
+    </div>
+    <div class="fld exps" g:if={exps.length}>
+        <span class="lab"><span>{labels.expansions}</span></span>
+        <label class="exp" g:for={exps} g:item="x" key={x.id}><input type="checkbox" checked={x.on} onchange={toggleExp} /> {x.name}</label>
+    </div>
+    <p class="hint" g:elseif={hasGame}>{labels.noExpansions}</p>
+</div>
+<div class="sec">
+    <h3>{labels.status}</h3>
+    <g-tab-bar class="status" look="pills" tabs={statuses} active={ins.status} onpick={pickStatus}></g-tab-bar>
+    <p class="hint">{countsText}</p>
+    <button class="use-cost" g:if={canUse} onclick={useForCost}>{labels.useForCost}</button>
+</div>
+<div class="sec" g:if={printed}>
+    <h3>{labels.print}</h3>
+    <label class="fld" g:if={profiles.length}><span class="lab"><span>{labels.profile}</span></span>
+        <select class="profile" value={ins.profileId} onchange={pickProfile}>
+            <option g:for={profiles} g:item="p" key={p.id} value={p.id}>{p.text}</option>
+        </select>
+    </label>
+    <div class="f2">
+        <label class="fld"><span class="lab"><span>{labels.grams}</span><span class="r small" g:if={ins.gramsOwn}><button class="link small"
+                            onclick={siteGrams}>{labels.siteGrams}</button></span></span>
+            <input type="number" class="grams" min="0" step="1" value={gramsValue} onchange={setGrams} /></label>
+        <div class="fld"><span class="lab"><span>{labels.time}</span></span><strong>{timeText}</strong></div>
+    </div>
+    <p class="small muted" g:if={costText}>{costText}</p>
+</div>
+<div class="sec" g:else>
+    <h3>{labels.buy}</h3>
+    <div class="fld" g:if={prices}>
+        <span class="lab"><span>{labels.shopPrice}</span></span>
+        <strong class="shop-price">{shopPrice}</strong>
+        <ul class="variants" g:if={variants.length}>
+            <li g:for={variants} g:item="v" key={v.key}>{v.text}</li>
+        </ul>
+    </div>
+    <div class="f3" g:if={prices}>
+        <label class="fld"><span class="lab"><span>{labels.paid}</span></span><input type="number" class="paid" min="0" step="0.01"
+                   value={paidAmount} onchange={setPaid} /></label>
+        <label class="fld"><span class="lab"><span>{labels.currency}</span></span><select class="paid-cur" value={paidCurrency}
+                    onchange={setCurrency}>
+                <option g:for={currencies} g:item="c" key={c.id} value={c.id}>{c.id}</option>
+            </select></label>
+        <label class="fld"><span class="lab"><span>{labels.date}</span></span><input type="date" class="paid-date" value={paidDate}
+                   onchange={setDate} /></label>
+    </div>
+    <p class="hint" g:if={prices}>{labels.paidHint}</p>
+</div>
+<div class="sec">
+    <h3>{labels.notes}</h3>
+    <textarea class="notes" rows="3" value={ins.notes} placeholder={labels.notesHint} oninput={setNotes}></textarea>
+</div>

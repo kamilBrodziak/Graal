@@ -11,7 +11,10 @@
     "sitesCounted": ", numbers for {counted}",
     "sitesUnmatched": ", {unmatched} not matched",
     "autoFailed": "Automatic sync: {steps}",
-    "autoDone": "Automatic sync done: {steps}"
+    "autoDone": "Automatic sync done: {steps}",
+    "inserts": "Other people's inserts",
+    "insertsRead": "{read} read again, {updated} updated on the site since, {failed} couldn't be read",
+    "insertsNone": "None from Printables or MakerWorld on the Inserts page."
   },
   "pl": {
     "games": "Kolekcja BoardGameGeek",
@@ -25,6 +28,9 @@
     "sitesCounted": ", liczby dla: {counted}",
     "sitesUnmatched": ", niedopasowane: {unmatched}",
     "autoFailed": "Automatyczna synchronizacja: {steps}",
-    "autoDone": "Automatyczna synchronizacja zakończona: {steps}"
+    "autoDone": "Automatyczna synchronizacja zakończona: {steps}",
+    "inserts": "Cudze inserty",
+    "insertsRead": "odczytane ponownie: {read}, zaktualizowane od tego czasu na stronie: {updated}, nieodczytane: {failed}",
+    "insertsNone": "Na stronie Inserty nie ma żadnego z Printables ani MakerWorld."
   }
 }

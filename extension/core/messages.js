@@ -136,7 +136,9 @@ export const STORAGE = {
     "the newest Graal release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
   reopenAfterUpdate: "the app page to open again after an update started Graal again (background.js)",
   appFeatures:
-    "Settings › Features for background.js and the pages: { forumEditor: on / off, quoteSpoilerOver: a quoted post longer than this goes in a spoiler, orders: capturing orders on / off (Orders & prices), lang: the app's language } (the app writes it)",
+    "Settings › Features for background.js and the pages: { forumEditor: on / off, quoteSpoilerOver: a quoted post longer than this goes in a spoiler, orders: capturing orders on / off (Orders & prices), models: adding inserts by the right-click item on / off (Models), lang: the app's language } (the app writes it)",
+  "insertCaptured:<time>":
+    "an insert the right-click item read on a shop's tab { reading } (features/inserts/grab.js) or noted on Printables / MakerWorld { url }, waiting for the Inserts page (features/inserts/inserts-data.js applyCaptured)",
   forumProfiles:
     "the forums the rich editor works on (also the config folder's forums.json): { <host>: profile } (features/forum-editor/profiles.js)",
   forumRecognise:

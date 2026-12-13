@@ -10,9 +10,8 @@
     <g-switch-toggle class="sw-models" checked={on.models} label={labels.models} onchange={setModels}></g-switch-toggle>
     <p class="hint">{labels.modelsHint}</p>
     <div class="sub">
-        <g-switch-toggle class="sw-mymodels" checked={on.myModels} disabled={myModelsLocked} label={labels.myModels}
-                         hint={labels.myModelsTitle}>
-        </g-switch-toggle>
+        <g-switch-toggle class="sw-mymodels" checked={on.myModels} disabled={!on.models} label={labels.myModels} hint={labels.myModelsTitle}
+                         onchange={setMyModels}></g-switch-toggle>
         <p class="hint">{labels.myModelsHint}</p>
     </div>
 </div>

@@ -87,6 +87,7 @@ export async function deleteOpenProfile() {
   await leaveProfile();
   const kept = await trashProfile(state.rootHandle, name);
   await kvSet(profileKey("modelsRoot", name), undefined);
+  await kvSet(profileKey("insertsRoot", name), undefined);
   await chrome.storage.local.remove(profileKey("bggToken", name));
   // no profile open: the setup screen's list (app.js opens every tab again)
   await chrome.storage.local.set({ profile: "", shopProfiles: {}, forumProfiles: {} });
@@ -101,6 +102,9 @@ export async function renameOpenProfile(name) {
   const models = await kvGet(profileKey("modelsRoot", from));
   if (models) await kvSet(profileKey("modelsRoot", to), models);
   await kvSet(profileKey("modelsRoot", from), undefined);
+  const inserts = await kvGet(profileKey("insertsRoot", from));
+  if (inserts) await kvSet(profileKey("insertsRoot", to), inserts);
+  await kvSet(profileKey("insertsRoot", from), undefined);
   const tokenKey = profileKey("bggToken", from);
   const token = (await chrome.storage.local.get(tokenKey))[tokenKey];
   if (token) await chrome.storage.local.set({ [profileKey("bggToken", to)]: token });

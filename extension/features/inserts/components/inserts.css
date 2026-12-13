@@ -1,0 +1,19 @@
+/* What the Inserts page and an insert's page share (static sheets = ['../inserts.css']). */
+.pagetabs {
+    margin-bottom: 14px;
+}
+.addbar {
+    margin-bottom: 18px;
+}
+.addbar input[type='url'] {
+    max-width: none;
+}
+.addbar .hint {
+    margin: 8px 0 0;
+}
+.ins .game {
+    color: var(--text);
+}
+.empty {
+    padding: 18px 0;
+}

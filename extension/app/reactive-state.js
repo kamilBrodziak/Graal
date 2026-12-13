@@ -42,6 +42,10 @@ export const rs = {
     get sell() {
         return reactive(state.sell);
     },
+    /** inserts.json: other people's inserts (features/inserts/insert.js) */
+    get inserts() {
+        return reactive(state.inserts);
+    },
 };
 
 /** Settings › Features as components read them (app/features.js): a switch flipped draws again what it hides. */

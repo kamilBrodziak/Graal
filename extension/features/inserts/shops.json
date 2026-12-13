@@ -1,0 +1,51 @@
+{
+  "about": "How a shop's product page is read (features/inserts/shop.js): every page by its JSON-LD Product and OpenGraph tags; a platform's own places on top. A platform is told by its host or a sign in the page's HTML. description / price / gallery: CSS selectors (the first that finds something); json: a <script> holding JSON, and its fields (photos: a list, url the photo's field; variants: a list or an object of them, name and price their fields).",
+  "platforms": {
+    "redrewno": {
+      "hosts": ["redrewno.pl"],
+      "description": "#opis .rd-prose",
+      "json": {
+        "photos": { "sel": "script[data-rd-zdjecia]", "url": "duze" },
+        "variants": { "sel": "script[data-rd-warianty]", "name": "nazwa", "price": "cena" }
+      }
+    },
+    "etsy": {
+      "hosts": ["etsy.com"],
+      "description": "[data-product-details-description-text-content], #wt-content-toggle-product-details-read-more",
+      "gallery": "[data-carousel-pane] img, .listing-page-image-carousel-component img"
+    },
+    "shopify": {
+      "signs": ["cdn.shopify.com", "Shopify.theme"],
+      "productJson": true
+    },
+    "shoper": {
+      "signs": ["shoper"],
+      "description": "#box_description .resetcss, .product-description .resetcss, .resetcss",
+      "price": ".product-price__final-price.js__no-special-offer-container .price__value, .price__value",
+      "gallery": "a[href*='/userdata/public/gfx/'], img[src*='/userdata/public/gfx/']"
+    },
+    "prestashop": {
+      "signs": ["prestashop"],
+      "description": "#description .product-description, .product-description",
+      "gallery": ".product-images img, .js-qv-product-images img"
+    },
+    "woocommerce": {
+      "signs": ["woocommerce"],
+      "description": "#tab-description, .woocommerce-product-details__short-description",
+      "price": ".summary .price ins .amount, .summary .price .amount",
+      "gallery": ".woocommerce-product-gallery__image a"
+    }
+  },
+  "currencies": {
+    "zł": "PLN",
+    "pln": "PLN",
+    "€": "EUR",
+    "eur": "EUR",
+    "$": "USD",
+    "usd": "USD",
+    "£": "GBP",
+    "gbp": "GBP",
+    "kč": "CZK"
+  },
+  "hostCurrencies": { ".pl": "PLN", ".de": "EUR", ".co.uk": "GBP", ".cz": "CZK" }
+}

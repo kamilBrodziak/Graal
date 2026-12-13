@@ -2,8 +2,11 @@
     <div class="render empty">{labels.noInsert}</div>
     <div>
         <h3>{noInsertFor}</h3>
-        <p class="small muted">{labels.makeOne}</p>
-        <button onclick={newModel}>{labels.newModel}</button>
+        <p class="small muted">{makeOneText}</p>
+        <div class="row wrap">
+            <button g:if={myModels} onclick={newModel}>{labels.newModel}</button>
+            <button class="add-insert" onclick={addInsert}>{labels.addInsert}</button>
+        </div>
     </div>
 </div>
 <div class="insert" g:else>
@@ -12,27 +15,30 @@
         <h3><a href={main.href}>{main.title}</a></h3>
         <div class="small muted">{countsNote}</div>
         <div class="ifacts">
-            <div><span class="k">{labels.filament}</span><strong>{main.gramsOrDash}</strong></div>
-            <div g:if={prices}><span class="k">{labels.cost}</span><strong>{cost}</strong></div>
-            <div><span class="k">{labels.published}</span><strong>{published}</strong></div>
+            <div><span class="k">{labels.amount}</span><strong>{main.amount}</strong></div>
+            <div g:if={prices}><span class="k">{labels.cost}</span><strong>{main.cost}</strong></div>
+            <div><span class="k">{main.third}</span><strong>{main.thirdValue}</strong></div>
         </div>
-        <div class="small sites" g:if={sites.length}>
+        <div class="small sites" g:if={main.sites.length}>
             <span class="k">{labels.on} </span>
-            <a g:for={sites} g:item="s" key={s.id} href={s.url} target="_blank" rel="noopener">{s.name}</a>
+            <a g:for={main.sites} g:item="s" key={s.id} href={s.url} target="_blank" rel="noopener">{s.name}</a>
         </div>
-        <div class="ialts" g:if={others.length}>
+        <div class="ialts" g:if={rest.length}>
             <span class="k">{labels.others}</span>
             <div class="row wrap">
-                <div class="ialt" g:for={others} g:item="m" key={m.id}>
-                    <div class="render" style={m.style}></div>
+                <div class="ialt" g:for={rest} g:item="c" key={c.key}>
+                    <div class="render" style={c.style}></div>
                     <div>
-                        <a href={m.href}>{m.title}</a>
-                        <div class="small muted">{m.gramsText}<template g:if={m.grams}> · <button class="link small" title={labels.useTitle}
-                                        onclick={useModel}>{labels.use}</button></template></div>
+                        <a href={c.href}>{c.title}</a>
+                        <div class="small muted">{c.sub}<template g:if={c.canUse}> · <button class="link small use" title={labels.useTitle}
+                                        onclick={useIt}>{labels.use}</button></template></div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="iafter"><button onclick={newModel}>{labels.newModelFor}</button></div>
+        <div class="iafter row wrap">
+            <button g:if={myModels} onclick={newModel}>{labels.newModelFor}</button>
+            <button class="add-insert" onclick={addInsert}>{labels.addInsert}</button>
+        </div>
     </div>
 </div>

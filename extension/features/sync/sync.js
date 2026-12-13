@@ -1,13 +1,15 @@
 // Sync (top-right button): 1. your BGG games (API, or a CSV export when there's no token, or skipped),
 // 2. games picked by a local name get the English one, 3. links, dates and numbers (downloads, likes…) from
-// Printables and MakerWorld (2 and 3 only with Models turned on: Settings › Features).
+// Printables and MakerWorld (2 and 3 only with My models turned on: Settings › Features), 4. other people's inserts
+// from Printables and MakerWorld read again (with Models on: features/inserts).
 // Everything is reported in <g-sync-dialog> (components/syncDialog), which reads `report`. It runs when you click
 // ↻ Sync, or by itself when the app opens and Settings › Sync says it's due (`syncDue`): then without the dialog (a
 // toast sums it up) and without asking for a CSV.
 import { reactive } from "../../core/vendor/reactivity.js";
 import { load } from "../../core/ui/component/component.js";
 import { toast } from "../../core/ui/dom.js";
-import { state, app, saveModel, saveSettings, applySiteResults } from "../../app/state.js";
+import { state, app, saveModel, saveSettings, applySiteResults, saveInserts } from "../../app/state.js";
+import { refreshSiteInserts } from "../inserts/read.js";
 import { refreshBgg, importBggCsv, fixGameNames } from "../games/collection.js";
 import { printablesDates, makerworldModels, makerworldFiles } from "./sources.js";
 import { matchListings } from "../models/published.js";
@@ -190,6 +192,20 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
         );
       } catch (e) {
         sites.done(false, e.message);
+      }
+    }
+    // 4. other people's inserts (the Inserts page) from Printables and MakerWorld
+    if (featuresOf(s).models) {
+      const others = line("inserts", labels.inserts);
+      try {
+        const r = await refreshSiteInserts(state.inserts.inserts, others.progress);
+        if (r.read) await saveInserts();
+        others.done(
+          r.read || r.failed ? !r.failed || r.read > 0 : null,
+          r.read || r.failed ? format(labels.insertsRead, r) : labels.insertsNone,
+        );
+      } catch (e) {
+        others.done(false, e.message);
       }
     }
     s.lastSync = new Date().toISOString();

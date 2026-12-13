@@ -20,7 +20,7 @@ export class SettingsMaterials extends Component {
 
     /** The filament's price: an insert's cost needs Models and Orders & prices. */
     get filament() {
-        return features().myModels && features().orders;
+        return features().models && features().orders;
     }
 
     get s() {

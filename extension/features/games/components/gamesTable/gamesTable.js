@@ -5,8 +5,8 @@ import { computed } from '../../../../core/vendor/reactivity.js';
 import { live } from '../../../../app/reactive-state.js';
 import { norm, extrasOf, mainStatus, statusList } from '../../bgg.js';
 import { bundlesOf } from '../../costs.js';
-import { tabOf, view, lacks, modelsFor, columns, usable, gridColumns } from '../../view.js';
-import { raw, tabGames, kidsOf, lacksHere, paidOf, looseIn, costOf, tabStats } from '../../games-data.js';
+import { tabOf, view, lacks, columns, usable, gridColumns } from '../../view.js';
+import { raw, tabGames, kidsOf, lacksHere, paidOf, looseIn, costOf, tabStats, insertsFor } from '../../games-data.js';
 
 /** The tab's rows: { games, rows, orphans, info, empty }; labels: the component's. */
 function tableOf(labels) {
@@ -53,7 +53,7 @@ function tableOf(labels) {
     if (words.length) shown = shown.filter(g => match(g) || kidsOf(g).some(match));
     if (view.filters.status.length) shown = shown.filter(g => statusList(g).some(s => view.filters.status.includes(s.key)));
     shown = shown.filter(g => boughtOk([g, ...kidsOf(g)], bundlesFor(g)) && priced([g, ...kidsOf(g)], bundlesFor(g)));
-    if (view.filters.insert && usable('insert')) shown = shown.filter(g => !!modelsFor(g).length === (view.filters.insert === 'yes'));
+    if (view.filters.insert && usable('insert')) shown = shown.filter(g => !!insertsFor(g).length === (view.filters.insert === 'yes'));
     if (byAverage) shown = shown.filter(g => totalOk(costOf(g)));
     const designer = it => (it.designers || [])[0] || '\uffff';
     const byName = (a, b) => a.name.localeCompare(b.name);
@@ -66,7 +66,7 @@ function tableOf(labels) {
         }[view.gameSort],
         status: (a, b) => mainStatus(a).rank - mainStatus(b).rank,
         bought: (a, b) => (paidOf(a)?.date || '').localeCompare(paidOf(b)?.date || ''),
-        insert: (a, b) => modelsFor(a).length - modelsFor(b).length,
+        insert: (a, b) => insertsFor(a).length - insertsFor(b).length,
         total: (a, b) => costOf(a).total - costOf(b).total,
     }[columns().some(c => c.id === view.sort) ? view.sort : 'name'];
     shown = [...shown].sort((a, b) => (view.desc ? -1 : 1) * (key(a, b) || byName(a, b)));

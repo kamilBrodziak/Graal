@@ -195,7 +195,7 @@ def main():
         "forum": {"check": g("forum_check"), "results": g("forum_results"),
                   "filled": {**g("forum_filled"), "message": g("forum_filled")["message"][:700]} if g("forum_filled") else None,
                   "plans": g("plans_saved"), "plansUi": g("plans_ui"), "template": g("tpl_forum")},
-        "filled": g("filled"), "errors": ERRORS, "savedIds": [m["id"] for m in g("saved") or []],
+        "filled": g("filled"), "inserts": g("inserts_report"), "errors": ERRORS, "savedIds": [m["id"] for m in g("saved") or []],
     }
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))

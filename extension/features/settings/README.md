@@ -28,12 +28,14 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 ## Parts of Graal (Settings › Features)
 
 `settings.features` turns parts of Graal on or off: `orders` (Orders & prices), `sell` (Selling), `buy` (Buying: off
-until turned on, as it came after the switches), `models` and
-`myModels` (My models follows Models for now; the main switch will later bring other people's models), `privacy`.
+until turned on, as it came after the switches), `models` (other people's inserts – the Inserts page – and inserts on
+the Games page) and `myModels` under it (your own models, publishing, plans: on only with `models`; each switch is
+kept, so Models turned on again brings My models back as it was), `privacy`.
 `app/features.js` reads them (`featuresOf(settings)`; components: `features()` and `priv(text)` from
 app/reactive-state.js). A part that's off is treated as if its data didn't exist – its pages (`ROUTE_FEATURES`: the
 app shows "turned off" instead), sidebar items, settings tabs (`settings-data.js` `TAB_ON`) and sections, columns,
-problems, Log entries and background work (Sync's model steps, capturing orders: chrome.storage `appFeatures.orders`)
+problems, Log entries and background work (Sync's model steps, capturing orders: chrome.storage `appFeatures.orders`, adding inserts:
+`appFeatures.models`)
 go – but nothing is deleted or changed, so turning it on again shows everything as it was. Privacy only changes what's
 shown: `priv()` puts `•••` in place of a price or total, the Orders page shows nothing, the Log no details. Features
 is the first tab, as it decides which of the others show. A new feature-dependent setting: `g:if` on its section,

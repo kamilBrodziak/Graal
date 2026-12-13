@@ -7,8 +7,9 @@
 //   sell      Selling: offers, the sell and list templates, sale portals
 //   buy       Buying: the Buy page (what's missing from your collection: expansions of the games you own); off
 //             until you turn it on
-//   models    Models: for now only with myModels (your own models); later the main switch brings other people's
-//   myModels  My models: templates, creating models, publishing, sync from the sites, inserts on the Games page, plans
+//   models    Models: other people's inserts (the Inserts page: by their link from Printables, MakerWorld or a shop),
+//             inserts on the Games page (their filament or price in a game's total)
+//   myModels  My models (under Models): your own – templates, creating models, publishing, sync from the sites, plans
 //   privacy   prices, totals and order links hidden (the sidebar's 👁 toggles it too)
 
 /** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off; Buying (newer
@@ -45,6 +46,8 @@ export const masked = (settings, text) => (text && featuresOf(settings).privacy 
  */
 export const ROUTE_FEATURES = {
   "": (f) => f.myModels,
+  inserts: (f) => f.models,
+  "insert/:id": (f) => f.models,
   "model/:id": (f) => f.myModels,
   templates: (f) => f.myModels || f.sell,
   "templates/model": (f) => f.myModels,
