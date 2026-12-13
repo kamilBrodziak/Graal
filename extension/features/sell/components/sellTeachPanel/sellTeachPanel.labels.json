@@ -119,7 +119,11 @@
         "fieldHint_gameType": "From the game's BGG categories (Card Game → karciane, Economic → strategiczne i ekonomiczne…); otherwise its answer",
         "note_tried_chosen": "Chose \"{value}\": check the page.",
         "note_err_noOption": "\"{text}\" isn't among what the page shows: check the answer (a category: each step as the page names it, \"Sport i Hobby › Gry planszowe\").",
-        "note_noTryValue": "Nothing to choose yet: read its options (⟳ Options) or give it an answer."
+        "note_noTryValue": "Nothing to choose yet: read its options (⟳ Options) or give it an answer.",
+        "answerFor": "For {type} (empty: the same)",
+        "type_expansion": "an expansion",
+        "type_accessories": "upgrades / accessories",
+        "type_insert": "an insert"
     },
     "pl": {
         "title": "Graal · Uczenie",
@@ -241,6 +245,10 @@
         "fieldHint_gameType": "Z kategorii na BGG (Card Game → karciane, Economic → strategiczne i ekonomiczne…); poza tym jego odpowiedź",
         "note_tried_chosen": "Wybrano „{value}”: sprawdź stronę.",
         "note_err_noOption": "„{text}” nie ma wśród tego, co pokazuje strona: sprawdź odpowiedź (kategoria: każdy krok tak, jak nazywa go strona, „Sport i Hobby › Gry planszowe”).",
-        "note_noTryValue": "Na razie nie ma czego wybrać: odczytaj opcje (⟳ Opcje) albo podaj odpowiedź."
+        "note_noTryValue": "Na razie nie ma czego wybrać: odczytaj opcje (⟳ Opcje) albo podaj odpowiedź.",
+        "answerFor": "Dla: {type} (puste: ta sama)",
+        "type_expansion": "dodatek",
+        "type_accessories": "ulepszenia / akcesoria",
+        "type_insert": "insert"
     }
 }

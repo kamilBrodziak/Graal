@@ -1,12 +1,16 @@
 // @ts-check
 // Sell offer templates · made-up offers the template page previews: a game with expansions, an upgrade, sleeves and
-// an insert; upgrades and accessories only; an insert only. The Sell page will make real ones in the same shape:
-//   { type, game, items: [{ kind: game|expansion|upgrade|accessory, name, lang?, note?, price? }], allIn, setOnly,
-//     sleeves: [{ count, brand, size, microns }], inserts: [{ name, material, url }], about: { blurb, players, playtime, age,
-//     bggUrl… }, price: { total, sum?, negotiable? }, exchange: no|yes|topUp|wishlist, wanted?, vars: {},
+// an insert; an expansion alone; upgrades and accessories only; an insert only (printed to order). The Sell page makes
+// real ones in the same shape:
+//   { type: game|expansion|accessories|insert, game, items: [{ kind: game|expansion|upgrade|accessory, name, lang?,
+//     note?, price? }], allIn, setOnly, sleeves: [{ count, brand, size, microns }], inserts: [{ name, material, url,
+//     fits: [expansion names], allIn, sleeves, i18n? }], about: { blurb, players, playtime, age, bggUrl… }, price:
+//     { total, sum?, negotiable? }, copies: n | null (unlimited), toOrder, days, sales: [{ at, amount }],
+//     exchange: no|yes|topUp|wishlist, wanted?, vars: {},
 //     sections: { <id>: { off?, text?, items?: { <item id>: on }, custom?: [lines], prices?: { <method id>: price } } } }
+import { OFFER_TYPES } from "./defaults.js";
 
-export const SAMPLE_IDS = ["game", "accessories", "insert"];
+export const SAMPLE_IDS = OFFER_TYPES;
 
 const ABOUT = {
   blurb: "An engine-building game about building a city, one district at a time.",
@@ -17,8 +21,19 @@ const ABOUT = {
   bggUrl: "https://boardgamegeek.com/boardgame/1/example-game",
 };
 
-/** A made-up offer of this type. @param {string} type game | accessories | insert */
+/** A made-up offer of this type. @param {string} type game | expansion | accessories | insert */
 export function sampleOffer(type = "game") {
+  if (type === "expansion")
+    return {
+      type,
+      game: "Example Game",
+      items: [{ kind: "expansion", name: "Example Expansion", lang: "PL" }],
+      setOnly: true,
+      sleeves: [{ count: "60", brand: "Sloyca", size: "63.5 × 88 mm", microns: "70" }],
+      about: { ...ABOUT, blurb: "Adds a fifth player and a new district to the city." },
+      price: { total: "90 zł", negotiable: true },
+      exchange: "no",
+    };
   if (type === "accessories")
     return {
       type,
@@ -43,12 +58,17 @@ export function sampleOffer(type = "game") {
           name: "Example Game Insert / Organizer",
           material: "black PLA",
           url: "https://www.printables.com/model/1-example",
+          fits: ["Example Expansion", "Second Expansion"],
+          sleeves: "designed for 70 micron sleeves",
+          i18n: { pl: { sleeves: "zaprojektowany na koszulki 70 mikronów" } },
         },
       ],
       about: ABOUT,
       price: { total: "60 zł" },
+      copies: null,
+      toOrder: true,
+      days: 5,
       exchange: "no",
-      sections: { condition: { off: true }, sleeves: { off: true } },
     };
   return {
     type: "game",
@@ -67,6 +87,7 @@ export function sampleOffer(type = "game") {
         name: "Example Game Insert / Organizer",
         material: "black PLA",
         url: "https://www.printables.com/model/1-example",
+        fits: ["Example Expansion", "Second Expansion"],
       },
     ],
     about: ABOUT,
@@ -99,7 +120,11 @@ export function sampleList() {
     offers: [
       { ...game, listings: listed("olx", "vinted", "allegroLokalnie") },
       { ...second, listings: listed("olx") },
-      { ...sampleOffer("accessories"), listings: listed("olx", "vinted"), sold: { at: "2026-12-05", price: "140 zł" } },
+      {
+        ...sampleOffer("accessories"),
+        listings: listed("olx", "vinted"),
+        sales: [{ at: "2026-12-05", price: "140 zł" }],
+      },
       { ...sampleOffer("insert"), listings: {} },
     ],
     exchange: "yes",

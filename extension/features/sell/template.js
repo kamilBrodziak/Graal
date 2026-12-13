@@ -20,6 +20,8 @@ export {
   freeSellId,
   freeItemId,
   defaultSellTemplate,
+  upgradeSellTemplate,
+  forType,
 } from "./template/defaults.js";
 export {
   sellBlocks,

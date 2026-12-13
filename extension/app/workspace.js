@@ -4,7 +4,7 @@
 import { ConfigStore, permissionOf } from "../core/data/store.js";
 import { openedProfile } from "../core/data/profiles.js";
 import { defaultTemplate } from "../features/models/template.js";
-import { defaultSellTemplate } from "../features/sell/template/defaults.js";
+import { defaultSellTemplate, upgradeSellTemplate } from "../features/sell/template/defaults.js";
 import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
 import { upgradeOffer } from "../features/sell/offers.js";
 import { emptyDb } from "../features/games/bgg.js";
@@ -30,6 +30,8 @@ export async function loadData(store, { modelId } = {}) {
   const listTemplates = await store.templates("list");
   // saved before the Offers section had its groups: shown with them (saved so with your next change)
   listTemplates.forEach(upgradeListTemplate);
+  // saved before offer types had their own sections: shown with them (saved so with your next change)
+  sellTemplates.forEach(upgradeSellTemplate);
   const plans = await store.plans();
   plans.items ||= [];
   const bgg = (await store.bgg()) || emptyDb();
@@ -50,7 +52,8 @@ export async function loadData(store, { modelId } = {}) {
   };
 }
 
-/** sell.json as the app holds it: offers saved while prices were text get numbers (saved so with your next change). */
+/** sell.json as the app holds it: offers saved while prices were text get numbers, a sold one its sale (saved so with
+ * your next change). */
 function sellOffers(file, currency) {
   const sell = { offers: {}, ...file };
   for (const o of Object.values(sell.offers)) upgradeOffer(o, currency || "PLN");

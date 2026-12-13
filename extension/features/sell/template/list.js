@@ -1,12 +1,12 @@
 // @ts-check
 // Sell templates · the list post template: several offers in one post (the forum's sale topic, a Facebook group) –
-// an item per offer still for sale (sold ones left out): the game and its price, and under it its expansions,
+// an item per offer still for sale (sold-out ones left out): the game and its price, and under it its expansions,
 // upgrades, accessories, insert and the portals it's listed on, each a group with its names (links to the portals)
 // under it – with an intro and the texts every offer shares (delivery, payment, exchange) around them.
 // Stored and versioned like the offer template (templates/list/vN.json); rendered by render.js (kind "list").
 //
 // A list post as the renderer takes it (the Sell page will make it from the offers you pick):
-//   { offers: [offer (template/samples.js) + listings: { <portal id>: { url, at? } } + sold?: { at, price? }],
+//   { offers: [offer (template/samples.js) + listings: { <portal id>: { url, at? } } + sales: [{ at, price? }]],
 //     exchange: no|yes|topUp|wishlist, wanted?, vars: {}, sections: { <id>: { off?, text?, items?, custom?, prices? } } }
 import { defaultSellTemplate, DEFAULT_STYLE } from "./defaults.js";
 

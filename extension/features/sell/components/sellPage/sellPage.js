@@ -1,5 +1,6 @@
-// <g-sell-page>: the Sell page (#/sell) – your offers still for sale and the sold ones, each with its price and the
-// portals it's listed on; a new offer starts from a game in your collection (or a name you type); the List post tab
+// <g-sell-page>: the Sell page (#/sell) – your offers still for sale and the sold-out ones, each with its price, the
+// portals it's listed on and the copies sold; a new offer starts from a game in your collection (an expansion offer from
+// an expansion, BGG's or your own; or a name you type); the List post tab
 // is the list template's post of the offers still for sale, as each portal gets it. Insert offers show with Models
 // turned on, what you paid with Orders & prices (hidden while privacy is on): Settings › Features.
 import { Component, format } from '../../../../core/ui/component/component.js';
@@ -24,7 +25,8 @@ import {
     portals,
     startFill,
 } from '../../sell-data.js';
-import { offerState, OFFER_TYPES } from '../../offers.js';
+import { offerState, offerName, OFFER_TYPES } from '../../offers.js';
+import { lastSale } from '../../stock.js';
 import { statusBadgeList } from '../../../games/badges.js';
 import { rs, features, priv } from '../../../../app/reactive-state.js';
 
@@ -36,7 +38,7 @@ export class SellPage extends Component {
 
     get tabs() {
         const all = Object.values(offers()).filter(offerShown);
-        const sold = all.filter(o => o.sold).length;
+        const sold = all.filter(o => offerState(o).sold).length;
         return [
             { id: 'open', label: this.labels.tab_open, count: all.length - sold },
             { id: 'sold', label: this.labels.tab_sold, count: sold },
@@ -45,13 +47,19 @@ export class SellPage extends Component {
         ];
     }
 
+    /** The search for New offer: games, or expansions for an expansion offer. */
     get findGame() {
-        return findGames;
+        const type = this.type;
+        return q => findGames(q, type);
     }
 
-    /** Each game's status badge (Want to sell, Own…) beside its name. */
+    get searchPlaceholder() {
+        return this.type === 'expansion' ? this.labels.searchExpansion : this.labels.searchGame;
+    }
+
+    /** Each game's status badge (Want to sell, Own…) beside its name; your own expansion (not from BGG) says so. */
     get gameMeta() {
-        return g => statusBadgeList(g, true);
+        return g => (g.kind === 'expansion' ? [{ key: 'own', cls: 'small muted', label: this.labels.ownExpansion }] : statusBadgeList(g, true));
     }
 
     get onSold() {
@@ -80,7 +88,7 @@ export class SellPage extends Component {
     }
 
     get trashRows() {
-        return trashed().map(o => ({ id: o.id, game: o.game, type: this.labels[`type_${o.type}`], when: format(this.labels.deletedOn, { date: fmtDate(o.deletedAt) }) }));
+        return trashed().map(o => ({ id: o.id, game: offerName(o), type: this.labels[`type_${o.type}`], when: format(this.labels.deletedOn, { date: fmtDate(o.deletedAt) }) }));
     }
 
     get noTrash() {
@@ -108,6 +116,7 @@ export class SellPage extends Component {
         const names = Object.fromEntries(allPortals().map(p => [p.id, p.name]));
         return shownOffers(sv.tab).map(o => {
             const st = offerState(o);
+            const sale = st.sold ? lastSale(o) : null;
             const where = Object.entries(o.listings || {})
                 .filter(([, l]) => l?.url)
                 .map(([id]) => names[id] || id);
@@ -115,12 +124,20 @@ export class SellPage extends Component {
                 id: o.id,
                 href: `#/sell/${o.id}`,
                 cover: coverOf(o),
-                game: o.game,
+                game: offerName(o),
                 type: this.labels[`type_${o.type}`],
-                price: moneyText(st.sold && o.sold.amount !== null ? o.sold.amount : o.price?.amount, o.price?.currency, currentLanguage()) || this.labels.noPrice,
-                paid: this.paidWas(o, st),
-                status: st.sold ? format(this.labels.soldOn, { date: fmtDate(o.sold.at) }) : st.draft ? this.labels.draft : format(this.labels.listedOn, { portals: where.join(', ') }),
-                cls: `badge ${st.sold ? '' : st.draft ? 'warn' : 'ok'}`,
+                price: moneyText(sale && sale.amount !== null ? sale.amount : o.price?.amount, o.price?.currency, currentLanguage()) || this.labels.noPrice,
+                paid: this.paidWas(o, sale),
+                // copies sold of one still for sale: "2 sold · 1 left"
+                copies: !st.sold && st.sales ? format(st.left === null ? this.labels.copiesSold : this.labels.copiesLeft, { n: st.sales, left: st.left }) : '',
+                status: sale
+                    ? format(this.labels.soldOn, { date: fmtDate(sale.at) })
+                    : st.draft
+                      ? this.labels.draft
+                      : st.listed
+                        ? format(this.labels.listedOn, { portals: where.join(', ') })
+                        : this.labels.notListed,
+                cls: `badge ${st.sold ? '' : st.listed ? 'ok' : 'warn'}`,
             };
         });
     }
@@ -190,6 +207,8 @@ export class SellPage extends Component {
 
     pickType(e) {
         this.type = e.target.value;
+        // a game picked isn't an expansion (nor the other way round): pick again
+        if (this.picked?.id) this.picked = null;
     }
 
     create() {
@@ -199,9 +218,9 @@ export class SellPage extends Component {
         location.hash = `#/sell/${id}`;
     }
 
-    /** What a sold offer's items cost you (with Orders & prices; hidden while privacy is on), or "". */
-    paidWas(o, st) {
-        if (!st.sold || o.sold.paid === null || o.sold.paid === undefined || !features().orders) return '';
-        return format(this.labels.paidWas, { price: priv(moneyText(o.sold.paid, o.price?.currency, currentLanguage())) });
+    /** What a sold-out offer's items cost you (with Orders & prices; hidden while privacy is on), or "". */
+    paidWas(o, sale) {
+        if (!sale || sale.paid === null || sale.paid === undefined || !features().orders) return '';
+        return format(this.labels.paidWas, { price: priv(moneyText(sale.paid, o.price?.currency, currentLanguage())) });
     }
 }

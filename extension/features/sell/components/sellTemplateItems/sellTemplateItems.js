@@ -5,7 +5,7 @@
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { BASE, langLabel, ownTr, setTr } from '../../../../core/lang.js';
 import { CONTROLLED_RULES, freeItemId } from '../../template.js';
-import { sp, keyOf } from '../../sell-template-data.js';
+import { sp, keyOf, typesOf, setForType } from '../../sell-template-data.js';
 
 export class SellTemplateItems extends Component {
     static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
@@ -26,7 +26,12 @@ export class SellTemplateItems extends Component {
     }
 
     get itemLook() {
-        return this.ticks ? '' : 'plain';
+        return `${this.ticks ? '' : 'plain'} ${this.typed ? 'typed' : ''}`;
+    }
+
+    /** An offer template's phrases can be for some types of offer only (a condition that a game has and an insert hasn't). */
+    get typed() {
+        return sp.kind === 'sell';
     }
 
     get heading() {
@@ -54,7 +59,13 @@ export class SellTemplateItems extends Component {
             places: ((sp.lang === BASE ? it.places : ownTr(it, 'places', sp.lang)) || []).join('\n'),
             placesBase: sp.lang === BASE ? '' : (it.places || []).join('\n'),
             rule: it.controlled || 'keep',
+            types: typesOf(it).map(t => ({ ...t, name: this.labels[`type_${t.id}`] })),
+            typesText: this.typesText(it),
         }));
+    }
+
+    setType(e, { r, ty }) {
+        setForType(r.it, ty.id, e.currentTarget.checked);
     }
 
     setOn(e, { r }) {
@@ -82,6 +93,12 @@ export class SellTemplateItems extends Component {
     removeItem(e, { r }) {
         const list = this.sec.items;
         list.splice(list.indexOf(r.it), 1);
+    }
+
+    /** "All", or the types the item is for: "Game, Expansion". */
+    typesText(it) {
+        const on = typesOf(it).filter(t => t.on);
+        return on.length === typesOf(it).length ? this.labels.types_all : on.map(t => this.labels[`type_${t.id}`]).join(', ');
     }
 
     addItem() {

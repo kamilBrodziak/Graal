@@ -24,6 +24,15 @@
         <div class="it {itemLook}" g:for={rows} g:item="r" key={r.key}>
             <g-switch-toggle g:if={ticks} checked={r.on} hint={labels.onHint} disabled={sp.readOnly} onchange={setOn}></g-switch-toggle>
             <g-tr-field obj={r.it} field="text" text-lang={sp.lang} field-key={r.fieldKey} readonly={sp.readOnly}></g-tr-field>
+            <span class="typewrap" g:if={typed}>
+                <g-popup>
+                    <button slot="trigger" type="button" class="types small" title={labels.typesHint}>{r.typesText}</button>
+                    <div class="typemenu">
+                        <label g:for={r.types} g:item="ty" key={ty.id}><input type="checkbox" checked={ty.on} disabled={ty.locked}
+                                   onchange={setType} /> {ty.name}</label>
+                    </div>
+                </g-popup>
+            </span>
             <input type="text" class="iid" value={r.it.id} title={labels.idHint} readonly={sp.readOnly} oninput={rename} />
             <button g:if={canEdit} type="button" class="x" title={labels.removeHint} onclick={removeItem}>×</button>
         </div>

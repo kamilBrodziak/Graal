@@ -33,6 +33,27 @@
         </div>
     </div>
 </div>
+<div class="sec avail">
+    <h3>{labels.availHeading}</h3>
+    <p class="hint">{labels.availHint}</p>
+    <div class="f3">
+        <div class="fld">
+            <span class="lab"><span>{labels.copies}</span></span>
+            <input type="number" min="1" step="1" class="copies" value={copies} disabled={unlimited} oninput={setCopies} />
+        </div>
+        <div class="fld" g:if={toOrder}>
+            <span class="lab"><span>{labels.days}</span></span>
+            <input type="number" min="1" step="1" class="days" value={days} placeholder={labels.daysPlaceholder} oninput={setDays} />
+        </div>
+    </div>
+    <div class="switches">
+        <g-switch-toggle class="unlimited" checked={unlimited} label={labels.unlimited} hint={labels.unlimitedHint} onchange={setUnlimited}>
+        </g-switch-toggle>
+        <g-switch-toggle class="toorder" checked={toOrder} label={labels.toOrder} hint={labels.toOrderHint} onchange={setToOrder}>
+        </g-switch-toggle>
+    </div>
+    <p class="hint" g:if={stockNote}>{stockNote}</p>
+</div>
 <div class="sec">
     <h3>{labels.notesHeading}</h3>
     <textarea name="notes" rows="3" value={offer.notes} placeholder={labels.notesPlaceholder} oninput={setField}></textarea>

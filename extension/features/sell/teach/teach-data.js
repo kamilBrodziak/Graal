@@ -204,6 +204,14 @@ export const setAnswer = (id, answer) => {
   const f = fieldOf(tp.draft, id);
   if (f) f.answer = answer;
 };
+/** The category's answer for an offer type (empty: the same as a game's). */
+export const setTypeAnswer = (id, type, answer) => {
+  const f = fieldOf(tp.draft, id);
+  if (!f) return;
+  const answers = (f.answers ||= {});
+  if (answer) answers[type] = answer;
+  else delete answers[type];
+};
 /** Your own field, to pick next (it gets its place on the screen you pick it on). */
 export function addOwn(name, kind) {
   if (!name.trim()) return;

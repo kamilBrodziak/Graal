@@ -21,6 +21,8 @@
         "auto_publisher": "Publisher (BGG)",
         "auto_bggUrl": "The game's BGG page",
         "auto_blurb": "A few words about the game, written per game",
+        "auto_copies": "How many are left (Availability)",
+        "auto_days": "Days to make it, when made to order",
         "auto_games": "The games still for sale in the post",
         "auto_count": "How many offers are still for sale"
     },
@@ -46,6 +48,8 @@
         "auto_publisher": "Wydawca (BGG)",
         "auto_bggUrl": "Strona gry na BGG",
         "auto_blurb": "Kilka słów o grze, pisane dla każdej gry",
+        "auto_copies": "Ile zostało (Dostępność)",
+        "auto_days": "Dni na wykonanie, gdy na zamówienie",
         "auto_games": "Gry jeszcze na sprzedaż w poście",
         "auto_count": "Ile ofert jest jeszcze na sprzedaż"
     }

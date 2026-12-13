@@ -72,3 +72,12 @@ test("a fill's facts: the offer's own first, then the game's", () => {
   const g = factsOf({}, game);
   assert.equal(g.age, factsOf({}, game).age);
 });
+
+test("the category: the one taught for the offer's type, else the one answer", () => {
+  const f = { id: "category", control: "choice", answer: "Gry planszowe", answers: { insert: "Akcesoria" } };
+  const of = (type) => ({ ...job, offer: { ...offer, type } });
+  assert.deepEqual(valueFor(f, of("insert")), { value: "Akcesoria" });
+  assert.deepEqual(valueFor(f, of("expansion")), { value: "Gry planszowe" });
+  assert.deepEqual(valueFor(f, job), { value: "Gry planszowe" });
+  assert.deepEqual(valueFor({ id: "category" }, job), { skip: "noValue" });
+});

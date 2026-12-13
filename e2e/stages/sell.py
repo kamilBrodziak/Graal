@@ -1,4 +1,5 @@
-"""the Sell page: an offer from the collection, its price and listing, the list post, sold."""
+"""the Sell page: an offer from the collection, its price and listing, the list post, sold; an expansion offer, its
+copies and sales."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -62,3 +63,37 @@ def run(T, v):
     page.wait_for_selector("g-sell-page .offer", timeout=10000)
     offer["preview"] = offer["preview"][:400]
     print("OFFER", json.dumps(offer)[:900], flush=True)
+    # ---- an expansion offer: from an expansion in the collection, its base game the game; three copies, one sold ----
+    page.goto(base + "#/sell")
+    page.wait_for_selector("g-sell-page .newoffer", timeout=10000)
+    page.locator("g-sell-page .newoffer select.type").select_option("expansion")
+    page.locator("g-sell-page g-suggest-field input").type("Buildings")
+    page.wait_for_timeout(300)
+    page.locator("g-sell-page .suggest .sg").first.click()
+    page.wait_for_timeout(200)
+    page.locator("g-sell-page .newoffer button.primary").click()
+    page.wait_for_selector("g-sell-offer-page g-sell-preview g-preview-box", timeout=10000)
+    page.wait_for_timeout(400)
+    exp = {"preview": deep_text(page.locator("g-sell-preview .pv")).replace("\u00a0", " ")[:900]}
+    assert "New Buildings" in exp["preview"] and "Puerto Rico" in exp["preview"], f"the expansion offer's preview: {exp['preview']!r}"
+    assert "podstawka" in exp["preview"] or "base game" in exp["preview"], f"an expansion says it needs the base game: {exp['preview']!r}"
+    assert "Nobles" not in exp["preview"], f"only the expansion picked: {exp['preview']!r}"
+    rail = page.locator("g-sell-offer-rail g-tab-bar button")
+    rail.nth(1).click()
+    page.wait_for_selector("g-sell-offer-price input.copies", timeout=10000)
+    page.locator("g-sell-offer-price input.copies").fill("3")
+    page.wait_for_timeout(300)
+    rail.nth(4).click()
+    page.wait_for_selector("g-sell-offer-listings .addsale", timeout=10000)
+    page.locator("g-sell-offer-listings .addsale").click()
+    page.wait_for_timeout(600)
+    exp["sales"] = page.locator("g-sell-offer-listings .sale").count()
+    assert exp["sales"] == 1, f"a copy sold: {exp['sales']}"
+    page.goto(base + "#/sell")
+    page.wait_for_selector("g-sell-page g-tab-bar", timeout=10000)
+    page.locator("g-sell-page g-tab-bar button").nth(0).click()
+    page.wait_for_selector("g-sell-page .offer", timeout=10000)
+    exp["row"] = deep_text(page.locator("g-sell-page .offer").first)
+    assert page.locator("g-sell-page .offer .copies").count() == 1, f"an offer with a copy sold is still for sale: {exp['row']!r}"
+    page.screenshot(path=str(out / "08k-sell-expansion.png"), full_page=True)
+    print("EXPANSION", json.dumps(exp)[:900], flush=True)

@@ -32,7 +32,8 @@ const asConv = (conv) =>
 
 /**
  * What a game cost with everything bought for it: the game, its expansions in your collection (any kept
- * status) and your own expansions / upgrades, each converted with the rate of its purchase date.
+ * status) and your own expansions / upgrades, each converted with the rate of its purchase date. `opts.only`: just
+ * these items (ids: what a sell offer has of it) – a bundle then counts only with the game itself.
  * { total, parts: [{ name, kind, amount, exact }], count, exact }
  */
 export function gameCost(db, game, currency, conv, materials = null, expansionFilter = null, opts = {}) {
@@ -66,13 +67,16 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
     }
     parts.push({ name: it.name, kind, amount, exact });
   };
-  add(game, "game");
+  const want = (it) => !opts.only || opts.only.has(it.id);
+  if (want(game)) add(game, "game");
   // expansionFilter: only those in the same Games tab (each item counts in its own status's tab)
-  const exps = expansionsOf(db, game.id).filter((e) => e.inCollection && (!expansionFilter || expansionFilter(e)));
+  const exps = expansionsOf(db, game.id).filter(
+    (e) => e.inCollection && (!expansionFilter || expansionFilter(e)) && want(e),
+  );
   for (const e of exps) add(e, "expansion");
-  for (const x of extrasOf(db, game.id)) add(x, x.kind);
+  for (const x of extrasOf(db, game.id).filter(want)) add(x, x.kind);
   // bundles bought for this game (one price for the game and / or expansions and upgrades)
-  for (const b of bundlesOf(db, game.id)) add(b, "bundle");
+  if (want(game)) for (const b of bundlesOf(db, game.id)) add(b, "bundle");
   if (materials) {
     mat(
       sleevesCost([...(game.sleeves || []), ...exps.flatMap((e) => e.sleeves || [])], materials.sleeves),

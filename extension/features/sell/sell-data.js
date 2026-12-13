@@ -24,8 +24,8 @@ import { fillJob } from "./fill.js";
 import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
 import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
-import { search as searchItems } from "../games/bgg.js";
-import { gameCost } from "../games/costs.js";
+import { search as searchItems, expansionsOf } from "../games/bgg.js";
+import { gameCost, filamentCost } from "../games/costs.js";
 import { allItems } from "../games/games-data.js";
 import {
   newOffer,
@@ -37,6 +37,7 @@ import {
   suggestPrice,
   soldStats,
   factsOf,
+  insertGrams,
 } from "./offers.js";
 import { activePortals, portalList, portalCurrency } from "./portals.js";
 
@@ -72,16 +73,17 @@ export function changed(offer = current()) {
   persist();
 }
 
-/** Games in your collection for "New offer" (not expansions): the ones you want to sell (BGG "fortrade") first,
- * then by name. */
-export const findGames = (q) =>
-  searchItems(
-    allItems().filter((x) => x.type !== "expansion" && x.inCollection),
-    q,
-    { limit: 200 },
-  )
+/** Games in your collection for "New offer" (for an expansion offer: expansions, BGG's and your own): the ones you
+ * want to sell (BGG "fortrade") first, then by name. */
+export const findGames = (q, type = "game") => {
+  const exp = type === "expansion";
+  const own = exp ? Object.values(rs.bgg.extras || {}).filter((x) => x.kind === "expansion") : [];
+  return searchItems([...allItems().filter((x) => (x.type === "expansion") === exp && x.inCollection), ...own], q, {
+    limit: 200,
+  })
     .sort((a, b) => Number(!!b.status?.fortrade) - Number(!!a.status?.fortrade) || a.name.localeCompare(b.name))
     .slice(0, 10);
+};
 
 /** A new offer for a game (a bgg.json item, or a name you typed), saved. -> its id */
 export function createOffer(pick, type = "game") {
@@ -101,6 +103,35 @@ export function createOffer(pick, type = "game") {
   offers()[id] = offer;
   persist();
   return id;
+}
+
+/**
+ * The offer's contents started again from your collection for its type (after you changed it): what it sells, its
+ * sleeves and inserts, how many copies, the facts – as a new offer of that type would have them. An expansion offer
+ * takes the expansion the offer lists, else the first one of the game you own. Its price, photos, listings, sales,
+ * description settings and notes stay.
+ */
+export function restartOffer(offer) {
+  const db = toRaw(state.bgg);
+  const type = offer.type || "game";
+  let pick = { bggId: offer.bggId || "", name: offer.game || "" };
+  if (type === "expansion") {
+    const listed = (offer.items || []).find((x) => x.kind === "expansion" && x.ref)?.ref;
+    const owned = offer.bggId ? expansionsOf(db, offer.bggId).find((e) => e.inCollection && e.status?.own)?.id : "";
+    pick = { bggId: listed || owned || "", name: offer.game || "" };
+  }
+  const fresh = newOffer(db, pick, {
+    id: offer.id,
+    type,
+    models: features().myModels ? state.models : [],
+    sleeves: state.settings.sleeves || [],
+    currency: offer.price?.currency || mainCurrency(),
+  });
+  // an expansion not found: the game stays what it was
+  if (type === "expansion" && !fresh.game) Object.assign(fresh, { game: offer.game, bggId: offer.bggId });
+  for (const k of ["game", "bggId", "items", "allIn", "setOnly", "sleeves", "inserts", "copies", "about"])
+    offer[k] = fresh[k];
+  changed(offer);
 }
 
 /** The offer's facts still empty filled from its game in bgg.json (the blurb, players…): -> how many were filled. */
@@ -181,18 +212,33 @@ export const currencies = () => state.settings.currencies || [mainCurrency()];
 export const moneyText = (amount, currency, lang) =>
   amount === null || amount === undefined || amount === "" ? "" : money(Number(amount), currency, lang);
 
-/** What you paid for the game with what the offer has from your collection, in the offer's currency (rounded), or
- * null (no game in bgg.json, nothing priced). */
+/**
+ * What the offer cost you, in its currency, or null (nothing priced): what you paid for what it has from your
+ * collection (the game, expansions, upgrades it lists) and the filament of its inserts (their models' grams × Settings
+ * › Materials' price per kg; with Models turned on). Whole units, cents under 100 (an insert's few złoty).
+ */
 export function paidAmount(offer) {
   dataVersion.value;
+  if (!offer) return null;
   const db = toRaw(state.bgg);
-  const game = offer?.bggId && db.items[offer.bggId];
-  if (!game) return null;
   const cur = offer.price?.currency || mainCurrency();
+  const conv = priceConverter();
+  const game = offer.bggId && db.items[offer.bggId];
   const refs = new Set((offer.items || []).map((x) => x.ref).filter(Boolean));
-  const cost = gameCost(db, game, cur, priceConverter(), null, (e) => refs.has(e.id));
-  return cost.total ? Math.round(cost.total) : null;
+  let total = game && refs.size ? gameCost(db, game, cur, conv, null, null, { only: refs }).total : 0;
+  const grams = features().myModels ? insertGrams(toRaw(offer), state.models) : 0;
+  const filament = filamentCost(grams, state.settings.filamentPerKg);
+  if (filament) total += conv(filament, mainCurrency(), cur).value;
+  if (!total) return null;
+  return total < 100 ? Math.round(total * 100) / 100 : Math.round(total);
 }
+
+/**
+ * What a copy sold cost you, kept with the sale (the statistics stay as they were when you sold it), or null: an
+ * insert's is its print's filament, sold as many times as it is; another offer's only with one copy (several copies'
+ * cost isn't split).
+ */
+export const salePaid = (offer, single) => (single || offer?.type === "insert" ? paidAmount(offer) : null);
 
 /** What you paid, in words ("2 344 zł": a hint beside the price), or "". */
 export const paidHint = (offer, lang) =>
@@ -201,8 +247,8 @@ export const paidHint = (offer, lang) =>
 /** The price to ask: Settings › Prices' share of what you paid (null without a price paid). */
 export const suggestedPrice = (offer) => {
   const f = features();
-  // it'd tell what you paid
-  if (!f.orders || f.privacy) return null;
+  // it'd tell what you paid; an insert's cost is only its filament: a share of it is no price
+  if (!f.orders || f.privacy || offer?.type === "insert") return null;
   return suggestPrice(paidAmount(offer), Number(state.settings.sellShare) || 60);
 };
 
@@ -275,6 +321,20 @@ function priceIn(offer, portal) {
   return from === to ? Number(amount) : Math.round(priceConverter()(Number(amount), from, to).value);
 }
 
+/** The bgg.json item whose facts a fill chooses a portal's options by: the game's, an expansion's own (BGG's), none for
+ * accessories or an insert. */
+function factsItem(offer) {
+  const db = toRaw(state.bgg);
+  if (offer.type === "expansion") {
+    const ref = (offer.items || []).find((x) => x.kind === "expansion")?.ref;
+    return (ref && db.items[ref]) || (offer.bggId && db.items[offer.bggId]) || null;
+  }
+  return offer.type === "game" || !offer.type ? (offer.bggId && db.items[offer.bggId]) || null : null;
+}
+
+/** Whether a portal's condition is "new": still in shrink, or an insert made for the buyer (a new print). */
+const isNew = (offer) => offer.type === "insert" || offer.sections?.condition?.items?.shrink === true;
+
 /**
  * Put an offer – or, with `list`, the list post of the offers still for sale – up on a portal: its "new offer" page
  * opens in a new tab with the fill panel, which fills the taught form screen by screen; you check it and publish it
@@ -298,7 +358,7 @@ export async function startFill(offer, portal, { list = false } = {}) {
       throw e;
     }
   await storeFillFiles(files);
-  const game = !list && offer.bggId ? toRaw(state.bgg).items[offer.bggId] : null;
+  const game = list ? null : factsItem(offer);
   const job = fillJob(
     toRaw(portal),
     {
@@ -306,8 +366,10 @@ export async function startFill(offer, portal, { list = false } = {}) {
       text: r.text,
       format: r.format,
       price: list ? null : priceIn(offer, portal),
-      isNew: !list && offer.sections?.condition?.items?.shrink === true,
-      facts: factsOf(list ? {} : toRaw(offer), game),
+      isNew: !list && isNew(offer),
+      // a game's facts only for a game or an expansion (an insert has no players or play time)
+      facts: factsOf(list || !game ? {} : toRaw(offer), game),
+      type: list ? "list" : offer.type || "game",
     },
     { offerId: list ? "list" : offer.id, photos: files.length, lang: currentLanguage() },
   );

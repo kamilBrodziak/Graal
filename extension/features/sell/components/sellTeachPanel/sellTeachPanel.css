@@ -80,7 +80,8 @@ h4 {
 .here.yes {
     color: var(--accent);
 }
-.answer {
+.answer,
+.fortype {
     width: 100%;
     margin-top: 8px;
 }
@@ -144,4 +145,8 @@ footer {
 }
 .opts .hint {
     margin: 0;
+}
+/* the category for another type of offer: under the one for a game */
+.fortype {
+    margin-top: 6px;
 }

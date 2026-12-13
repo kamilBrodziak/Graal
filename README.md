@@ -50,7 +50,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Model template**: the shared description of your listings (sections, items, variables, titles – including the
   forum post title, e.g. `Inserts by <your name> - {{game}}`). Models keep their template version until you click
   **Upgrade**.
-- **Sell template** and **List post template**: what your sale offers say, and several offers in one post.
+- **Sell template** and **List post template**: what your sale offers say, and several offers in one post. In the
+  sell template, **For offers:** picks which kinds of offer (game, expansion, accessories, insert) get a section or a
+  phrase.
 
 ### Languages
 
@@ -78,7 +80,10 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Sell
 
-- Write an offer from your collection: the game, its expansions, upgrades, sleeves and insert.
+- Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
+  own, upgrades / accessories, or an insert (what it holds and its sleeves come from your insert model).
+- **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
+  order** with the days it takes; **Listings** records each copy sold.
 - A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.

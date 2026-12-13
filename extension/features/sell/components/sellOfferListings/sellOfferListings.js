@@ -1,8 +1,11 @@
 // <g-sell-offer-listings offer={offer}>: where the offer is up – the address of its listing on each portal you sell on
-// (the list post links them) – and whether it sold: when and for how much. A sold offer drops out of the list post.
+// (the list post links them) – and its sales: a copy sold each, when and for how much. Once every copy has sold the
+// offer drops out of the list post (one copy: "Sold" is its one sale; unlimited: it never sells out).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { changed, portals, paidAmount } from '../../sell-data.js';
+import { newId } from '../../../../core/id.js';
+import { changed, portals, salePaid } from '../../sell-data.js';
+import { copiesOf, copiesLeft, salesOf } from '../../stock.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -19,8 +22,26 @@ export class SellOfferListings extends Component {
         return this.offer.price?.currency || '';
     }
 
+    /** One copy: the "Sold" switch, as before copies. */
+    get single() {
+        return copiesOf(this.offer) === 1;
+    }
+
     get sold() {
-        return !!this.offer.sold;
+        return salesOf(this.offer).length > 0;
+    }
+
+    get sales() {
+        return salesOf(this.offer);
+    }
+
+    get soldOut() {
+        return copiesLeft(this.offer) === 0;
+    }
+
+    get salesHint() {
+        const left = copiesLeft(this.offer);
+        return left === null ? this.labels.salesHintUnlimited : format(this.labels.salesHint, { left });
     }
 
     setUrl(e, { r }) {
@@ -32,18 +53,32 @@ export class SellOfferListings extends Component {
     }
 
     setSold(e) {
-        // what you paid is kept with the sale: the statistics stay as they were when you sold it
-        this.offer.sold = e.detail ? { at: today(), amount: this.offer.price?.amount ?? null, paid: paidAmount(this.offer) } : null;
+        this.offer.sales = e.detail ? [this.newSale()] : [];
         changed(this.offer);
     }
 
-    setSoldAmount(e) {
-        this.offer.sold.amount = e.target.value === '' ? null : Number(e.target.value);
+    addSale() {
+        (this.offer.sales ||= []).push(this.newSale());
         changed(this.offer);
     }
 
-    setSoldField(e) {
-        this.offer.sold[e.target.name] = e.target.value;
+    setSaleAmount(e, { s }) {
+        s.amount = e.target.value === '' ? null : Number(e.target.value);
         changed(this.offer);
+    }
+
+    setSaleAt(e, { s }) {
+        s.at = e.target.value;
+        changed(this.offer);
+    }
+
+    removeSale(e, { s }) {
+        this.offer.sales = this.sales.filter(x => x !== s);
+        changed(this.offer);
+    }
+
+    /** A copy sold today at the offer's price, with what it cost you (sell-data.js salePaid). */
+    newSale() {
+        return { id: newId('s'), at: today(), amount: this.offer.price?.amount ?? null, paid: salePaid(this.offer, this.single) };
     }
 }

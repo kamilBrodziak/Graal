@@ -3,7 +3,7 @@
 </div>
 <div class="msub"><span>{labels.sub}</span></div>
 <div class="newoffer">
-    <g-suggest-field class="game" find={findGame} meta={gameMeta} placeholder={labels.searchGame} onpick={pickGame} ontext={typeGame}>
+    <g-suggest-field class="game" find={findGame} meta={gameMeta} placeholder={searchPlaceholder} onpick={pickGame} ontext={typeGame}>
     </g-suggest-field>
     <select class="type" value={type} onchange={pickType}>
         <option g:for={types} g:item="t" key={t.id} value={t.id}>{t.label}</option>
@@ -42,6 +42,7 @@
         <span class="small muted">{r.type}</span>
         <span class="grow"></span>
         <span class="small muted" g:if={r.paid}>{r.paid}</span>
+        <span class="small muted copies" g:if={r.copies}>{r.copies}</span>
         <span class={r.cls}>{r.status}</span>
         <strong class="pr">{r.price}</strong>
     </a>

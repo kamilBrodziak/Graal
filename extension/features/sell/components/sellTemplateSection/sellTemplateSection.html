@@ -29,6 +29,11 @@
                          onchange={setPortal}></g-switch-toggle>
         <span class="small muted" g:if={noPortals}>{labels.noPortals}</span>
     </div>
+    <div class="showon fortypes" g:if={typed} title={labels.typesNote}>
+        <span class="small muted">{labels.showFor}</span>
+        <g-switch-toggle g:for={types} g:item="ty" key={ty.id} checked={ty.on} label={ty.name} disabled={ty.locked} onchange={setType}>
+        </g-switch-toggle>
+    </div>
     <p class="hint" g:if={asksNote}>{asksNote}</p>
     <p class="hint" g:if={kindNote}>{kindNote}</p>
     <div class="fld" g:for={fields} g:item="f" key={f.id}>

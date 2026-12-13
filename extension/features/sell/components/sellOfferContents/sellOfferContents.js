@@ -1,16 +1,17 @@
 // <g-sell-offer-contents offer={offer}>: what the offer sells – its kind, the items (the game, expansions, upgrades,
 // accessories: a name, language, note and own price each), whether they go only as a set, the sleeves on the cards
 // and the inserts that come with it (with Models turned on: Settings › Features). A new offer has them from your
-// collection; change them freely.
-import { Component, prop } from '../../../../core/ui/component/component.js';
+// collection; change them freely. Changing its kind asks whether to start the contents again from your collection.
+import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { newId } from '../../../../core/id.js';
-import { changed } from '../../sell-data.js';
+import { changed, restartOffer } from '../../sell-data.js';
 import { features } from '../../../../app/reactive-state.js';
 import { OFFER_TYPES, ITEM_KINDS } from '../../offers.js';
 
 export class SellOfferContents extends Component {
     static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
     offer = prop(null);
+    asking = false;
 
     /** The offer's kinds: an insert offer needs Models. */
     get types() {
@@ -49,9 +50,27 @@ export class SellOfferContents extends Component {
         return (this.offer.inserts || []).map((x, i) => ({ key: String(i), x, i }));
     }
 
+    get askText() {
+        return format(this.labels.restartAsk, { type: this.labels[`type_${this.offer.type}`] });
+    }
+
+    get askPoints() {
+        return [this.labels.restartWhat, this.labels.restartKeeps];
+    }
+
     pickType(e) {
         this.offer.type = e.target.value;
         changed(this.offer);
+        this.asking = true;
+    }
+
+    keepContents() {
+        this.asking = false;
+    }
+
+    restart() {
+        restartOffer(this.offer);
+        this.asking = false;
     }
 
     setItem(e, { it }) {

@@ -8,18 +8,19 @@ import { confirmModal } from '../../../../core/ui/dom.js';
 import { BASE, langLabel, ownTr, setTr } from '../../../../core/lang.js';
 import { KIND_FIELDS, ITEM_KINDS, MULTILINE } from '../../template.js';
 import { portalAsks } from '../../portals.js';
-import { sp, ui, moveSection, removeSection, headingText, sharedId, portals, sectionOn, setSectionOn } from '../../sell-template-data.js';
+import { sp, ui, moveSection, removeSection, headingText, sharedId, portals, sectionOn, setSectionOn, typesOf, setForType } from '../../sell-template-data.js';
 
 /** The kinds with a note under their heading, and the fields with a hint under them. */
-const NOTES = ['contents', 'condition', 'sleeves', 'insert', 'about', 'price', 'delivery', 'payment', 'exchange', 'offers'];
+const NOTES = ['contents', 'condition', 'sleeves', 'insert', 'about', 'price', 'delivery', 'payment', 'exchange', 'stock', 'offers'];
 const HINTS = ['itemFormat', 'priceFormat', 'linkFormat'];
 /** Fields whose hint depends on the section's kind (its variables): fieldHint_<field>_<kind> */
 const KIND_HINTS = ['itemFormat', 'linkFormat'];
 /** {{variables}} as the labels write them: format(label, VARS) puts the braces in */
 const VARS = Object.fromEntries(
-    [...['name', 'lang', 'note', 'price', 'count', 'brand', 'size', 'thickness', 'material', 'url', 'total', 'sum', 'method', 'wanted', 'wishlistUrl'], ...['title', 'game', 'items', 'portal']].map(
-        n => [n, `{{${n}}}`]
-    )
+    [
+        ...['name', 'lang', 'note', 'price', 'count', 'brand', 'size', 'thickness', 'material', 'url', 'total', 'sum', 'method', 'wanted', 'wishlistUrl'],
+        ...['title', 'game', 'items', 'portal', 'fits', 'sleeves', 'copies', 'days'],
+    ].map(n => [n, `{{${n}}}`])
 );
 
 export class SellTemplateSection extends Component {
@@ -52,6 +53,15 @@ export class SellTemplateSection extends Component {
             const asks = portalAsks(this.sec.kind, p);
             return { id: p.id, name: p.name, on: sectionOn(this.sec, p.id) && !asks, locked: sp.readOnly || asks, hint: asks ? this.labels[`asks_${this.sec.kind}`] : '' };
         });
+    }
+
+    /** An offer template's section is for some types of offer (a list post's has no types). */
+    get typed() {
+        return sp.kind === 'sell';
+    }
+
+    get types() {
+        return typesOf(this.sec).map(t => ({ ...t, name: this.labels[`type_${t.id}`] }));
     }
 
     get noPortals() {
@@ -128,6 +138,10 @@ export class SellTemplateSection extends Component {
 
     setPortal(e, { p }) {
         setSectionOn(this.sec, p.id, e.detail);
+    }
+
+    setType(e, { ty }) {
+        setForType(this.sec, ty.id, e.detail);
     }
 
     setSuggestions(e) {

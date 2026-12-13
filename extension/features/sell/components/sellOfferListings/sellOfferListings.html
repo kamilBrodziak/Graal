@@ -5,16 +5,24 @@
         <span class="lab"><span>{r.name}</span><span class="r small">{r.since}</span></span>
         <input type="url" class="listing" value={r.url} placeholder={labels.urlPlaceholder} onchange={setUrl} />
     </div>
-    <g-switch-toggle class="soldsw" checked={sold} label={labels.sold} hint={labels.soldHint} onchange={setSold}></g-switch-toggle>
-    <div class="f2" g:if={sold}>
+    <template g:if={single}>
+        <g-switch-toggle class="soldsw" checked={sold} label={labels.sold} hint={labels.soldHint} onchange={setSold}></g-switch-toggle>
+    </template>
+    <template g:else>
+        <span class="k2">{labels.salesHeading}</span>
+        <p class="hint">{salesHint}</p>
+    </template>
+    <div class="f2 sale" g:for={sales} g:item="s" key={s.id}>
         <div class="fld">
             <span class="lab"><span>{labels.soldAt}</span></span>
-            <input type="date" name="at" value={offer.sold.at} onchange={setSoldField} />
+            <input type="date" name="at" value={s.at} onchange={setSaleAt} />
         </div>
         <div class="fld">
-            <span class="lab"><span>{labels.soldPrice}</span></span>
-            <div class="money"><input type="number" min="0" step="any" value={offer.sold.amount} oninput={setSoldAmount} /><span
+            <span class="lab"><span>{labels.soldPrice}</span><button g:if={!single} type="button" class="icon danger r"
+                        title={labels.removeSale} onclick={removeSale}>×</button></span>
+            <div class="money"><input type="number" min="0" step="any" value={s.amount} oninput={setSaleAmount} /><span
                       class="muted">{currency}</span></div>
         </div>
     </div>
+    <button g:if={!single} type="button" class="link addsale" disabled={soldOut} onclick={addSale}>{labels.addSale}</button>
 </div>

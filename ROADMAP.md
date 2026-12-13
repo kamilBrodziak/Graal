@@ -24,6 +24,10 @@ under it as decisions are made.
   sold offers' figures (paid vs sold for), and putting an offer – or the list post – up on a portal: the fill panel
   fills its taught form screen by screen (photos included, starting over, never OLX's "Zamienię", never the final
   button), and the listing's address is recorded when the tab reaches the portal's listing page.
+- Done (2026-12-12): offer types with their own sections – a game, an expansion alone (BGG's or your own), accessories,
+  an insert (what it holds and its sleeves from the insert model); the sell template's sections and phrases per type
+  (**For offers:**), templates from before upgraded once; copies (or unlimited), made to order, a sale per copy; the
+  portal's category taught per type.
 - Next: try the fill on the real portals' forms (each one's teaching first) and adjust what a form does differently;
   "Put up on…" for the forum's reply form may want the publish panel's forum steps (BBCode) instead.
 - Sold offers (recorded: `sold: { at, price }`) in the statistics: paid minus sold for.

@@ -2,6 +2,8 @@
     <h3>{labels.heading}<span class="r"><select class="otype" value={offer.type} onchange={pickType}>
                 <option g:for={types} g:item="t" key={t.id} value={t.id}>{t.label}</option>
             </select></span></h3>
+    <g-confirm-bar g:if={asking} class="restart" text={askText} points={askPoints} ok={labels.restart} oncancel={keepContents}
+                   onconfirm={restart}></g-confirm-bar>
     <p class="muted" g:if={noItems}>{labels.noItems}</p>
     <div class="irow" g:for={items} g:item="it" key={it.id}>
         <select name="kind" value={it.kind} onchange={setItem}>
