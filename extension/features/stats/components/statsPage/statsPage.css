@@ -1,0 +1,7 @@
+/* the tabs keep their distance to the cards */
+.pagetabs {
+    margin-bottom: 14px;
+}
+.scusthint {
+    margin: -6px 0 12px;
+}

@@ -1,0 +1,5 @@
+<p class="hint" g:if={notRead}>{labels.notRead}</p>
+<div class="sgrid">
+    <g-stat-card class={c.size} g:for={cards} g:item="c" key={c.id} card={c}></g-stat-card>
+    <p class="hint snone" g:if={noneShown}>{labels.noneShown}</p>
+</div>

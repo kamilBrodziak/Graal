@@ -6,12 +6,10 @@ under it as decisions are made.
 
 ## Next features (agreed)
 
-### Spending statistics (Games page or a Stats page)
+### Statistics
 
-- Spending over time: per month / year; per shop; per currency (converted with the NBP rates already used).
-- Cost per play: what a game (with its expansions / upgrades / inserts / sleeves) cost ÷ its BGG plays (`numplays`
-  is already in bgg.json).
-- Sold games (see Selling): how much was "lost" – paid minus sold for.
+- Done (2026-12-13): the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize per statistic), the price
+  per hour and plays to your target on a game's Stats tab, sold offers in Spending.
 - Not now: "preorders still to pay" (no API; captured data goes stale – installments change, items get added).
 
 ### Selling
@@ -30,7 +28,6 @@ under it as decisions are made.
   portal's category taught per type.
 - Next: try the fill on the real portals' forms (each one's teaching first) and adjust what a form does differently;
   "Put up on…" for the forum's reply form may want the publish panel's forum steps (BBCode) instead.
-- Sold offers (recorded: `sold: { at, price }`) in the statistics: paid minus sold for.
 
 ### Listing performance (Printables / MakerWorld)
 

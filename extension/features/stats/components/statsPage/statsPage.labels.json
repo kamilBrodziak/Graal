@@ -1,0 +1,28 @@
+{
+    "en": {
+        "stats": "Stats",
+        "tab_spending": "Spending",
+        "tab_plays": "Plays",
+        "tab_collection": "Collection",
+        "customize": "⚙ Customize",
+        "customizeTitle": "Choose which statistics this page shows",
+        "done": "Done",
+        "customizeHint": "Turn off the statistics you don't want: they stay hidden on every tab until you turn them on again here.",
+        "showAll": "Show all ({n} hidden)",
+        "nothing": "No games yet",
+        "nothingHint": "The statistics come from your BGG collection, its plays and what you paid: ↻ Sync (in the sidebar) reads them from BGG."
+    },
+    "pl": {
+        "stats": "Statystyki",
+        "tab_spending": "Wydatki",
+        "tab_plays": "Rozgrywki",
+        "tab_collection": "Kolekcja",
+        "customize": "⚙ Dostosuj",
+        "customizeTitle": "Wybierz, które statystyki pokazuje ta strona",
+        "done": "Gotowe",
+        "customizeHint": "Wyłącz statystyki, których nie potrzebujesz: pozostaną ukryte na każdej zakładce, dopóki ich tu znowu nie włączysz.",
+        "showAll": "Pokaż wszystkie (ukryte: {n})",
+        "nothing": "Nie ma jeszcze gier",
+        "nothingHint": "Statystyki biorą się z kolekcji na BGG, rozgrywek i cen zakupu: ↻ Sync (w pasku bocznym) odczyta je z BGG."
+    }
+}

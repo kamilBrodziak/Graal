@@ -28,6 +28,10 @@
         "play_players": "Usually with (players)",
         "play_perYear": "Per year",
         "play_perPlay": "Price per play",
+        "play_perHour": "Price per hour",
+        "play_toTarget": "To your target",
+        "morePlays": "{n} more plays to {v} a play",
+        "reached": "a play costs {v} or less",
         "noPlaysRead": "Your plays are read from BGG by Sync; until then only their count is shown."
     },
     "pl": {
@@ -59,6 +63,10 @@
         "play_players": "Zwykle (graczy)",
         "play_perYear": "Na rok",
         "play_perPlay": "Cena za rozgrywkę",
+        "play_perHour": "Cena za godzinę",
+        "play_toTarget": "Do celu",
+        "morePlays": "jeszcze {n} (do {v} za rozgrywkę)",
+        "reached": "rozgrywka kosztuje {v} lub mniej",
         "noPlaysRead": "Rozgrywki pobiera z BGG synchronizacja; do tego czasu widać tylko ich liczbę."
     }
 }

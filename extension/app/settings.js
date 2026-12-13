@@ -28,6 +28,10 @@ export const DEFAULT_SETTINGS = {
   // Settings › Materials (in the default currency): sleeve products, filament per kg
   sleeves: null,
   filamentPerKg: null,
+  // the Stats page: the statistics you turned off (⚙ Customize; their ids) and what a play may cost you (Plays to
+  // your target; null: not set)
+  statsHidden: [],
+  statsPlayTarget: null,
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",

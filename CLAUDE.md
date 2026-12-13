@@ -10,7 +10,7 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, inserts, publish, sync, settings, sell, buy, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, inserts, publish, sync, settings, sell, buy, stats, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
@@ -80,6 +80,8 @@ extension/
     inserts/  other people's inserts: the Inserts page (#/inserts, #/insert/<id>), reading a link (sources: Printables /
               MakerWorld APIs; grab + shop + shops.json: a shop's page, also from its tab by the right-click item),
               files (the inserts folder: photos, 3MF, Analyze), inserts-data; their cost on the Games page
+    stats/    the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize turns each statistic off, settings.json
+              statsHidden): spending, value (cost per play / hour), play-figures, collection (pure), stats-data, components/
     buy/      the Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
     sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
@@ -129,7 +131,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

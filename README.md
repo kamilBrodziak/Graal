@@ -82,11 +82,21 @@ then click ↻ on Graal's card in `chrome://extensions`.
   **Rating** column shows your rating and BGG's average (its ⋯ sorts by either).
 - An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
   categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
-  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play.
+  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour.
 - What you paid for each game, expansion, upgrade and bundle, with totals per game.
 - Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
   total; the **Insert** tab picks which one.
 - Prices in other currencies are converted at the NBP rate of the purchase date.
+
+### Stats
+
+- Your games in numbers, in three tabs: **Spending** (per year, month, shop, kind and currency; cost per play and per
+  hour, best and worst value, the unplayed shelf, sales), **Plays** (over time, h-index, most played, gathering dust,
+  player counts, wins, weekdays, places, length against BGG) and **Collection** (growth, player-count fit, weight,
+  ratings against BGG, categories / mechanics / designers, decades, playing time, BGG ranks, inserts).
+- **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
+- **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
+- Spending shows only with **Orders & prices** on; amounts hide with privacy.
 
 ### Buy
 

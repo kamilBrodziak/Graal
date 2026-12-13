@@ -1,0 +1,18 @@
+<div class="toolbar">
+    <h1 class="grow">{labels.stats}</h1>
+    <button class="link sshowall" g:if={view.customize} hidden={!hiddenText} onclick={showEvery}>{hiddenText}</button>
+    <button class="scustomize" title={labels.customizeTitle} onclick={toggleCustomize}>{customizeLabel}</button>
+</div>
+<p class="hint scusthint" g:if={view.customize}>{labels.customizeHint}</p>
+<g-tab-bar class="pagetabs" tabs={tabList} active={tab} onpick={pickTab}></g-tab-bar>
+<div class="card" g:if={noData}>
+    <h2>{labels.nothing}</h2>
+    <p class="hint">{labels.nothingHint}</p>
+</div>
+<template g:else>
+    <template g:switch={tab}>
+        <g-stats-spending g:case="spending"></g-stats-spending>
+        <g-stats-plays g:case="plays"></g-stats-plays>
+        <g-stats-collection g:case="collection"></g-stats-collection>
+    </template>
+</template>

@@ -19,6 +19,7 @@ ORDER = [
     'settings',
     'features',
     'buy',
+    'stats',
     'inserts',
     'forum_editor',
     'import_models',
