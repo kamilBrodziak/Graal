@@ -4,6 +4,7 @@
 // your ratings against BGG's, and which games have an insert.
 import { tally } from "./tally.js";
 import { bggMinutes } from "./play-figures.js";
+import { isUnder } from "../games/family.js";
 
 const st = (/** @type {any} */ it, /** @type {string} */ k) => !!it.status?.[k];
 const isGame = (/** @type {any} */ it) => it.type !== "expansion";
@@ -13,13 +14,14 @@ export const ownedGames = (db) => Object.values(db?.items || {}).filter((it) => 
 
 /**
  * How many of each: { games, expansions, extras (your upgrades and expansions), preordered, prevowned, wishlist,
- * played (owned games with a play) }.
+ * played (owned games with a play) }. A standalone game you put under another owned one (Games page) counts as an
+ * expansion of it.
  * @param {any} db
  */
 export function collectionCounts(db) {
   const items = Object.values(db?.items || {});
   const owned = items.filter((it) => st(it, "own"));
-  const games = owned.filter(isGame);
+  const games = owned.filter((it) => isGame(it) && !isUnder(db, it, (/** @type {any} */ p) => st(p, "own")));
   const had = (/** @type {any} */ it) => st(it, "own") || st(it, "preordered") || st(it, "prevowned");
   return {
     games: games.length,

@@ -4,9 +4,8 @@ import { Component, format } from '../../../../core/ui/component/component.js';
 import { computed } from '../../../../core/vendor/reactivity.js';
 import { live } from '../../../../app/reactive-state.js';
 import { norm, extrasOf, mainStatus, statusList } from '../../bgg.js';
-import { bundlesOf } from '../../costs.js';
 import { tabOf, view, lacks, columns, usable, gridColumns } from '../../view.js';
-import { raw, tabGames, kidsOf, lacksHere, paidOf, looseIn, costOf, tabStats, insertsFor } from '../../games-data.js';
+import { raw, tabGames, kidsOf, familyBundles, lacksHere, paidOf, looseHere, costOf, tabStats, insertsFor } from '../../games-data.js';
 
 /** The tab's rows: { games, rows, orphans, info, empty }; labels: the component's. */
 function tableOf(labels) {
@@ -44,11 +43,10 @@ function tableOf(labels) {
     }
 
     const games = tabGames();
-    const ids = new Set(games.map(g => g.id));
     const byAverage = tabOf().tiles && ['over', 'under'].includes(view.filters.total);
     const avg = byAverage ? tabStats().average : 0;
     const totalOk = c => (view.filters.total === 'over' ? c.total > avg : c.count > 0 && c.total <= avg);
-    const bundlesFor = g => (tabOf().edit ? bundlesOf(db, g.id) : []);
+    const bundlesFor = g => (tabOf().edit ? familyBundles(g) : []);
     let shown = games;
     if (words.length) shown = shown.filter(g => match(g) || kidsOf(g).some(match));
     if (view.filters.status.length) shown = shown.filter(g => statusList(g).some(s => view.filters.status.includes(s.key)));
@@ -79,7 +77,7 @@ function tableOf(labels) {
 
     // expansions in this status whose base game isn't in this tab (counted in the tab's total)
     const orphans =
-        (view.filters.insert && usable('insert')) || byAverage || view.filters.status.length ? [] : looseIn(ids).filter(e => (!words.length || match(e)) && boughtOk([e], []) && priced([e], []));
+        (view.filters.insert && usable('insert')) || byAverage || view.filters.status.length ? [] : looseHere().filter(e => (!words.length || match(e)) && boughtOk([e], []) && priced([e], []));
     return {
         games,
         rows: shown.map(g => ({ key: `g:${g.id}`, item: g, kind: 'game' })),

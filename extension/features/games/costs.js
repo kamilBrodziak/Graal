@@ -2,7 +2,8 @@
 // Prices on the Games page: what you paid for games, expansions and upgrades, in your currencies.
 // Converted with a converter from ./rates.js (NBP rate of the purchase date), or fixed rates from
 // Settings (how many PLN one unit costs) when no rate is known.
-import { expansionsOf, extrasOf } from "./bgg.js";
+import { extrasOf } from "./bgg.js";
+import { countedExpansions, standalonesOf } from "./family.js";
 import { shippingShare } from "../orders/data.js";
 import { lookup } from "./lookup.js";
 
@@ -32,8 +33,10 @@ const asConv = (conv) =>
 
 /**
  * What a game cost with everything bought for it: the game, its expansions in your collection (any kept
- * status) and your own expansions / upgrades, each converted with the rate of its purchase date. `opts.only`: just
- * these items (ids: what a sell offer has of it) – a bundle then counts only with the game itself.
+ * status; an expansion of several games counts under one: family.js homeOf), your own expansions / upgrades, and the
+ * games put under it with all of theirs, each converted with the rate of its purchase date. `opts.only`: just
+ * these items (ids: what a sell offer has of it) – a bundle then counts only with the game itself. `opts.here`: which
+ * games count (default: in your collection and passing `expansionFilter`).
  * { total, parts: [{ name, kind, amount, exact }], count, exact }
  */
 export function gameCost(db, game, currency, conv, materials = null, expansionFilter = null, opts = {}) {
@@ -69,11 +72,10 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
     parts.push({ name: it.name, kind, amount, exact });
   };
   const want = (it) => !opts.only || opts.only.has(it.id);
+  const here = opts.here || ((g) => !!g.inCollection && (!expansionFilter || expansionFilter(g)));
   if (want(game)) add(game, "game");
   // expansionFilter: only those in the same Games tab (each item counts in its own status's tab)
-  const exps = expansionsOf(db, game.id).filter(
-    (e) => e.inCollection && (!expansionFilter || expansionFilter(e)) && want(e),
-  );
+  const exps = countedExpansions(db, game.id, here).filter((e) => (!expansionFilter || expansionFilter(e)) && want(e));
   for (const e of exps) add(e, "expansion");
   for (const x of extrasOf(db, game.id).filter(want)) add(x, x.kind);
   // bundles bought for this game (one price for the game and / or expansions and upgrades)
@@ -91,6 +93,11 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
       parts.push({ name: "Insert", kind: "insert", amount: r.value, exact: r.exact });
     }
   }
+  // standalone games put under this one: everything bought for each is part of this total
+  if (!opts.under)
+    for (const s of standalonesOf(db, game.id).filter(here))
+      for (const p of gameCost(db, s, currency, c, materials, expansionFilter, { ...opts, here, under: true }).parts)
+        parts.push(p.kind === "game" ? { ...p, kind: "standalone" } : p);
   return {
     total: parts.reduce((s, p) => s + p.amount, 0),
     parts,

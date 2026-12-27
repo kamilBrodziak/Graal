@@ -70,6 +70,11 @@ table.ptable {
     font-size: 12px;
     font-weight: 600;
     color: var(--muted);
+    /* stays in view under the page's column headers while the open game's table scrolls */
+    position: sticky;
+    top: var(--gStickyTop, 0px);
+    z-index: 1;
+    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
 }
 .ptable .r {
     text-align: right;

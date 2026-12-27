@@ -1,9 +1,10 @@
-// <g-game-names>: the Names tab – one row per item (the game, its expansions and upgrades, its bundles), one column per
+// <g-game-names>: the Names tab – one row per item (the game, its expansions and upgrades, the games put under it with
+// theirs, its bundles), one column per
 // language of yours (Settings › Languages); each name is a <g-name-cell>.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
 import { tabOf, pricesOn } from '../../view.js';
-import { isExtra, isBundle, kidsOf, bundlesOfGame, kindKey } from '../../games-data.js';
+import { isExtra, isBundle, kidsOf, familyBundles, kindKey } from '../../games-data.js';
 
 /** Where your name for it is kept (nameCell.js). */
 const nameKind = x => (isExtra(x) || isBundle(x) ? 'extra' : x.type === 'expansion' ? 'expansion' : 'game');
@@ -24,7 +25,7 @@ export class GameNames extends Component {
         const rows = [
             [it, game ? format(this.labels.baseGame, { name: it.name }) : it.name, null],
             ...(game ? kidsOf(it) : []).map(k => [k, k.name, it]),
-            ...(game && tabOf().edit && pricesOn() ? bundlesOfGame(it).map(b => [b, format(this.labels.bundle, { name: b.name }), null]) : []),
+            ...(game && tabOf().edit && pricesOn() ? familyBundles(it).map(b => [b, format(this.labels.bundle, { name: b.name }), null]) : []),
         ];
         return rows.map(([x, label, base]) => ({
             key: x.id,

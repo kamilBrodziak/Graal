@@ -1,5 +1,6 @@
-// <g-game-bought>: the Bought tab – the game (or the one item), its expansions and upgrades in this tab, its bundles
-// (one price for several of its items, members under them), and the form for your own entries. Prices, dates and
+// <g-game-bought>: the Bought tab – the game (or the one item), its expansions and upgrades in this tab, the standalone
+// games put under it (each with its own expansions under it), its bundles (one price for several of its items, members
+// under them), and the form for your own entries. An expansion BGG lists for several of your games says so (⇄ also for…). Prices, dates and
 // links are the orders' (read-only here: <g-paid-cell>). With Orders & prices turned off (Settings › Features) only
 // the items: no prices, dates, orders or bundles.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
@@ -8,10 +9,11 @@ import { state } from '../../../../app/state.js';
 import { rs, live, plain, toRaw, bumpData } from '../../../../app/reactive-state.js';
 import { shortExpansionName, expansionsOf, extrasOf, yearText } from '../../bgg.js';
 import { bundleOfItem } from '../../costs.js';
+import { canPutUnder, homeOf, otherBases } from '../../family.js';
 import { statusBadgeList } from '../../badges.js';
 import { forgetItem } from '../../../orders/data.js';
 import { tabOf, bggUrl, pricesOn } from '../../view.js';
-import { raw, kindOf, kindKey, isExtra, kidsOf, bundlesOfGame, persist } from '../../games-data.js';
+import { raw, kindOf, kindKey, isExtra, kidsOf, ownKidsOf, standalonesHere, familyBundles, gameHere, persist } from '../../games-data.js';
 
 const statusText = it =>
     statusBadgeList(it, true)
@@ -24,7 +26,7 @@ export class GameBought extends Component {
     item = prop();
     kind = prop();
     dragging = null;
-    /** the row whose expansion is being moved to another game / whose variant is being typed */
+    /** the row whose expansion (or game) is being moved to another game / whose variant is being typed */
     movingKey = '';
     variantKey = '';
 
@@ -51,24 +53,30 @@ export class GameBought extends Component {
         return this.game && tabOf().edit;
     }
 
-    /** The table's rows, in order: items, then each bundle with its members. */
+    /** The table's rows, in order: items, each standalone game under it with its own items, then each bundle with its members. */
     get rows() {
         const it = this.item;
         const game = this.game;
         const kids = game ? kidsOf(it) : [];
-        const bundles = this.bundling ? bundlesOfGame(it) : [];
+        const bundles = this.bundling ? familyBundles(it) : [];
         const inABundle = k => bundles.some(b => (b.items || []).some(m => same(m, k)));
         const rows = [];
-        if (!bundles.some(b => (b.items || []).some(m => m.kind === 'bgg' && m.id === it.id))) rows.push(this.itemRow(it, { label: game ? this.labels.kind_baseGame : null }));
-        for (const k of kids.filter(k => !inABundle(k))) rows.push(this.itemRow(k, { base: game ? it : null }));
+        if (!inABundle(it)) rows.push(this.itemRow(it, { label: game ? this.labels.kind_baseGame : null }));
+        if (!game) return rows;
+        for (const k of ownKidsOf(it).filter(k => !inABundle(k))) rows.push(this.itemRow(k, { base: it }));
+        // a standalone's own row stays even in a bundle (its expansions are listed under it)
+        for (const s of standalonesHere(it)) {
+            rows.push(this.itemRow(s, { base: it, standalone: true }));
+            for (const k of ownKidsOf(s).filter(k => !inABundle(k))) rows.push(this.itemRow(k, { base: s, nest: true }));
+        }
         for (const b of bundles) rows.push(...this.bundleRows(b, it, kids));
         return rows;
     }
 
-    /** The row's ⋯ menu: move to another game, back to BGG's game, the variant, delete. */
+    /** The row's ⋯ menu: move to another game, back to BGG's game, put a game under another / back to its own row, the variant, delete. */
     act(e, { r }) {
-        if (e.detail === 'move') this.movingKey = r.key;
-        else if (e.detail === 'unlink') {
+        if (e.detail === 'move' || e.detail === 'putUnder') this.movingKey = r.key;
+        else if (e.detail === 'unlink' || e.detail === 'ownRow') {
             delete r.it.myBaseId;
             persist();
         } else if (e.detail === 'variant') {
@@ -196,30 +204,34 @@ export class GameBought extends Component {
 
     /**
      * One item. opts: base (its game: short name, status only when different), label (instead of its name), inBundle
-     * (its price is the bundle's: a way out instead).
+     * (its price is the bundle's: a way out instead), standalone (a game put under `base`), nest (under a standalone).
      */
-    itemRow(it, { base = null, label = null, inBundle = null } = {}) {
+    itemRow(it, { base = null, label = null, inBundle = null, standalone = false, nest = false } = {}) {
+        const db = raw();
         const extra = isExtra(it);
-        const bundle = inBundle ? null : bundleOfItem(raw(), kindOf(it), it.id);
+        const exp = !extra && it.type === 'expansion';
+        const bundle = inBundle ? null : bundleOfItem(db, kindOf(it), it.id);
         const key = `${inBundle ? `b:${inBundle.id}:` : ''}${kindOf(it)}:${it.id}`;
+        const also = exp ? otherBases(db, toRaw(it), homeOf(db, toRaw(it), gameHere)) : [];
         return {
             key,
             type: { item: true },
             it: live(it),
-            cls: inBundle ? 'inb' : '',
+            cls: [inBundle ? 'inb' : '', nest ? 'nest' : '', standalone ? 'sa' : ''].filter(Boolean).join(' '),
             name: label || (base ? shortExpansionName(it.name, base.name) : it.name),
             url: extra ? '' : bggUrl(it),
             year: label ? '' : yearText(it),
             variant: it.paid?.variant || '',
             badges: base && !extra && statusText(it) !== statusText(base) ? statusBadgeList(it, true) : [],
             sub: label ? '' : this.labels[`kind_${kindKey(it, extra)}`],
+            also: also.length ? format(this.labels.alsoFor, { names: also.map(g => g.name).join(', ') }) : '',
             // "🔗 game…" only where it has no game here (a loose expansion); under its game: the ⋯ menu's "Move…"
             link: !extra && it.type === 'expansion' && tabOf().edit && !base,
-            yourLink: !!(base && it.myBaseId),
+            yourLink: !!(base && exp && it.myBaseId),
             moving: this.movingKey === key,
             showVariant: !!it.paid?.variant && this.variantKey !== key,
             editVariant: this.variantKey === key,
-            actions: this.actionsOf(it, extra, base),
+            actions: this.actionsOf(it, extra, base, standalone),
             inBundle: inBundle && live(inBundle),
             inOther: bundle ? format(this.labels.inTheBundle, { name: bundle.name }) : '',
             own: !inBundle && !bundle,
@@ -232,13 +244,18 @@ export class GameBought extends Component {
     }
 
     /** What a row's ⋯ menu offers. */
-    actionsOf(it, extra, base) {
+    actionsOf(it, extra, base, standalone) {
         if (!tabOf().edit) return [];
         const l = this.labels;
         const out = [];
         if (!extra && it.type === 'expansion' && base) {
             out.push({ key: 'move', name: l.move });
             if (it.myBaseId) out.push({ key: 'unlink', name: l.unlink });
+        }
+        // a game: under another one (one level), or back to its own row
+        if (!extra && it.type !== 'expansion') {
+            if (standalone || it.myBaseId) out.push({ key: 'ownRow', name: l.ownRow });
+            else if (canPutUnder(raw(), toRaw(it))) out.push({ key: 'putUnder', name: l.putUnder });
         }
         out.push({ key: 'variant', name: it.paid?.variant ? l.changeVariant : l.setVariant });
         if (extra) out.push({ key: 'delete', name: l.delete });
@@ -249,13 +266,15 @@ export class GameBought extends Component {
     bundleRows(b, g, kids) {
         const db = raw();
         const keyOf = m => `${m.kind}:${m.id}`;
-        const cands = [
-            { kind: 'bgg', id: g.id, name: g.name },
-            ...expansionsOf(db, g.id)
+        // the game's items and those of the games put under it, each once
+        const all = [g, ...standalonesHere(g)].flatMap((x, i) => [
+            { kind: 'bgg', id: x.id, name: i ? shortExpansionName(x.name, g.name) : g.name },
+            ...expansionsOf(db, x.id)
                 .filter(e => e.inCollection)
-                .map(e => ({ kind: 'bgg', id: e.id, name: shortExpansionName(e.name, g.name) })),
-            ...extrasOf(db, g.id).map(x => ({ kind: 'extra', id: x.id, name: x.name })),
-        ];
+                .map(e => ({ kind: 'bgg', id: e.id, name: shortExpansionName(e.name, x.name) })),
+            ...extrasOf(db, x.id).map(e => ({ kind: 'extra', id: e.id, name: e.name })),
+        ]);
+        const cands = all.filter((c, i) => all.findIndex(d => keyOf(d) === keyOf(c)) === i);
         const members = b.items || [];
         const isIn = c => members.some(m => m.kind === c.kind && m.id === c.id);
         const shown = new Set(kids.map(k => `${kindOf(k)}:${k.id}`));

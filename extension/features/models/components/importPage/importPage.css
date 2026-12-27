@@ -11,7 +11,8 @@
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    overflow: hidden;
+    /* clip, not hidden: the header row can stick while the list scrolls */
+    overflow: clip;
 }
 .irow {
     display: grid;
@@ -24,6 +25,9 @@
     border-top: 1px solid var(--line);
 }
 .ihead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
     background: var(--soft);
     font-size: 12px;
     font-weight: 600;

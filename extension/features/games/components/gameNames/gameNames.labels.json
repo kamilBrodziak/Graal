@@ -9,7 +9,8 @@
         "kind_yourExpansion": "Your expansion (not from BGG)",
         "kind_expansion": "Expansion",
         "kind_baseGame": "Base game",
-        "kind_bundle": "Bundle"
+        "kind_bundle": "Bundle",
+        "kind_standalone": "Standalone game, under this one"
     },
     "pl": {
         "noLanguages": "Dodaj język w Ustawienia › Languages, żeby nadawać w nim grom nazwy.",
@@ -21,6 +22,7 @@
         "kind_yourExpansion": "Twój dodatek (spoza BGG)",
         "kind_expansion": "Dodatek",
         "kind_baseGame": "Gra podstawowa",
-        "kind_bundle": "Pakiet"
+        "kind_bundle": "Pakiet",
+        "kind_standalone": "Samodzielna gra, pod tą grą"
     }
 }

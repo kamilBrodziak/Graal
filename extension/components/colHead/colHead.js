@@ -6,13 +6,17 @@
 // `menu`, `pick` ({ id, value, on }), `range` ({ id, from, to }), `clear` and `done` (detail: the column's id unless
 // said). Its grid comes from the page: --gColHeadCols, --gColHeadGap, --gColHeadPad, --gColHeadRadius,
 // --gColHeadBorder, --gColHeadMargin.
+// It stays at the top of the window while its list scrolls; its height is --gStickyTop on the page (one list is shown
+// at a time), so a table inside the list (an open game's) keeps its own header just under it.
 import { Component, prop } from '../../core/ui/component/component.js';
+import { markRaw } from '../../core/vendor/reactivity.js';
 
 export class ColHead extends Component {
     cols = prop([]);
     sort = prop('');
     desc = prop(false);
     menu = prop(null);
+    resize = null;
 
     get rows() {
         return (this.cols || []).map(c => {
@@ -30,6 +34,16 @@ export class ColHead extends Component {
                 hasRange: !!c.range,
             };
         });
+    }
+
+    connectedCallback() {
+        this.resize = markRaw(new ResizeObserver(() => document.documentElement.style.setProperty('--gStickyTop', `${this.offsetHeight}px`)));
+        this.resize.observe(this);
+    }
+
+    disconnectedCallback() {
+        this.resize?.disconnect();
+        document.documentElement.style.removeProperty('--gStickyTop');
     }
 
     sortBy(e, { c }) {

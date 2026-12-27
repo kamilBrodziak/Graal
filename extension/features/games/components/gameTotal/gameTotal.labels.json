@@ -20,7 +20,8 @@
         "part_upgrade": "Upgrades",
         "part_bundle": "Bundles",
         "part_sleeves": "Sleeves",
-        "part_insert": "Insert"
+        "part_insert": "Insert",
+        "part_standalone": "Standalone games"
     },
     "pl": {
         "noPrices": "Jeszcze bez cen: dodaj grę do zamówienia (zakładka Kupione).",
@@ -43,6 +44,7 @@
         "part_upgrade": "Ulepszenia",
         "part_bundle": "Pakiety",
         "part_sleeves": "Koszulki",
-        "part_insert": "Insert"
+        "part_insert": "Insert",
+        "part_standalone": "Samodzielne gry"
     }
 }

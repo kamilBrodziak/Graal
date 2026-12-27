@@ -1,3 +1,10 @@
+/* it stays at the top of the window while the list under it scrolls */
+:host {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 4;
+}
 /* the header row: its columns come from the page (--gColHeadCols), so it lines up with the page's rows */
 .ghead {
     display: grid;

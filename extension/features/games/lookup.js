@@ -18,12 +18,16 @@ function build(db) {
     for (const m of b.items || []) if (!bundleByItem.has(`${m.kind}:${m.id}`)) bundleByItem.set(`${m.kind}:${m.id}`, b);
   /** @type {Map<string, any[]>} base game id -> collection entries that are its expansions (bgg.js basesOf) */
   const expansionsByBase = new Map();
+  /** @type {Map<string, any[]>} game id -> the games put under it (family.js) */
+  const standalonesByGame = new Map();
   for (const it of Object.values(db.items || {})) {
+    if (it.type !== "expansion" && it.myBaseId)
+      (standalonesByGame.get(it.myBaseId) || standalonesByGame.set(it.myBaseId, []).get(it.myBaseId)).push(it);
     if (it.type !== "expansion") continue;
     for (const b of it.myBaseId ? [it.myBaseId] : it.baseIds || [])
       (expansionsByBase.get(b) || expansionsByBase.set(b, []).get(b)).push(it);
   }
-  return { orderByItem, bundleByItem, expansionsByBase };
+  return { orderByItem, bundleByItem, expansionsByBase, standalonesByGame };
 }
 
 /** Runs `fn` (a synchronous draw) with the index; nested calls reuse it. -> what `fn` returns */

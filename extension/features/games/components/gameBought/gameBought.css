@@ -11,8 +11,13 @@
     position: relative;
     padding-left: 30px;
 }
-.ptable tr.inb td.name {
+.ptable tr.inb td.name,
+.ptable tr.nest td.name {
     padding-left: 48px;
+}
+/* a standalone game put under this one: its own expansions are indented under it */
+.ptable tr.sa td {
+    border-top: 1px solid var(--line);
 }
 .grip {
     position: absolute;
@@ -27,7 +32,8 @@
     cursor: grab;
     user-select: none;
 }
-.ptable tr.inb .grip {
+.ptable tr.inb .grip,
+.ptable tr.nest .grip {
     left: 22px;
 }
 .ptable tr:hover .grip {

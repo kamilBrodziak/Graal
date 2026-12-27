@@ -2,3 +2,7 @@
 g-col-head {
     --gColHeadCols: var(--gamesCols);
 }
+/* no box of its own: the header sticks within the whole table, not just this element */
+:host {
+    display: contents;
+}

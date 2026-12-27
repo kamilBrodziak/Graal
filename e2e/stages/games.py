@@ -1,5 +1,5 @@
 """Games: prices from orders, rates, sleeves, column filters, names, upgrades, tabs, linking an expansion, BGG's facts
-(General), ratings and plays (Stats), the Rating column and the Want to play tab."""
+(General), ratings and plays (Stats), the Rating column, the Want to play tab and a standalone game put under another."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -153,6 +153,50 @@ def run(T, v):
     page.wait_for_timeout(400)
     play_tab = deep_text(page.locator(".glist"))[:200]
     assert folder.name in play_tab and "Ricochet" not in play_tab, play_tab
+    # a standalone game under another (⋯ Put under another game…): its row goes, the other game's row holds it (its price
+    # in that total) and the tab counts one game fewer; ⋯ Back to its own row undoes it
+    page.locator(".ftabs button", has_text="Previously owned").click()
+    page.wait_for_timeout(400)
+    game_rows = lambda: page.locator(".gtable g-game-row .grow-row[data-key^='g:']").count()
+    prev_tiles = lambda: page.locator(".stat-tiles").inner_text()
+    rows_before, tiles_before = game_rows(), prev_tiles()
+    page.locator(".gtable .grow-row[data-key='g:7'] .tog").click()
+    page.wait_for_timeout(400)
+    zebra = page.locator(".gopen .ptable tr", has_text="Zebra Isle").first
+    zebra.locator("g-menu-button.more button.add").click()
+    zebra.locator(".menu button", has_text="Put under another game").click()
+    page.wait_for_timeout(300)
+    page.locator(".gopen .linkline .suggest-wrap input").type("Ricochet")
+    page.wait_for_timeout(400)
+    page.locator(".gopen .linkline .suggest .sg").first.click()
+    page.wait_for_timeout(900)
+    assert page.locator(".gtable .grow-row[data-key='g:7']").count() == 0, "the standalone still has its own row"
+    assert page.locator(".gtable .grow-row[data-key='l:8']").count() == 0, "the standalone's expansion shows as loose"
+    assert game_rows() == rows_before - 1, (game_rows(), rows_before)
+    ricochet = page.locator(".gtable .grow-row[data-key='g:4']")
+    assert "with Zebra Isle" in deep_text(ricochet), deep_text(ricochet)
+    assert "40 PLN" in deep_text(ricochet.locator(".gtotal")) or "40 zł" in deep_text(ricochet.locator(".gtotal")), deep_text(ricochet)
+    tiles_under = prev_tiles()
+    assert tiles_under != tiles_before, tiles_under
+    ricochet.locator(".tog").click()
+    page.wait_for_timeout(400)
+    inner("Bought")
+    standalone_row = page.locator(".gopen .ptable tr.sa", has_text="Zebra Isle")
+    under_row = deep_text(standalone_row)
+    assert "Standalone game" in under_row, under_row
+    assert page.locator(".gopen .ptable tr.nest", has_text="Tides").count() == 1, "the standalone's expansion isn't under it"
+    standalone_saved = page.evaluate("""async () => {
+        const root = await navigator.storage.getDirectory();
+        const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
+        return JSON.parse(await (await f.getFile()).text()).items['7'].myBaseId;
+    }""")
+    assert standalone_saved == "4", standalone_saved
+    page.locator(".gopen").screenshot(path=str(out / "09d-standalone-under.png"))
+    standalone_row.locator("g-menu-button.more button.add").click()
+    standalone_row.locator(".menu button", has_text="Back to its own row").click()
+    page.wait_for_timeout(900)
+    assert game_rows() == rows_before and prev_tiles() == tiles_before, (game_rows(), prev_tiles())
+    standalone = {"under": under_row, "tiles": " | ".join(tiles_under.splitlines())}
     page.locator(".ftabs button", has_text="Owned").first.click()
     page.wait_for_timeout(400)
     # the Rating column: yours and BGG's average; General: BGG's facts and your copy's box; Stats: ratings and plays
@@ -183,4 +227,4 @@ def run(T, v):
     inner("Bought")
     page.screenshot(path=str(out / "09-games.png"), full_page=True)
     here = locals()
-    v.update({k: here[k] for k in ['open_game', 'inner', 'bought_rows', 'converted_line', 'missing_rows', 'missing_badges', 'materials_line', 'materials_total', 'materials_off', 'game_names', 'extra_row', 'extras_saved', 'games_json_names', 'game_total', 'games_tiles', 'games_tabs', 'linked', 'preordered_tab', 'wishlist_tab', 'sell_tab', 'general_tab', 'stats_tab']})
+    v.update({k: here[k] for k in ['open_game', 'inner', 'bought_rows', 'converted_line', 'missing_rows', 'missing_badges', 'materials_line', 'materials_total', 'materials_off', 'game_names', 'extra_row', 'extras_saved', 'games_json_names', 'game_total', 'games_tiles', 'games_tabs', 'linked', 'preordered_tab', 'wishlist_tab', 'sell_tab', 'general_tab', 'stats_tab', 'standalone']})

@@ -7,6 +7,7 @@ import { state, saveSettings, priceConverter } from '../../app/state.js';
 import { rs, dataVersion, features, priv } from '../../app/reactive-state.js';
 import { indexed } from '../games/lookup.js';
 import { gameCost, formatMoney, bundleOfItem } from '../games/costs.js';
+import { isUnder, standalonesOf } from '../games/family.js';
 import { materials, showShipping, insertsFor } from '../games/games-data.js';
 import { soldFigures } from '../sell/sell-data.js';
 import { purchases } from './spending.js';
@@ -77,7 +78,8 @@ let memo = { at: '', value: null };
 
 /**
  * The figures the cards draw on: { db, plays, counts (plays per game: Sync's plays, else the collection's numplays),
- * minutes (per game), playsRead, owned (games), values (owned games' cost, plays, minutes), purchases }.
+ * minutes (per game), playsRead, owned (games), values (owned games' cost, plays, minutes: a game with the standalone
+ * games you put under it as one), purchases }.
  */
 export function figures() {
     const f = features();
@@ -97,12 +99,17 @@ function work(db, prices) {
     const conv = priceConverter();
     const cur = currency();
     const ownedExp = e => !!e.status?.own;
-    const values = owned.map(g => ({
-        item: g,
-        cost: prices ? gameCost(db, g, cur, conv, materials(), ownedExp, { shipping: showShipping() }).total : 0,
-        plays: counts.get(g.id) || 0,
-        minutes: minutes.get(g.id) || 0,
-    }));
+    const here = g => !!g.inCollection && !!g.status?.own;
+    const family = g => [g, ...standalonesOf(db, g.id).filter(here)];
+    const sum = (g, m) => family(g).reduce((a, x) => a + (m.get(x.id) || 0), 0);
+    const values = owned
+        .filter(g => !isUnder(db, g, here))
+        .map(g => ({
+            item: g,
+            cost: prices ? gameCost(db, g, cur, conv, materials(), ownedExp, { shipping: showShipping(), here }).total : 0,
+            plays: sum(g, counts),
+            minutes: sum(g, minutes),
+        }));
     return {
         db,
         plays,
@@ -120,8 +127,10 @@ function work(db, prices) {
 
 function materialsSpent(db, cur, conv) {
     const out = { sleeves: 0, insert: 0 };
-    const kept = Object.values(db?.items || {}).filter(it => it.type !== 'expansion' && (it.status?.own || it.status?.preordered || it.status?.prevowned));
-    for (const g of kept) for (const p of gameCost(db, g, cur, conv, materials()).parts) if (p.kind in out) out[p.kind] += p.amount;
+    const keptIt = it => !!(it.status?.own || it.status?.preordered || it.status?.prevowned);
+    // a standalone game put under another counts in that game's cost
+    const kept = Object.values(db?.items || {}).filter(it => it.type !== 'expansion' && keptIt(it) && !isUnder(db, it, keptIt));
+    for (const g of kept) for (const p of gameCost(db, g, cur, conv, materials(), null, { here: keptIt }).parts) if (p.kind in out) out[p.kind] += p.amount;
     return out;
 }
 

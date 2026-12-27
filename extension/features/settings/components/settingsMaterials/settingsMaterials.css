@@ -12,6 +12,10 @@
     color: var(--muted);
     padding: 0 6px 6px 0;
     white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
 }
 .sleeves td {
     padding: 3px 6px 3px 0;

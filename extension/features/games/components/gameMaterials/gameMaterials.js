@@ -6,7 +6,7 @@ import { state } from '../../../../app/state.js';
 import { rs, features } from '../../../../app/reactive-state.js';
 import { shortExpansionName } from '../../bgg.js';
 import { sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
-import { expsOf, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
+import { expsOf, standalonesHere, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
 import { insertCost, kindOf } from '../../../inserts/insert.js';
 
 export class GameMaterials extends Component {
@@ -43,7 +43,7 @@ export class GameMaterials extends Component {
         return (rs.settings.sleeves || []).map(p => ({ id: p.id, label: sleeveLabel(p) }));
     }
 
-    /** The game (or the loose expansion) and its BGG expansions, each with its sleeve rows. */
+    /** The game (or the loose expansion) and its BGG expansions, then each game put under it with its own, each with its sleeve rows. */
     get blocks() {
         const it = this.item;
         const products = rs.settings.sleeves || [];
@@ -51,6 +51,7 @@ export class GameMaterials extends Component {
         const items = [
             { it, name: it.type === 'expansion' ? it.name : format(this.labels.baseGame, { name: it.name }) },
             ...(this.isGame ? expsOf(it).map(e => ({ it: e, name: shortExpansionName(e.name, it.name) })) : []),
+            ...(this.isGame ? standalonesHere(it).flatMap(s => [{ it: s, name: s.name }, ...expsOf(s).map(e => ({ it: e, name: shortExpansionName(e.name, s.name) }))]) : []),
         ];
         return items.map(({ it, name }) => ({
             key: it.id,

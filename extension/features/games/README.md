@@ -8,6 +8,8 @@ bgg-api.js         the XML API client: collection (all, or modified since), deta
 plays.js           your plays in bgg.json: merging, each game's numplays / lastPlayed, a game's play numbers (pure)
 collection.js      Sync's BGG step (normal / complete) and CSV import, BGG names for models / plans / games.json
 costs.js           prices: gameCost / costStats (tiles), discounts, sleeves and filament, bundles
+family.js          a game's family: standalone games put under another (myBaseId on a game), each expansion's one
+                   home game (pure)
 rates.js           NBP exchange rates per purchase date (rates.json)
 badges.js          status badges
 validate.js        checkBgg: bgg.json's shape, checked before every save (errors stop it)
@@ -78,6 +80,17 @@ when what they read changes: a handler changes the data (through the proxies) an
   = BGG names overridden by games.json `names`. A BGG expansion's own name: `item.myNames[lang]`; your entry's
   `extra.names[lang]`; `itemNames(game, bggId, lang)` gives them to the description renderer.
 - An expansion's game: `basesOf(it)` = your `myBaseId` (🔗 game…) else `baseIds`; use it instead of `baseIds`.
+  `expansionsOf(db, id)` lists every expansion of a game (models, Buy, Sell: an expansion of two games is in both).
+  What the Games page shows and counts uses family.js instead: `homeOf(db, e, here)` is the one game an expansion
+  counts under (your link, else of BGG's bases the one in this tab, a game with its own row first, then the
+  oldest), `countedExpansions` a game's; `otherBases` gives the **⇄ also for…** mark.
+- Standalone games: ⋯ **Put under another game…** (Bought tab) sets `myBaseId` on a game; `parentOf` (one level:
+  a parent can't be under another) / `standalonesOf` / `isUnder(db, g, here)`. While its parent counts in the same
+  tab the game has no row (`tabGames` leaves it out, so the tab counts one game fewer); the parent's row lists it
+  with its expansions indented under it, its bundles, materials and names; `gameCost` adds its parts (kind
+  `standalone` for the game itself) and the Total tab's per play divides by both games' plays. In another tab it
+  has its own row, with ⋯ **Back to its own row** (removes `myBaseId`). Stats counts it as an expansion and adds its
+  cost and plays to its parent's (cost per play).
   CSV linking (`linkByName`): exact base-name prefix, else the one base of the series before ":"; two equally
   fitting games -> no link. Re-run at load (app/migrations.js).
 

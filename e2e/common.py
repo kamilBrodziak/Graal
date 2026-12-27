@@ -219,6 +219,9 @@ def bgg_db(game):
             "2": {"id": "2", "name": f"{game}: Expansion I – New Buildings", "type": "expansion", "status": {"own": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"]},
             "4": {"id": "4", "name": "Ricochet Robots", "type": "game", "status": {"prevowned": True}, "inCollection": True, "sources": ["csv"]},
             "5": {"id": "5", "name": "Wished Game", "type": "game", "status": {"wishlist": True}, "inCollection": True, "sources": ["csv"]},
+            # a standalone game for putting under Ricochet Robots (Games: ⋯ Put under another game…)
+            "7": {"id": "7", "name": "Zebra Isle", "type": "game", "year": 2019, "status": {"prevowned": True}, "inCollection": True, "sources": ["csv"], "paid": {"price": 40, "currency": "PLN", "date": "2025-02-01"}},
+            "8": {"id": "8", "name": "Zebra Isle: Tides", "type": "expansion", "status": {"prevowned": True}, "inCollection": True, "baseIds": ["7"], "sources": ["csv"]},
             "6": {"id": "6", "name": f"{game}: Expansion II – The Nobles", "type": "expansion", "status": {"preordered": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"], "paid": {"price": 50, "currency": "PLN", "date": "2026-11-01"}},
         },
         "plays": {"total": 2, "at": "2026-11-26T10:00:00Z", "items": {

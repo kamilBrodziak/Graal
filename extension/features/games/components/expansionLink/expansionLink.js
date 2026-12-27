@@ -1,6 +1,6 @@
 // <g-expansion-link item={e}>: "🔗 game…" – put an expansion under the game it belongs to (your link wins over BGG's /
 // the name match); ↺ removes your link. start={true}: the game search right away (the Bought tab's "Move to another
-// game…"); it fires `done` when you pick or cancel. Picking is a <g-suggest-field>.
+// game…", and "Put under another game…" for a standalone game); it fires `done` when you pick or cancel. Picking is a <g-suggest-field>.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { search as searchItems } from '../../bgg.js';
 import { statusBadgeList } from '../../badges.js';
@@ -21,14 +21,12 @@ export class ExpansionLink extends Component {
         return this.mine ? format(this.labels.linkedTo, { name: this.mine.name }) : '';
     }
 
-    /** the game search (<g-suggest-field>): your games, not expansions */
+    /** the game search (<g-suggest-field>): your games, not expansions; for a game (Put under another game…) not itself
+     * and not one that's under another game (one level only) */
     get findGame() {
-        return q =>
-            searchItems(
-                allItems().filter(x => x.type !== 'expansion' && x.inCollection),
-                q,
-                { limit: 10 }
-            );
+        const game = this.item.type !== 'expansion';
+        const fits = x => x.type !== 'expansion' && x.inCollection && (!game || (x.id !== this.item.id && !x.myBaseId));
+        return q => searchItems(allItems().filter(fits), q, { limit: 10 });
     }
 
     get gameSub() {

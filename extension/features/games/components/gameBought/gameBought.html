@@ -21,7 +21,8 @@
                            title={labels.variantTitle} onkeydown={variantKeydown} onblur={variantDone} />
                     <span g:for={r.badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
                 </div>
-                <div class="small muted">{r.sub}<template g:if={r.yourLink}> · {labels.yourLink}</template><template g:if={r.link}> ·
+                <div class="small muted">{r.sub}<template g:if={r.also}> · {r.also}</template><template g:if={r.yourLink}> ·
+                        {labels.yourLink}</template><template g:if={r.link}> ·
                         <g-expansion-link item={r.it}></g-expansion-link>
                     </template></div>
                 <div g:if={r.moving} class="small move">

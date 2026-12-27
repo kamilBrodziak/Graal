@@ -4,7 +4,8 @@
 import { state } from "../../app/state.js";
 import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
-import { norm, statusList, basesOf } from "./bgg.js";
+import { norm, statusList } from "./bgg.js";
+import { homeOf, parentOf } from "./family.js";
 
 // tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to play and Want to sell (BGG's
 // "for trade") also show games that are in another tab. edit: prices and order links can be changed; tiles: cost tiles.
@@ -182,7 +183,8 @@ export function rowOfItem(db, choice) {
     if (!it) return null;
     if (it.type !== "expansion") game = it;
     else {
-      game = db.items[basesOf(it)[0]] || null;
+      const here = (g) => !!g.inCollection && tabFor(g) === tabFor(it);
+      game = db.items[homeOf(db, it, here)] || null;
       if (!game) return { tab: tabFor(it), key: `l:${it.id}` };
     }
   } else if (kind === "extra") {
@@ -191,5 +193,9 @@ export function rowOfItem(db, choice) {
     if (!x.baseId) return { tab: "universal", key: `u:${x.id}` };
     game = db.items[x.baseId] || null;
   } else if (kind === "bundle") game = db.items[db.bundles?.[id]?.baseId] || null;
-  return game ? { tab: tabFor(game), key: `g:${game.id}` } : null;
+  if (!game) return null;
+  // a game put under another one in the same tab is in that game's row
+  const parent = parentOf(db, game);
+  if (parent && tabFor(parent) === tabFor(game)) game = parent;
+  return { tab: tabFor(game), key: `g:${game.id}` };
 }

@@ -6,7 +6,7 @@ import { Component, prop, format } from '../../../../core/ui/component/component
 import { LANGS, BASE } from '../../../../core/lang.js';
 import { statusBadgeList } from '../../badges.js';
 import { tabOf, view, people, niceDate, bggUrl, columns, pricesOn } from '../../view.js';
-import { isExtra, kidsOf, lacksHere, localName, paidOf, costOf, itemCost, approx, money, insertsFor } from '../../games-data.js';
+import { isExtra, kidsOf, ownKidsOf, standalonesHere, lacksHere, localName, paidOf, costOf, itemCost, approx, money, insertsFor } from '../../games-data.js';
 
 export class GameRow extends Component {
     static sheets = ['../games.css'];
@@ -49,16 +49,22 @@ export class GameRow extends Component {
         return this.kind === 'game' ? kidsOf(this.item) : [];
     }
 
-    /** Your names in your other languages, then what it has (expansions, plays). */
+    /** Standalone games put under this one (they show in its row). */
+    get standalones() {
+        return this.kind === 'game' ? standalonesHere(this.item) : [];
+    }
+
+    /** Your names in your other languages, then what it has (the games under it, expansions, plays). */
     get subline() {
         const it = this.item;
         const extra = isExtra(it);
         const local = LANGS.filter(l => l.id !== BASE)
             .map(l => (extra ? it.names?.[l.id] : localName(it, l.id)))
             .filter(n => n && n !== it.name);
-        const n = this.kids.length;
+        const n = this.kind === 'game' ? [it, ...this.standalones].reduce((a, g) => a + ownKidsOf(g).length, 0) : 0;
         const l = this.labels;
-        const sub = this.kind === 'game' ? [n ? format(l.kids, { n }) : '', it.numplays ? format(l.plays, { n: it.numplays }) : ''] : this.kind === 'loose' ? [l.expansion] : [];
+        const with_ = this.standalones.length ? format(l.withStandalones, { names: this.standalones.map(s => s.name).join(', ') }) : '';
+        const sub = this.kind === 'game' ? [with_, n ? format(l.kids, { n }) : '', it.numplays ? format(l.plays, { n: it.numplays }) : ''] : this.kind === 'loose' ? [l.expansion] : [];
         return [local.join(' · '), ...sub].filter(Boolean).join(' · ');
     }
 

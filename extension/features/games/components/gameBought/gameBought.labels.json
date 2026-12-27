@@ -32,7 +32,11 @@
         "deleteBundle": "Delete the bundle",
         "yourLink": "your link",
         "variantPlaceholder": "e.g. Polish, Kickstarter",
-        "variantTitle": "Which version you have: Enter saves, Esc cancels, empty removes it"
+        "variantTitle": "Which version you have: Enter saves, Esc cancels, empty removes it",
+        "kind_standalone": "Standalone game, under this one",
+        "alsoFor": "⇄ also for {names}",
+        "putUnder": "Put under another game…",
+        "ownRow": "Back to its own row"
     },
     "pl": {
         "item": "Pozycja",
@@ -67,6 +71,10 @@
         "deleteBundle": "Usuń pakiet",
         "yourLink": "Twoje połączenie",
         "variantPlaceholder": "np. polska, Kickstarter",
-        "variantTitle": "Którą wersję masz: Enter zapisuje, Esc anuluje, puste usuwa"
+        "variantTitle": "Którą wersję masz: Enter zapisuje, Esc anuluje, puste usuwa",
+        "kind_standalone": "Samodzielna gra, pod tą grą",
+        "alsoFor": "⇄ także do: {names}",
+        "putUnder": "Umieść pod inną grą…",
+        "ownRow": "Wróć do osobnego wiersza"
     }
 }

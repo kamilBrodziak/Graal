@@ -79,11 +79,16 @@ then click ↻ on Graal's card in `chrome://extensions`.
 ### Games (BoardGameGeek)
 
 - Your collection in tabs (Owned, Preordered, Wishlist, Want to play…), with search, sorting and filters; the
-  **Rating** column shows your rating and BGG's average (its ⋯ sorts by either).
+  **Rating** column shows your rating and BGG's average (its ⋯ sorts by either). Tables keep their column headers
+  in view as you scroll.
 - An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
   categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
   and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour.
-- What you paid for each game, expansion, upgrade and bundle, with totals per game.
+- What you paid for each game, expansion, upgrade and bundle, with totals per game. An expansion of several of your
+  games counts in one game's total only, marked **⇄ also for…**.
+- A standalone game (one that's also an expansion, like a game's standalone sequel) can go under its base game: ⋯
+  **Put under another game…** in its **Bought** tab. It then shows in that game's row with its own expansions under
+  it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
 - Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
   total; the **Insert** tab picks which one.
 - Prices in other currencies are converted at the NBP rate of the purchase date.
