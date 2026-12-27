@@ -14,11 +14,15 @@ export const FIXUPS = [
     why: "A 'product' whose amount is the sum of the others is a subtotal (a pledge's total under the project's name).",
     run(ctx) {
       if (ctx.items.length <= 2) return false;
-      const kept = ctx.items.filter(
-        (it) => Math.abs(gross(it) - ctx.items.filter((x) => x !== it).reduce((a, x) => a + gross(x), 0)) > 0.02,
+      const sums = ctx.items.filter(
+        (it) => Math.abs(gross(it) - ctx.items.filter((x) => x !== it).reduce((a, x) => a + gross(x), 0)) <= 0.02,
       );
-      if (kept.length === ctx.items.length) return false;
-      ctx.items = kept;
+      if (!sums.length) return false;
+      // only one is the subtotal: with a free (0.00) line, the one real product equals the others too (Gamefound:
+      // "Project, Items: 2, $491.94" over a bundle of $399.95 + $91.99 tax and a free gift). The subtotal card has
+      // no tax split and isn't a bundle; else the first (it sits above the lines).
+      const sub = sums.find((it) => !it.bundle && !it.tax) ?? sums[0];
+      ctx.items = ctx.items.filter((it) => it !== sub);
       return true;
     },
   },

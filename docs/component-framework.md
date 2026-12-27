@@ -179,8 +179,9 @@ export class GameRow extends Component {
 - **Lists**: `g:for={list}` + `g:item="x"` (+ `g:index="i"`) + `key={x.id}` (required) on an element or `<template>`;
   a `g:if` on the same element applies per row. Rows are reused by key and moved, not rebuilt.
 - **Child components**: a `g-*` tag; its attributes (kebab-case) set its props (`row-key={k}` -> `rowKey`), except
-  `class`, `style`, `id`, `title`, `hidden`, `slot`, `role`, `data-*`, `aria-*`. Props are passed **by reference**: a
-  reactive object stays reactive in the child.
+  `class`, `style`, `id`, `title`, `hidden`, `slot`, `role`, `data-*`, `aria-*`. A bare attribute sets its prop to
+  `true` (`<g-item-picker row>`; `row=""` is the empty text). Props are passed **by reference**: a reactive object
+  stays reactive in the child.
 - **Whitespace** follows what the browser shows, so formatting can't change a page: indentation (whitespace with a line
   break) next to a block element or at an element's edges goes; between two inline elements it's one space; text at
   the edges of a `<template>` keeps its spaces (its content sits inline in the parent).

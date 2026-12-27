@@ -40,7 +40,12 @@ export class Session {
     /** mixed currencies: a currency per line (`l.cur`), for the shipping and the discount */
     this.mixed = false;
     this.pageShipping = this.o.shipping;
-    this.lines = cat.inOrder(order.items.map((it) => cat.lineFrom(it)));
+    /** the order's game when the page names it (a pledge page's project), else "" */
+    this.game = cat.gameOfProject(order.project);
+    this.lines = cat.inOrder(
+      order.items.map((it) => cat.lineFrom(it, { game: this.game })),
+      this.game,
+    );
     this.known = cat.knownOrder(this.lines, href);
     /** the line shown in the detail */
     this.sel = 0;
@@ -165,7 +170,14 @@ export class Session {
   addBundle() {
     const l = this.cat.lineFrom({ name: "", qty: 1, price: 0, tax: 0, currency: this.o.currency });
     this.lines.push(
-      Object.assign(l, { keep: true, choice: "new:bundle", newName: "", baseId: "", contents: [], added: true }),
+      Object.assign(l, {
+        keep: true,
+        choice: "new:bundle",
+        newName: "",
+        baseId: this.game || "",
+        contents: [],
+        added: true,
+      }),
     );
     this.sel = this.lines.length - 1;
   }

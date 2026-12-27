@@ -18,7 +18,7 @@ test("Shoper shops (Portal, mepel): 'Zapłacono' is the total, not 'Do zapłaty:
   assert.equal(m.items.find((i) => /Kapsle/.test(i.name)).qty, 2);
 });
 
-test("Gamefound: a line's price with Quantity: 2 is its total; recommendations past the first are skipped; installments aren't products", () => {
+test("Gamefound: a line's price with Quantity: 2 is its total; recommendations past the first are skipped; installments aren't products; a free gift doesn't drop the bundle with the pledge's total; the project is the page title's", () => {
   const q = read("gamefound-2023-qty");
   assert.deepEqual(
     q.items.filter((i) => /Upgraded Tokens/.test(i.name)).map((i) => [i.qty, i.price]),
@@ -30,6 +30,27 @@ test("Gamefound: a line's price with Quantity: 2 is its total; recommendations p
   assert.equal(g.summary.total.amount, 154.98);
   assert.ok(!g.items.some((i) => /amount to pay|remaining/i.test(i.name)));
   assert.ok(!read("gamefound-closed").items.some((i) => /does not accept/i.test(i.name)));
+  const f = read("gamefound-free-gift");
+  assert.deepEqual(
+    f.items.map((i) => [i.name, i.members?.length ?? 0]),
+    [
+      ["All-in Bundle", 12],
+      ["Free Gift: Loot of Future Past Promo Pack", 0],
+    ],
+  );
+  assert.equal(f.project, "Too Little Time");
+  const a = read("gamefound-addons");
+  assert.equal(a.project, "The Elder Scrolls: Betrayal of the Second Era");
+  assert.deepEqual(
+    a.items.map((i) => [i.qty, i.price]),
+    [
+      [1, 400],
+      [1, 35],
+      [1, 40],
+      [3, 15],
+    ],
+  );
+  assert.equal(b.project, null); // a page without its title: no project
 });
 
 test("eBay's '1 item' is a subtotal; Shopify's product isn't 'Order summary' and its total sits past a 'PLN' line; taniaksiazka's only product gets the subtotal", () => {

@@ -21,7 +21,7 @@ const IN_TEXT = /\{(!?[A-Za-z_$][\w$]*(?:\.[\w$]+)*)\}/g;
 
 /** @typedef {{ not: boolean, path: string[], src: string, eq?: string }} Expr */
 /** @typedef {(string | Expr)[]} Parts */
-/** @typedef {{ type: "el", tag: string, attrs: [string, string][], kids: Node[], line: number } | { type: "text", value: string } | { type: "comment" }} Node */
+/** @typedef {{ type: "el", tag: string, attrs: [string, string][], bare?: string[], kids: Node[], line: number } | { type: "text", value: string } | { type: "comment" }} Node */
 
 /** "&amp;" -> "&", "&#215;" -> "×" (the entities templates use; others stay as they are). */
 export function decode(s) {
@@ -67,6 +67,8 @@ export function parseHtml(src, file = 'template') {
             i += m[0].length;
             /** @type {[string, string][]} */
             const attrs = [];
+            /** attributes written without a value (`<g-x row>`): on a component, its prop is true */
+            const bare = [];
             let selfClose = false;
             for (;;) {
                 const ws = /^\s*/.exec(src.slice(i));
@@ -83,10 +85,12 @@ export function parseHtml(src, file = 'template') {
                 const a = /^([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`]+)))?/.exec(src.slice(i));
                 if (!a) fail(`bad attribute in <${tag}>`);
                 attrs.push([a[1], decode(a[2] ?? a[3] ?? a[4] ?? '')]);
+                if (a[2] === undefined && a[3] === undefined && a[4] === undefined) bare.push(a[1]);
                 i += a[0].length;
             }
             /** @type {Node} */
             const el = { type: 'el', tag, attrs, kids: [], line: lineAt(start) };
+            if (bare.length) el.bare = bare;
             top().kids.push(el);
             if (!selfClose && !VOID.has(tag)) stack.push({ tag, kids: el.kids, line: el.line });
         } else {
@@ -198,7 +202,11 @@ export function compile(tree, file = 'template') {
             } else if (value.includes('{')) {
                 const parts = parseParts(value, where(n));
                 node.binds.push({ name: comp ? propName(name) : name, parts });
-            } else node.attrs.push([comp ? propName(name) : name, value]);
+            } else {
+                // a bare attribute on a component (`<g-item-picker row>`) sets its prop to true, as in HTML
+                const flag = comp && !ELEMENT_ATTR.test(name) && !!n.bare?.includes(name);
+                node.attrs.push([comp ? propName(name) : name, flag ? true : value]);
+            }
         }
         // an inline element's text keeps a space at its start / end (" · Polish" in a <span>): formatting may move it
         // onto its own line, and the browser still shows it
@@ -229,7 +237,8 @@ export function compile(tree, file = 'template') {
         return { k: 'if', branches };
     }
     // a component's attributes are its props (row-key -> rowKey), except the ones every element has
-    const propName = name => (/^(class|style|id|title|hidden|slot|role|data-.*|aria-.*)$/.test(name) ? name : camel(name));
+    const ELEMENT_ATTR = /^(class|style|id|title|hidden|slot|role|data-.*|aria-.*)$/;
+    const propName = name => (ELEMENT_ATTR.test(name) ? name : camel(name));
 
     /** An element with its g:for / g:if. */
     function node(n, svg, pre) {

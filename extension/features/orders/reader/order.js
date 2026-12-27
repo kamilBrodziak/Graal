@@ -14,9 +14,9 @@ import { readDate } from "./dates.js";
 import { Trace } from "./trace.js";
 
 /**
- * @param {{ rows?: any[], lines?: string[], url?: string }} snapshot
+ * @param {{ rows?: any[], lines?: string[], url?: string, title?: string }} snapshot
  * @param {{ rules?: import("./rules.js").Rules, userRules?: any }} [opts] rules: already compiled; userRules: your rules/orders.json
- * @returns {{ items: any[], summary: Record<string, any>, date: string | null, currency: string | null, site: string | null, trace: Trace }}
+ * @returns {{ items: any[], summary: Record<string, any>, date: string | null, currency: string | null, site: string | null, project: string | null, trace: Trace }}
  */
 export function readOrder(snapshot, { rules, userRules = null } = {}) {
   const R = rules || rulesFor(snapshot.url || "", userRules);
@@ -34,5 +34,17 @@ export function readOrder(snapshot, { rules, userRules = null } = {}) {
   ))
     counts[c] = (counts[c] || 0) + 1;
   const currency = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || null;
-  return { items: ctx.items, summary: ctx.summary, date: readDate(allLines, R, trace), currency, site: R.site, trace };
+  // the game the whole order is for, named by the page's title (a crowdfunding project: sites.json `project`)
+  const project = R.project?.exec(snapshot.title || "")?.[1]?.trim() || null;
+  if (project)
+    trace.add("project", `the order's project: ${project} (the page's title)`, { rule: `sites.${R.site}.project` });
+  return {
+    items: ctx.items,
+    summary: ctx.summary,
+    date: readDate(allLines, R, trace),
+    currency,
+    site: R.site,
+    project,
+    trace,
+  };
 }

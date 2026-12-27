@@ -142,7 +142,12 @@ export function readWithProfile(raw, layout, snapshot, base) {
   for (const x of [...items.map((i) => i.currency), ...Object.values(summary).map((s) => s?.currency)].filter(Boolean))
     counts[x] = (counts[x] || 0) + 1;
   const currency = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || base.currency;
-  return { order: { items, summary, date, currency }, found: found || FIELDS.some((f) => used[f] !== "default"), used };
+  // the project (a pledge page's title) is the page's, not a layout's
+  return {
+    order: { items, summary, date, currency, project: base.project ?? null },
+    found: found || FIELDS.some((f) => used[f] !== "default"),
+    used,
+  };
 }
 
 /** Does a layout know anything yet (products or a value)? */

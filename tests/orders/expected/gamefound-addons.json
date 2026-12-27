@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "name": "All-In Bundle",
+      "qty": 1,
+      "price": 400,
+      "tax": 92,
+      "currency": "USD",
+      "bundle": true,
+      "members": [
+        "The Elder Scrolls: Betrayal of the Second Era - Base Game",
+        "The Elder Scrolls: BoTSE Valenwood Content Add-on",
+        "The Elder Scrolls: BoTSE Premium Health",
+        "The Elder Scrolls: BoTSE Premium Battle Mat",
+        "The Elder Scrolls: BoTSE Limited Edition Art and Lore Book",
+        "The Elder Scrolls: BoTSE Premium Dice Tray",
+        "The Elder Scrolls: BoTSE Deluxe Draw Bags",
+        "The Elder Scrolls: BoTSE Blacksmith Pack",
+        "The Elder Scrolls: BoTSE Thieves Trove Item and Relic Add-on"
+      ]
+    },
+    {
+      "name": "The Elder Scrolls: BoTSE Premium Health",
+      "qty": 1,
+      "price": 35,
+      "tax": 8.05,
+      "currency": "USD"
+    },
+    {
+      "name": "The Elder Scrolls: BotSE Deluxe Adventurer Inventory (Four Pack)",
+      "qty": 1,
+      "price": 40,
+      "tax": 9.2,
+      "currency": "USD"
+    },
+    {
+      "name": "The Elder Scrolls: BoTSE Blacksmith Pack",
+      "qty": 3,
+      "price": 15,
+      "tax": 3.45,
+      "currency": "USD"
+    }
+  ],
+  "summary": {
+    "subtotal": 520,
+    "shipping": 0,
+    "tax": 119.6,
+    "total": 639.6
+  },
+  "date": "2023-03-31",
+  "currency": "USD",
+  "productsTotal": 639.6,
+  "site": "gamefound"
+}

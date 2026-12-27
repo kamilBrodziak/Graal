@@ -124,6 +124,8 @@ export function compileRules(raw, { site = null } = {}) {
   return {
     site: site?.id || null,
     fixupsOff: new Set(site?.fixups?.off || []),
+    /** the page title's pattern naming the order's project (sites.json `project`), or null */
+    project: site?.project ? new RegExp(site.project, "iu") : null,
     money: {
       currencies: cur,
       sym,

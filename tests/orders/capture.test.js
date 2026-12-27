@@ -64,6 +64,52 @@ test("a pledge that lists its products stays a bundle, even when its name surely
   assert.equal(plain.choice, "bgg:g");
 });
 
+test("a bundle you have is saved to again only when it's for the listed products' game and not just one shared word", () => {
+  const own = (name, baseId) => ({ id: "b1", name, baseId, names: {}, items: [] });
+  const line = {
+    name: "All-in Bundle",
+    qty: 1,
+    price: 400,
+    tax: 0,
+    bundle: true,
+    members: ["Puerto Rico Core Box", "Puerto Rico: Expansion I – New Buildings"],
+  };
+  // your "All-In!" is another game's (and shares only "all"): a new bundle of Puerto Rico
+  const other = new Catalog({ ...index, bundles: [own("All-In!", "k")] }).lineFrom(line);
+  assert.deepEqual([other.choice, other.baseId], ["new:bundle", "g"]);
+  // the same name, another game's bundle: still not it
+  assert.equal(new Catalog({ ...index, bundles: [own("All-in Bundle", "k")] }).lineFrom(line).choice, "new:bundle");
+  // the same name, this game's bundle: saved to again
+  assert.equal(new Catalog({ ...index, bundles: [own("All-in Bundle", "g")] }).lineFrom(line).choice, "bundle:b1");
+});
+
+test("a pledge page's project (its title) is the order's game: a bundle's, a new upgrade's, the session's", () => {
+  const cat = new Catalog(index);
+  assert.equal(cat.gameOfProject("Nucleum"), "k");
+  assert.equal(cat.gameOfProject("Some Unknown Project"), "");
+  // the products would say Puerto Rico; the page says Nucleum
+  const b = cat.lineFrom(
+    {
+      name: "All-in Bundle",
+      qty: 1,
+      price: 400,
+      tax: 0,
+      bundle: true,
+      members: ["Puerto Rico Core Box", "Puerto Rico Big Box"],
+    },
+    { game: "k" },
+  );
+  assert.deepEqual([b.choice, b.baseId], ["new:bundle", "k"]);
+  const s = new Session({
+    cat,
+    order: { items: [{ name: "Deluxe Dice Tray", qty: 1, price: 20, tax: 0 }], summary: {}, project: "Nucleum" },
+    href: "https://gamefound.com/x",
+  });
+  assert.equal(s.game, "k");
+  s.addBundle();
+  assert.equal(s.lines.at(-1).baseId, "k");
+});
+
 test("a generic line ('Playmat') is for the order's game, not another game's upgrade of that name", () => {
   const idx = {
     ...index,
@@ -364,4 +410,41 @@ test("shipping not on the page and not typed is unknown: an order captured again
   applyPurchase(db, { order: { url: "https://shop.pl/o/7", shipping: 12 }, lines: [] });
   applyPurchase(db, { order: { url: "https://shop.pl/o/7", shipping: null }, lines: [] });
   assert.equal(Object.values(db.orders)[0].shipping, 12);
+});
+
+test("a bundle / an order is for one game: its upgrades are that game's, named without the game or its initials", () => {
+  const tes = {
+    id: "t",
+    name: "The Elder Scrolls: Betrayal of the Second Era",
+    type: "game",
+    inCollection: true,
+    names: {},
+  };
+  const otherHealth = { id: "oh", name: "Premium Health", kind: "upgrade", baseId: "k", names: {} };
+  const cat = new Catalog({ ...index, items: [...index.items, tes], extras: [...index.extras, otherHealth] });
+  // the game's name and its initials ("BoTSE", any case) go; an expansion only when the name says so
+  assert.deepEqual(cat.newItem("The Elder Scrolls: BoTSE Premium Health", "t"), {
+    choice: "new:upgrade",
+    name: "Premium Health",
+  });
+  assert.deepEqual(cat.newItem("The Elder Scrolls: BotSE Valenwood Content Add-on", "t"), {
+    choice: "new:expansion",
+    name: "Valenwood Content Add-on",
+  });
+  // a bundle's "Premium Health" (surely another game's upgrade of that name) is a new one of the bundle's game
+  assert.equal(cat.match("Premium Health").matches[0]?.id, "oh");
+  const row = cat.contentRow("Premium Health", "t");
+  assert.deepEqual([row.choice, row.name], ["new:upgrade", "Premium Health"]);
+  assert.equal(cat.contentRow("The Elder Scrolls: BoTSE Premium Health", "t").name, "Premium Health");
+  // ...or the bundle game's own one, when you have it
+  const ownHealth = { id: "th", name: "Premium Health", kind: "upgrade", baseId: "t", names: {} };
+  const withOwn = new Catalog({ ...index, items: [...index.items, tes], extras: [otherHealth, ownHealth] });
+  assert.equal(withOwn.contentRow("Premium Health", "t").choice, "extra:th");
+  assert.equal(withOwn.contentRow("The Elder Scrolls: BoTSE Premium Health", "t").choice, "extra:th");
+  // an add-on line of an order for that game (its page names it): a new upgrade of it, named short
+  const line = cat.lineFrom(
+    { name: "The Elder Scrolls: BoTSE Blacksmith Pack", qty: 3, price: 15, tax: 0 },
+    { game: "t" },
+  );
+  assert.deepEqual([line.choice, line.baseId, line.newName], ["new:upgrade", "t", "Blacksmith Pack"]);
 });

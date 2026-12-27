@@ -26,20 +26,23 @@ export function similar(a, b) {
   return 1 - d[x.length][y.length] / Math.max(x.length, y.length);
 }
 
+/** A name's words that count for overlapScore (3+ letters, accents off). */
+const wordSet = (x) =>
+  new Set(
+    String(x)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\u0142/g, "l") // not a combining accent: "K\u0142\u0105twa" keeps its word
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length > 2),
+  );
+const words = (x) => wordSet(x).size;
+
 /** How many words two names share, 0..1 of the shorter one ("TMB: 40 waves" vs "Too Many Bones: 40 Waves in Daelore"). */
 export function overlapScore(a, b) {
-  const w = (x) =>
-    new Set(
-      String(x)
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\u0142/g, "l") // not a combining accent: "K\u0142\u0105twa" keeps its word
-        .split(/[^a-z0-9]+/)
-        .filter((t) => t.length > 2),
-    );
-  const A = w(a);
-  const B = w(b);
+  const A = wordSet(a);
+  const B = wordSet(b);
   if (!A.size || !B.size) return 0;
   let n = 0;
   for (const t of A) if (B.has(t)) n++;
@@ -51,6 +54,28 @@ const firstLocal = (it) => Object.values(it.myNames || {})[0] || Object.values(i
 export const splitChoice = (c) => [c.slice(0, c.indexOf(":")), c.slice(c.indexOf(":") + 1)];
 /** A bundle line: a new one, or one of yours (one price for several items, its rows in `contents`). */
 export const isBundle = (l) => l.choice === "new:bundle" || l.choice.startsWith("bundle:");
+
+/** A new item of a game is an expansion when its name says so, else an upgrade (a bundle's tray, mat, dice). */
+const EXPANSION_WORDS = /expansion|rozszerzenie|dodatek|content|scenario|campaign|kampania/i;
+
+/** A game's short names: the initials of its name and of its subtitle ("Betrayal of the Second Era" -> "botse"). */
+const initialsOf = (name) =>
+  [
+    name,
+    String(name || "")
+      .split(/:\s*/)
+      .slice(1)
+      .join(" "),
+  ]
+    .map((n) =>
+      String(n || "")
+        .split(/[^\p{L}\d]+/u)
+        .filter(Boolean)
+        .map((w) => w[0])
+        .join("")
+        .toLowerCase(),
+    )
+    .filter((x) => x.length >= 3);
 
 export const NEW_TITLES = {
   "new:bundle": "New bundle",
@@ -112,8 +137,9 @@ export class Catalog {
    * The lines of one order together: a generic line ("Playmat") matched to another game's upgrade, without naming a
    * game, is for the order's game (the one its other lines name): that game's own upgrade with a close name, else
    * a new upgrade of it. With no order game, a name several games' upgrades share is left for you to choose.
+   * `game`: the order's game when the page names it (gameOfProject), else the one most lines name.
    */
-  inOrder(lines) {
+  inOrder(lines, game = "") {
     const named = (l) => !!l.match?.baseGuess || /^bgg:/.test(l.choice);
     // the games whose own upgrades are named like this line ("Playmat": several; "Upgraded Tokens": one)
     const alikeGames = (l) =>
@@ -137,22 +163,19 @@ export class Catalog {
       }
       if (g) votes[g] = (votes[g] || 0) + w;
     }
-    const orderGame = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
+    const orderGame = game || Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0] || "";
     for (const l of lines) {
       if (!/^extra:/.test(l.choice) || l.match?.baseGuess) continue;
       const own = this.extrasById.get(splitChoice(l.choice)[1]);
       if (!own || own.baseId === null || own.baseId === orderGame) continue; // universal, or already the order's game
       const name = cleanName(l.name);
       if (orderGame) {
-        const close = this.familyOf(orderGame)
-          .filter((f) => f.kind === "extra")
-          .map((f) => ({ f, s: Math.max(...[f.name, f.local].filter(Boolean).map((n) => similar(name, n))) }))
-          .sort((a, b) => b.s - a.s)[0];
+        const close = this.ownOf(orderGame, l.name);
         Object.assign(
           l,
-          close && close.s >= M.orderGame.score
-            ? { choice: `extra:${close.f.id}` }
-            : { choice: "new:upgrade", baseId: orderGame, newName: name },
+          close
+            ? { choice: `${close.kind}:${close.id}` }
+            : { choice: "new:upgrade", baseId: orderGame, newName: this.newItem(l.name, orderGame).name },
         );
         continue;
       }
@@ -202,6 +225,15 @@ export class Catalog {
     );
     // nothing left to offer: its search opens (choose from your collection, or a new one)
     return next ? `bgg:${next.id}` : "search";
+  }
+
+  /** The game an order's project is ("Too Little Time", from a pledge page's title): one of yours, surely; else "". */
+  gameOfProject(name) {
+    if (!name) return "";
+    const m = this.match(name);
+    const best = m.matches[0];
+    if (!best || best.kind !== "bgg" || best.score < M.sure.score) return m.baseGuess?.id || "";
+    return best.type === "expansion" ? (this.byId.get(best.id)?.baseIds || [])[0] || "" : best.id;
   }
 
   /** The game most of a bundle's products belong to. */
@@ -261,8 +293,9 @@ export class Catalog {
   /**
    * A page line -> a review line: what it most likely is (a sure match, else a new upgrade / expansion of the
    * guessed game, a bundle you have, a close expansion of that game…), its new name, its extra lines.
+   * `game`: the order's game when the page names it (a pledge's project): a bundle's game, a new item's.
    */
-  lineFrom(it) {
+  lineFrom(it, { game = "" } = {}) {
     const m = this.match(it.name);
     const best = m.matches[0];
     const sure = isSure(m, best);
@@ -288,15 +321,26 @@ export class Catalog {
     const listsProducts = (it.members || []).length >= 2;
     const sureGame = sure && best.kind === "bgg" && best.type !== "expansion" ? best.id : "";
     let picked = it.bundle && (!choice.startsWith("bgg:") || listsProducts) ? "new:bundle" : choice;
+    const scanned = it.members || [];
+    // the bundle's game: the order's project, else the one its listed products belong to. A bundle you have of
+    // another game isn't this one, however alike its name ("All-in Bundle" of Too Little Time vs your "All-In!")
+    const productsGame = it.bundle ? game || this.gameOfProducts(scanned) : "";
     // a bundle you already have (a pledge captured before): save to it, not a new one
     const sameBundle = this.bundles
+      .filter((b) => !productsGame || !b.baseId || b.baseId === productsGame)
       .map((b) => ({
         b,
         s: Math.max(
           // spelled alike, or the same words reworded ("… Kickstarter Englisch NEU Bundle mit Epic Hunt")
           ...[b.name, ...Object.values(b.names || {})]
             .filter(Boolean)
-            .map((n) => Math.max(similar(cleanName(it.name), n), overlapScore(it.name, n))),
+            // (reworded needs two words each: one shared word, "All-In!", is no rewording)
+            .map((n) =>
+              Math.max(
+                similar(cleanName(it.name), n),
+                words(it.name) > 1 && words(n) > 1 ? overlapScore(it.name, n) : 0,
+              ),
+            ),
         ),
       }))
       .sort((a, b) => b.s - a.s)[0];
@@ -313,7 +357,14 @@ export class Catalog {
         .sort((a, b) => b.s - a.s)[0];
       if (close && close.s >= M.closeExpansion.score) picked = `${close.f.kind}:${close.f.id}`;
     }
-    const scanned = it.members || [];
+    // an order for one game (its page names it): a line for no other game is a new item of it, an expansion only
+    // when its name says so ("BoTSE Premium Health": an upgrade), named without the game
+    const forGame = game && !it.bundle && (!m.baseGuess || m.baseGuess.id === game);
+    let gameName = "";
+    if (forGame && picked.startsWith("new:") && picked !== "new:universal") {
+      const fresh = this.newItem(it.name, game);
+      [picked, gameName] = [fresh.choice, fresh.name];
+    }
     return {
       ...it,
       members: undefined,
@@ -324,9 +375,10 @@ export class Catalog {
       match: m,
       baseId:
         m.baseGuess?.id ||
-        (it.bundle ? (picked === "new:bundle" && sureGame) || this.gameOfProducts(scanned) : "") ||
+        (it.bundle ? (picked === "new:bundle" && (game || sureGame)) || productsGame : "") ||
+        (picked.startsWith("new:") && picked !== "new:universal" ? game : "") ||
         "",
-      newName: it.bundle && it.bundleName ? cleanName(it.bundleName) : rest || m.clean,
+      newName: it.bundle && it.bundleName ? cleanName(it.bundleName) : gameName || rest || m.clean,
       extras: [
         ...(it.variant ? [{ kind: "variant", text: it.variant }] : []),
         ...(it.local && this.langs[0] ? [{ kind: `name:${this.langs[0].id}`, text: cleanName(it.local) }] : []),
@@ -370,30 +422,61 @@ export class Catalog {
     return saved;
   }
 
-  /** A product of a bundle: what you have (matched), else a new upgrade / expansion of the bundle's game. */
+  /**
+   * A page's name as a new item of a game: "new:expansion" when the name says so, else "new:upgrade"; its name
+   * without the game and its short name ("The Elder Scrolls: BoTSE Premium Health" -> "Premium Health").
+   */
+  newItem(text, gameId = "") {
+    const clean = cleanName(text) || String(text || "");
+    let name =
+      clean
+        .split(/:\s*|\s+[-–—]\s+/)
+        .slice(1)
+        .join(" - ")
+        .trim() || clean;
+    const short = initialsOf(this.byId.get(gameId)?.name);
+    const [first, ...more] = name.split(/\s+/);
+    if (more.length && short.includes(first.toLowerCase())) name = more.join(" ");
+    return { choice: EXPANSION_WORDS.test(text) ? "new:expansion" : "new:upgrade", name };
+  }
+
+  /**
+   * Your item of `gameId` named like `text` (an expansion or your own entry, `orderGame` alike), or null. A bundle /
+   * an order is for one game: a generic name ("Premium Health") is that game's, not another's of the same name.
+   */
+  ownOf(gameId, text) {
+    const name = this.newItem(text, gameId).name;
+    const close = this.familyOf(gameId)
+      .map((f) => ({ f, s: Math.max(...[f.name, f.local].filter(Boolean).map((n) => similar(name, n))) }))
+      .sort((a, b) => b.s - a.s)[0];
+    return close && close.s >= M.orderGame.score ? close.f : null;
+  }
+
+  /**
+   * A product of a bundle: what you have (matched), else a new upgrade / expansion of the bundle's game. A bundle is
+   * for one game: a match that's another game's expansion / entry gives way to the bundle game's own, or a new one.
+   */
   contentRow(text, baseId) {
     const m = this.match(text);
     const best = m.matches[0];
     const isGame = /\bbase game\b|\bgra podstawowa\b/i.test(text);
-    const sure = !!best && best.score >= M.sure.score && !(m.upgrade && best.type !== "upgrade");
-    // its name without the game: "The Elder Scrolls: BoTSE Premium Health" -> "BoTSE Premium Health"
-    const rest =
-      (m.clean || text)
-        .split(/:\s*|\s+[-–—]\s+/)
-        .slice(1)
-        .join(" - ")
-        .trim() ||
-      m.clean ||
-      text;
+    let sure = !!best && best.score >= M.sure.score && !(m.upgrade && best.type !== "upgrade");
+    if (sure && baseId && best.kind !== "bundle") {
+      const g = best.kind === "bgg" && best.type !== "expansion" ? best.id : this.gameOf(best.kind, best.id);
+      const universal = best.kind === "extra" && this.extrasById.get(best.id)?.baseId === null;
+      if (g !== baseId && !universal) sure = false;
+    }
+    const own = !sure && baseId && !isGame ? this.ownOf(baseId, text) : null;
+    const fresh = this.newItem(text, baseId);
     const choice =
       isGame && baseId
         ? `bgg:${baseId}`
         : sure
           ? `${best.kind}:${best.id}`
-          : /expansion|rozszerzenie|content|scenario|campaign|kampania/i.test(text)
-            ? "new:expansion"
-            : "new:upgrade";
-    return { text, choice, name: rest, match: m, game: this.byId.get(baseId)?.name || "", variant: "" };
+          : own
+            ? `${own.kind}:${own.id}`
+            : fresh.choice;
+    return { text, choice, name: fresh.name, match: m, game: this.byId.get(baseId)?.name || "", variant: "" };
   }
 
   /**

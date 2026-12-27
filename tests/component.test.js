@@ -217,3 +217,16 @@ test('compile: g:switch mistakes are errors naming the file', () => {
     assert.throws(() => planOf(`<div g:switch={x}><p g:case="a" g:if={y}></p></div>`), /can't have g:if \/ g:for too/);
     assert.throws(() => planOf(`<div g:switch={x}></div>`), /without a g:case/);
 });
+
+test("a bare attribute on a component sets its prop to true (<g-item-picker row>); an element's stays ''", () => {
+    const [picker] = compile(parseHtml('<g-item-picker ctx={game} row show-all hidden data-x></g-item-picker>'));
+    assert.deepEqual(picker.attrs, [
+        ['row', true],
+        ['showAll', true],
+        ['hidden', ''],
+        ['data-x', ''],
+    ]);
+    // written with a value, it's that text
+    assert.deepEqual(compile(parseHtml('<g-x row=""></g-x>'))[0].attrs, [['row', '']]);
+    assert.deepEqual(compile(parseHtml('<input disabled>'))[0].attrs, [['disabled', '']]);
+});

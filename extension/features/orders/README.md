@@ -117,7 +117,14 @@ The panel learns from your corrections; nothing is learned without your click.
 
 - **Gamefound**: net prices "+€x (tax)"; a line's price is its total with Quantity: 2 (`line-totals` fixup);
   "ITEMS ADDED ON …" headings; bundles with "show products (N)" (the page reader opens collapsed lists first; the
-  toggle text is split over spans); variants after "Quantity: 1"; Stretch Pay schedules.
+  toggle text is split over spans); variants after "Quantity: 1"; Stretch Pay schedules. The pledge's card on top
+  ("Project, Items: 2, $491.94") is a subtotal (`subtotal-row`: only one line goes, even when a free $0.00 gift makes
+  the bundle equal the rest too). The page title names the project (sites.json `project` -> the reading's
+  `project`): the capture panel takes it as the order's game (a bundle's, a new item's) before guessing from the
+  products, and never saves to a bundle you have of another game, however alike its name.
+  A bundle (and an order whose page names its game) is for one game: an item surely matching another game's
+  upgrade of the same name ("Premium Health") is that game's own, or a new one of it; a new item is an upgrade
+  unless its name says expansion / content, named without the game or its initials ("BoTSE").
 - **Allegro**: one block with date, seller ("Od" + link), buttons, delivery and total (`summaryStart` cuts it);
   crossed-out shipping (`crossed-shipping` fixup); "1 × 84,50 zł".
 - **Kickstarter / BackerKit**: "Add-ons" subtotal, "Pledged amount" / "Paid with Credit Card on 02/18/26".
