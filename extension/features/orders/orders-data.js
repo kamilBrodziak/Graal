@@ -15,6 +15,7 @@ import { readOrder, rulesFor, textSnapshot } from "./reader/index.js";
 import { appSession, readingOfOrder, readingWithItem } from "./review.js";
 import { makeEditor } from "./editor.js";
 import { busy } from "../../core/async.js";
+import { norm } from "../../core/search.js";
 
 /** bgg.json's data, raw (for pure modules); a render that reads it re-renders after any change (dataVersion). */
 export const raw = () => (dataVersion.value, state.bgg);
@@ -66,11 +67,29 @@ export const paidOf = (o) => Math.round((productsOf(o) + shippingOf(o)) * 100) /
 export const shopOf = (o) => o.shop || o.name || "";
 export const problemsOf = (o) => orderProblems(raw(), o);
 export const namesOf = (o) => itemsOf(o).map((x) => x.it?.name || "?");
+/** Every name of the order's items, for the search: BGG's, your own (Polish…), games.json's. */
+const allNamesOf = (o) =>
+  itemsOf(o).flatMap(({ it }) =>
+    it
+      ? [
+          it.name,
+          ...Object.values(it.names || {}),
+          ...Object.values(it.myNames || {}),
+          ...Object.values(state.games?.[it.name]?.names || {}),
+        ]
+      : [],
+  );
 
 /** An amount in the "Totals in" currency (NBP rate of the order's date, or Settings' rates). */
 export function inCurrency(amount, o) {
   return priceConverter()(amount, o.currency || "PLN", view.currency || "PLN", o.date).value;
 }
+
+/** Every typed word somewhere in the texts (any case, accents or not: "zamki" finds "Zamki"). */
+const hasWords = (texts, words) => {
+  const t = norm(texts.filter(Boolean).join(" | "));
+  return words.every((w) => t.includes(w));
+};
 
 const thisYear = () => new Date().getFullYear();
 /** The Date filter as [from, to] (ISO days), or null for all time. */
@@ -89,13 +108,13 @@ export const periods = () => ["all", String(thisYear()), String(thisYear() - 1),
 
 /** The orders after the date, shop and search filters (the tabs and the tiles count these). */
 export function filtered() {
-  const q = view.q.trim().toLowerCase();
+  const words = norm(view.q).split(" ").filter(Boolean);
   const range = periodRange();
   return ordersOf(raw()).filter(
     (o) =>
       (!range || (o.date && o.date >= range[0] && o.date <= range[1])) &&
       (!view.shops.length || view.shops.includes(shopOf(o))) &&
-      (!q || [o.shop, o.name, o.url, ...namesOf(o)].join(" ").toLowerCase().includes(q)),
+      (!words.length || hasWords([o.shop, o.name, o.url, ...allNamesOf(o)], words)),
   );
 }
 

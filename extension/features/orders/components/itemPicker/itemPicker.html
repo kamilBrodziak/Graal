@@ -1,5 +1,5 @@
 <div class="ip">
-    <button class={fieldCls} title={labels.fieldTitle} onclick={toggleOpen}><span class="txt">{choiceText}</span><span
+    <button g:if={!bare} class={fieldCls} title={labels.fieldTitle} onclick={toggleOpen}><span class="txt">{choiceText}</span><span
               class="arr">{arrow}</span></button>
     <div class="pop" g:if={open}>
         <input type="text" value={q} placeholder={labels.placeholder} autocomplete="off" spellcheck="false" g:focus oninput={setQ}

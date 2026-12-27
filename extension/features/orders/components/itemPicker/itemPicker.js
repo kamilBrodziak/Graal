@@ -2,7 +2,8 @@
 // a bundle's item) saves as; clicked, a search under it: your games, expansions and upgrades grouped by game (at most
 // three, nothing until you type; the context game – the line's, the bundle's – first), each game with "＋ New
 // expansion of …" / "＋ New upgrade of …", and "＋ New universal upgrade" last. A pick sets the choice and, for a new
-// one, its game: no second field. Enter picks the first result, Escape closes.
+// one, its game: no second field. A line or item just added shows only its search (no field until it's closed).
+// Enter picks the first result, Escape closes.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { cleanName } from '../../reader/index.js';
 import { chooseAs, pickerResults, targetInfo } from '../../review.js';
@@ -38,6 +39,11 @@ export class ItemPicker extends Component {
 
     get fieldCls() {
         return `field${this.open ? ' open' : ''}${this.item.choice === 'search' ? ' none' : ''}`;
+    }
+
+    /** a line or item just added, its search open: only the search (the field would only say "Choose what it is…") */
+    get bare() {
+        return this.open && !!this.item.searching && this.item.choice === 'search';
     }
 
     get arrow() {
