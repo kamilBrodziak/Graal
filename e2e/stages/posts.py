@@ -35,6 +35,9 @@ def run(T, v):
     assert not page.locator("g-posts-page g-switch-toggle.sw-waiting").count()
     page.locator("g-posts-page select.period").select_option("2026-11")
     page.wait_for_timeout(400)
+    # the forum stage leaves the forum in English: the post starts in Polish whatever ran before
+    page.locator("g-post-view .langs button", has_text="PL").click()
+    page.wait_for_timeout(400)
     rep["month"] = deep_text(view)
     assert "listopad 2026" in rep["month"] and "Zagrane" in rep["month"], rep["month"]
     page.screenshot(path=str(out / "posts-month.png"), full_page=True)
