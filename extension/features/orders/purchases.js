@@ -3,6 +3,7 @@
 // needs to know about your collection (`gamesIndex`), and applying the purchases it queues (`purchase:<time>`).
 // Pure functions over the data; panel-sync.js and direct-save.js read and write around them.
 import { basesOf } from "../games/bgg.js";
+import { homeOf, gameOfBundle } from "../games/family.js";
 import { ordersOf, orderFor, newOrder, setOrderFields, addToOrder, fillPaid, syncPaid, itemOf } from "./data.js";
 import { newId } from "../../core/id.js";
 
@@ -18,6 +19,12 @@ export function gamesIndex(db, settings, langs) {
   const members = (x) => (x.items || []).map((m) => `${m.kind}:${m.id}`);
   const inOrders = new Set([...ordersOf(db).flatMap(members), ...Object.values(db.bundles || {}).flatMap(members)]);
   const ordered = (kind, it) => inOrders.has(`${kind}:${it.id}`) || it.paid?.price != null;
+  // an expansion of several games: the one it counts under first (one you have – BGG lists the original first, which
+  // may not be yours), as that's the game its bundle and new items go with
+  const homeFirst = (it) => {
+    const home = homeOf(db, it);
+    return home ? [home, ...basesOf(it).filter((id) => id !== home)] : basesOf(it);
+  };
   const items = Object.values(db.items)
     .filter((it) => it.inCollection || it.type === "expansion")
     .map((it) => ({
@@ -27,7 +34,7 @@ export function gamesIndex(db, settings, langs) {
       names: it.names,
       myNames: it.myNames,
       inCollection: !!it.inCollection,
-      baseIds: basesOf(it),
+      baseIds: homeFirst(it),
       paid: paidOf(it.paid),
       ordered: ordered("bgg", it),
     }));
@@ -255,4 +262,19 @@ export function bundleVariantsToItems(db) {
       changed = true;
     }
   return changed ? moved : false;
+}
+
+/**
+ * Bundles whose game isn't in your BGG data (captured when an expansion of several games went with BGG's first one,
+ * yours or not): they go with the game you have that their items are of. -> what moved ("All-in: Game"), or false
+ */
+export function bundlesToYourGames(db) {
+  const moved = [];
+  for (const b of Object.values(db.bundles || {})) {
+    const game = b.baseId && !db.items?.[b.baseId] && gameOfBundle(db, b);
+    if (!game) continue;
+    b.baseId = game.id;
+    moved.push(`${b.name}: ${game.name}`);
+  }
+  return moved.length ? moved : false;
 }

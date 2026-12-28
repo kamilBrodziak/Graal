@@ -118,6 +118,9 @@ when what they read changes: a handler changes the data (through the proxies) an
   (after a move: "your link"), Set / Change the variant… (`paid.variant`, also set in the order editor / capture panel;
   empty removes it), Delete (your own entries; BGG items are never deleted – BGG decides) and Delete the bundle. Deleting
   asks in the app's dialog (`confirmModal`).
+- A bundle's game (`baseId`) is the one you have that most of its items are of (family.js `gameOfBundle`; captured: the
+  index lists an expansion's home first), never just BGG's first base game. One whose game isn't in your data is a
+  problem, fixed by listing it under that game.
 - Bundles: drag an item's grip (⠿) onto a bundle to put it in, out of one (onto another row or the header) to take it
   out; ↥ takes it out too, the bundle's + adds items not shown in this tab (shared `<g-menu-button>`).
 - Materials (Settings › Materials, default currency): sleeve products (`DEFAULT_SLEEVES`: the user's Sloyca prices,

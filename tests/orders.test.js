@@ -367,3 +367,44 @@ test("mixed currencies saved: an item's own currency and the shipping's stay wit
   const s = appSession(cat, readingOfOrder(db, o));
   assert.deepEqual([s.mixed, s.o.shipCur, s.lines.map((l) => s.curOf(l))], [true, "EUR", ["PLN", "EUR"]]);
 });
+
+test("a bundle with expansions of two games goes with the one you have, not BGG's first", async () => {
+  const { gamesIndex, bundlesToYourGames } = await import("../extension/features/orders/purchases.js");
+  const { Catalog } = await import("../extension/features/orders/capture/catalog.js");
+  const { dataProblems } = await import("../extension/features/games/problems.js");
+  const exp = (id) => ({ id, name: `Promo ${id}`, type: "expansion", inCollection: true, baseIds: ["old", "new"] });
+  const items = [
+    { kind: "bgg", id: "new" },
+    { kind: "bgg", id: "e1" },
+    { kind: "bgg", id: "e2" },
+  ];
+  const make = () => ({
+    items: {
+      new: { id: "new", name: "Island: Collector's Edition", type: "game", inCollection: true },
+      e1: exp("e1"),
+      e2: exp("e2"),
+    },
+    extras: {},
+    bundles: { b: { id: "b", name: "All-in", baseId: "old", items } },
+    orders: {},
+  });
+  const db = make();
+  // capturing: the bundle's game is yours
+  const cat = new Catalog(gamesIndex(db, {}, []));
+  assert.equal(cat.bundleGame({ contents: items.map((m) => ({ choice: `${m.kind}:${m.id}` })) }), "new");
+  // one saved with the other game: moved to yours, once
+  assert.deepEqual(bundlesToYourGames(db), ["All-in: Island: Collector's Edition"]);
+  assert.equal(db.bundles.b.baseId, "new");
+  assert.equal(bundlesToYourGames(db), false);
+  // the same from the Problems tab
+  const other = make();
+  const [problem, ...rest] = dataProblems(other);
+  assert.deepEqual([problem.kind, rest.length], ["bundle-without-game", 0]);
+  problem.fix.apply(other);
+  assert.deepEqual([other.bundles.b.baseId, dataProblems(other)], ["new", []]);
+  // nothing in it is of a game you have: left for you
+  const none = make();
+  none.items.new.inCollection = false;
+  assert.equal(bundlesToYourGames(none), false);
+  assert.equal(dataProblems(none)[0].fix, undefined);
+});

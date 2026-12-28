@@ -2,6 +2,7 @@
 // What's wrong in your data and how to fix it (pure): entries that don't show on the Games page because what they
 // point at is gone, and orders that don't add up. The Games page's "⚠ Problems" tab and the Orders page use it.
 import { priced, effectivePrice } from "./costs.js";
+import { gameOfBundle } from "./family.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -42,12 +43,20 @@ export function dataProblems(db) {
               )),
           },
         });
-    if (b.baseId && !db.items?.[b.baseId])
+    if (b.baseId && !db.items?.[b.baseId]) {
+      const game = gameOfBundle(db, b);
       out.push({
         id: `bundle-game:${b.id}`,
         kind: "bundle-without-game",
         text: format(labels.bundleNoGame, { name: b.name }),
+        ...(game && {
+          fix: {
+            label: format(labels.bundleToGame, { game: game.name }),
+            apply: (d) => (d.bundles[b.id].baseId = game.id),
+          },
+        }),
       });
+    }
   }
   const seen = new Map();
   for (const o of Object.values(db.orders || {}))

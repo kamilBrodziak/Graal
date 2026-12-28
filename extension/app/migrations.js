@@ -6,7 +6,7 @@
 import { foldVat } from "../features/games/costs.js";
 import { linkByName } from "../features/games/bgg.js";
 import { migrateOrders, splitOrders, ownOrders } from "../features/orders/data.js";
-import { resolveBundleNewItems, bundleVariantsToItems } from "../features/orders/purchases.js";
+import { resolveBundleNewItems, bundleVariantsToItems, bundlesToYourGames } from "../features/orders/purchases.js";
 
 /** @type {{ id: string, file: "bgg", why: string, always?: boolean, run: (bgg: any) => any }[]} run -> false, or true / what it changed */
 export const MIGRATIONS = [
@@ -67,6 +67,12 @@ export const MIGRATIONS = [
       const moved = bundleVariantsToItems(bgg);
       return moved && (moved.length ? moved : true);
     },
+  },
+  {
+    id: "2026-12-28-bundle-games",
+    file: "bgg",
+    why: "Bundles saved with a game you don't have (the original of a newer edition that's yours) weren't listed or counted: they're with your game now.",
+    run: (bgg) => bundlesToYourGames(bgg),
   },
 ];
 

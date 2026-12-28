@@ -67,3 +67,20 @@ export const otherBases = (db, e, home) =>
 /** The expansions in your collection that count under a game. @param {any} db @param {string} gameId @param {Here} [here] @returns {any[]} */
 export const countedExpansions = (db, gameId, here = inCollection) =>
   expansionsOf(db, gameId).filter((e) => e.inCollection && homeOf(db, e, here) === gameId);
+
+/**
+ * The game a bundle belongs with by what's in it: the one in your collection most of its items are of (a game itself,
+ * an expansion's home, your entry's game), or null. @param {any} db @param {any} b @returns {any}
+ */
+export function gameOfBundle(db, b) {
+  /** @type {Map<string, number>} */
+  const votes = new Map();
+  for (const m of b?.items || []) {
+    const it = (m.kind === "bgg" ? db.items : m.kind === "extra" ? db.extras : null)?.[m.id];
+    const id = !it ? null : m.kind === "extra" ? it.baseId : it.type === "expansion" ? homeOf(db, it) : it.id;
+    const game = db.items?.[id];
+    if (inCollection(game) && game.type !== "expansion") votes.set(id, (votes.get(id) || 0) + 1);
+  }
+  const top = [...votes].sort((a, b2) => b2[1] - a[1])[0];
+  return top ? db.items[top[0]] : null;
+}
