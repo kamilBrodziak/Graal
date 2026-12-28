@@ -1,82 +1,188 @@
 # Graal roadmap
 
-What's planned next, with the user's decisions (2026-11-30). A new session: read CLAUDE.md first, then the README of
-the feature you work on (extension/features/<feature>/README.md). Remove an item here when it's done; add notes
-under it as decisions are made.
+What's planned, with the user's decisions (2026-12-28) and what was found out about each. A new session: read CLAUDE.md
+first, then the README of the feature you work on (extension/features/<feature>/README.md). Remove an item here when
+it's done; add notes under it as decisions are made. Only things to build belong here: testing and bug fixes don't.
 
-## Next features (agreed)
+## Next
 
-### Statistics
+### Games: sleeves and card counts
 
-- Done (2026-12-13): the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize per statistic), the price
-  per hour and plays to your target on a game's Stats tab, sold offers in Spending.
-- Not now: "preorders still to pay" (no API; captured data goes stale – installments change, items get added).
+- Card counts and sizes for games, expansions and promos, gone through **per game**: a game's Card Sets page on BGG (the
+  API doesn't have it) covers its expansions and promos too.
+- **A guided reader**, started by the user: Graal opens the game's Card Sets page in a normal tab, ticks all its add-ons
+  (Default Card Set › Add-ons › Update) and opens Detailed Overview. Its Card Totals list, per card size (some named, like
+  "Organization Cards"), how many cards each item has, with notes ("including 19 cards for solo play").
+- Each line is saved to the item with that name in the collection; notes are kept. Lines for items you don't have are left
+  out; names that don't match are shown to pick by hand.
+- **Going on**: when the page has the cards, Graal saves them and goes to the next game by itself. When it has none, or an
+  item you have is missing from it, it stops: type the size and count, mark "no cards", or **Skip** (it comes back next
+  time).
+- One tab, a person's pace (at least 5 s between pages, robots.txt's crawl delay), never in the background, stopping at a
+  bot check, carrying on later where it stopped; games already done aren't opened again. Only the page shown is read, never
+  BGG's internal endpoints. (The user's decision, 2026-12-28: this is what a person would do, not the mass scraping BGG's
+  terms are about.)
+- Then a filter on the Games page: games without sleeves (none / partly / fully sleeved, no cards). What to buy is in
+  Market: stock.
 
-### Selling
+### Games: filters
 
-- Done (2026-12-10): the Sell page – offers written in Graal first (from the collection: the game, the expansions
-  you own, upgrades, sleeves, your insert model, BGG facts), photos from a folder, listings per portal, sold, the list
-  post of the offers still for sale.
-- Done (2026-12-11): translated expansion / upgrade names, a photo cover, the game's blurb from BGG (on Sync; the
-  collection CSV has none), a trash for offers, a price suggested from what you paid (Settings › Prices: the share),
-  sold offers' figures (paid vs sold for), and putting an offer – or the list post – up on a portal: the fill panel
-  fills its taught form screen by screen (photos included, starting over, never OLX's "Zamienię", never the final
-  button), and the listing's address is recorded when the tab reaches the portal's listing page.
-- Done (2026-12-12): offer types with their own sections – a game, an expansion alone (BGG's or your own), accessories,
-  an insert (what it holds and its sleeves from the insert model); the sell template's sections and phrases per type
-  (**For offers:**), templates from before upgraded once; copies (or unlimited), made to order, a sale per copy; the
-  portal's category taught per type.
-- Next: try the fill on the real portals' forms (each one's teaching first) and adjust what a form does differently;
-  "Put up on…" for the forum's reply form may want the publish panel's forum steps (BBCode) instead.
+- **Saved sets of filters**: a button in the Filters panel saves what's on under a name; a new entry in its rail lists the
+  sets, each applied with one click. Sets are dynamic: "last year" is always the last year. Today a preset fills in
+  fixed dates (games/filters.js `presetRange`), so a set has to keep the preset's name, not its dates; the same for
+  "over the average".
+- **The same panel on other pages**: make `gamesFilters` a shared component. Orders (date, shop) and Plays (result,
+  players, dates, game) first, then Models (site, changed, outdated). Inserts, Buy, Sell and the Log have too little to
+  filter.
 
-### Listing performance (Printables / MakerWorld)
+### Market: games to consider selling
 
-- Done (2026-12-01): Sync keeps each model's totals per site (and the previous Sync's): the Models page's cards and
-  Statistics tab, the model page's strip and Statistics tab. The sites give no history, so there's no chart over time
-  (the user chose not to Sync daily). Printables' count field names were read off the site, not confirmed against the
-  live API: if Sync reports no numbers for Printables, check them (sources.js PRINTABLES_COUNTS).
-- A view of the latest comments on your models (check whether the APIs expose them first; MakerWorld's listing has
-  commentCount).
+- Games played little or long ago, ranked by a score, not only filtered (a plain "not played for a year" lists most of a
+  collection): time since the last play, your rating, money tied up, whether it suits the player counts you play.
+- Games with no logged plays are listed apart (maybe just not logged). Games bought recently are left out. **Keep** hides
+  a game for a year. One click makes an offer.
 
-## Later / maybe
+### Market: more automation in sales
 
-- Collection export (CSV / PDF with what you paid; for insurance or selling).
-- Preorder tracker – only with an API (pledge managers change installments, items and delivery dates).
-- Print queue, filament spool stock – not now (too much tracking for the benefit).
+- **Parcel size** worked out from the box (`boxOf`) plus room for packing, chosen in the offer's form: a new fact in
+  sell/facts.js. The user can always change it; several boxes in one parcel are a suggestion only.
+- **Generic, not InPost only**: carrier profiles, built in but editable, and your own (like portals.json): name, country,
+  sizes (three sides, weight), prices. Built in, for Poland (sizes from the carriers' own pages):
+  - InPost lockers: A / B / C, 8 / 19 / 41 × 38 × 64 cm, 25 kg.
+  - DHL BOX 24/7: S / M / L, 8 / 19 / 41 × 38 × 64 cm, 25 kg.
+  - DPD Pickup lockers: up to 50 × 44 × 59 cm, 20 kg (DPD gives only the largest).
+- Next: a price suggested from today's new price (Price tracking), a reminder to lower an old offer.
 
-### Games page: more filters
+### Market: stock
 
-- Games without sleeves: needs each game's card count first (Waiting on something › Sleeve sizes), to tell a game that's
-  fully sleeved from one that isn't, or that has no cards.
-- Saved sets of filters ("To sell", "Game night for 2").
+- Copies bought to resell, first: a mark and a number of copies on an order's line; an offer made from it carries the
+  cost and takes copies out as they sell; profit per batch. Kept out of the collection's totals and statistics.
+- Then sleeves: packs in from orders, out when a game is marked sleeved, and **what to buy**: the cards still without
+  sleeves, by size, less the packs you have, in packs and money.
+- Then printed inserts (a count per model). No filament stock: failed and test prints make it wrong.
 
-### IntelliJ plugin for components (a separate project)
+### Price tracking
 
-Component templates (docs/component-framework.md) are plain .html to the IDE. A small IntelliJ plugin (Kotlin) would:
+- **A price link per game**, pasted once for the games you follow; **Check prices** (started by you) opens each in turn, at
+  a person's pace like the sleeve reader. Read by the inserts' shop reader:
+  - **a PromoPlanszówki game page: one link covers about 20 shops**, grybezpradu, aleplanszowki and Allegro among them.
+    The page's own data (JSON-LD) lists each shop's price, stock and shipping. To add: today the reader takes one price
+    from such a list, not every shop's. Its robots.txt allows game pages (2 s between them), not `/idz-do/`, `/widget` or
+    `/osadz`. It covers mostly base games, few expansions;
+  - or the product's page in a shop, for what isn't there and for other countries.
+- **BoardGamePrices** (free API, by BGG id, no link to paste) as a second source, best outside Poland: cached an hour, with
+  a link back. Opt-in, since it tells another site which games you follow.
+- Graal keeps its own history from the first check, a target price per game and an alert in the app.
+- Not used: Allegro's API (closed for searching offers), Planszopedia (its terms protect the database).
 
-- complete and document the `g:` directives (`g:if`, `g:elseif`, `g:else`, `g:for` / `g:item` / `g:index`, `g:ref`,
-  `key`) and the `<g-…>` tags with their props (`item = prop()` fields);
-- resolve `{path}` in templates to the component's getters, fields and methods (Ctrl+click, find usages, rename),
-  `g:item` names to their `g:for`, `{labels.x}` to the component's labels file;
-- flag what the engine rejects when the page opens: an unknown tag or prop, a `g:else` without a `g:if`, a `g:for`
-  without a `key`, a member using an element's own name.
+### Games: preorders (Gamefound)
 
-A first step without a plugin: a generated Web Types file (`"web-types"` in package.json) gives the directive and tag
-completion and Ctrl+click from a tag to its class, not `{path}` navigation.
+Small, so no page of its own: a **Campaign** tab in an open preordered game on the Games page.
 
-## Waiting on something
+- The public API (help.gamefound.com/article/425) needs no key and returns a project by its name in the address, also years
+  after its campaign. The order's link has that name, so there's nothing to set up.
+- The tab: the campaign's dates and picture, the number of updates and comments ("2 new updates" since you last looked),
+  links to the project, its updates and your pledge.
+- **Refresh** (started by you) reads two pages in a tab, the way Recheck opens orders, for what the API doesn't give:
+  - the project's updates page (public): each update's title, summary, date and number, so the tab lists the latest;
+  - your pledge page: shipped or not, payment status, installments left.
+- BackerKit: its order page shows the estimated delivery date, locked and shipped. Other pledge managers: an expected month
+  you type.
 
-- Sleeve sizes / counts per game: an API is coming soon; until then sleeves are entered by hand (Games page).
-- BGG API token: once registered, Sync fetches the collection without the CSV export.
+### Market: campaigns that concern you (Gamefound)
 
-## Open items from the 2026-11-30 work
+- A **Campaigns** tab in the Market, beside Sell and Buy: active and upcoming campaigns from Gamefound's public API, only
+  those that concern you:
+  - by creators you backed (exact, from the orders' links);
+  - by publishers in your collection (by name, confirmed once);
+  - with a game of yours in the title (expansions, reprints).
+- Not by author: the API doesn't give them. A reminder in the app at the start and before the end.
+- The upcoming list is long (over 700) and few have a start date, so those say "announced". It answers in a normal browser
+  but not to scripts: when the extension's request is refused, it's read from a Gamefound tab.
 
-- Saving from the capture panel (features/orders/capture/direct-save.js) works in the browser test; in the user's
-  Chrome, folder access from inside a shop's page may be blocked (storage partitioning / permission) – then it falls
-  back to the queue (the status line's tooltip says why). Check after the first real captures.
-- Practice pages (training/ in the config folder) start accumulating with the next captures: run
-  `npm run orders:training-report <config folder>` now and then; promote taught rules with
-  `npm run orders:promote-rules`.
-- The browser test (e2e/smoke.py) is one long run; split it into scenarios if it gets flaky.
-- Publish steps are only tested against stub pages; a "check this page" dry run for the sites' forms was considered
-  and not done (each step would need a find-only mode).
+### Changelog of inserts and games
+
+- Your inserts: on an update, a list of added, changed and removed files (from the published files' fingerprints), to
+  edit before it goes into the post.
+- Other people's inserts: what a refresh changed (files, description, profiles, photos), compared before
+  `applyFetched` overwrites it.
+- New expansions of your games: details are read again only after 180 days, so owned games need it more often. Promos can
+  be hidden, as on Buy.
+
+### Photo editing
+
+- Before publishing and in offers: crop (to a site's ratio, one crop for several photos), rotate, straighten, resize,
+  brightness, contrast, white balance. In the browser, no paid API. The original is never changed: the edit is saved as
+  settings and applied when the photo is used. One shared component for models, offers and inserts.
+
+### Filaments (SpoolmanDB)
+
+- Pick the filaments you use from SpoolmanDB (free, no key: brand, name, colour, material, density, spool weight; no
+  prices) into Settings › Materials, with your price.
+- Which filaments a model was printed with, suggested from its 3MF: shown on the model and as a variable in the model
+  template (brand, colour, material). Also better estimates: the filament's own density and price in a game's total.
+
+### Better order capture and teaching
+
+- **Suggestions when teaching starts**: the site profile opens with what the reader already found on the page (products,
+  prices, shipping, date, total) marked and filled in; you only fix what's wrong. The same for a sale portal's form: its
+  fields recognised by their labels.
+- The reader, from the practice pages (`npm run orders:training-report <config folder>`; promote taught rules with
+  `npm run orders:promote-rules`): shipping and dates are what it gets wrong most. First keep a product's name in the
+  practice page when it's missing, so the report can say which one it means. Forum deals are conversations: old
+  dates in them mislead the reader.
+- **Check this page**: finds every field and says what's missing, without typing, clicking or uploading. A sale
+  portal's teaching can already show or try one field; add checking all of them. The publish panel (Printables,
+  MakerWorld, the forum) isn't taught – its steps are in code – so it gets its own check; choices behind menus show "not
+  checked".
+
+### Translation
+
+- Texts: Chrome's built-in translator (free, on the computer, Polish included, Chrome 138+), as a suggestion you
+  accept; never over your own words. Chrome allows it in extensions; the button hides where it's missing.
+- Titles: never by themselves, only by a button, because published titles aren't translations (Wingspan is "Na
+  skrzydłach"). The button offers known titles first (your edition's, BoardGamePrices'), then a machine translation.
+
+### Models: which insert a tip came from
+
+- A PayPal donation link can name what it's for: `…/donate/?hosted_button_id=<id>&item_name=<text>` (checked: the donation page
+  shows that text as the purpose; `custom` and `item_number` showed nowhere on it). Graal makes the link by itself: you give
+  yours once in Settings, and a variable in the model template (**Tip link**) adds the model's title, a short id and the
+  site, like `Wingspan insert [k3f9-p]`. The donor sees it, so it reads as a normal title.
+- Reading it back: PayPal's activity report (CSV) has an Item Title column; importing the file matches each tip by the id
+  in brackets, the rest are "unknown". Only the amount, currency, date and that text are kept, never who paid.
+- Models already published need an update to get their link. Revolut links can carry a note (undocumented); for
+  buycoffee.to nothing was found: tips from both are typed in.
+
+### Look
+
+- **Light / dark / system switch** in Settings (today Graal follows the system).
+- **Redesign**, page by page: about six font sizes and larger text, far fewer colours, less on the screen at once (less
+  important things in menus), easier to read, working on small screens.
+
+## Later
+
+### Game suggestions
+
+- Possible, with a catalogue of our own: BGG's API can't search by mechanic or author, but the ranks file gives the ids and
+  the API each game's mechanics, authors, weight, player counts and rating, 20 games a request. The top 2,000 is about 100
+  requests, under 10 minutes at today's pace, refreshed rarely.
+- Then: games with these mechanics, by these authors, without the ones you own, sorted by BGG's rating, to browse. No AI.
+- BGG's data is for non-commercial use, with credit, and never for training AI.
+- Photos: the API gives a cover (and the editions' covers), not the gallery; a link opens BGG's.
+
+## Low priority
+
+- **What to play**: a short survey (players, time, weight, mood) and suggestions from your own shelf, for games not played
+  lately first.
+- **Report a problem or an idea**: a report to copy (version, page, last error; no personal data) and a filled-in GitHub
+  issue for those with an account.
+- **Forum posts from the Sell page**: the forum's form filled without teaching (the publish panel's `#subject` and
+  `#message`, BBCode); a changed list edits the old post.
+- **Print queue**: planned prints with their filament and time added up. No spool stock.
+- **More insert sites**: Thingiverse, then Thangs and Cults3D; publishing through the panel, never their APIs.
+- **Phone app**: a new front end and its own way to share data; Graal's features plus logging plays (BGG documents no way
+  to send plays), finding rulebooks and adding a game by its barcode (GameUPC: a barcode -> the BGG id; a key by email). A
+  first step useful by itself: importing a BG Stats export.
+- **IntelliJ plugin** for component templates: the very last one, as coding is done with Claude. A generated Web Types file
+  would give most of it.
