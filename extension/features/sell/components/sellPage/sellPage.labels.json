@@ -1,6 +1,5 @@
 {
     "en": {
-        "heading": "Sell",
         "sub": "Your offers: write one here first, then put it up on the portals.",
         "search_game": "A game from your collection…",
         "create": "+ New offer",
@@ -49,7 +48,6 @@
         "anyGame": "any game"
     },
     "pl": {
-        "heading": "Sprzedaż",
         "sub": "Twoje oferty: najpierw napisz ją tutaj, potem wystaw na portalach.",
         "search_game": "Gra z Twojej kolekcji…",
         "create": "+ Nowa oferta",

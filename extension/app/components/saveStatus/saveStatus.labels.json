@@ -1,7 +1,8 @@
 {
     "en": {
-        "unsaved": "Unsaved changes…",
-        "saved": "Saved {time}",
+        "unsaved": "Saving",
+        "saved": "Saved",
+        "savedAt": "Saved {time}",
         "blocked_enterTitle": "Enter a title to save",
         "blocked_sameId": "Not saved yet: two sections share the id \"{id}\"",
         "cantSave": "Couldn't save: {error}",
@@ -13,8 +14,9 @@
         "cantSave_sell": "Couldn't save the offers: {error}"
     },
     "pl": {
-        "unsaved": "Niezapisane zmiany…",
-        "saved": "Zapisano {time}",
+        "unsaved": "Zapisuję",
+        "saved": "Zapisano",
+        "savedAt": "Zapisano {time}",
         "blocked_enterTitle": "Wpisz tytuł, by zapisać",
         "blocked_sameId": "Jeszcze nie zapisano: dwie sekcje mają ten sam identyfikator „{id}”",
         "cantSave": "Nie udało się zapisać: {error}",

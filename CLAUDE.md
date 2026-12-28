@@ -50,12 +50,12 @@ extension/
               work, `app`), profiles.js (open / create / rename a profile: every tab opens again on it), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
               features.js (Settings › Features: which parts of Graal are on, privacy),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
-              components/ (the app's own screens: prepare-screen)
+              menu.js (the sidebar: narrow / wide, the page shown), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, async, privacy, messages,
               data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
               tabs, component/: the component framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
-              headers, filter chips, search field, fold card, confirm bar, popup): knows no feature
+              headers, filter chips, search field, fold card, confirm bar, popup, icon): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
@@ -66,10 +66,10 @@ extension/
               stats (the sites' counts), sections/ (the model template: a section template, its move from the old
               versioned one), template/ (the old one's parts), imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
-              games-json (games.json edits), Plans page (plans-data: Create / Update model)
+              games-json (games.json edits), Plans page (plans-data: Create / Update model; opened from Models); modelsHead: the page's tabs (My models, Other people's: features/inserts, Statistics)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
-    log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
+    log/      the Log, in Settings (#/settings/log; log-data; the "needs a look" count on the menu's Settings)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates) and section templates: engine/ (syntax, fill, outputs, the editor's
               HTML), the section template page (#/templates/model, /sell, /list: template-data, kinds), the template editor
@@ -79,14 +79,14 @@ extension/
               (the editor's HTML and the preview's, and back), requests (the preview request, limits.json, Teach these,
               @mentions), profiles (forums.json), page/editor.js (on the forum: finds the boxes, answers the editor),
               editor/ (the iframe: editor-data, surface, forum), recognise/ (the window turning it on for a forum)
-    inserts/  other people's inserts: the Inserts page (#/inserts, #/insert/<id>), reading a link (sources: Printables /
+    inserts/  other people's inserts: Models › Other people's (#/inserts, #/insert/<id>), reading a link (sources: Printables /
               MakerWorld APIs; grab + shop + shops.json: a shop's page, also from its tab by the right-click item),
               files (the inserts folder: photos, 3MF, Analyze), inserts-data; their cost on the Games page
     stats/    the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize turns each statistic off, settings.json
               statsHidden): spending, value (cost per play / hour), play-figures, collection (pure), stats-data, components/
-    buy/      the Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
+    buy/      the Market's Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
-    sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer and list post templates (section
+    sell/     selling: the Market's Sell page (marketHead: the switch to Buy; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer and list post templates (section
               templates: sections/ – scope, render, the move from the old template/; offer-sections: an offer's cards), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
@@ -150,9 +150,9 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   config folder) are merged on top, per shop by host.
 - **Every config file goes through `JsonFile`** (core/README.md): merge-safe, locked across the extension's pages,
   checked (bgg.json: `checkBgg`), backed up to backups/. Use `state.store.file(path)`; never write files another way.
-- **What Graal does on its own is logged**: `state.store.log(kind, text, details, { attention })` (#/log page) –
+- **What Graal does on its own is logged**: `state.store.log(kind, text, details, { attention })` (Settings › Log) –
   purchases, merges, migrations, rechecks, fixes, rules taught, publish lookups. `attention`: the entry wants a look
-  (listed first on the Log page and counted in the sidebar until you mark it seen).
+  (listed first on the Log page and counted on the sidebar's Settings until you mark it seen).
 - **Data clean-ups are migrations** (app/migrations.js): named, in order, safe to run again, logged; recorded in
   bgg.json `migrations` and not run again (`always: true` for one that should).
 - **Loaded data is held, never replaced**: re-reading a file merges into the object already held (core/README.md);

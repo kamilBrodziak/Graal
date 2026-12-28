@@ -1,11 +1,13 @@
-// <g-privacy-toggle>: the sidebar's 👁 button – Privacy on / off (Settings › Features has the same switch). While it's
-// on, prices, totals and orders aren't shown anywhere (app/features.js); the data itself doesn't change. With Orders &
-// prices turned off there's nothing to hide: no button.
+// <g-privacy-toggle>: the sidebar's Privacy button – an open eye, or while it's on a crossed-out one on the accent colour
+// (Settings › Features has the same switch). While it's on, prices, totals and orders aren't shown anywhere
+// (app/features.js); the data itself doesn't change. With Orders & prices turned off there's nothing to hide: no button.
 import { Component } from '../../../core/ui/component/component.js';
 import { rs, features } from '../../reactive-state.js';
 import { saveSettings } from '../../state.js';
 
 export class PrivacyToggle extends Component {
+    static sheets = ['../foot.css'];
+
     get shown() {
         return features().orders;
     }
@@ -14,12 +16,16 @@ export class PrivacyToggle extends Component {
         return features().privacy;
     }
 
-    get cls() {
-        return this.on ? 'priv on' : 'priv';
+    get pressed() {
+        return String(this.on);
     }
 
-    get text() {
-        return this.on ? this.labels.hidden : this.labels.shown;
+    get cls() {
+        return this.on ? 'fb on' : 'fb';
+    }
+
+    get icon() {
+        return this.on ? 'eyeOff' : 'eye';
     }
 
     get hint() {

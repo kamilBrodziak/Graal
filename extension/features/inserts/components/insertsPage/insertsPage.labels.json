@@ -1,6 +1,5 @@
 {
     "en": {
-        "inserts": "Inserts",
         "linkPlaceholder": "Paste an insert's link: Printables, MakerWorld or a shop's product page…",
         "add": "Add",
         "adding": "Reading…",
@@ -29,7 +28,6 @@
         "status_buy_have": "Have"
     },
     "pl": {
-        "inserts": "Inserty",
         "linkPlaceholder": "Wklej link do insertu: Printables, MakerWorld albo strona produktu w sklepie…",
         "add": "Dodaj",
         "adding": "Czytam…",

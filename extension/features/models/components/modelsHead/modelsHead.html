@@ -1,0 +1,6 @@
+<div class="toolbar">
+    <h1>{labels.models}</h1>
+    <g-tab-bar g:if={several} class="sides" tabs={tabs} active={active} onpick={pickTab}></g-tab-bar>
+    <span class="grow"></span>
+    <slot></slot>
+</div>

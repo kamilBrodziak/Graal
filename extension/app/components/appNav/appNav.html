@@ -1,0 +1,6 @@
+<nav class={navCls}>
+    <a g:for={items} g:item="it" key={it.id} href={it.href} data-nav={it.id} class={it.cls} title={it.tip}>
+        <g-icon name={it.icon}></g-icon><span class="txt">{it.label}</span><span g:if={it.count} class="badge warn"
+              title={labels.needLook}>{it.count}</span>
+    </a>
+</nav>

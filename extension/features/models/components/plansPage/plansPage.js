@@ -1,4 +1,4 @@
-// <g-plans-page>: the Plans page (#/plans) – what you plan to make next: the language the texts are written in, + Plan,
+// <g-plans-page>: the Plans page (#/plans, opened from the Models page) – what you plan to make next: the language the texts are written in, + Plan,
 // the tabs (Updates of existing inserts / New inserts / Done), on New inserts the games you own with no insert yet (a
 // plan for one in a click), and a row per plan (<g-plan-row>): drag ⋮⋮ to set the order the forum lists them in.
 // What the components share is in ../../plans-data.js.

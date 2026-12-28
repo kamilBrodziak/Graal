@@ -1,6 +1,6 @@
 // Log page · what its components share: the entries read from logs/ (the period picked), the search, the kind shown,
 // open entries, and what acts on them – an entry's details as facts, links to what it's about, the last 30 days per
-// kind, marking an entry that wanted a look as seen, and the sidebar's count of those (the Log item's badge). The
+// kind, marking an entry that wanted a look as seen, and the menu's count of those (Settings, and Log in it). The
 // entries of a part of Graal turned off (Settings › Features) aren't listed or counted; while privacy is on no entry
 // shows its details (they can hold prices) or links to orders and shops.
 import { reactive, toRaw } from '../../core/vendor/reactivity.js';
@@ -144,15 +144,12 @@ export async function markSeen(e) {
     await state.store.seeLog(toRaw(e));
 }
 
-/* ---------- the sidebar's count ---------- */
+/* ---------- the menu's count ---------- */
 
-/** The Log item's badge in the sidebar: how many entries want a look. */
+/** How many entries want a look: shown on the sidebar's Settings and, in there, on Log. */
+export const waiting = reactive({ n: 0 });
 export function showBadge(entries) {
-    const el = document.getElementById('logBadge');
-    if (!el) return;
-    const n = entries.filter(wantsLook).length;
-    el.textContent = String(n);
-    el.hidden = !n;
+    waiting.n = entries.filter(wantsLook).length;
 }
 
 /** Reads the last three months' entries for the sidebar's count (the app calls it as pages change). */

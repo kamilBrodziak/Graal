@@ -9,7 +9,8 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 - `settings-data.js` – what the components share: the tab (`ui.tab`, kept while the app is open; the address follows
   it without redrawing the page), the folders' names, `persist()` (saves settings.json, then the games index the
   capture panel reads) and `languagesChanged()` (the languages offered everywhere follow Settings › Languages).
-- `components/` – `settingsPage` (the title, the rail: tabs and Find a setting, every tab drawn so Find sees them
+- `components/` – `settingsPage` (the title, the rail: tabs, Find a setting and, at the window's bottom, Log –
+  features/log –, every tab drawn so Find sees them
   all), `settingsVersion` (top right: the version running, Update to a newer release – features/update/README.md)
   and one component per tab:
 

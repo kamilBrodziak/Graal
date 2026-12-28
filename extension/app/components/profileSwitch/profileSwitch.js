@@ -1,27 +1,30 @@
-// <g-profile-switch>: the sidebar's profile, under Graal's name – a button with the open profile's name, its list the
-// other profiles (one picked: every Graal tab opens again on it) and New profile… (the setup screen's profile step,
-// #/profiles). Nothing before a profile is open (the setup screen).
+// <g-profile-switch>: the sidebar's profile, its last button – the open profile's name, its list the other profiles (one
+// picked: every Graal tab opens again on it) and New profile… (the setup screen's profile step, #/profiles). Nothing
+// before a profile is open (the setup screen).
 import { Component } from '../../../core/ui/component/component.js';
 import { profiles, openProfile } from '../../profiles.js';
 
-const NEW = '+new';
-
 export class ProfileSwitch extends Component {
+    static sheets = ['../foot.css'];
+    profiles = profiles;
+
     get shown() {
         return Boolean(profiles.current);
     }
 
-    get label() {
-        return `👤 ${profiles.current} ▾`;
+    get hint() {
+        return `${profiles.current}\n${this.labels.hint}`;
     }
 
-    get items() {
-        const others = profiles.all.filter(name => name !== profiles.current).map(name => ({ key: name, name }));
-        return [...others, { key: NEW, name: this.labels.newProfile }];
+    get others() {
+        return profiles.all.filter(name => name !== profiles.current).map(name => ({ name }));
     }
 
-    pickProfile(e) {
-        if (e.detail === NEW) location.hash = '#/profiles';
-        else openProfile(e.detail);
+    openOther(e, { p }) {
+        openProfile(p.name);
+    }
+
+    createNew() {
+        location.hash = '#/profiles';
     }
 }

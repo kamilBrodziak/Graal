@@ -1,10 +1,8 @@
-<div class="toolbar head">
-    <h1>{labels.models}</h1>
-    <g-tab-bar class="pagetabs" tabs={tabs} active={lib.tab} onpick={pickTab}></g-tab-bar>
-    <span class="grow"></span>
+<g-models-head active={lib.tab}>
     <span class="small muted">{syncNote}</span>
+    <button class="plans" title={labels.plansTitle} onclick={openPlans}>{labels.plans}</button>
     <button class="primary" onclick={newModel}>{labels.newModel}</button>
-</div>
+</g-models-head>
 <g-models-stats g:if={isStats}></g-models-stats>
 <template g:else>
     <div class="toolbar find">

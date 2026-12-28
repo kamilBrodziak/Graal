@@ -1,11 +1,14 @@
-// <g-save-status>: the sidebar's status line – how the last save went (core/data/autosave.js `saveStatus`): unsaved
-// changes, saved at (time), not saved yet and why (a new model without a title, two template sections with one id), or
-// a note (publishing's progress). A failed save and a save with news (a new template version) are toasts too. It
-// words what autosave.js records, so pages pass it no words.
+// <g-save-status>: how the last save went, beside Graal's name in the sidebar (core/data/autosave.js `saveStatus`): a
+// mark for saving and saved (when: its tooltip); in words why it isn't saved yet (a new model without a title, two
+// template sections with one id) or a note (publishing's progress) – in the narrow sidebar the mark, the rest on hover.
+// A failed save and a save with news (a new template version) are toasts too. It words what autosave.js records, so
+// pages pass it no words.
 import { Component, format } from '../../../core/ui/component/component.js';
 import { watch } from '../../../core/vendor/reactivity.js';
 import { saveStatus } from '../../../core/data/autosave.js';
 import { toast } from '../../../core/ui/dom.js';
+
+const MARKS = { unsaved: '…', saved: '✓', blocked: '⚠', note: '↻' };
 
 export class SaveStatus extends Component {
     status = saveStatus;
@@ -14,10 +17,24 @@ export class SaveStatus extends Component {
     get text() {
         const s = this.status;
         if (s.state === 'unsaved') return this.labels.unsaved;
-        if (s.state === 'saved') return format(this.labels.saved, { time: new Date(s.at).toLocaleTimeString() });
+        if (s.state === 'saved') return this.labels.saved;
         if (s.state === 'blocked') return format(this.labels[`blocked_${s.reason}`] || '', s.values);
         if (s.state === 'note') return s.note;
         return '';
+    }
+
+    get mark() {
+        return MARKS[this.status.state] || '';
+    }
+
+    /** The words beside the mark: only what you'd want to read (why it isn't saved, publishing's progress). */
+    get line() {
+        return ['blocked', 'note'].includes(this.status.state) ? this.text : '';
+    }
+
+    get hint() {
+        const s = this.status;
+        return s.state === 'saved' ? format(this.labels.savedAt, { time: new Date(s.at).toLocaleTimeString() }) : this.text;
     }
 
     get lineCls() {
@@ -34,6 +51,7 @@ export class SaveStatus extends Component {
 
     renderedCallback() {
         this.toggleAttribute('hidden', !this.text);
+        this.classList.toggle('long', !!this.line);
     }
 
     disconnectedCallback() {

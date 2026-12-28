@@ -9,31 +9,17 @@
   <body>
     <div class="shell">
       <aside class="appnav">
-        <a class="brand" href="#/">Graal</a>
-        <g-profile-switch></g-profile-switch>
-        <nav>
-          <a href="#/" data-nav="library" data-route="">Models</a>
-          <a href="#/inserts" data-nav="inserts" data-route="inserts">Inserts</a>
-          <a href="#/games" data-nav="games">Games</a>
-          <a href="#/stats" data-nav="stats">Stats</a>
-          <a href="#/buy" data-nav="buy" data-route="buy">Buy</a>
-          <a href="#/orders" data-nav="orders" data-route="orders">Orders</a>
-          <a href="#/sell" data-nav="sell" data-route="sell">Sell</a>
-          <a href="#/plans" data-nav="plans" data-route="plans">Plans</a>
-          <a href="#/templates" data-nav="templates" data-route="templates">Templates</a>
-          <a href="#/log" data-nav="log" title="What Graal did: captured orders, merges, clean-ups, rechecks"
-            >Log <span id="logBadge" class="badge warn" title="Entries that need a look" hidden></span
-          ></a>
-          <a href="#/settings" data-nav="settings">Settings</a>
-        </nav>
+        <div class="apptop">
+          <a class="brand" href="#/"><img src="../icons/icon.svg" alt="" /><span>Graal</span></a>
+          <g-save-status hidden></g-save-status>
+          <g-menu-flip></g-menu-flip>
+        </div>
+        <g-app-nav></g-app-nav>
         <div class="navfoot">
-          <g-save-status class="muted" hidden></g-save-status>
           <g-privacy-toggle></g-privacy-toggle>
           <g-tip-jar></g-tip-jar>
-          <span id="lastSync" class="small muted" title="Settings › Sync: how often it runs by itself"></span>
-          <button id="sync" class="sync" title="BGG games, then links and dates from Printables and MakerWorld">
-            ↻ Sync
-          </button>
+          <g-sync-button></g-sync-button>
+          <g-profile-switch></g-profile-switch>
         </div>
       </aside>
       <main id="view"></main>

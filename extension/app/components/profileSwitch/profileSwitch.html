@@ -1,2 +1,10 @@
-<g-menu-button g:if={shown} class="ps" look="button" label={label} hint={labels.hint} heading={labels.heading} items={items}
-               onpick={pickProfile}></g-menu-button>
+<g-popup g:if={shown}>
+    <button slot="trigger" type="button" class="fb" title={hint} aria-haspopup="menu">
+        <g-icon name="profile"></g-icon><span class="txt">{profiles.current}</span><span class="arr" aria-hidden="true">▴</span>
+    </button>
+    <div class="menu" role="menu">
+        <div class="mhead" g:if={others.length}>{labels.heading}</div>
+        <button type="button" role="menuitem" g:for={others} g:item="p" key={p.name} data-close onclick={openOther}>{p.name}</button>
+        <button type="button" role="menuitem" data-close onclick={createNew}>{labels.newProfile}</button>
+    </div>
+</g-popup>

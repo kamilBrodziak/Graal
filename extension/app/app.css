@@ -73,45 +73,70 @@ a {
   background: var(--panel);
   border-right: 1px solid var(--line);
 }
+/* only the icons (app/menu.js: a small window, or the button beside Graal's name); its components read the two properties */
+.shell.narrow {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+.narrow .appnav {
+  --gMenuText: none;
+  --gMenuAlign: center;
+  /* as wide as the logo and the arrow above them */
+  --gIconSize: 30px;
+  --gIconStroke: 1.4;
+  --gMenuPad: 4px;
+  --gMenuButton: 38px;
+  padding-inline: 8px;
+}
+/* Graal's name, the last save's mark, narrow / wide; why something isn't saved goes on a line under them */
+.apptop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  padding: 0 6px 0 10px;
+}
+.apptop g-save-status.long {
+  order: 1;
+  flex-basis: 100%;
+}
+.narrow .apptop {
+  position: relative;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+/* the mark in the space over the pages, so nothing moves when it comes */
+.narrow .apptop g-save-status {
+  position: absolute;
+  top: 100%;
+  line-height: 14px;
+}
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 16px;
   text-decoration: none;
   color: var(--text);
-  padding: 4px 10px 0;
+  margin-right: auto;
 }
-.appnav nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
+.narrow .brand {
+  margin: 0;
 }
-.appnav nav a {
-  text-decoration: none;
-  color: var(--muted);
-  padding: 7px 10px;
-  border-radius: 8px;
+.brand img {
+  width: 18px;
+  height: 18px;
 }
-.appnav nav a:hover {
-  background: var(--soft);
-  color: var(--text);
-}
-.appnav nav a .badge {
-  margin-left: 4px;
-}
-.appnav nav a.active {
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
+.narrow .brand span {
+  display: none;
 }
 .navfoot {
   display: grid;
   gap: 6px;
-  padding: 10px 6px 0;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
-}
-#lastSync:empty {
-  display: none;
 }
 main {
   padding: 20px;

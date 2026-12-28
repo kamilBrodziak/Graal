@@ -1,5 +1,5 @@
 // <g-models-page>: the Models page (#/) – your models as cards (search, sort, the site filter, "changed since the last
-// site update", "older template") or, on its second tab, the Statistics from Printables and MakerWorld.
+// site update", "older template") or, on another tab, the Statistics from Printables and MakerWorld (the tabs: <g-models-head>); Plans opens what you plan next.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
 import { lib, models, shownModels, thumbs, SORTS, SITE_FILTERS } from '../../models-data.js';
@@ -7,13 +7,6 @@ import { STAT_SITES, statsOf } from '../../stats.js';
 
 export class ModelsPage extends Component {
     lib = lib;
-
-    get tabs() {
-        return [
-            { id: 'models', label: this.labels.tabModels, count: models().length },
-            { id: 'stats', label: this.labels.tabStats },
-        ];
-    }
 
     get isStats() {
         return lib.tab === 'stats';
@@ -54,8 +47,8 @@ export class ModelsPage extends Component {
         thumbs.clear(); // a cover may have changed in the editor
     }
 
-    pickTab(e) {
-        lib.tab = e.detail;
+    openPlans() {
+        location.hash = '#/plans';
     }
 
     newModel() {

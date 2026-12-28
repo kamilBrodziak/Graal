@@ -91,7 +91,7 @@ def run(T, v):
 
     # ---- Selling off: no Sell page, no sell templates, no Portals tab ----
     flip("sw-sell")
-    assert not nav_shown("sell")
+    assert not nav_shown("market")  # Buying is off too
     rep["railNoSell"] = rail()
     assert not any(t.startswith("Portals") for t in rep["railNoSell"]), rep["railNoSell"]
     page.goto(base + "#/sell")
@@ -109,10 +109,10 @@ def run(T, v):
     assert f["models"] is False, f
     assert page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_checked()
     assert not page.locator("g-settings-features g-switch-toggle.sw-mymodels input").is_disabled()
-    assert nav_shown("library") and not nav_shown("inserts")
+    assert nav_shown("library")
     # ---- My models off too: no Models / Plans pages (the start page is the games), no Insert column, no Publishing tab ----
     flip("sw-mymodels")
-    assert not nav_shown("library") and not nav_shown("plans")
+    assert not nav_shown("library")
     rep["railNoModels"] = rail()
     assert not any(t.startswith("Publishing") for t in rep["railNoModels"]), rep["railNoModels"]
     page.goto(base + "#/")
@@ -127,7 +127,7 @@ def run(T, v):
     # ---- everything back on: the pages and the data as they were ----
     f = saved_features()
     assert all(f.get(k, True) for k in ("orders", "sell", "models", "myModels")) and not f["privacy"], f
-    assert nav_shown("library") and nav_shown("orders") and nav_shown("sell")
+    assert nav_shown("library") and nav_shown("orders") and nav_shown("market")
     assert bgg_json() == before, "bgg.json changed while switching parts of Graal"
 
     v["features_report"] = rep

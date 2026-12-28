@@ -1,0 +1,45 @@
+/* a short window scrolls the pages, the buttons under them stay */
+:host {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+nav a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: var(--gMenuAlign, flex-start);
+    gap: 10px;
+    padding: var(--gMenuPad, 7px 10px);
+    border-radius: 8px;
+    color: var(--muted);
+    text-decoration: none;
+}
+nav a:hover {
+    background: var(--soft);
+    color: var(--text);
+}
+nav a.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+}
+.txt {
+    display: var(--gMenuText, inline);
+}
+.badge {
+    margin-left: auto;
+}
+.narrow .badge {
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    padding: 0 5px;
+    font-size: 10px;
+}

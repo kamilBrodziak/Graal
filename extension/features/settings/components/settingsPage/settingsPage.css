@@ -1,6 +1,38 @@
+/* the page fills the window (less main's padding), so the rail reaches its bottom: Log is there */
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 40px);
+}
+.lay {
+    flex: 1;
+}
 .rail {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+}
+.tabs-find {
     position: sticky;
     top: 12px;
+}
+.log {
+    position: sticky;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+}
+.log.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+.log .badge {
+    margin-left: auto;
 }
 .findbox {
     margin-top: 14px;

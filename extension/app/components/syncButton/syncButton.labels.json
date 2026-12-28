@@ -1,0 +1,14 @@
+{
+    "en": {
+        "sync": "Sync",
+        "lastSynced": "Last synced: {at}",
+        "notSynced": "Not synced yet",
+        "hint": "BGG games, then links and dates from Printables and MakerWorld"
+    },
+    "pl": {
+        "sync": "Sync",
+        "lastSynced": "Ostatnia synchronizacja: {at}",
+        "notSynced": "Jeszcze nie zsynchronizowano",
+        "hint": "Gry z BGG, potem linki i daty z Printables i MakerWorld"
+    }
+}

@@ -2,7 +2,7 @@
     "en": {
         "notFoundHeading": "No such insert",
         "notFound": "It may have been moved to trash.",
-        "back": "← Inserts",
+        "back": "← Other people's",
         "untitled": "(no title)",
         "openOn": "Open on {site} ↗",
         "refresh": "↻ Refresh",
@@ -26,7 +26,7 @@
     "pl": {
         "notFoundHeading": "Nie ma takiego insertu",
         "notFound": "Mógł trafić do kosza.",
-        "back": "← Inserty",
+        "back": "← Cudze",
         "untitled": "(bez tytułu)",
         "openOn": "Otwórz na {site} ↗",
         "refresh": "↻ Odśwież",

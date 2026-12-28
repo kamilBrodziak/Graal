@@ -1,0 +1,10 @@
+{
+    "en": {
+        "makeNarrow": "Collapse the menu: icons only",
+        "makeWide": "Expand the menu: icons and names"
+    },
+    "pl": {
+        "makeNarrow": "Zwiń menu: same ikony",
+        "makeWide": "Rozwiń menu: ikony i nazwy"
+    }
+}

@@ -1,4 +1,6 @@
-:host {
-    display: block;
-    padding: 0 4px;
+.arr {
+    display: var(--gMenuText, block);
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
 }

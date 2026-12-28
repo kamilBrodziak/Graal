@@ -1,0 +1,57 @@
+/* The sidebar's buttons (Privacy, Tip, Sync, the profile): one height, the icon in line with the pages' icons above; in
+   the narrow sidebar just the icon. What a button opens goes upwards, as it sits at the sidebar's foot. */
+:host {
+    position: relative;
+    display: block;
+}
+.fb {
+    display: flex;
+    align-items: center;
+    justify-content: var(--gMenuAlign, flex-start);
+    gap: 10px;
+    width: 100%;
+    height: var(--gMenuButton, 34px);
+    padding: 0 var(--gMenuPad, 9px);
+}
+.fb .txt {
+    display: var(--gMenuText, block);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.menu {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 0;
+    z-index: 15;
+    display: grid;
+    min-width: 220px;
+    max-height: 60vh;
+    overflow: auto;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+.mhead {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 8px 2px;
+}
+.menu a,
+.menu button {
+    display: block;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    font-size: 13px;
+    text-align: left;
+    color: var(--text);
+    text-decoration: none;
+}
+.menu a:hover,
+.menu button:hover {
+    background: var(--soft);
+}

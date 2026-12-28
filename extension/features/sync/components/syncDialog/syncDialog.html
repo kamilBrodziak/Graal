@@ -42,7 +42,7 @@
             <input type="file" accept=".csv,text/csv" hidden g:ref="csv" onchange={csvPicked} />
         </div>
         <div class="modal-foot" g:if={finished}>
-            <a class="small grow" href="#/log" onclick={closeIt}>{labels.openLog}</a>
+            <a class="small grow" href="#/settings/log" onclick={closeIt}>{labels.openLog}</a>
             <button type="button" class="primary" onclick={closeIt}>{labels.close}</button>
         </div>
     </div>

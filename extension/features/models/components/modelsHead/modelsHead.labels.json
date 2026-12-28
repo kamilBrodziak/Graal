@@ -1,0 +1,14 @@
+{
+    "en": {
+        "models": "Models",
+        "mine": "My models",
+        "others": "Other people's",
+        "stats": "Statistics"
+    },
+    "pl": {
+        "models": "Modele",
+        "mine": "Moje modele",
+        "others": "Cudze",
+        "stats": "Statystyki"
+    }
+}

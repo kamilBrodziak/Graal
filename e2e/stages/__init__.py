@@ -23,6 +23,7 @@ ORDER = [
     'inserts',
     'forum_editor',
     'import_models',
+    'menu',
     'log_and_games',
     'app_language',
     'updates',

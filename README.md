@@ -21,12 +21,35 @@ and sell games on sale portals. Everything stays on your computer: no server, no
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
      instead).
    - **Languages**, **Currencies**, **Materials** (sleeves, filament price), **Portals** (where you sell).
-6. Click **↻ Sync** in the sidebar to bring in your games and published listings.
+6. Click **Sync** in the sidebar to bring in your games and published listings.
 
 To update, use **Settings › Update to <version>** (see [Updates](#updates)); in a git clone, `git pull` on `main`,
 then click ↻ on Graal's card in `chrome://extensions`.
 
 ## Features
+
+### The menu
+
+- Every page in the sidebar has an icon; the arrow beside **Graal** collapses the menu to icons only, and back. In a
+  small window it's collapsed by itself.
+- **Models** holds your models, other people's and the statistics; **Market** holds **Buy** and **Sell**.
+
+### Games (BoardGameGeek)
+
+- Your collection in tabs (Owned, Preordered, Wishlist, Want to play…), with search, sorting and filters; the
+  **Rating** column shows your rating and BGG's average (its ⋯ sorts by either). Tables keep their column headers
+  in view as you scroll.
+- An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
+  categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
+  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour.
+- What you paid for each game, expansion, upgrade and bundle, with totals per game. An expansion of several of your
+  games counts in one game's total only, marked **⇄ also for…**.
+- A standalone game (one that's also an expansion, like a game's standalone sequel) can go under its base game: ⋯
+  **Put under another game…** in its **Bought** tab. It then shows in that game's row with its own expansions under
+  it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
+- Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
+  total; the **Insert** tab picks which one.
+- Prices in other currencies are converted at the NBP rate of the purchase date.
 
 ### Models (your insert listings)
 
@@ -38,9 +61,13 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Duplicate** starts a new model from an existing one.
 - Changes save by themselves.
 
-### Inserts (other people's)
+### Plans
 
-- Paste a link from Printables, MakerWorld or a shop on the **Inserts** page: Graal reads its title, description,
+- **Plans** (at the top of the Models page): planned updates and new inserts, posted on the forum with your models.
+
+### Other people's models (Models › Other people's)
+
+- Paste a link from Printables, MakerWorld or a shop on the **Other people's** tab: Graal reads its title, description,
   photos, files and print profiles (filament, time), or the shop's price.
 - On a shop that doesn't let Graal in (Etsy and others), right-click the product's page › **Graal: add this insert**.
 - The game and its expansions are picked from the title (change them on the insert's page); mark it **To print** /
@@ -48,7 +75,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - A printed insert's filament, or what a bought one cost, counts in its game's total on the **Games** page.
 - **Save photos** and **Add files…** keep them in the inserts folder (**Settings › Folders**); MakerWorld's 3MF
   downloads with your MakerWorld login; **Analyze** reads the filament from the files.
-- **↻ Sync** reads the Printables and MakerWorld ones again.
+- **Sync** reads the Printables and MakerWorld ones again.
 
 ### Publishing
 
@@ -58,6 +85,41 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Graal never presses the site's final Publish button: you check and publish yourself.
 - While you just browse a site, Graal shows only a small round button in the corner; the panel opens by itself only
   after **Publish to…** or **Update on…** (or when you click that button).
+
+### Stats
+
+- Your games in numbers, in three tabs: **Spending** (per year, month, shop, kind and currency; cost per play and per
+  hour, best and worst value, the unplayed shelf, sales), **Plays** (over time, h-index, most played, gathering dust,
+  player counts, wins, weekdays, places, length against BGG) and **Collection** (growth, player-count fit, weight,
+  ratings against BGG, categories / mechanics / designers, decades, playing time, BGG ranks, inserts).
+- **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
+- **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
+- Spending shows only with **Orders & prices** on; amounts hide with privacy.
+
+### Orders
+
+- **Capture an order:** on a shop's order page, right-click → **Graal: capture this order** (or Alt+Shift+M).
+  A panel reads the products and prices and matches them to your collection; check them and save.
+- Bundles, discounts, shipping, tax on top and mixed currencies are handled.
+- **Teach the reader** when a shop isn't read right, or teach a whole site's layout.
+- The **Orders** page lists your orders: edit, merge, move items, paste an invoice's text, recheck all orders.
+
+### Market: Buy
+
+- Turn it on in **Settings › Features** (**Buying**).
+- **Missing expansions**: each game you own, with the expansions BGG lists for it that you don't have yet; click a
+  game to see them (a link to each on BGG, and its status when it's on your wishlist). **Hide promos** leaves out
+  promo cards and packs.
+
+### Market: Sell
+
+- Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
+  own, one of your upgrades, or one of your insert models (what it holds and its sleeves come from the model).
+- **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
+  order** with the days it takes; **Listings** records each copy sold.
+- A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
+- **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
+- A **list post** with all your offers in one post.
 
 ### Templates
 
@@ -84,67 +146,11 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Write in English, add translations (Polish to start with) for any text.
 - Each site gets its own language (e.g. the forum in Polish).
 
-### Plans
-
-- Planned updates and new inserts, posted on the forum with your models.
-
-### Games (BoardGameGeek)
-
-- Your collection in tabs (Owned, Preordered, Wishlist, Want to play…), with search, sorting and filters; the
-  **Rating** column shows your rating and BGG's average (its ⋯ sorts by either). Tables keep their column headers
-  in view as you scroll.
-- An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
-  categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
-  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour.
-- What you paid for each game, expansion, upgrade and bundle, with totals per game. An expansion of several of your
-  games counts in one game's total only, marked **⇄ also for…**.
-- A standalone game (one that's also an expansion, like a game's standalone sequel) can go under its base game: ⋯
-  **Put under another game…** in its **Bought** tab. It then shows in that game's row with its own expansions under
-  it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
-- Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
-  total; the **Insert** tab picks which one.
-- Prices in other currencies are converted at the NBP rate of the purchase date.
-
-### Stats
-
-- Your games in numbers, in three tabs: **Spending** (per year, month, shop, kind and currency; cost per play and per
-  hour, best and worst value, the unplayed shelf, sales), **Plays** (over time, h-index, most played, gathering dust,
-  player counts, wins, weekdays, places, length against BGG) and **Collection** (growth, player-count fit, weight,
-  ratings against BGG, categories / mechanics / designers, decades, playing time, BGG ranks, inserts).
-- **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
-- **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
-- Spending shows only with **Orders & prices** on; amounts hide with privacy.
-
-### Buy
-
-- Turn it on in **Settings › Features** (**Buying**).
-- **Missing expansions**: each game you own, with the expansions BGG lists for it that you don't have yet; click a
-  game to see them (a link to each on BGG, and its status when it's on your wishlist). **Hide promos** leaves out
-  promo cards and packs.
-
-### Orders
-
-- **Capture an order:** on a shop's order page, right-click → **Graal: capture this order** (or Alt+Shift+M).
-  A panel reads the products and prices and matches them to your collection; check them and save.
-- Bundles, discounts, shipping, tax on top and mixed currencies are handled.
-- **Teach the reader** when a shop isn't read right, or teach a whole site's layout.
-- The **Orders** page lists your orders: edit, merge, move items, paste an invoice's text, recheck all orders.
-
-### Sell
-
-- Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
-  own, one of your upgrades, or one of your insert models (what it holds and its sleeves come from the model).
-- **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
-  order** with the days it takes; **Listings** records each copy sold.
-- A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
-- **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
-- A **list post** with all your offers in one post.
-
 ### Profiles
 
 - Each **profile** has its own collection, models, offers, settings and models folder, kept in its own folder inside
   the Graal folder (`profiles/<name>`); the exchange rates are shared.
-- The sidebar's **👤 <name>** button opens another profile, or **New profile…** (it starts empty, as on the first
+- The sidebar's last button, with the profile's name, opens another profile, or **New profile…** (it starts empty, as on the first
   start). Graal opens on the profile you used last.
 - **Settings › Folders** renames the profile (its folder too), deletes it (its folder goes to the Graal folder's
   `trash/`, from where you can move it back) or changes the Graal folder.
@@ -155,7 +161,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   models** (inserts you design: publishing, plans) and **Other people's inserts** (ones you print or buy) – each on its
   own –, and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
   brings everything back.
-- **Privacy** (there, or **👁 Prices shown** in the sidebar) hides what you paid, the totals and your orders, e.g.
+- **Privacy** (there, or the button with an eye in the sidebar) hides what you paid, the totals and your orders, e.g.
   when you share your screen. Your data doesn't change.
 
 ### Rich editor on forums
@@ -177,12 +183,14 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Sync and Log
 
-- **↻ Sync** updates your BGG collection and plays, your listings' links and dates and the other people's inserts you
+- **Sync** updates your BGG collection and plays, your listings' links and dates and the other people's inserts you
   added; it can run by itself weekly or monthly.
 - It asks first: **Normal sync** (only what changed on BGG – quick) or **Complete sync** (everything again, including
   games you removed on BGG and price or comment edits).
-- **Log** shows what Graal did on its own; items that need a look are counted in the sidebar.
-- **Tip** (above **↻ Sync**): if Graal saves you time, leave its author a tip through buycoffee.to (BLIK), Revolut
+- Point at **Sync** in the sidebar to see when it last ran.
+- **Log** (at the bottom of **Settings**' tabs) shows what Graal did on its own; items that need a look are counted on
+  **Settings** in the sidebar.
+- **Tip** (above **Sync**): if Graal saves you time, leave its author a tip through buycoffee.to (BLIK), Revolut
   or PayPal.
 
 ### Updates
@@ -219,13 +227,13 @@ then click ↻ on Graal's card in `chrome://extensions`.
   the profiles listed, or rename it back.
 - **A shop isn't read right**: fix it in the capture panel and teach the reader; **Why?** shows how it read the
   page.
-- **A game you removed or a price you changed on BGG still shows**: run **↻ Sync** and pick **Complete sync**.
+- **A game you removed or a price you changed on BGG still shows**: run **Sync** and pick **Complete sync**.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
 - **Update says the folder isn't Graal's**: pick the folder you loaded in `chrome://extensions` (the one with
   `manifest.json`).
-- **Orders, Sell, Models or Plans is gone from the sidebar**: its part is turned off; turn it on in **Settings ›
+- **Orders, Market or Models (or one of its tabs) is gone from the sidebar**: its part is turned off; turn it on in **Settings ›
   Features**.
-- **Prices show •••**: privacy is on; click **👁 Prices hidden** in the sidebar.
+- **Prices show •••**: privacy is on; click **Privacy** in the sidebar.
 - **The forum editor isn't there**: turn it on in **Settings › Features** and recognise the forum again (right-click
   its page); **Forum editor** shows the text as the forum gets it.
 - **Something in the forum editor doesn't work**: **Forum editor** gives you the forum's own box back for that post.

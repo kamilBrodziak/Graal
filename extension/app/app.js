@@ -24,6 +24,7 @@ import {
 } from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
 import { routeOn, routeFeature } from "./features.js";
+import { showInMenu } from "./menu.js";
 import { effect } from "../core/vendor/reactivity.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
 import { refreshBadge } from "../features/log/log-data.js";
@@ -36,14 +37,9 @@ import { afterUpdate, checkForUpdate, announceOnce } from "../features/update/up
 // the toasts' words (app.labels.json)
 const labels = await moduleLabels(import.meta.url);
 await load(new URL("./components/pageError/pageError.js", import.meta.url));
-// the sidebar's status line (core/data/autosave.js: how the last save went)
-await load(new URL("./components/saveStatus/saveStatus.js", import.meta.url));
-// the sidebar's "Tip" button, above ↻ Sync
-await load(new URL("./components/tipJar/tipJar.js", import.meta.url));
-// the sidebar's 👁: privacy on / off (Settings › Features)
-await load(new URL("./components/privacyToggle/privacyToggle.js", import.meta.url));
-// the sidebar's profile: open another one, New profile
-await load(new URL("./components/profileSwitch/profileSwitch.js", import.meta.url));
+// the sidebar's: narrow / wide, the pages, how the last save went (core/data/autosave.js), Privacy, Tip, ↻ Sync, the profile
+for (const name of ["menuFlip", "appNav", "saveStatus", "privacyToggle", "tipJar", "syncButton", "profileSwitch"])
+  await load(new URL(`./components/${name}/${name}.js`, import.meta.url));
 
 export const $view = document.getElementById("view");
 /** The focused element, inside components too (document.activeElement is the component then). */
@@ -63,19 +59,9 @@ export async function route() {
   // a page's "leave?" check (the editor's unsaved changes) belongs to the page drawn until now: the page drawn
   // next sets its own
   window.__beforeLeave = null;
-  document
-    .querySelectorAll("[data-nav]")
-    .forEach((a) =>
-      a.classList.toggle(
-        "active",
-        hash === a.getAttribute("href") ||
-          (a.dataset.nav === "library" && hash.startsWith("#/model")) ||
-          (a.dataset.nav === "templates" && hash.startsWith("#/templates")) ||
-          (a.dataset.nav === "inserts" && hash.startsWith("#/insert")) ||
-          (a.dataset.nav === "sell" && hash.startsWith("#/sell")) ||
-          (a.dataset.nav === "settings" && /^#\/(settings|import)/.test(hash)),
-      ),
-    );
+  // an address no route has: the models
+  const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, "#/");
+  showInMenu(hash === "#/profiles" ? null : to.pattern);
   if (!ready) {
     // the sidebar's profile switch as soon as the profile is known, while its data still loads
     const s = await init({ opened: () => readProfiles().catch((e) => console.error("Graal: profiles", e)) });
@@ -90,18 +76,17 @@ export async function route() {
     ready = true;
     setLanguage(state.settings.uiLanguage); // the components' labels
     if (state.loadErrors.length) toast(state.loadErrors.join(" · "), "error");
-    showLastSync();
-    showFeatures();
+    // the sidebar was drawn before the settings were read: it follows them from here on
+    renderAll();
+    followFeatures();
     showUpdates();
     // Settings › Sync: by itself when it's due (no dialog; a toast says what it did), then shown in place
     if (syncDue(state.settings)) runSync(refresh, { auto: true });
   }
   // the sidebar's New profile: the profiles, with the way back
   if (hash === "#/profiles") return renderProfiles();
-  // the sidebar's count of log entries that want a look
+  // the menu's count of log entries that want a look
   refreshBadge();
-  // an address no route has: the models
-  const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, "#/");
   // the start page is the models: with them turned off, the games
   if (to.pattern === "" && !routeOn(state.settings, "")) return void location.replace("#/games");
   // a page of a part that's turned off (Settings › Features): said, with the way to turn it on
@@ -149,7 +134,7 @@ function refresh() {
   run();
 }
 
-document.getElementById("sync").addEventListener("click", () => ready && runSync(refresh));
+document.querySelector("g-sync-button").addEventListener("click", () => ready && runSync(refresh));
 
 /**
  * Updates (features/update): once after Graal was updated, What's new over the page; a newer release on GitHub
@@ -173,16 +158,12 @@ async function showUpdates() {
   }
 }
 
-/**
- * The sidebar's pages of the parts turned on (Settings › Features, app/features.js): flipping a switch shows or hides
- * them at once; the page you're on goes when its part is turned off.
- */
-function showFeatures() {
+/** The page you're on goes when its part is turned off (Settings › Features, app/features.js), comes when it's on. */
+function followFeatures() {
   let first = true;
   effect(() => {
     const s = rs.settings;
     JSON.stringify(s.features); // every switch
-    document.querySelectorAll("[data-route]").forEach((a) => (a.hidden = !routeOn(s, a.dataset.route)));
     const to = matchRoute(ROUTES, location.hash || "#/");
     // the first time, route() is drawing the page itself
     if (!first && to && !routeOn(s, to.pattern)) queueMicrotask(route);
@@ -190,21 +171,8 @@ function showFeatures() {
   });
 }
 
-/** "Last synced: 30 Nov, 15:40" next to ↻ Sync. */
-function showLastSync() {
-  const at = state.settings.lastSync;
-  document.getElementById("lastSync").textContent = at
-    ? format(labels.lastSynced, {
-        at: new Date(at).toLocaleString(undefined, {
-          day: "numeric",
-          month: "short",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      })
-    : labels.notSynced;
-}
-window.addEventListener("mg:synced", showLastSync);
+// its time, in ↻ Sync's tooltip
+window.addEventListener("mg:synced", bumpData);
 // publish results recorded on the sites while the app is open
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== "local") return;

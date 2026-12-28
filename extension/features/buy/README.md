@@ -5,7 +5,7 @@ missing.js     missingExpansions (owned games -> the expansions you don't have),
 promos.json    the words that make an expansion a promo
 buy-data.js    the tabs, the view state (tab, search, open rows, kept while the app is open), the rows per data version
 buy-page.js    #/buy: mounts <g-buy-page>
-components/    buyPage (title, tabs, find bar, the rows), buyRow (a game; open: its missing expansions)
+components/    buyPage (the Market's head and its Buy | Sell switch: features/sell marketHead; tabs, find bar, the rows), buyRow (a game; open: its missing expansions)
 ```
 
 - A part of Graal (Settings › Features: **Buying**, `settings.features.buy`), **off** until turned on – it came after

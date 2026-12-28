@@ -1,6 +1,5 @@
 {
     "en": {
-        "buy": "Buy",
         "tab_expansions": "Missing expansions",
         "search": "Search games and expansions (any language)…",
         "collapseAll": "Collapse all",
@@ -13,7 +12,6 @@
         "onlyPromos": "Only promos are missing: Hide promos leaves them out."
     },
     "pl": {
-        "buy": "Kupno",
         "tab_expansions": "Brakujące dodatki",
         "search": "Szukaj gier i dodatków (w dowolnym języku)…",
         "collapseAll": "Zwiń wszystko",

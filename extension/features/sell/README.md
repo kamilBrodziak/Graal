@@ -21,7 +21,7 @@ sell-data.js         what the Sell pages' components share: the tab, the offer o
                      changed type) / removeOffer, findGames (per type: games, expansions, upgrades, insert models), paidAmount / paidHint
                      (what it cost you: its items – games/costs.js gameCost `only` – and its inserts' filament,
                      offers.js insertGrams × Settings › Materials), salePaid, renderCtx, listPost (the offers still for sale)
-sell-page.js         #/sell: mounts <g-sell-page>; offer-page.js #/sell/<id>: <g-sell-offer-page>
+sell-page.js         #/sell: mounts <g-sell-page> (marketHead: the Market's title, the switch to Buy); offer-page.js #/sell/<id>: <g-sell-offer-page>
 portals.json         the built-in portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups,
                      eBay, BGG Marketplace): format, languages, what their own form asks for, delivery
 portals.js           portalList (built-in + yours from the config folder's portals.json, per portal), activePortals,

@@ -71,11 +71,11 @@ Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
   `persist.flush()` saves now (leaving, opening other data), `persist.cancel()` forgets, `persist.state.dirty` is
   true until it's saved. `save()` may return `{ blocked: reason, …values }` (not saved yet, e.g. a new model without
   a title) or `{ notice: key, …values }` (news: a new template version). What happened goes to `saveStatus`, which
-  the sidebar's `<g-save-status>` (app/components/saveStatus) words: the status line, and a toast for a failure or
+  the sidebar's `<g-save-status>` (app/components/saveStatus) words: the mark beside Graal's name, and a toast for a failure or
   news – data modules have no words. `statusNote(text)` puts a note there instead (publishing's progress),
   `saveFailed(e, what)` reports a failure saved another way.
 - `ConfigStore.log(kind, text, details, { attention })` appends to `logs/activity-YYYY-MM.json` (entries keyed by id, so two tabs
   never lose each other's); `activity(months)` reads it with their ids, `seeLog(entry)` marks one that wanted a look
-  as seen (features/log: the #/log page).
+  as seen (features/log: Settings › Log).
 
 Tests: tests/data.test.js (an in-memory folder), tests/merge.test.js.

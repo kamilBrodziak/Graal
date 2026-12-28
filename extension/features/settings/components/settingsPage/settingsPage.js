@@ -2,15 +2,19 @@
 // Ctrl+K) and the tab's settings: Features (the parts of Graal you turn on – first, as they decide which of the other
 // tabs and settings show), Folders, Accounts (Printables, MakerWorld, BoardGameGeek), Publishing (the sites' pages),
 // Languages (the app's, your texts', each site's), Portals, Currencies, Materials, Sync. Every tab shown is drawn (the
-// hidden ones too), so Find a setting sees them all. What they share is settings-data.js.
+// hidden ones too), so Find a setting sees them all. The Log (<g-log-page>) opens from the button at the bottom
+// of the rail. What they share is settings-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { formIndex } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
-import { ui, TABS, setTab, shownTabs } from '../../settings-data.js';
+import { ui, TABS, LOG, setTab, shownTabs } from '../../settings-data.js';
+import { waiting } from '../../../log/log-data.js';
 
 export class SettingsPage extends Component {
+    static uses = { 'g-log-page': '../../../log/components/logPage/logPage.js' };
     ui = ui;
+    waiting = waiting;
 
     get tabs() {
         const folderWarn = !ui.modelsName || ui.modelsInConfig;
@@ -18,13 +22,17 @@ export class SettingsPage extends Component {
     }
 
     get on() {
-        return Object.fromEntries(TABS.map(id => [id, ui.tab === id]));
+        return Object.fromEntries([...TABS, LOG].map(id => [id, ui.tab === id]));
     }
 
     /** The tabs drawn: the ones whose feature is on (Find a setting finds only those). */
     get shown() {
         const shown = shownTabs();
         return Object.fromEntries(TABS.map(id => [id, shown.includes(id)]));
+    }
+
+    get logCls() {
+        return this.on.log ? 'log on' : 'log';
     }
 
     get savedIn() {
@@ -36,10 +44,16 @@ export class SettingsPage extends Component {
         return q => searchByName(this.index(), q, { limit: 12 });
     }
 
-    pickTab(e) {
+    async pickTab(e) {
         setTab(e.detail);
+        await Promise.resolve(); // the tab drawn (the form is hidden while the Log shows)
         const top = this.refs.form.getBoundingClientRect().top + scrollY - 20;
         if (scrollY > top) scrollTo({ top: Math.max(0, top) });
+    }
+
+    openLog() {
+        setTab(LOG);
+        scrollTo({ top: 0 });
     }
 
     async pickFound(e) {

@@ -1,19 +1,13 @@
-// Log page (#/log): what Graal did on its own or for you (the config folder's logs/activity-YYYY-MM.json, written
-// with state.store.log) – purchases applied, merges with changes made elsewhere, migrations, rechecks, fixes, rules
-// taught, publishing. Built from components (docs/component-framework.md): <g-log-page> and the components it uses;
-// what they share is in log-data.js.
-import { load } from "../../core/ui/component/component.js";
-import { loadLog } from "./log-data.js";
-
-await load(new URL("./components/logPage/logPage.js", import.meta.url));
+// The Log's own address (#/log): it's in Settings (#/settings/log), so that opens on it. What Graal did on its own or for
+// you (the config folder's logs/activity-YYYY-MM.json, written with state.store.log) – purchases applied, merges with
+// changes made elsewhere, migrations, rechecks, fixes, rules taught, publishing: <g-log-page>; what its components share
+// is in log-data.js.
+import { page as settings } from "../settings/settings-page.js";
 
 export const page = {
-  tag: "g-log-page",
+  tag: "g-settings-page",
   open() {
-    loadLog();
+    settings.open({ params: { tab: "log" } });
   },
-  /** new entries (a purchase applied, a merge): read again */
-  refresh() {
-    loadLog();
-  },
+  refresh: settings.refresh,
 };

@@ -1,9 +1,14 @@
 :host {
     font-size: 12px;
+    color: var(--muted);
 }
 
 :host([hidden]) {
     display: none;
+}
+
+.txt {
+    display: var(--gMenuText, inline);
 }
 
 .warn {

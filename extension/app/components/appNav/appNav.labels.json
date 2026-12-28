@@ -1,0 +1,22 @@
+{
+    "en": {
+        "games": "Games",
+        "library": "Models",
+        "stats": "Stats",
+        "orders": "Orders",
+        "market": "Market",
+        "templates": "Templates",
+        "settings": "Settings",
+        "needLook": "Log entries that need a look"
+    },
+    "pl": {
+        "games": "Gry",
+        "library": "Modele",
+        "stats": "Statystyki",
+        "orders": "Zamówienia",
+        "market": "Giełda",
+        "templates": "Szablony",
+        "settings": "Ustawienia",
+        "needLook": "Wpisy w Logu do sprawdzenia"
+    }
+}

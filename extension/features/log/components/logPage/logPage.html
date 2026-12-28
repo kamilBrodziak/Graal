@@ -1,5 +1,5 @@
 <div class="toolbar">
-    <h1 class="grow">{labels.activity}</h1>
+    <h2 class="grow">{labels.activity}</h2>
     <input type="search" class="lsearch" placeholder={labels.search} value={view.q} oninput={search} />
     <select class="period" title={labels.periodTitle} value={view.months} onchange={setPeriod}>
         <option g:for={periods} g:item="p" key={p.id} value={p.id}>{p.label}</option>

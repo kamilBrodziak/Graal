@@ -1,1 +1,3 @@
-<button g:if={shown} type="button" class={cls} title={hint} onclick={flipPrivacy}>👁 {text}</button>
+<button g:if={shown} type="button" class={cls} title={hint} aria-pressed={pressed} onclick={flipPrivacy}>
+    <g-icon name={icon}></g-icon><span class="txt">{labels.privacy}</span>
+</button>

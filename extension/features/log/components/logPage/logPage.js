@@ -1,4 +1,4 @@
-// <g-log-page>: the Log page (#/log) – search and the period read, the last 30 days per kind (tiles with a column per
+// <g-log-page>: the Log, in Settings (#/settings/log) – search and the period read, the last 30 days per kind (tiles with a column per
 // day), the entries that want a look first (a merge that kept your side, a recheck with differences: "Seen" puts them
 // away), then the rest by day with the kinds as pills. Each entry is a <g-log-entry>. What the components share is in
 // ../../log-data.js.

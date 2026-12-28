@@ -5,7 +5,7 @@
             <button type="button" class="icon" title={labels.close} onclick={done}>×</button>
         </div>
         <div class="modal-body">
-            <p g:if={hasAction} class="warnbox">{labels.inLog} <a href="#/log" onclick={done}>{labels.openLog}</a></p>
+            <p g:if={hasAction} class="warnbox">{labels.inLog} <a href="#/settings/log" onclick={done}>{labels.openLog}</a></p>
             <g-release-notes releases={releases}></g-release-notes>
         </div>
         <div class="modal-foot">

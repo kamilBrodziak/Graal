@@ -23,4 +23,5 @@ export const SHARED = [
     'releaseNotes',
     'loading',
     'helpTip',
+    'icon',
 ];

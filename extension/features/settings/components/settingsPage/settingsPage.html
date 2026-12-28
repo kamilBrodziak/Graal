@@ -5,10 +5,16 @@
 <div class="msub"><span>{savedIn}</span><span>{labels.tokenNote}</span></div>
 <div class="lay">
     <div class="rail">
-        <g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
-        <g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
+        <div class="tabs-find">
+            <g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+            <g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>
+        </div>
+        <button type="button" class={logCls} title={labels.logTitle} onclick={openLog}>
+            <g-icon name="log"></g-icon>{labels.log}<span g:if={waiting.n} class="badge warn" title={labels.needLook}>{waiting.n}</span>
+        </button>
     </div>
-    <div class="form" g:ref="form">
+    <g-log-page g:if={on.log}></g-log-page>
+    <div class="form" g:ref="form" hidden={on.log}>
         <div data-tab="features" hidden={!on.features}>
             <g-settings-features></g-settings-features>
         </div>

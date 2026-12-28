@@ -1,14 +1,15 @@
 # Log: what Graal did
 
-The Log page (`#/log`): the activity log in the config folder (`logs/activity-YYYY-MM.json`, one file per month,
+The Log, in Settings (`#/settings/log`; `#/log` goes there): the activity log in the config folder (`logs/activity-YYYY-MM.json`, one file per month,
 entries keyed by id so tabs never lose each other's). Anything that changes your data without you doing it there and
 then writes an entry: `state.store.log(kind, text, details, { attention })` (core/data/store.js).
 
 ## Files
 
-- `log-page.js` – the page (`<g-log-page>`): reads the entries when opened and when data changes elsewhere;
+- `log-page.js` – the `#/log` address: Settings open on the Log. Settings' page (settings-data.js) shows `<g-log-page>`
+  and reads the entries when it's opened and when data changes elsewhere;
   `refreshBadge()` (log-data.js: app.js calls it as pages change)
-  counts the entries that want a look for the sidebar's Log item (`#logBadge`).
+  counts the entries that want a look (`waiting`): shown on the sidebar's Settings and on Settings' Log button.
 - `log-data.js` – what the components share: the entries of the period read (3, 12 or 60 months), the search, the
   kind shown, open entries; `lastMonth()` (each kind's count per day, the last 30 days), `factsOf(details)` (an
   entry's details in words: arrays become lists, addresses links), `linksOf(entry)` (the order it's about, the page

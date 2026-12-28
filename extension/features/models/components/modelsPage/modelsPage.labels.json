@@ -1,10 +1,9 @@
 {
     "en": {
-        "models": "Models",
-        "tabModels": "Models",
-        "tabStats": "Statistics",
         "numbersFrom": "Numbers from the Sync on {date}",
         "noNumbers": "Downloads and likes come with the next ↻ Sync",
+        "plans": "Plans",
+        "plansTitle": "Planned updates and new inserts",
         "newModel": "+ New model",
         "search": "Search models…",
         "sort_modified": "Last modified",
@@ -35,11 +34,10 @@
         "nothing": "Nothing matches."
     },
     "pl": {
-        "models": "Modele",
-        "tabModels": "Modele",
-        "tabStats": "Statystyki",
         "numbersFrom": "Liczby z synchronizacji {date}",
         "noNumbers": "Pobrania i polubienia przyjdą z następną ↻ synchronizacją",
+        "plans": "Plany",
+        "plansTitle": "Planowane aktualizacje i nowe inserty",
         "newModel": "+ Nowy model",
         "search": "Szukaj modeli…",
         "sort_modified": "Ostatnio zmienione",

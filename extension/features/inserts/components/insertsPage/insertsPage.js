@@ -1,4 +1,4 @@
-// <g-inserts-page>: the Inserts page (#/inserts) – other people's inserts. A link pasted in (Printables, MakerWorld or
+// <g-inserts-page>: Models › Other people's (#/inserts) – inserts by others. A link pasted in (Printables, MakerWorld or
 // a shop's product page) adds one; the right-click item on a shop's tab does too (what it read waits in chrome.storage
 // and is added here). Tabs by status, a search, a tile each: its photo, where it's from, its game, its status and its
 // filament or price.
@@ -11,6 +11,7 @@ import { kindOf } from '../../insert.js';
 export class InsertsPage extends Component {
     static sheets = ['../inserts.css'];
     static css = false;
+    static uses = { 'g-models-head': '../../../models/components/modelsHead/modelsHead.js' };
     iv = iv;
     onStorage = null;
 

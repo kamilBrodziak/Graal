@@ -1,6 +1,7 @@
 {
     "en": {
         "plans": "Plans",
+        "back": "← Models",
         "textsIn": "Texts in",
         "add": "+ Plan",
         "addTitle": "A new plan on this tab (on Done: a new insert)",
@@ -18,6 +19,7 @@
     },
     "pl": {
         "plans": "Plany",
+        "back": "← Modele",
         "textsIn": "Teksty w",
         "add": "+ Plan",
         "addTitle": "Nowy plan na tej karcie (na Zrobione: nowy insert)",

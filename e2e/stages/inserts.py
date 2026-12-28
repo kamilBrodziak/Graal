@@ -65,8 +65,8 @@ def run(T, v):
     page.reload()
     page.wait_for_timeout(1200)
 
-    # ---- the page: a sidebar item, empty at first ----
-    assert page.locator(".appnav [data-nav=inserts]").is_visible()
+    # ---- the page: under Models, empty at first ----
+    assert "active" in page.locator(".appnav [data-nav=library]").get_attribute("class")
     rep["empty"] = deep_text(page.locator("g-inserts-page"))
     assert "No inserts yet" in rep["empty"], rep["empty"]
 
@@ -173,10 +173,16 @@ def run(T, v):
         page.wait_for_timeout(900)
 
     flip("sw-mymodels")
-    assert page.locator(".appnav [data-nav=inserts]").is_visible() and not page.locator(".appnav [data-nav=library]").is_visible()
+    page.locator(".appnav [data-nav=library]").click()
+    page.wait_for_timeout(600)
+    assert page.locator("g-inserts-page").is_visible() and not page.locator("g-models-head .sides").count()
     flip("sw-mymodels")
     flip("sw-models")
-    assert not page.locator(".appnav [data-nav=inserts]").is_visible() and page.locator(".appnav [data-nav=library]").is_visible()
+    page.locator(".appnav [data-nav=library]").click()
+    page.wait_for_timeout(600)
+    assert page.locator("g-models-page").is_visible() and page.locator("g-models-head .sides button").count() == 2  # My models, Statistics
     flip("sw-models")
-    assert page.locator(".appnav [data-nav=inserts]").is_visible() and page.locator(".appnav [data-nav=library]").is_visible()
+    page.locator(".appnav [data-nav=library]").click()
+    page.wait_for_timeout(600)
+    assert page.locator("g-models-head .sides button").count() == 3
     v["inserts_report"] = rep

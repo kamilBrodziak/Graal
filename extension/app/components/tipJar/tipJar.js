@@ -11,6 +11,8 @@ const TIPS = [
 ];
 
 export class TipJar extends Component {
+    static sheets = ['../foot.css'];
+
     get tips() {
         return TIPS.map(t => ({ ...t, name: this.labels[`site_${t.key}`], sub: this.labels[`sub_${t.key}`] }));
     }

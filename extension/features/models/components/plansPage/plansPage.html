@@ -1,5 +1,7 @@
 <div class="toolbar">
-    <h1 class="grow">{labels.plans}</h1>
+    <h1>{labels.plans}</h1>
+    <a class="small" href="#/">{labels.back}</a>
+    <span class="grow"></span>
     <span class="small muted">{labels.textsIn}</span>
     <g-lang-switch active={view.lang} onpick={pickLang}></g-lang-switch>
     <button type="button" title={labels.addTitle} onclick={addOne}>{labels.add}</button>

@@ -6,9 +6,12 @@ import { autosave } from '../../core/data/autosave.js';
 import { state, saveSettings, savePortals, writeGamesIndex, modelsRootIsConfig } from '../../app/state.js';
 import { rs, features } from '../../app/reactive-state.js';
 import { applyLanguages } from '../../app/settings.js';
+import { loadLog } from '../log/log-data.js';
 
 // Features first: what's turned on there decides which of the others show (TAB_ON)
 export const TABS = ['features', 'folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync'];
+/** The Log is here too, on a button of its own under the tabs (features/log). */
+export const LOG = 'log';
 /** The tabs only some features have (app/features.js); the rest always show. */
 const TAB_ON = {
     publish: f => f.myModels,
@@ -25,15 +28,17 @@ export const ui = reactive({ tab: 'features', rootName: '', profile: '', modelsN
 
 /** The page opens: on the tab the address names (else the one you were on). */
 export function openSettings(tab) {
-    if (TABS.includes(tab)) ui.tab = tab;
+    if (tab === LOG || TABS.includes(tab)) ui.tab = tab;
     if (!tabOn(ui.tab)) ui.tab = 'features';
     history.replaceState(null, '', `#/settings/${ui.tab}`);
+    if (ui.tab === LOG) loadLog();
     refreshFolders();
 }
 
 /** Another tab: the address follows (no page change, so nothing redraws). */
 export function setTab(tab) {
     ui.tab = tab;
+    if (tab === LOG) loadLog();
     history.replaceState(null, '', `#/settings/${tab}`);
 }
 

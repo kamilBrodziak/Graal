@@ -85,7 +85,7 @@ Games page); typing the figure clears it. On the Puerto Rico folder the estimate
 
 ## The Plans page (components)
 
-`<g-plans-page>` holds the toolbar (the language the texts are written in, + Plan), the tabs (Updates of existing
+Opened by **Plans** on the Models page. `<g-plans-page>` holds the toolbar (the language the texts are written in, + Plan), the tabs (Updates of existing
 inserts / New inserts / Done), on New inserts the games you own with no model and no plan (+ a plan in a click), and
 a `<g-plan-row>` per plan – a `<g-fold-card>`: ⋮⋮ (drag, or ↑ ↓ on it: the order of plans.json is the order the forum
 lists them in), the cover, the game, the text, what it covers, × (asks with `<g-confirm-bar>`). Open: the game, the

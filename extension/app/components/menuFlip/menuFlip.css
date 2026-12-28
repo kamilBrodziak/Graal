@@ -1,0 +1,22 @@
+.flip {
+    --gIconSize: 12px;
+    --gIconStroke: 2;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 12px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+}
+.flip:hover {
+    color: var(--text);
+}
+/* easier to hit than it looks */
+.flip::before {
+    content: '';
+    position: absolute;
+    inset: 0 -8px 0 -4px;
+}

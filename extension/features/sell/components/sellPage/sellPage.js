@@ -1,4 +1,4 @@
-// <g-sell-page>: the Sell page (#/sell) – your offers still for sale and the sold-out ones, each with its price, the
+// <g-sell-page>: the Market's Sell page (#/sell) – your offers still for sale and the sold-out ones, each with its price, the
 // portals it's listed on and the copies sold; a new offer starts from a game in your collection (an expansion offer from
 // an expansion, BGG's or your own; or a name you type); the List post tab
 // is the list template's post of the offers still for sale, as each portal gets it. Insert offers show with Models

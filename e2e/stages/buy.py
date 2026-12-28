@@ -16,8 +16,10 @@ def run(T, v):
         page.locator("g-settings-features g-switch-toggle.sw-buy label.switch").click()
         page.wait_for_timeout(900)
 
-    # ---- off by default: no sidebar item, the page says it's turned off ----
-    assert not page.locator(".appnav [data-nav=buy]").is_visible()
+    # ---- off by default: no switch on the Market, the page says it's turned off ----
+    page.goto(base + "#/sell")
+    page.wait_for_timeout(600)
+    assert not page.locator("g-market-head .sides").count()
     page.goto(base + "#/buy")
     page.wait_for_timeout(600)
     rep["off"] = deep_text(page.locator("g-page-error"))
@@ -25,10 +27,16 @@ def run(T, v):
 
     # ---- on: a row per owned game with what it's missing ----
     flip()
-    assert page.locator(".appnav [data-nav=buy]").is_visible()
-    page.locator(".appnav [data-nav=buy]").click()
+    page.goto(base + "#/sell")
     page.wait_for_timeout(800)
-    rep["tabs"] = deep_text(page.locator("g-buy-page g-tab-bar"))
+    page.locator("g-market-head .sides button", has_text="Buy").click()
+    page.wait_for_timeout(800)
+    # another page, then the Market: the side you were on
+    page.locator(".appnav [data-nav=games]").click()
+    page.wait_for_timeout(600)
+    page.locator(".appnav [data-nav=market]").click()
+    page.wait_for_timeout(800)
+    rep["tabs"] = deep_text(page.locator("g-buy-page g-tab-bar.pagetabs"))
     assert "Missing expansions" in rep["tabs"], rep["tabs"]
     row = page.locator("g-buy-row .brow", has_text=game).first
     rep["row"] = deep_text(row)
@@ -68,7 +76,9 @@ def run(T, v):
     assert rep["noMatch"], rep["noMatch"]
     find.fill("")
 
-    # ---- off again: the sidebar item goes ----
+    # ---- off again: the switch goes ----
     flip()
-    assert not page.locator(".appnav [data-nav=buy]").is_visible()
+    page.goto(base + "#/sell")
+    page.wait_for_timeout(600)
+    assert not page.locator("g-market-head .sides").count()
     v["buy_report"] = rep

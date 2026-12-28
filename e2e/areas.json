@@ -20,6 +20,7 @@
       "forum",
       "printables_edit",
       "library",
+      "menu",
       "model_template",
       "games",
       "features"
@@ -42,6 +43,7 @@
     "extension/features/templates/": ["model_template", "sell_templates", "features"],
     "extension/features/settings/": [
       "settings",
+      "menu",
       "app_language",
       "sell_templates",
       "teach",
@@ -50,10 +52,10 @@
       "profiles"
     ],
     "extension/features/forum-editor/": ["forum_editor", "model_template"],
-    "extension/features/log/": ["log_and_games", "features"],
-    "extension/features/buy/": ["buy"],
+    "extension/features/log/": ["log_and_games", "menu", "features"],
+    "extension/features/buy/": ["buy", "menu"],
     "extension/features/stats/": ["stats"],
-    "extension/features/inserts/": ["inserts", "games", "features"],
+    "extension/features/inserts/": ["inserts", "menu", "games", "features"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]
   }

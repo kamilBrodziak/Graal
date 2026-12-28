@@ -1,0 +1,12 @@
+{
+    "en": {
+        "market": "Market",
+        "side_buy": "Buy",
+        "side_sell": "Sell"
+    },
+    "pl": {
+        "market": "Giełda",
+        "side_buy": "Kupno",
+        "side_sell": "Sprzedaż"
+    }
+}

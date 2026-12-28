@@ -60,7 +60,7 @@ def run(T, v):
     page.fill("input[placeholder='e.g. 663']", "663")
     page.wait_for_timeout(1500)
     # the sidebar's status line (<g-save-status>, core/data/autosave.js): the edit saved by itself
-    save_line = deep_text(page.locator("g-save-status"))
+    save_line = page.locator("g-save-status > span, g-save-status span[title]").first.get_attribute("title")
     assert save_line.startswith("Saved "), f"status line after an edit: {save_line!r}"
     page.screenshot(path=str(out / "03-editor.png"), full_page=True)
     preview = page.inner_text(".pv")
