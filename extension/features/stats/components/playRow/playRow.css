@@ -1,0 +1,25 @@
+.pthumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--soft);
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+.pname {
+    font-weight: 600;
+    font-size: 14px;
+}
+.presult {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 6px;
+    align-items: center;
+}
+.pcut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

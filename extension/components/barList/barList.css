@@ -1,0 +1,44 @@
+/* the rows share the columns, so every bar starts and ends at the same place; a page gives a wide list its own
+   (--gBarListCols) */
+:host {
+    display: grid;
+    grid-template-columns: var(--gBarListCols, minmax(0, 2fr) minmax(0, 1fr) auto);
+    column-gap: 10px;
+}
+.srow {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    font-size: 13px;
+    padding: 3px 0;
+}
+.sname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sname .badge {
+    margin-left: 6px;
+}
+.ssub {
+    margin-left: 6px;
+    font-size: 12px;
+}
+.sbarh {
+    height: 6px;
+    background: var(--soft);
+    border-radius: 99px;
+    overflow: hidden;
+}
+.sbarh span {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 99px;
+}
+.stext {
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

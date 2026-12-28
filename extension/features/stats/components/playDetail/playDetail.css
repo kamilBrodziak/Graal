@@ -1,0 +1,38 @@
+/* an open play: the cover, the facts, the players and the comment */
+.popen {
+    display: grid;
+    grid-template-columns: 140px minmax(200px, 300px) minmax(0, 1fr);
+    gap: 24px;
+    padding: 16px 20px 20px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+}
+.pcover {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--soft);
+}
+.pcover.noimg {
+    display: grid;
+    place-items: center;
+    padding: 8px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 600;
+}
+.pwho td .badge {
+    margin-left: 6px;
+}
+.plinks {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    margin-top: 12px;
+}
+.pcomment {
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

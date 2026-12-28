@@ -14,6 +14,7 @@ export const ROUTES = {
   inserts: () => import("../features/inserts/inserts-page.js"),
   "insert/:id": () => import("../features/inserts/insert-page.js"),
   stats: () => import("../features/stats/stats-page.js"),
+  "stats/plays": () => import("../features/stats/plays-page.js"),
   "stats/posts": () => import("../features/posts/posts-page.js"),
   buy: () => import("../features/buy/buy-page.js"),
   sell: () => import("../features/sell/sell-page.js"),

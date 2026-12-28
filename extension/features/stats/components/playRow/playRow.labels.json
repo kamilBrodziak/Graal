@@ -1,0 +1,28 @@
+{
+    "en": {
+        "state_won": "Won",
+        "state_lost": "Lost",
+        "state_unfinished": "Unfinished",
+        "together": "together",
+        "solo": "solo",
+        "noWinner": "no winner noted",
+        "wonBy": "won by {names}",
+        "withWinners": "with {names}",
+        "anonymous": "Anonymous",
+        "playersN": "{n} players",
+        "minutes": "{n} min"
+    },
+    "pl": {
+        "state_won": "Wygrana",
+        "state_lost": "Przegrana",
+        "state_unfinished": "Niedokończona",
+        "together": "razem",
+        "solo": "solo",
+        "noWinner": "bez zwycięzcy",
+        "wonBy": "zwycięzca: {names}",
+        "withWinners": "wspólnie z: {names}",
+        "anonymous": "Anonim",
+        "playersN": "Graczy: {n}",
+        "minutes": "{n} min"
+    }
+}

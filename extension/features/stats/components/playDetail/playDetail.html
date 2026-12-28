@@ -1,0 +1,51 @@
+<div class="popen">
+    <img g:if={img} class="pcover" src={img} alt="" />
+    <div g:else class="pcover noimg">{play.name}</div>
+    <div class="pfacts">
+        <dl class="facts">
+            <template g:for={facts} g:item="f" key={f.id}>
+                <dt>{f.label}</dt>
+                <dd data-fact={f.id}>{f.value}</dd>
+            </template>
+        </dl>
+        <div class="plinks small">
+            <a g:if={gameLink} href={gameLink}>{labels.game}</a>
+            <a href={gamePlaysLink}>{labels.gamePlays}</a>
+            <a href={playUrl} target="_blank" rel="noopener">{labels.onBgg}</a>
+        </div>
+    </div>
+    <div class="pwho">
+        <p class="small muted" g:if={noPlayers}>{labels.noPlayers}</p>
+        <table class="ptable" g:else>
+            <thead>
+                <tr>
+                    <th>{labels.player}</th>
+                    <th g:if={has.score} class="r">{labels.score}</th>
+                    <th>{labels.won}</th>
+                    <th g:if={has.color}>{labels.color}</th>
+                    <th g:if={has.start}>{labels.start}</th>
+                    <th g:if={has.rating} class="r">{labels.rating}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr g:for={players} g:item="w" key={w.key}>
+                    <td>
+                        <a g:if={w.url} class="plain" href={w.url} target="_blank" rel="noopener">{w.name}</a>
+                        <template g:else>{w.name}</template>
+                        <span class="badge accent" g:if={w.you}>{labels.you}</span>
+                        <span class="badge" g:if={w.new}>{labels.firstPlay}</span>
+                    </td>
+                    <td g:if={has.score} class="r num">{w.score}</td>
+                    <td><span class="yes" g:if={w.win}>✓</span></td>
+                    <td g:if={has.color}>{w.color}</td>
+                    <td g:if={has.start}>{w.start}</td>
+                    <td g:if={has.rating} class="r num">{w.rating}</td>
+                </tr>
+            </tbody>
+        </table>
+        <template g:if={play.comment}>
+            <div class="facts-head">{labels.comment}</div>
+            <div class="pcomment">{play.comment}</div>
+        </template>
+    </div>
+</div>

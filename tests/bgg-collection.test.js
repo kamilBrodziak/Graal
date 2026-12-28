@@ -17,7 +17,7 @@ import {
   fetchPlays,
   fetchCollection,
 } from "../extension/features/games/bgg.js";
-import { mergePlays, playStats, playsByGame } from "../extension/features/games/plays.js";
+import { mergePlays, playStats, playsByGame, lacksPlayers } from "../extension/features/games/plays.js";
 import { renderBlocks } from "../extension/features/models/template/render.js";
 import { defaultTemplate } from "../extension/features/models/template/defaults.js";
 import { emptyModel } from "../extension/features/models/template/model.js";
@@ -256,10 +256,11 @@ const plays = (n, from = 0) =>
 </play>`,
   ).join("")}</plays>`;
 
-test("plays: read, kept without other players' names, counted per game", () => {
+test("plays: read with their players, counted per game", () => {
   const r = parsePlaysXml(plays(3), "Someone");
   assert.equal(r.total, 3);
   assert.deepEqual(Object.keys(r.plays[0]).sort(), [
+    "comment",
     "date",
     "gameId",
     "id",
@@ -267,9 +268,15 @@ test("plays: read, kept without other players' names, counted per game", () => {
     "length",
     "location",
     "name",
+    "noWinStats",
     "players",
     "quantity",
+    "who",
     "won",
+  ]);
+  assert.deepEqual(r.plays[1].who, [
+    { name: "Me", username: "someone", win: true, new: false },
+    { name: "Friend", username: "", win: false, new: false },
   ]);
   assert.deepEqual([r.plays[0].players, r.plays[0].won, r.plays[1].won], [2, false, true]);
   const db = emptyDb();
@@ -278,10 +285,26 @@ test("plays: read, kept without other players' names, counted per game", () => {
   assert.equal(db.items["3076"].numplays, 3);
   assert.equal(db.items["3076"].lastPlayed, "2026-03-12");
   const s = playStats(playsByGame(db).get("3076"));
-  assert.deepEqual([s.count, s.won, s.withYou, s.minutes, s.players], [3, 1, 3, 60, 2]);
+  assert.deepEqual([s.count, s.won, s.withYou, s.minutes, s.timed, s.players], [3, 1, 3, 60, 1, 2]);
   // a complete read drops plays deleted on BGG; a partial one keeps them
   mergePlays(db, { plays: r.plays.slice(0, 1), total: 1, complete: true });
   assert.equal(db.items["3076"].numplays, 1);
+});
+
+test("plays: scores, colours, ratings and the comment; only what BGG has", () => {
+  const { plays: list } =
+    parsePlaysXml(`<plays total="1"><play id="9" date="2026-01-01" quantity="1" length="0" incomplete="0" nowinstats="1" location="Home">
+  <item name="Puerto Rico" objecttype="thing" objectid="3076"></item>
+  <comments>Close &amp; fun</comments>
+  <players><player username="" userid="0" name="Anna" startposition="1" color="Red" score="0" new="1" rating="8" win="0" />
+  <player username="" userid="0" name="" startposition="" color="" score="" new="0" rating="0" win="0" /></players></play></plays>`);
+  assert.deepEqual([list[0].comment, list[0].noWinStats], ["Close & fun", true]);
+  assert.deepEqual(list[0].who, [
+    { name: "Anna", username: "", win: false, new: true, score: "0", color: "Red", start: "1", rating: 8 },
+    { name: "", username: "", win: false, new: false },
+  ]);
+  assert.ok(lacksPlayers({ plays: { items: { a: { id: "a" }, 9: list[0] } } }));
+  assert.ok(!lacksPlayers({ plays: { items: { 9: list[0] } } }));
 });
 
 test("plays: a normal sync stops at the first page of plays it knows, unless the count is off", async () => {

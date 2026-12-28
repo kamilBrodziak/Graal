@@ -88,6 +88,20 @@ test("play rows: per game, new, edited and deleted plays by date", () => {
   );
 });
 
+test("play rows: a play kept before its players were read isn't edited by reading them", () => {
+  const old = { id: "a", gameId: "1", name: "Alpha", date: "2026-01-01", quantity: 1, length: 60 };
+  const full = {
+    ...old,
+    noWinStats: false,
+    comment: "Fun",
+    who: [{ name: "Anna", username: "", win: true, new: false }],
+  };
+  const db = { ...emptyDb(), plays: { items: { a: full } } };
+  assert.deepEqual(playRows({ a: old }, db), []);
+  assert.equal(playRows({ a: { ...old, length: 30 } }, db)[0].changed.length, 1);
+  assert.equal(playRows({ a: { ...full, comment: "" } }, db)[0].changed.length, 1);
+});
+
 test("a sync gives its rows with the summary line; plays that fail and nothing changed too", async (t) => {
   const wait = globalThis.setTimeout;
   t.mock.method(globalThis, "setTimeout", (fn) => wait(fn, 0)); // the pauses between BGG requests

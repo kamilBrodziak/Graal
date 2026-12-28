@@ -1,0 +1,13 @@
+/* toggle, cover, game, date, result, players, time, place: the header's and the rows' (games.css --gGamesCols) */
+.ptable-box {
+    --gGamesCols: 18px 48px minmax(0, 1.5fr) 110px minmax(0, 1fr) minmax(0, 1.3fr) 76px minmax(0, 0.8fr);
+    --gColHeadCols: var(--gGamesCols);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.pempty {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}

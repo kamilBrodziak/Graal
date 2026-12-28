@@ -1,0 +1,10 @@
+<div class="srow" g:for={bars} g:item="r" key={r.key}>
+    <span class="sname">
+        <a g:if={r.link} href={r.link}>{r.name}</a>
+        <template g:else>{r.name}</template>
+        <span class="badge accent" g:if={r.badge}>{r.badge}</span>
+        <span class="muted ssub" g:if={r.sub}>{r.sub}</span>
+    </span>
+    <span class="sbarh"><span style={r.style}></span></span>
+    <span class="stext">{r.text}</span>
+</div>

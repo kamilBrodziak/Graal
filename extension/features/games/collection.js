@@ -15,7 +15,7 @@ import {
   COLLECTION_VERSION,
 } from "./bgg.js";
 import { languageName } from "./bgg-xml.js";
-import { mergePlays, playCounts } from "./plays.js";
+import { mergePlays, playCounts, lacksPlayers } from "./plays.js";
 import { collectionBefore, collectionRows, playRows } from "./sync-report.js";
 import { LANGS } from "../../core/lang.js";
 import { mergeGameEntry } from "../models/games-json.js";
@@ -69,7 +69,8 @@ export async function refreshBgg(app, report = () => {}, opts = {}) {
     });
   }
   // the plays are their own part: when BGG refuses them, the collection is still read
-  const known = opts.complete || !db.plays ? null : new Set(Object.keys(db.plays.items));
+  // (plays kept without their players are all read again, once)
+  const known = opts.complete || !db.plays || lacksPlayers(db) ? null : new Set(Object.keys(db.plays.items));
   let p = { added: 0, removed: 0, total: 0 };
   let playsError = "";
   try {

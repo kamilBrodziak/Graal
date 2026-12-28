@@ -331,9 +331,25 @@ export function parseThingXml(xml) {
 
 /* ---------- /plays ---------- */
 
+/** A play's player, with only what BGG has for them (a rating of 0: none). @param {Record<string, string>} p */
+function playerOf(p) {
+  /** @type {Record<string, any>} */
+  const out = { name: (p.name || "").trim(), username: p.username || "", win: flag(p.win), new: flag(p.new) };
+  for (const [key, v] of [
+    ["score", p.score],
+    ["color", p.color],
+    ["start", p.startposition],
+  ])
+    if (v && v.trim()) out[key] = v.trim();
+  if (known(p.rating)) out.rating = known(p.rating);
+  return out;
+}
+
 /**
  * /plays page -> { total, plays }. A play: { id, date, gameId, name, quantity, length (minutes), location, players
- * (how many played), won (you won: the player with your username), incomplete }. Other players' names aren't kept.
+ * (how many played), won (you won: the player with your username), incomplete, noWinStats (BGG's "don't count in win
+ * statistics"), comment, who: [{ name, username, win, new, score, color, start, rating }] (the players; what BGG has
+ * nothing for is left out) }.
  * @param {string} xml @param {string} [username]
  */
 export function parsePlaysXml(xml, username = "") {
@@ -355,6 +371,9 @@ export function parsePlaysXml(xml, username = "") {
       players: players.length,
       won: mine ? flag(mine.win) : null,
       incomplete: flag(a.incomplete),
+      noWinStats: flag(a.nowinstats),
+      comment: childText(body, "comments"),
+      who: players.map(playerOf),
     };
   });
   return { total, plays };

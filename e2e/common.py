@@ -231,8 +231,17 @@ def bgg_db(game):
             "6": {"id": "6", "name": f"{game}: Expansion II – The Nobles", "type": "expansion", "status": {"preordered": True}, "inCollection": True, "baseIds": ["1"], "sources": ["csv"], "paid": {"price": 50, "currency": "PLN", "date": "2026-11-01"}},
         },
         "plays": {"total": 2, "at": "2026-11-26T10:00:00Z", "items": {
-            "p1": {"id": "p1", "date": "2026-11-20", "gameId": "1", "name": game, "quantity": 1, "length": 120, "location": "", "players": 4, "won": True, "incomplete": False},
-            "p2": {"id": "p2", "date": "2025-06-01", "gameId": "1", "name": game, "quantity": 1, "length": None, "location": "", "players": 3, "won": False, "incomplete": False},
+            "p1": {"id": "p1", "date": "2026-11-20", "gameId": "1", "name": game, "quantity": 1, "length": 120, "location": "", "players": 4, "won": True, "incomplete": False,
+                   "noWinStats": False, "comment": "A close one", "who": [
+                       {"name": "Jan", "username": "tester", "win": True, "new": False, "score": "52", "color": "Red"},
+                       {"name": "Anna", "username": "", "win": False, "new": False, "score": "49", "color": "Blue"},
+                       {"name": "Piotr", "username": "", "win": False, "new": True, "score": "31"},
+                       {"name": "Ewa", "username": "", "win": False, "new": False, "score": "40"}]},
+            "p2": {"id": "p2", "date": "2025-06-01", "gameId": "1", "name": game, "quantity": 1, "length": None, "location": "", "players": 3, "won": False, "incomplete": False,
+                   "noWinStats": False, "comment": "", "who": [
+                       {"name": "Jan", "username": "tester", "win": False, "new": False, "score": "38"},
+                       {"name": "Anna", "username": "", "win": True, "new": False, "score": "61"},
+                       {"name": "Piotr", "username": "", "win": False, "new": False, "score": "35"}]},
         }},
     }
 

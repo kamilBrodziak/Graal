@@ -5,6 +5,7 @@ export const SHARED = [
     'menuButton',
     'tabBar',
     'statTiles',
+    'barList',
     'switchToggle',
     'trField',
     'richText',

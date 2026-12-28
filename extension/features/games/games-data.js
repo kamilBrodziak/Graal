@@ -8,6 +8,7 @@ import { extrasOf } from './bgg.js';
 import { countedExpansions, standalonesOf, isUnder, homeOf, parentOf } from './family.js';
 import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
 import { shippingShare } from '../orders/data.js';
+import { peopleOf } from './play-results.js';
 import { dataProblems } from './problems.js';
 import { tabOf, view, lacks, modelsFor } from './view.js';
 import { reactive } from '../../core/vendor/reactivity.js';
@@ -28,6 +29,12 @@ function cached(key, fn) {
     if (!memo.has(key)) memo.set(key, fn());
     return memo.get(key);
 }
+
+/** Who's who in your plays (play-results.js): you are the player with your BGG username. */
+export const playPeople = () => {
+    const me = rs.settings.bggUsername || '';
+    return cached(`people:${me}`, () => peopleOf(Object.values(raw().plays?.items || {}), me));
+};
 
 /* ---------- items ---------- */
 

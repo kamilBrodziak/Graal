@@ -21,15 +21,7 @@
     </div>
     <div class="slist" g:for={lists} g:item="l" key={l.id}>
         <div class="shead" g:if={l.head}>{l.head}</div>
-        <div class="srow" g:for={l.rows} g:item="r" key={r.key}>
-            <span class="sname">
-                <a g:if={r.link} href={r.link}>{r.name}</a>
-                <template g:else>{r.name}</template>
-                <span class="muted ssub" g:if={r.sub}>{r.sub}</span>
-            </span>
-            <span class="sbarh"><span style={r.style}></span></span>
-            <span class="stext">{r.text}</span>
-        </div>
+        <g-bar-list rows={l.rows}></g-bar-list>
         <p class="hint" g:if={l.none}>{l.empty}</p>
     </div>
 </section>

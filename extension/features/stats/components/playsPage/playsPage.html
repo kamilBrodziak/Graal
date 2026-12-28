@@ -1,0 +1,15 @@
+<g-stats-head active="plays"></g-stats-head>
+<div class="card" g:if={none}>
+    <h2>{labels.nothing}</h2>
+    <p class="hint">{noneText}</p>
+</div>
+<template g:else>
+    <p class="hint pold" g:if={lacksPlayers}>{labels.lacksPlayers}</p>
+    <div class="toolbar pfind">
+        <input type="search" placeholder={labels.search} value={view.q} oninput={find} />
+        <g-filter-chips chips={chips} ondrop={dropFilter} onclearall={clearAll}></g-filter-chips>
+        <span class="grow"></span>
+        <button hidden={!anyOpen} onclick={collapse}>{labels.collapseAll}</button>
+    </div>
+    <g-plays-table></g-plays-table>
+</template>

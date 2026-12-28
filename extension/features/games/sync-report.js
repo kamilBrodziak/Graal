@@ -110,6 +110,16 @@ export function collectionRows(before, db, incoming) {
 }
 
 /**
+ * A play was edited on BGG. One kept before Graal read who played is compared by what it had: reading the rest of it
+ * isn't an edit.
+ * @param {any} was @param {any} is
+ */
+function edited(was, is) {
+  const had = was.who ? is : { ...is, who: undefined, comment: undefined, noWinStats: undefined };
+  return JSON.stringify(was) !== JSON.stringify(had);
+}
+
+/**
  * The plays' rows, one per game: plays new, edited or deleted on BGG, by their dates (newest first).
  * @param {Record<string, any>} before the plays' items before the merge @param {any} db
  * @returns {Row[]}
@@ -132,7 +142,7 @@ export function playRows(before, db) {
   for (const p of Object.values(after)) {
     const b = before[p.id];
     if (!b) note(p, "added");
-    else if (JSON.stringify(b) !== JSON.stringify(p)) note(p, "changed");
+    else if (edited(b, p)) note(p, "changed");
   }
   for (const p of Object.values(before)) if (!after[p.id]) note(p, "removed");
   const rows = [...games.values()];

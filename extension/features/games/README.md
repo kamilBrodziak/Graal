@@ -6,6 +6,8 @@ bgg-xml.js         BGG's XML read: /collection (a row per copy: edition, private
                    statistics, polls, editions), /plays (pure)
 bgg-api.js         the XML API client: collection (all, or modified since), details, plays; retries BGG's queue
 plays.js           your plays in bgg.json: merging, each game's numplays / lastPlayed, a game's play numbers (pure)
+play-results.js    who won: who's who across plays (username, else name), versus / together / solo, a game's wins and
+                   scores per player (pure); BGG has no "cooperative" on a play: the game's mechanic and the winners say
 collection.js      Sync's BGG step (normal / complete) and CSV import, BGG names for models / plans / games.json
 sync-report.js     what a sync or CSV import changed, game by game: the rows of Sync's BGG step (pure)
 costs.js           prices: gameCost / costStats (tiles), discounts, sleeves and filament, bundles
@@ -75,8 +77,9 @@ when what they read changes: a handler changes the data (through the proxies) an
   gives inches and pounds: stored in mm and kg. It's the model template's `{{box}}` (features/models/context.js).
 - Plays (`fetchPlays`, `plays.js`): 100 per page, newest first; a normal sync stops at the first page it already knows
   when the count matches BGG's total (else it reads on: a play logged with an old date, one deleted), a complete one
-  reads all and drops deleted ones. Kept: date, game, quantity, length, location, how many played and whether you won
-  – never other players' names. With plays read, each game's `numplays` / `lastPlayed` come from them.
+  reads all and drops deleted ones. Kept: date, game, quantity, length, location, the comment, whether you won and who
+  played (name, username, score, colour, start position, rating, won, new) – only in bgg.json, never in posts or the
+  Log. Plays kept before players were read (`lacksPlayers`) make the next normal sync read them all, once. With plays read, each game's `numplays` / `lastPlayed` come from them.
 - Names: `name` is BGG's English name; your edition's name goes to `item.names[lang]`. `gameNames(lang)` (state.js)
   = BGG names overridden by games.json `names`. A BGG expansion's own name: `item.myNames[lang]`; your entry's
   `extra.names[lang]`; `itemNames(game, bggId, lang)` gives them to the description renderer.

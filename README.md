@@ -41,7 +41,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
   in view as you scroll.
 - An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
   categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
-  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour.
+  and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour, average time and score,
+  wins and highest scores per player (won or lost together for cooperative games).
 - What you paid for each game, expansion, upgrade and bundle, with totals per game. An expansion of several of your
   games counts in one game's total only, marked **⇄ also for…**.
 - A standalone game (one that's also an expansion, like a game's standalone sequel) can go under its base game: ⋯
@@ -95,6 +96,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
 - **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
 - Spending shows only with **Orders & prices** on; amounts hide with privacy.
+- **Plays** (the switch at the top): every play in a table to search, sort and filter by date, result or player; open one
+  for its players, scores and comment.
 - **Posts** (the switch at the top): a month or a year as a post to copy – tick **Bought**, **Sold**, **Played** (one alone
   makes its own post), **Prices** if you want them, and for this year and the next **Waiting for** (your preorders).
 - Every post comes for the forum (BBCode), Facebook (plain text) and BGG, each in the language you pick.

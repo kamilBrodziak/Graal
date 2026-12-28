@@ -1,0 +1,16 @@
+<div class={rowCls} data-key={play.id} onclick={toggle}>
+    <span class="tog" g:if={open}>▾</span>
+    <span class="tog" g:else>▸</span>
+    <img g:if={img} class="pthumb" src={img} alt="" loading="lazy" />
+    <span g:else class="pthumb">?</span>
+    <div class="pname">{play.name}<span class="muted" g:if={times}> {times}</span></div>
+    <span class="num">{date}</span>
+    <div class="presult">
+        <span g:if={badge.text} class={badge.cls}>{badge.text}</span>
+        <span class="small muted" g:if={winners}>{winners}</span>
+    </div>
+    <div class="small pcut" title={players}>{players}</div>
+    <span class="num small">{time}</span>
+    <div class="small pcut" title={play.location}>{play.location}</div>
+</div>
+<g-play-detail g:if={open} row={row}></g-play-detail>

@@ -11,10 +11,13 @@ collection.js    counts, player-count fit, weight, ratings against BGG's, top ca
                  publishers, decades, playing time, BGG ranks, insert coverage (pure)
 stats-data.js    the tabs, the view state (tab, Customize, each card's mode), the cards turned off and the target per
                  play (settings.json), the figures once per data version and currency, small shapes for the cards
-stats-page.js    #/stats: mounts <g-stats-page> (statsHead: the switch to Posts, features/posts)
+stats-page.js    #/stats: mounts <g-stats-page> (statsHead: the switch to Plays and Posts, features/posts)
+plays-page.js    #/stats/plays (?game=<id>: only its plays): mounts <g-plays-page>
+plays-data.js    the Plays page's view state (search, filters, sort, open rows) and its rows
 components/      statsPage (title, ⚙ Customize, tabs), statsSpending / statsPlays / statsCollection (a tab each:
                  builds its cards), statCard (one statistic: tiles, columns, ranked lists, a value to type, its
-                 switch while customizing); stats.css (the tabs' grid)
+                 switch while customizing); stats.css (the tabs' grid); playsPage (search, chips), playsTable (headers with
+                 filters, rows, Show more), playRow, playDetail (an open play)
 ```
 
 - Always there (games aren't a part of Graal you turn off); **Spending** only while Orders & prices is on (its tab
@@ -34,7 +37,7 @@ cols, columns, lists, input, size }` (statCard.js says each); the words come fro
   the total.
 - **Plays**: Sync's plays (`bgg.json` `plays`); before they're read, the counts come from the collection's
   `numplays` and only the h-index, Most played and Gathering dust show. Wins: plays with you among the players
-  (`won` not null). BGG's playing time: the middle of its range (`bggMinutes`).
+  (`countsWin`: finished, and not left out of win statistics on BGG). BGG's playing time: the middle of its range (`bggMinutes`).
 - **Collection**: growth by the purchase date (a bundle's when the item is in one); BGG's details (polls, weight,
   categories, ranks) only for games whose details Sync read (`detailsAt`): the cards say so.
 - The game's own Stats tab (games/components/gameStats) shows the price per play and per hour and the plays to your

@@ -20,6 +20,7 @@
         "extension/features/log/log-data.js",
         "extension/features/buy/buy-data.js",
         "extension/features/stats/stats-data.js",
+        "extension/features/stats/plays-data.js",
         "extension/features/settings/settings-data.js",
         "tests/component.test.js",
         "tools/**"

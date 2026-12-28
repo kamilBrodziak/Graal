@@ -7,7 +7,7 @@
 import { Component, prop } from '../../../../core/ui/component/component.js';
 import { view, isShown, setShown, setMode } from '../../stats-data.js';
 
-/** A bar's share of the largest in its list or chart. */
+/** A column's share of the largest in its chart. */
 const share = (v, max) => (max > 0 ? Math.max(0, (v / max) * 100) : 0);
 
 export class StatCard extends Component {
@@ -54,12 +54,7 @@ export class StatCard extends Component {
     get lists() {
         if (this.card.empty) return [];
         // a list with no rows and nothing to say about it (the worst value when the best already has them all) goes
-        return (this.card.lists || [])
-            .filter(l => l.rows.length || l.empty)
-            .map(l => {
-                const max = Math.max(0, ...l.rows.map(r => r.value));
-                return { ...l, rows: l.rows.map(r => ({ ...r, style: { width: `${share(r.value, max)}%` } })), none: !l.rows.length && !!l.empty };
-            });
+        return (this.card.lists || []).filter(l => l.rows.length || l.empty).map(l => ({ ...l, none: !l.rows.length && !!l.empty }));
     }
 
     get input() {

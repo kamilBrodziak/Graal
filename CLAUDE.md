@@ -82,7 +82,7 @@ extension/
     inserts/  other people's inserts: Models › Other people's (#/inserts, #/insert/<id>), reading a link (sources: Printables /
               MakerWorld APIs; grab + shop + shops.json: a shop's page, also from its tab by the right-click item),
               files (the inserts folder: photos, 3MF, Analyze), inserts-data; their cost on the Games page
-    stats/    the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize turns each statistic off, settings.json
+    stats/    the Stats page (#/stats/plays: the table of plays; #/stats: Spending, Plays, Collection; ⚙ Customize turns each statistic off, settings.json
               statsHidden): spending, value (cost per play / hour), play-figures, collection (pure), stats-data, components/
     posts/    posts written from your data (Stats › Posts #/stats/posts: a month, a year; Buy › Want to buy): period, figures,
               scope (the templates' variables), render (forum, Facebook, BGG), defaults (templates month / year / want),
@@ -136,7 +136,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js, plays-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

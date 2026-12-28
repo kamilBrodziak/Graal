@@ -223,6 +223,19 @@ def run(T, v):
     for part in ["★ 8", "#40", "3.27 / 5", "1 of 2", "2026: 1"]:
         assert part in stats_tab, (part, stats_tab)
     assert page.locator(".gopen g-game-stats [data-play=count]").inner_text() == "2", stats_tab
+    # beside them six tiles, then the charts of its plays:
+    play_tiles = deep_text(page.locator(".gopen g-game-stats g-stat-tiles"))
+    for part in ["on 2 days", "2 h", "BGG: 90–150 min", "time logged in 1 of 2 plays", "43.7", "winners: 56.5", "50%", "Last played"]:
+        assert part in play_tiles, (part, play_tiles)
+    assert page.locator(".gopen g-game-stats .stat").count() == 6
+    # wins and the highest score per player
+    wins_chart = deep_text(page.locator(".gopen g-game-stats [data-chart=wins]"))
+    assert "Jan" in wins_chart and "1 of 2 · 50%" in wins_chart and "0 of 1 · 0%" in wins_chart, wins_chart
+    bars = page.locator(".gopen g-game-stats [data-chart=wins] .sbarh")
+    assert len({round(bars.nth(i).bounding_box()["width"]) for i in range(bars.count())}) == 1, "the bars line up"
+    scores_chart = deep_text(page.locator(".gopen g-game-stats [data-chart=scores]"))
+    assert "61" in scores_chart and "average 55" in scores_chart, scores_chart
+    assert not page.locator(".gopen g-game-stats [data-chart=together]").count()
     page.locator(".gopen").screenshot(path=str(out / "09c-game-stats.png"))
     inner("Bought")
     page.screenshot(path=str(out / "09-games.png"), full_page=True)

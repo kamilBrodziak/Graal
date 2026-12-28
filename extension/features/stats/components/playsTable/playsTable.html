@@ -1,0 +1,8 @@
+<div class="ptable-box">
+    <g-col-head cols={cols} sort={view.sort} desc={view.desc} menu={view.menu} onsort={sortBy} onmenu={toggleMenu} onpick={pick}
+                onrange={setRange} onclear={clear} ondone={done}></g-col-head>
+    <g-play-row g:for={shown} g:item="r" key={r.key} row={r}></g-play-row>
+    <div class="pempty" g:if={empty}>{labels.nothing}</div>
+</div>
+<p g:if={more}><button class="pmore" onclick={moreRows}>{more}</button></p>
+<p class="hint">{info}</p>

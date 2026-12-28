@@ -2,6 +2,7 @@
 // Stats page · your plays as a whole (Sync reads them from BGG: games/plays.js): how many and when, the games you
 // keep coming back to (the h-index, 5 / 10 / 25 / 100 plays), the ones gathering dust, wins, player counts,
 // places, weekdays, and how long a play takes against what BGG says.
+import { countsWin } from "../games/plays.js";
 import { tally, yearOf, daysBetween } from "./tally.js";
 
 const q = (/** @type {any} */ p) => p.quantity || 1;
@@ -39,7 +40,7 @@ export function firstPlays(plays) {
  */
 export function playTotals(plays, now = new Date()) {
   const year = String(now.getFullYear());
-  const mine = plays.filter((p) => p.won !== null && p.won !== undefined);
+  const mine = plays.filter(countsWin);
   return {
     count: plays.reduce((a, p) => a + q(p), 0),
     days: new Set(plays.map((p) => p.date).filter(Boolean)).size,
@@ -102,7 +103,7 @@ export function winsByPlayers(plays) {
   /** @type {Map<string, { key: string, won: number, of: number }>} */
   const by = new Map();
   for (const p of plays) {
-    if (p.won === null || p.won === undefined || !(p.players > 0)) continue;
+    if (!countsWin(p) || !(p.players > 0)) continue;
     const key = String(p.players);
     const row = by.get(key) || by.set(key, { key, won: 0, of: 0 }).get(key);
     row.of++;

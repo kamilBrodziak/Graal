@@ -1,0 +1,21 @@
+/* the figures on the left, your plays' tiles and charts in the room beside them (under them in a narrow window) */
+.gstats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 56px;
+}
+.gfigures {
+    flex: 0 1 auto;
+}
+.gcharts {
+    flex: 1 1 480px;
+    min-width: 0;
+    padding-top: 14px;
+    --gBarListCols: fit-content(40%) minmax(0, 1fr) auto;
+}
+.gcharts section {
+    margin-top: 18px;
+}
+.gcharts g-bar-list {
+    column-gap: 18px;
+}
