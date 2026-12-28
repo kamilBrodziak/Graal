@@ -118,6 +118,12 @@
     padding: 3px 5px;
     font-size: 12px;
 }
+.colmenu input[aria-invalid='true'] {
+    border-color: var(--bad);
+}
+.colmenu .problem {
+    color: var(--bad);
+}
 .colmenu .mfoot {
     display: flex;
     justify-content: space-between;

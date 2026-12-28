@@ -6,6 +6,7 @@ import { load } from "../../core/ui/component/component.js";
 import { deepAll } from "../../core/ui/marks.js";
 import { state } from "../../app/state.js";
 import { view, rowOfItem } from "./view.js";
+import { emptyFilters } from "./filters.js";
 
 // the page's components (all of them: each loads the ones its template uses)
 await load(new URL("./components/gamesPage/gamesPage.js", import.meta.url));
@@ -18,7 +19,7 @@ export const page = {
     const at = show && state.bgg ? rowOfItem(state.bgg, show) : null;
     if (show) history.replaceState(null, "", "#/games");
     if (!at) return;
-    Object.assign(view, { tab: at.tab, q: "" });
+    Object.assign(view, { tab: at.tab, q: "", filters: emptyFilters() });
     view.open.add(at.key);
     return {
       after: ($view) =>

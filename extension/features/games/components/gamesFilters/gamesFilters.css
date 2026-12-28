@@ -1,0 +1,91 @@
+:host {
+    display: contents;
+}
+.fbtn.on {
+    background: var(--accent-soft);
+    color: var(--accent);
+}
+/* under the find bar (its toolbar is what it's placed by); as tall as the category
+   shown: it doesn't scroll itself, so a search's suggestions open over its edge */
+.fpanel {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 4px);
+    z-index: 15;
+    box-sizing: border-box;
+    width: min(760px, 100%);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    font-size: 13.5px;
+}
+.fbody {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    min-height: 300px;
+}
+.fbody > g-tab-bar {
+    padding: 12px 0;
+    border-right: 1px solid var(--line);
+}
+.fields {
+    padding: 4px 20px;
+}
+/* a filter: its name, and beside it what it can be set to */
+.ff {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px 0;
+}
+.ff + .ff {
+    border-top: 1px solid var(--line);
+}
+.fname {
+    padding-top: 4px;
+    font-weight: 600;
+}
+.fctl {
+    display: grid;
+    gap: 10px;
+}
+.opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.opt {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12.5px;
+}
+.opt.on {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.range {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+.range input,
+.range select {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 7px;
+    font-size: 12.5px;
+}
+input[aria-invalid='true'] {
+    border-color: var(--bad);
+}
+.problem {
+    color: var(--bad);
+}
+.ffoot {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    border-top: 1px solid var(--line);
+}

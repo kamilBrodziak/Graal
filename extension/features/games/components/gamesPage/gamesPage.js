@@ -1,5 +1,5 @@
 // <g-games-page>: the Games page (#/games) – toolbar (View menu, currency, CSV import), the tabs, the find bar with
-// the filter chips, and the table (or the ⚠ Problems list); the empty state before any BGG data. Prices (the currency,
+// the Filters panel and the filter chips, and the table (or the ⚠ Problems list); the empty state before any BGG data. Prices (the currency,
 // rates, shipping) and inserts show with their parts turned on (Settings › Features).
 import { Component, renderAround, format } from '../../../../core/ui/component/component.js';
 import { state, app, saveSettings } from '../../../../app/state.js';

@@ -1,7 +1,9 @@
 // <g-col-head cols={list} sort={id} desc={bool} menu={id}>: a table's column headers – click a name to sort (again: the
-// other way), the funnel (or ⋯) opens the column's menu: options to tick, and a from–to date range for a date column.
+// other way), the funnel (or ⋯) opens the column's menu: options to tick, and a from–to range (dates, or numbers).
 // `cols`: [{ id, label?, align? ('c' | 'r'), fn? (has a menu), fnOn? (its filter is on), fnTitle?, more? (⋯ instead of the
-// funnel), menuTitle?, opts?: [{ value, label, on, count? }], multi? (tick several), range?: { from, to }, menuNote?,
+// funnel), menuTitle?, opts?: [{ value, label, on, count? }], multi? (tick several), range?: { from, to, type? ('date', else
+// 'number'), min?, max?, step?, label?,
+// problem?: { text, at: ['from' and / or 'to'] } (what's typed can't be) }, menuNote?,
 // foot? (Clear / Done) }]; a column without a label is an empty cell. It changes nothing itself: it fires `sort`,
 // `menu`, `pick` ({ id, value, on }), `range` ({ id, from, to }), `clear` and `done` (detail: the column's id unless
 // said). Its grid comes from the page: --gColHeadCols, --gColHeadGap, --gColHeadPad, --gColHeadRadius,
@@ -32,6 +34,11 @@ export class ColHead extends Component {
                 inputType: c.multi ? 'checkbox' : 'radio',
                 inputName: `col-${c.id}`,
                 hasRange: !!c.range,
+                rangeType: c.range?.type || 'date',
+                rangeLabel: c.range?.label || '',
+                rangeProblem: c.range?.problem?.text || '',
+                fromBad: c.range?.problem?.at.includes('from') ? 'true' : null,
+                toBad: c.range?.problem?.at.includes('to') ? 'true' : null,
             };
         });
     }

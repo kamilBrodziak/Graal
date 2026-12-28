@@ -9,18 +9,6 @@
         "filterBy_bought": "Filter by bought",
         "filterBy_insert": "Filter by insert",
         "filterBy_total": "Filter by total",
-        "filter_status": "Status",
-        "filter_bought": "Bought",
-        "filter_insert": "Insert",
-        "filter_total": "Total",
-        "opt_insert_yes": "Has an insert",
-        "opt_insert_no": "No insert yet",
-        "opt_total_over": "Over the tab's average",
-        "opt_total_under": "Under the tab's average",
-        "opt_bought_without": "Without date",
-        "opt_bought_with": "With date",
-        "opt_total_without": "Without price",
-        "opt_total_with": "With price",
         "col_rating": "Rating",
         "colBy": "{col} · {sort}",
         "sort_name_name": "Name",
@@ -30,7 +18,7 @@
         "sortBy_name": "Sort the games by",
         "sort_rating_mine": "Your rating",
         "sort_rating_bgg": "BGG's average",
-        "sortBy_rating": "Sort by rating"
+        "sortBy_rating": "Sort and filter by rating"
     },
     "pl": {
         "col_name": "Gra",
@@ -42,18 +30,6 @@
         "filterBy_bought": "Filtruj po zakupie",
         "filterBy_insert": "Filtruj po insercie",
         "filterBy_total": "Filtruj po sumie",
-        "filter_status": "Status",
-        "filter_bought": "Kupione",
-        "filter_insert": "Insert",
-        "filter_total": "Suma",
-        "opt_insert_yes": "Ma insert",
-        "opt_insert_no": "Jeszcze bez insertu",
-        "opt_total_over": "Powyżej średniej zakładki",
-        "opt_total_under": "Poniżej średniej zakładki",
-        "opt_bought_without": "Bez daty",
-        "opt_bought_with": "Z datą",
-        "opt_total_without": "Bez ceny",
-        "opt_total_with": "Z ceną",
         "col_rating": "Ocena",
         "colBy": "{col} · {sort}",
         "sort_name_name": "Nazwa",
@@ -63,6 +39,6 @@
         "sortBy_name": "Sortuj gry po",
         "sort_rating_mine": "Twoja ocena",
         "sort_rating_bgg": "Średnia na BGG",
-        "sortBy_rating": "Sortuj po ocenie"
+        "sortBy_rating": "Sortuj i filtruj po ocenie"
     }
 }

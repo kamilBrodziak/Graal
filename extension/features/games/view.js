@@ -1,11 +1,12 @@
 // Games page · its tables: the tabs (by BGG status), the view state kept while the app is open (reactive: the page's
-// components re-render when it changes), the table's columns (sorting, filters) and the open game's inner tabs; small
-// helpers shared by the page's components.
+// components re-render when it changes), the table's columns (sorting; filters: filters.js, games-filters.js) and the
+// open game's inner tabs; small helpers shared by the page's components.
 import { state } from "../../app/state.js";
 import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
-import { norm, statusList } from "./bgg.js";
+import { norm } from "./bgg.js";
 import { homeOf, parentOf } from "./family.js";
+import { emptyFilters } from "./filters.js";
 
 // tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to play and Want to sell (BGG's
 // "for trade") also show games that are in another tab. edit: prices and order links can be changed; tiles: cost tiles.
@@ -59,8 +60,8 @@ export const view = reactive({
   gameSort: "name",
   ratingSort: "mine", // the Rating column sorts by your rating or BGG's average (RATING_SORTS)
   desc: false,
-  /** column id -> its filter's value: an array for a multi-choice filter, a string otherwise ("" = off) */
-  filters: { status: [], bought: "", insert: "", total: "" },
+  /** filter id -> its value (filters.js); the same whatever tab is open, each used where it applies */
+  filters: emptyFilters(),
   /** the column whose filter / sort menu is open */
   menu: null,
   /** open games (row keys) and the inner tab each shows */
@@ -70,7 +71,7 @@ export const view = reactive({
 });
 
 /**
- * The table's columns. sort: what clicking its name sorts by; filter: its funnel's choices. width: its share of the
+ * The table's columns. width: its share of the
  * row's grid; feature: the part of Graal it belongs to (Settings › Features: off, the column isn't there).
  */
 export const COLUMNS = [
@@ -97,42 +98,6 @@ export const SORT_MENUS = {
   name: { sorts: GAME_SORTS, field: "gameSort" },
   rating: { sorts: RATING_SORTS, field: "ratingSort" },
 };
-/**
- * Column filters. multi: several choices (any of them matches). editOnly: only on tabs with prices.
- * Bought: Without / With date, Total: Without / With price (or over / under the tab's average) – Without / With look
- * at the game and its expansions, upgrades and bundles.
- */
-export const FILTERS = {
-  status: { multi: true },
-  bought: {
-    editOnly: true,
-    opts: ["without", "with"],
-  },
-  insert: {
-    opts: ["yes", "no"],
-  },
-  total: {
-    editOnly: true,
-    opts: ["without", "with", "over", "under"],
-  },
-};
-export const filterOn = (id) => {
-  const v = view.filters[id];
-  return Array.isArray(v) ? v.length > 0 : !!v;
-};
-export const clearFilter = (id) => (view.filters[id] = FILTERS[id].multi ? [] : "");
-/**
- * A filter's choices: fixed, or (Status) the statuses the tab's games have. -> [[value, label]]: the label is BGG's
- * status name, or null for a fixed choice (its text is the component's label opt_<filter>_<value>).
- */
-export const optsOf = (id, games) =>
-  id === "status"
-    ? [...new Map(games.flatMap((g) => statusList(g)).map((s) => [s.key, s.label]))]
-    : FILTERS[id].opts.map((v) => [v, null]);
-/** The filter exists on this tab (some only where there are prices). */
-export const usable = (id) =>
-  !!FILTERS[id] && (!FILTERS[id].editOnly || tabOf().tiles) && columns().some((c) => c.id === id);
-
 /** The open game's inner tabs (General: what BGG says about the game; Stats: ratings, ranks and your plays). */
 export const INNER = ["bought", "about", "materials", "insert", "names", "stats", "total"];
 /** The inner tabs a part of Graal has (Settings › Features: off, the tab isn't there). */

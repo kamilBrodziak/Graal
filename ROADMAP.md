@@ -44,11 +44,11 @@ under it as decisions are made.
 - Preorder tracker – only with an API (pledge managers change installments, items and delivery dates).
 - Print queue, filament spool stock – not now (too much tracking for the benefit).
 
-### Games page: range filters
+### Games page: more filters
 
-The Bought and Total filters are Without / With (date, price) today. Next: a date picker and a price picker in those
-column menus, to find games bought before / after / between dates, and with a total over / under / between amounts
-(in the page currency), e.g. "price > 200 zł, bought before 2024". The average-based choices become a preset of that.
+- Games without sleeves: needs each game's card count first (Waiting on something › Sleeve sizes), to tell a game that's
+  fully sleeved from one that isn't, or that has no cards.
+- Saved sets of filters ("To sell", "Game night for 2").
 
 ### IntelliJ plugin for components (a separate project)
 

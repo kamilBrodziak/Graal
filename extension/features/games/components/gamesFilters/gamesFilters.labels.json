@@ -1,0 +1,28 @@
+{
+    "en": {
+        "filters": "Filters",
+        "filtersOn": "Filters ({n})",
+        "filtersTitle": "Filter your games: price, dates, ratings, plays, players, mechanics…",
+        "from": "From",
+        "to": "To",
+        "players": "Players",
+        "fit": "How well it plays with that many (BGG's poll)",
+        "search": "Search…",
+        "removeValue": "Remove",
+        "clearAll": "Clear all",
+        "done": "Done"
+    },
+    "pl": {
+        "filters": "Filtry",
+        "filtersOn": "Filtry ({n})",
+        "filtersTitle": "Filtruj gry: cena, daty, oceny, rozgrywki, liczba graczy, mechaniki…",
+        "from": "Od",
+        "to": "Do",
+        "players": "Gracze",
+        "fit": "Jak się gra w tyle osób (ankieta BGG)",
+        "search": "Szukaj…",
+        "removeValue": "Usuń",
+        "clearAll": "Wyczyść wszystkie",
+        "done": "Gotowe"
+    }
+}

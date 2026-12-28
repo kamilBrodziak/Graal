@@ -39,6 +39,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Your collection in tabs (Owned, Preordered, Wishlist, Want to play…), with search, sorting and filters; the
   **Rating** column shows your rating and BGG's average (its ⋯ sorts by either). Tables keep their column headers
   in view as you scroll.
+- **Filters** (beside the search) narrows the list: price, cost per play, purchase date, your and BGG's rating, plays and
+  when you last played, player count (can be played, recommended, best), play time, weight, inserts, expansions,
+  mechanic, category, designer, publisher and your edition's language. Filters combine; each shows as a chip to drop.
 - An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
   categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
   and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour, average time and score,

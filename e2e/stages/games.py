@@ -213,6 +213,79 @@ def run(T, v):
     assert "Rating · " not in deep_text(page.locator(".ghead"))
     page.locator(".ghead .th", has_text="Rating").locator("button.fn").click()  # closes the menu
     page.wait_for_timeout(300)
+    # the Filters panel: a player count BGG calls best, a price range, a searched category, a preset; their chips
+    rows = page.locator(".gtable .grow-row[data-key^='g:']")
+    panel = page.locator("g-games-filters")
+    field = lambda name: panel.locator(f"[data-filter={name}]")
+    category = lambda name: panel.locator("g-tab-bar button", has_text=name).click()
+    all_rows = rows.count()
+    panel.locator("button.fbtn").click()
+    assert field("bought").count() == 1 and field("players").count() == 0, "one category's filters at a time"
+    page.screenshot(path=str(out / "09e-games-filters.png"))
+    category("Players & time")
+    field("players").locator("input").fill("4")
+    field("players").locator("input").press("Tab")
+    field("players").locator("select").select_option("best")
+    category("Buying")
+    field("total").locator("input").first.fill("100")
+    field("total").locator("input").first.press("Tab")
+    category("About the game")
+    field("category").locator("g-suggest-field input").type("econ")
+    page.wait_for_timeout(300)
+    # the suggestions open over the panel's edge: nothing scrolls but their own list
+    field("publisher").locator("g-suggest-field input").click()
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(out / "09h-games-filters-search.png"))
+    assert panel.locator(".fpanel").evaluate("el => [el, ...el.querySelectorAll('.fbody, .fields')].every(x => getComputedStyle(x).overflowY === 'visible')"), "the panel scrolls"
+    assert field("publisher").locator(".sg").count() == 1 and field("publisher").locator(".noimg").count() == 0
+    field("category").locator("g-suggest-field input").click()
+    page.wait_for_timeout(300)
+    field("category").locator(".sg", has_text="Economic").click()
+    page.wait_for_timeout(400)
+    page.screenshot(path=str(out / "09f-games-filters-on.png"))
+    chips = deep_text(page.locator("g-games-chips"))
+    for part in ["Players", "4 · best", "from 100 PLN", "Economic"]:
+        assert part in chips, (part, chips)
+    assert rows.count() == 1 and "Filters (3)" in panel.locator("button.fbtn").inner_text(), (rows.count(), panel.locator("button.fbtn").inner_text())
+    category("Players & time")
+    field("players").locator("input").fill("3")
+    field("players").locator("input").press("Tab")
+    page.wait_for_timeout(300)
+    assert rows.count() == 0, "best with 4, not 3"
+    panel.locator(".ffoot button", has_text="Clear all").click()
+    category("Plays")
+    # what can't be is marked with the reason, and filters nothing
+    field("plays").locator("input").nth(0).fill("1")
+    field("plays").locator("input").nth(0).press("Tab")
+    field("plays").locator("input").nth(1).fill("0")
+    field("plays").locator("input").nth(1).press("Tab")
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(out / "09g-games-filters-invalid.png"))
+    assert "can't be more than" in field("plays").locator(".problem").inner_text()
+    assert field("plays").locator("input[aria-invalid=true]").count() == 2
+    assert rows.count() == all_rows and page.locator(".fchip").count() == 0, "an impossible range filters nothing"
+    field("plays").locator("button", has_text="Never played").click()
+    page.wait_for_timeout(300)
+    assert rows.count() == 0 and "Never played" in deep_text(page.locator("g-games-chips")), "a played game isn't never played"
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    assert panel.locator(".fpanel").count() == 0, "Escape didn't close the Filters panel"
+    page.locator(".fchip").first.click()
+    page.wait_for_timeout(300)
+    assert rows.count() == all_rows, (rows.count(), all_rows)
+    # the same range from a column's menu: under the game's rating of 8
+    page.locator(".ghead .th", has_text="Rating").locator("button.fn").click()
+    page.locator(".colmenu .range input").nth(1).fill("7.5")
+    page.locator(".colmenu .range input").nth(1).press("Tab")
+    page.wait_for_timeout(300)
+    assert rows.count() == 0 and "up to 7.5" in deep_text(page.locator("g-games-chips")), deep_text(page.locator("g-games-chips"))
+    page.locator(".colmenu .range input").nth(1).fill("11")
+    page.locator(".colmenu .range input").nth(1).press("Tab")
+    page.wait_for_timeout(300)
+    assert "Can't be more than 10" in page.locator(".colmenu .problem").inner_text() and page.locator(".fchip").count() == 0
+    page.locator(".colmenu .mfoot button", has_text="Clear").click()
+    page.wait_for_timeout(300)
+    assert rows.count() == all_rows and page.locator(".fchip").count() == 0
     open_game()
     inner("General")
     general_tab = deep_text(page.locator(".gopen g-game-about"))

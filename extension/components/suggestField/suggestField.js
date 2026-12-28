@@ -1,7 +1,8 @@
 // <g-suggest-field find={fn} value={text} placeholder={text}>: a search field with suggestions under it. Free text is
 // always accepted: picking a suggestion is optional. `find(query)` -> items; `label(item)` -> its text (default:
 // item.name); `sub(item)` -> a second line (its name in your language); `meta(item)` -> what follows the name, as
-// [{ key, cls, label }] (status badges: games/badges.js). Picking fires `pick` (detail: the item); free text committed
+// [{ key, cls, label }] (status badges: games/badges.js). A picture (item.thumbnail)
+// shows before the names when any has one. Picking fires `pick` (detail: the item); free text committed
 // (Enter / leaving the field) fires `text`. `focus-first`: focused when it appears; `fkey`: the field's key
 // (data-fkey, core/ui/marks.js); `list-end`: the suggestions line up with the field's right edge (a field at the end of
 // a bar). A new `value` shows while you aren't typing in it; refresh() searches again (the parent changed what find()
@@ -42,6 +43,11 @@ export class SuggestField extends Component {
             sub: this.sub ? this.sub(it) : '',
             meta: this.meta ? this.meta(it) || [] : [],
         }));
+    }
+
+    /** Some of the suggestions have a picture: the others keep its place, so the names line up. */
+    get pictures() {
+        return this.items.some(it => it.thumbnail);
     }
 
     renderedCallback() {

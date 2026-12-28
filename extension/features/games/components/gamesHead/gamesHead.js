@@ -1,12 +1,27 @@
 // <g-games-head>: the table's column headers (<g-col-head>) – click a name to sort (again: the other way), the funnel
 // to filter (filters combine), the Game column's ⋯ to sort the games by name / year / plays / designer, the Rating
-// column's ⋯ by your rating or BGG's average.
-import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { view, columns, FILTERS, SORT_MENUS, filterOn, clearFilter, optsOf, usable } from '../../view.js';
+// column's ⋯ by your rating or BGG's average, and to filter by the one picked. The filters are the Filters panel's too
+// (games-filters.js).
+import { Component, format } from '../../../../core/ui/component/component.js';
+import { view, columns, SORT_MENUS } from '../../view.js';
+import { FILTERS } from '../../filters.js';
+import { usable, editable, filterOn, clearFilter, chooseFilter, setFilterRange, choicesOf, filterName, filterProblem, unitOf } from '../../games-filters.js';
+
+/** The filters a column's menu can hold: the Rating column's is the rating it sorts by. */
+const filtersOfColumn = id => (id === 'rating' ? ['rating', 'bggRating'] : [id]);
+const filterOf = id => (id === 'rating' && view.ratingSort === 'bgg' ? 'bggRating' : id);
+
+/** A column menu's from – to, or nothing for a filter without one. */
+function rangeOf(id) {
+    const f = FILTERS[id];
+    if (!f?.type || !editable(id)) return undefined;
+    const { from, to } = view.filters[id];
+    const unit = unitOf(id);
+    return { from, to, type: f.type === 'date' ? 'date' : 'number', min: f.min, max: f.max, step: f.step, problem: filterProblem(id), label: unit ? `${filterName(id)} (${unit})` : filterName(id) };
+}
 
 export class GamesHead extends Component {
     static sheets = ['../games.css'];
-    games = prop();
     view = view;
 
     get cols() {
@@ -20,15 +35,7 @@ export class GamesHead extends Component {
                 const picked = sorts && view[sorts.field];
                 let opts = [];
                 if (view.menu === c.id && sorts) opts = sorts.sorts.map(value => ({ value, label: l[`sort_${c.id}_${value}`], on: picked === value }));
-                else if (view.menu === c.id) {
-                    const f = FILTERS[c.id];
-                    const v = view.filters[c.id];
-                    opts = optsOf(c.id, this.games || []).map(([value, label]) => ({
-                        value,
-                        label: label ?? l[`opt_${c.id}_${value}`],
-                        on: f.multi ? v.includes(value) : v === value,
-                    }));
-                }
+                else if (view.menu === c.id && usable(c.id)) opts = choicesOf(c.id);
                 const fn = !!sorts || usable(c.id);
                 // the column's name says what it sorts by when it isn't its first sort
                 const by = sorts && picked !== sorts.sorts[0] ? format(l.colBy, { col: l[`col_${c.id}`], sort: l[`sort_${c.id}_${picked}`] }) : '';
@@ -37,13 +44,14 @@ export class GamesHead extends Component {
                     align: c.align,
                     label: by || l[`col_${c.id}`],
                     fn,
-                    fnOn: !!FILTERS[c.id] && filterOn(c.id),
+                    fnOn: filtersOfColumn(c.id).some(id => usable(id) && filterOn(id)),
                     fnTitle: sorts ? l[`sortBy_${c.id}`] : fn ? l[`filterBy_${c.id}`] : '',
                     more: !!sorts,
-                    menuTitle: sorts ? l[`sortBy_${c.id}`] : fn ? l[`filter_${c.id}`] : '',
+                    menuTitle: sorts ? l[`sortBy_${c.id}`] : fn ? filterName(c.id) : '',
                     opts,
-                    multi: !sorts && !!FILTERS[c.id]?.multi,
-                    foot: !sorts,
+                    multi: !sorts && FILTERS[c.id]?.kind === 'list',
+                    range: view.menu === c.id ? rangeOf(filterOf(c.id)) : undefined,
+                    foot: usable(c.id),
                 };
             }),
         ];
@@ -64,14 +72,16 @@ export class GamesHead extends Component {
         if (SORT_MENUS[id]) {
             view[SORT_MENUS[id].field] = value;
             view.sort = id;
-        } else if (FILTERS[id].multi) {
-            const v = view.filters[id];
-            view.filters[id] = on ? [...v, value] : v.filter(x => x !== value);
-        } else view.filters[id] = value;
+        } else chooseFilter(id, value, on);
+    }
+
+    setRange(e) {
+        const { id, from, to } = e.detail;
+        setFilterRange(filterOf(id), from, to);
     }
 
     clear(e) {
-        clearFilter(e.detail);
+        clearFilter(filterOf(e.detail));
         view.menu = null;
     }
 

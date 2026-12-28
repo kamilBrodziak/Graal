@@ -19,13 +19,15 @@ validate.js        checkBgg: bgg.json's shape, checked before every save (errors
 problems.js        dataProblems (the ⚠ Problems tab: entries the other tabs can't show, each with a fix) and
                    orderProblems (the Orders page)
 games-page.js      #/games: mounts <g-games-page> (the page is built from components: components/, below)
-view.js            tabs, columns, filters, inner tabs, the view state (reactive, kept while the app is open)
+filters.js         the filters: their kinds, choices and presets, which rows pass (pure)
+games-filters.js   the filters on your games: a row's facts, the open tab's choices, names and chips' texts
+view.js            tabs, columns, inner tabs, the view state (reactive, kept while the app is open)
 games-data.js      what the components share: which tab an item counts in, paid, materials, costs, tab figures, saving
 components/        the page's components (docs/component-framework.md); games.css: styles several of them share
 ```
 
 The page is components (docs/component-framework.md): `gamesPage` (toolbar, tabs, find bar) holds `gamesTiles`,
-`gamesChips`, `gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
+`gamesFilters` (the Filters panel), `gamesChips`, `gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
 the inner tabs `gameBought` (`paidCell`, `expansionLink`, `addExtra`), `gameAbout` (General), `gameMaterials`,
 `gameInsert`, `gameNames` (`nameCell`), `gameStats` and `gameTotal`. They read the data through `rs` (app/reactive-state.js) and games-data.js, and re-render
 when what they read changes: a handler changes the data (through the proxies) and calls `persist()`, nothing else.
@@ -36,15 +38,31 @@ when what they read changes: a handler changes the data (through the proxies) an
   status, the game's purchase date (its bundle's when it's in one), ✓ insert (`insertsFor`: your models and other people's inserts), total. A loose expansion
   (`l:` key) and a universal upgrade (`u:` key) use the same row.
 - Columns, sorting and filters are in `view.js` (`COLUMNS`, `SORT_MENUS`: the Game column's ⋯ picks name / year /
-  plays / designer, the Rating column's your rating / BGG's average; `FILTERS`): click a name to sort, the funnel to
+  plays / designer, the Rating column's your rating / BGG's average): click a name to sort, the funnel to
   filter; filters combine (`view.filters`) and show as chips. A new column: add it to `COLUMNS`, give
-  `.grow-row` a track (components/games.css), a sort key (gamesTable.js) and a cell in gameRow.html; a filter: an
-  entry in `FILTERS` and its test in gamesTable.js `tableOf()`.
+  `.grow-row` a track (components/games.css), a sort key (gamesTable.js) and a cell in gameRow.html.
 - An open row (`gameDetail`) has the inner tabs of `INNER`: Bought, General (BGG's facts, your copies, editions),
   Materials, Insert, Names, Stats (ratings, ranks, your plays, price per play), Total, each a component.
   `gameDetail.counts` lists the tabs a row has (with their counts); a new tab is an `INNER` entry, a count there and
   its component in gameDetail.html. Open rows and their tabs are kept in `view` while the app is open.
 - The View menu holds the Sleeves / Inserts / Shipping switches (what the totals count).
+
+## Filters
+
+- `view.filters` holds every filter's value (`filters.js`: a list, a range with its choices, a player count). The
+  **Filters** panel (`gamesFilters`) shows them by category (`GROUPS`: a rail, one category at a time); the column menus of Status, Rating, Bought, Insert
+  and Total change the same ones (the Rating column's: the rating it sorts by). Chips say what's on.
+- A new filter: an entry in `FILTERS` and `GROUPS`, its test in `TESTS` (a list: `valuesOf`), the fact it needs in
+  `gameFacts` (games-filters.js), and its words in games-filters.labels.json (`name_…`, `opt_<filter>_<choice>`).
+- What can't be (from over to, outside a filter's `min` / `max`, a fraction where `whole`) is marked in its field with the
+  reason (`problemOf`) and doesn't filter: no chip, not counted.
+- Ranges include both ends. A preset ("This year", "Over the tab's average") only fills the range in. Bought's range is the
+  game's own purchase date; Total's and Cost per play's are in the page's currency, of the total the row shows. A game
+  never played has cost its whole total; "last played … up to" a date includes games never played. Plays count the
+  standalone games put under the game too. Play time is BGG's longest.
+- Only filters marked `own` (Bought, Total) apply to loose expansions and universal upgrades: any other one leaves the
+  loose expansions out. Filters of a part that's off, or that the tab doesn't have, don't count (`usable`). With privacy
+  on, amounts can't be seen or typed, but a filter that's on stays on.
 
 ## Problems tab and the no-insert filter
 
@@ -110,8 +128,7 @@ when what they read changes: a handler changes the data (through the proxies) an
   Want to sell (overlaps Owned), Other, Universal upgrades (`extras` with `baseId: null`). Every item counts once, in
   its own status's tab; an expansion whose game is in another tab is "loose" (in the total, not the average).
 - The Bought column shows the purchase date ("no date" without one); the Total column the total ("no prices yet").
-  Their filters match: Bought – Without date / With date, Total – Without price / With price (and over / under the
-  tab's average). Without / With look at the game and everything bought for it (expansions, your entries, bundles);
+  Their filters match: Bought – Without date / With date, Total – Without price / With price (and ranges: below). Without / With look at the game and everything bought for it (expansions, your entries, bundles);
   bundle members count as priced and dated (the bundle's). Both filters together find what lacks both.
 - Bought tab rows: the name opens the item's BGG page (your own entries have none). The ⋯ menu: Move to another game…
   (an expansion under its game; "🔗 game…" shows only on an expansion without its game here), Back to BGG's game

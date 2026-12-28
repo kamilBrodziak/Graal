@@ -15,11 +15,15 @@
                         <input type={c.inputType} name={c.inputName} checked={o.on} onchange={pick} />
                         <span class="grow">{o.label}</span><span class="muted small" g:if={o.count}>{o.count}</span>
                     </label>
+                    <div class="small muted" g:if={c.rangeLabel}>{c.rangeLabel}</div>
                     <div class="range" g:if={c.hasRange}>
-                        <input type="date" value={c.range.from} title={labels.from} onchange={setFrom} />
+                        <input type={c.rangeType} min={c.range.min} max={c.range.max} step={c.range.step} value={c.range.from}
+                               title={labels.from} aria-invalid={c.fromBad} onchange={setFrom} />
                         <span>–</span>
-                        <input type="date" value={c.range.to} title={labels.to} onchange={setTo} />
+                        <input type={c.rangeType} min={c.range.min} max={c.range.max} step={c.range.step} value={c.range.to}
+                               title={labels.to} aria-invalid={c.toBad} onchange={setTo} />
                     </div>
+                    <div class="small problem" role="alert" g:if={c.rangeProblem}>{c.rangeProblem}</div>
                     <div class="small muted note" g:if={c.menuNote}>{c.menuNote}</div>
                     <div class="mfoot" g:if={c.foot}>
                         <button class="link small" onclick={clear}>{labels.clear}</button>
