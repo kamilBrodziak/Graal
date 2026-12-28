@@ -18,7 +18,7 @@ def run(T, v):
     # ---- Templates: the landing page's tiles; the sell template, its preview per portal; Settings › Portals ----
     page.goto(base + "#/templates")
     page.wait_for_selector("g-templates-page .tile", timeout=10000)
-    assert page.locator("g-templates-page .tile").count() == 3, "the Templates page should have three tiles"
+    assert page.locator("g-templates-page .tile").count() == 5, "the Templates page should have five tiles (Want to buy's only with Buying on)"
     # every template is a section template in templates/sections/ (the model one seeded as templates/v1.json too)
     sec_files = page.evaluate("""async () => {
         const t = await (await (await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('templates')).getDirectoryHandle('sections');

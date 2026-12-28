@@ -12,10 +12,10 @@ import { waiting } from '../../../features/log/log-data.js';
 const ITEMS = [
     { id: 'games', routes: ['games'] },
     { id: 'library', icon: 'models', routes: ['', 'model/:id', 'plans', 'inserts', 'insert/:id'] },
-    { id: 'stats', routes: ['stats'] },
+    { id: 'stats', routes: ['stats', 'stats/posts'] },
     { id: 'orders', routes: ['orders'] },
     { id: 'market', routes: ['buy', 'sell', 'sell/:id'] },
-    { id: 'templates', routes: ['templates', 'templates/model', 'templates/sell', 'templates/list'] },
+    { id: 'templates', routes: ['templates', 'templates/model', 'templates/sell', 'templates/list', 'templates/month', 'templates/year', 'templates/want'] },
     { id: 'settings', routes: ['settings/:tab?', 'log', 'import'] },
 ];
 

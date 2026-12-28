@@ -9,7 +9,9 @@
         "unread": "BGG's details of {n} owned games weren't read yet, so their expansions aren't listed: ↻ Sync reads them.",
         "hidePromos": "Hide promos",
         "hidePromosTitle": "Leave out promo cards, packs and tiles (a name with \"Promo\" in it)",
-        "onlyPromos": "Only promos are missing: Hide promos leaves them out."
+        "onlyPromos": "Only promos are missing: Hide promos leaves them out.",
+        "tab_want": "Want to buy",
+        "wantHint": "The games on your BGG wishlist (and marked Want to buy) as a post. Ones you own, owned or preordered aren't in it, nor those marked \"Don't buy this\"."
     },
     "pl": {
         "tab_expansions": "Brakujące dodatki",
@@ -21,6 +23,8 @@
         "unread": "Szczegóły z BGG posiadanych gier (liczba: {n}) nie zostały jeszcze odczytane, więc ich dodatków tu nie ma: odczyta je ↻ Sync.",
         "hidePromos": "Ukryj promki",
         "hidePromosTitle": "Pomiń promokarty, paczki i kafelki promocyjne (nazwa ze słowem „Promo”)",
-        "onlyPromos": "Brakuje tylko promek: Ukryj promki je pomija."
+        "onlyPromos": "Brakuje tylko promek: Ukryj promki je pomija.",
+        "tab_want": "Kupię",
+        "wantHint": "Gry z Twojej listy życzeń na BGG (i oznaczone „Want to buy”) jako post. Nie ma w nim gier posiadanych, dawniej posiadanych i zamówionych ani oznaczonych „Don't buy this”."
     }
 }

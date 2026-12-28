@@ -44,8 +44,8 @@ export function featuresOf(settings) {
 export const masked = (settings, text) => (text && featuresOf(settings).privacy ? MASK : text);
 
 /**
- * The part a page belongs to (app/routes.js patterns): a page of a part that's off isn't shown. Templates is shown
- * while any of its templates is.
+ * The part a page belongs to (app/routes.js patterns): a page of a part that's off isn't shown. Templates always is: the
+ * summaries' are there whatever is off.
  * @type {Record<string, (f: ReturnType<typeof featuresOf>) => boolean>}
  */
 export const ROUTE_FEATURES = {
@@ -53,10 +53,10 @@ export const ROUTE_FEATURES = {
   inserts: (f) => f.models,
   "insert/:id": (f) => f.models,
   "model/:id": (f) => f.myModels,
-  templates: (f) => f.myModels || f.sell,
   "templates/model": (f) => f.myModels,
   "templates/sell": (f) => f.sell,
   "templates/list": (f) => f.sell,
+  "templates/want": (f) => f.buy,
   sell: (f) => f.sell,
   "sell/:id": (f) => f.sell,
   import: (f) => f.myModels,
@@ -73,8 +73,8 @@ export const routeOn = (settings, pattern) => ROUTE_FEATURES[pattern]?.(features
 export const routeFeature = (pattern) =>
   ["sell", "sell/:id", "templates/sell", "templates/list"].includes(pattern)
     ? "sell"
-    : pattern === "orders" || pattern === "buy"
-      ? pattern
+    : pattern === "orders" || pattern === "buy" || pattern === "templates/want"
+      ? pattern.replace("templates/want", "buy")
       : pattern === "inserts" || pattern === "insert/:id"
         ? "models"
         : "myModels";

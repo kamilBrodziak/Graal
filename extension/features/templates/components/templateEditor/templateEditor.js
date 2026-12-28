@@ -12,9 +12,10 @@ import { templateHtml, pillHtml, newBoxHtml, elsePart, readBack } from '../../en
 import { eachArgs, eachArg, ifArg, itemName } from '../../engine/syntax.js';
 import { catalog, MODEL_VARS } from '../../../models/sections/scope.js';
 import { OFFER_VARS, LIST_VARS } from '../../../sell/sections/scope.js';
+import { MONTH_VARS, YEAR_VARS, WANT_VARS } from '../../../posts/scope.js';
 
-/** What a record of each kind of template has (a model's variables, an offer's, a list post's). */
-const KIND_VARS = { model: MODEL_VARS, sell: OFFER_VARS, list: LIST_VARS };
+/** What a record of each kind of template has (a model's variables, an offer's, a list post's, a summary's, the want to buy post's). */
+const KIND_VARS = { model: MODEL_VARS, sell: OFFER_VARS, list: LIST_VARS, month: MONTH_VARS, year: YEAR_VARS, want: WANT_VARS };
 
 const FORMAT = [
     { id: 'b', cmd: 'bold', cls: 'b-b' },

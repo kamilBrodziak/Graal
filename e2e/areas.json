@@ -39,8 +39,8 @@
       "features"
     ],
     "extension/features/orders/": ["games", "orders", "stats", "games_after", "log_and_games", "features"],
-    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features"],
-    "extension/features/templates/": ["model_template", "sell_templates", "features"],
+    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features", "posts"],
+    "extension/features/templates/": ["model_template", "sell_templates", "features", "posts"],
     "extension/features/settings/": [
       "settings",
       "menu",
@@ -54,7 +54,8 @@
     "extension/features/forum-editor/": ["forum_editor", "model_template"],
     "extension/features/log/": ["log_and_games", "menu", "features"],
     "extension/features/buy/": ["buy", "menu"],
-    "extension/features/stats/": ["stats"],
+    "extension/features/stats/": ["stats", "posts"],
+    "extension/features/posts/": ["posts", "buy"],
     "extension/features/inserts/": ["inserts", "menu", "games", "features"],
     "extension/features/update/": ["updates"],
     "extension/releases.json": ["updates"]

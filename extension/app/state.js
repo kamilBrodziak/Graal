@@ -50,6 +50,7 @@ export const state = {
   listTemplates: [], // templates/list/: the list post template's old versions (features/sell/template/list.js)
   sellTemplate: null, // templates/sections/sell.json: the sell offer template (features/sell/sections/)
   listTemplate: null, // templates/sections/list.json: the list post template
+  postTemplates: {}, // templates/sections/month.json, year.json, want.json: the posts' templates (features/posts/)
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
   inserts: { inserts: {} }, // inserts.json: other people's inserts (features/inserts/insert.js)
@@ -353,6 +354,11 @@ export async function saveSellSectionTemplate(t) {
   const kind = t.kind === "list" ? "list" : "sell";
   await state.store.saveSectionTemplate(t, kind);
   state[kind === "list" ? "listTemplate" : "sellTemplate"] = t;
+}
+/** Saves a post's template (its kind: month, year, want). */
+export async function savePostTemplate(t) {
+  await state.store.saveSectionTemplate(t, t.kind);
+  state.postTemplates[t.kind] = t;
 }
 export const gameExpansions = (game) => context.gameExpansions(state, game);
 export const gameUpgrades = (game, bggId) => context.gameUpgrades(state, game, bggId);

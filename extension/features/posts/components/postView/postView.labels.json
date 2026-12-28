@@ -1,0 +1,26 @@
+{
+    "en": {
+        "viewLook": "Preview",
+        "viewCode_bbcode": "BBCode",
+        "viewCode_bgg": "BGG code",
+        "langHint": "The language this place's posts are in",
+        "template": "Edit the template",
+        "copied": "Copied: the title and the text",
+        "clipboardBlocked": "Couldn't copy: {error}",
+        "empty_month": "Nothing to write about: nothing ticked happened in this month.",
+        "empty_year": "Nothing to write about: nothing ticked happened in this year.",
+        "empty_want": "No games to list: put games on your BGG wishlist (or mark them Want to buy) and ↻ Sync."
+    },
+    "pl": {
+        "viewLook": "Podgląd",
+        "viewCode_bbcode": "BBCode",
+        "viewCode_bgg": "Kod BGG",
+        "langHint": "Język postów w tym miejscu",
+        "template": "Edytuj szablon",
+        "copied": "Skopiowano: tytuł i tekst",
+        "clipboardBlocked": "Nie udało się skopiować: {error}",
+        "empty_month": "Nie ma o czym pisać: w tym miesiącu nie było nic z zaznaczonych rzeczy.",
+        "empty_year": "Nie ma o czym pisać: w tym roku nie było nic z zaznaczonych rzeczy.",
+        "empty_want": "Brak gier: dodaj gry do listy życzeń na BGG (albo oznacz je „Want to buy”) i kliknij ↻ Sync."
+    }
+}

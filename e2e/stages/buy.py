@@ -76,6 +76,25 @@ def run(T, v):
     assert rep["noMatch"], rep["noMatch"]
     find.fill("")
 
+    # ---- Want to buy: the wishlist as a post, for each place ----
+    page.locator("g-buy-page g-tab-bar.pagetabs button", has_text="Want to buy").click()
+    page.wait_for_timeout(400)
+    rep["want"] = deep_text(page.locator("g-buy-page g-post-view"))
+    assert "Wished Game" in rep["want"] and game not in rep["want"], rep["want"]
+    page.screenshot(path=str(out / "buy-want.png"), full_page=True)
+    page.locator("g-post-view .places button", has_text="BGG").click()
+    page.locator("g-post-view .views button", has_text="BGG code").click()
+    page.wait_for_timeout(300)
+    rep["wantBgg"] = deep_text(page.locator("g-post-view"))
+    assert "[thing=5]Wished Game[/thing]" in rep["wantBgg"], rep["wantBgg"]
+    page.locator("g-post-view .places button", has_text="Forum").click()
+    page.goto(base + "#/templates")
+    page.wait_for_timeout(600)
+    assert page.locator("g-templates-page .tile[data-tile=want]").count() == 1
+    page.goto(base + "#/buy")
+    page.wait_for_timeout(600)
+    page.locator("g-buy-page g-tab-bar.pagetabs button", has_text="Missing expansions").click()
+
     # ---- off again: the switch goes ----
     flip()
     page.goto(base + "#/sell")

@@ -2,12 +2,12 @@
 
 The Templates page (`#/templates`): a tile for each template – the model template (`#/templates/model`, below), the
 sell offer template (`#/templates/sell`: features/sell) and the list post template (`#/templates/list`: features/sell,
-the same page for kind "list"). `templates-page.js` mounts `<g-templates-page>` (components/templatesPage).
+the same page for kind "list"), and the posts' (`#/templates/month`, `/year`, `/want`: features/posts). `templates-page.js` mounts `<g-templates-page>` (components/templatesPage).
 
 ## Section templates
 
 One way of writing every kind of template: a template is a list of sections, each one rich text – BBCode, as the
-forum's rich editor writes it, with the templates' own pieces. Every template is one: `templates/sections/model.json`, `sell.json`, `list.json` in the config folder.
+forum's rich editor writes it, with the templates' own pieces. Every template is one: `templates/sections/model.json`, `sell.json`, `list.json`, `month.json`, `year.json`, `want.json` in the config folder.
 
 | Where                                                                                                                       | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -10,7 +10,7 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, inserts, publish, sync, settings, sell, buy, stats, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, inserts, publish, sync, settings, sell, buy, stats, posts, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
@@ -72,7 +72,7 @@ extension/
     log/      the Log, in Settings (#/settings/log; log-data; the "needs a look" count on the menu's Settings)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates) and section templates: engine/ (syntax, fill, outputs, the editor's
-              HTML), the section template page (#/templates/model, /sell, /list: template-data, kinds), the template editor
+              HTML), the section template page (#/templates/model, /sell, /list, /month, /year, /want: template-data, kinds), the template editor
     update/   Graal's version and updates: releases (versions, notes), github (the newest release), unzip, install
               (writing a release into Graal's own folder), update-data (Settings' version box, What's new)
     forum-editor/ the rich editor on phpBB forums (Settings › Features): tree (BBCode <-> a tree), render / from-dom
@@ -84,6 +84,9 @@ extension/
               files (the inserts folder: photos, 3MF, Analyze), inserts-data; their cost on the Games page
     stats/    the Stats page (#/stats: Spending, Plays, Collection; ⚙ Customize turns each statistic off, settings.json
               statsHidden): spending, value (cost per play / hour), play-figures, collection (pure), stats-data, components/
+    posts/    posts written from your data (Stats › Posts #/stats/posts: a month, a year; Buy › Want to buy): period, figures,
+              scope (the templates' variables), render (forum, Facebook, BGG), defaults (templates month / year / want),
+              posts-data, components/
     buy/      the Market's Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
     sell/     selling: the Market's Sell page (marketHead: the switch to Buy; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer and list post templates (section
@@ -133,7 +136,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

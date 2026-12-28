@@ -1,4 +1,4 @@
-// <g-section-template-page>: a section template (#/templates/model, /sell, /list: template-data.js `mt.kind`) – its
+// <g-section-template-page>: a section template (#/templates/model, /sell, /list, /month, /year, /want: template-data.js `mt.kind`) – its
 // sections on the left (and what's filled in on each model or offer: the titles, the inputs; for sale portals their
 // text style and own titles), the section picked as one rich text (<g-template-editor>) with the sites it shows on,
 // the offer types it's for, its versions (a language's, a site's own), the records that keep their own text for it,
@@ -6,7 +6,7 @@
 // share is ../../template-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { toast } from '../../../../core/ui/dom.js';
-import { langLabel } from '../../../../core/lang.js';
+import { LANGS, langLabel } from '../../../../core/lang.js';
 import { DEFAULT_FORUM_TITLE } from '../../../models/template.js';
 import { DEFAULT_TITLE_PATTERN } from '../../../../core/text.js';
 import { sectionOn } from '../../sections.js';
@@ -31,6 +31,7 @@ import {
     ownTextRecords,
     useOnAll,
     setTitlePattern,
+    changed,
 } from '../../template-data.js';
 
 /** The model template's sites have their own colour; a sale portal a plain dot. */
@@ -51,7 +52,12 @@ export class SectionTemplatePage extends Component {
     }
 
     get forSale() {
-        return mt.kind !== 'model';
+        return !this.isModel && !this.isPost;
+    }
+
+    /** A post from your data (a month, a year, want to buy): nothing is filled in on it, only its title is a pattern. */
+    get isPost() {
+        return !!kind().post;
     }
 
     get heading() {
@@ -106,6 +112,26 @@ export class SectionTemplatePage extends Component {
 
     get onSaleTitles() {
         return mt.sel === '@titles' && this.forSale;
+    }
+
+    get onPostTitle() {
+        return mt.sel === '@titles' && this.isPost;
+    }
+
+    get hasInputs() {
+        return !this.isPost;
+    }
+
+    get titlesLabel() {
+        return this.isPost ? this.labels.postTitle : this.labels.titles;
+    }
+
+    get titleVarsHint() {
+        return this.word('titleVars');
+    }
+
+    get titleLangs() {
+        return LANGS.map(l => ({ id: l.id, label: langLabel(l.id) }));
     }
 
     get onPortals() {
@@ -178,7 +204,7 @@ export class SectionTemplatePage extends Component {
     }
 
     get addVariantLabel() {
-        return this.forSale ? this.labels.addVersion : this.labels.addVariant;
+        return !this.isModel ? this.labels.addVersion : this.labels.addVariant;
     }
 
     get variantNote() {
@@ -274,6 +300,14 @@ export class SectionTemplatePage extends Component {
         setTitlePattern('forumTitlePattern', e.currentTarget.value);
     }
 
+    pickTitleLang(e) {
+        mt.lang = e.detail;
+    }
+
+    titleEdited() {
+        changed();
+    }
+
     rename(e) {
         renameSection(e.currentTarget.value);
     }
@@ -324,9 +358,9 @@ export class SectionTemplatePage extends Component {
         toast(format(this.word('usedOnAll'), { n }));
     }
 
-    /** A text in the kind's words (<key>_sell, <key>_list), else the model template's. */
+    /** A text in the kind's words (<key>_sell, <key>_month…; a list post's: also <key>_sell, a post's: <key>_post), else the model template's. */
     word(key) {
-        const own = `${key}_${mt.kind}`;
-        return this.labels[own in this.labels ? own : mt.kind === 'list' && `${key}_sell` in this.labels ? `${key}_sell` : key];
+        const ways = [mt.kind, mt.kind === 'list' && 'sell', this.isPost && 'post'].filter(Boolean).map(w => `${key}_${w}`);
+        return this.labels[ways.find(k => k in this.labels) || key];
     }
 }

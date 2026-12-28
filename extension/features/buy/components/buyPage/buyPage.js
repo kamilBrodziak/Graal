@@ -1,18 +1,23 @@
-// <g-buy-page>: the Market's Buy page (#/buy) – its tabs (one for now: Missing expansions), the find bar and a row per game you
+// <g-buy-page>: the Market's Buy page (#/buy) – its tabs: Want to buy (your wishlist as a post, <g-post-view>) and Missing expansions, the find bar and a row per game you
 // own that has expansions you don't (<g-buy-row>, opening to them), Hide promos; the empty state before any BGG data, and a hint
 // when some owned games' BGG details weren't read yet (↻ Sync reads them).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { saveSettings } from '../../../../app/state.js';
 import { rs } from '../../../../app/reactive-state.js';
 import { TABS, view, missing, rows, hidePromos } from '../../buy-data.js';
+import { wantCount } from '../../../posts/posts-data.js';
 
 export class BuyPage extends Component {
-    static uses = { 'g-market-head': '../../../sell/components/marketHead/marketHead.js' };
+    static uses = { 'g-market-head': '../../../sell/components/marketHead/marketHead.js', 'g-post-view': '../../../posts/components/postView/postView.js' };
     view = view;
 
     get tabs() {
-        const n = missing().games.reduce((sum, g) => sum + g.missing.length, 0);
-        return TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: n }));
+        const n = { expansions: missing().games.reduce((sum, g) => sum + g.missing.length, 0), want: wantCount() };
+        return TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: n[id] }));
+    }
+
+    get onWant() {
+        return view.tab === 'want';
     }
 
     get rows() {
@@ -30,6 +35,7 @@ export class BuyPage extends Component {
     }
 
     get unread() {
+        if (this.onWant) return '';
         const n = missing().unread;
         return n ? format(this.labels.unread, { n }) : '';
     }

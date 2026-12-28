@@ -10,7 +10,8 @@ components/    buyPage (the Market's head and its Buy | Sell switch: features/se
 
 - A part of Graal (Settings › Features: **Buying**, `settings.features.buy`), **off** until turned on – it came after
   the switches, so settings saved before them don't turn it on (app/features.js `FEATURE_DEFAULTS`).
-- Tabs like the Games page's (`TABS` in buy-data.js, labels `tab_<id>` in buyPage.labels.json); one for now.
+- Tabs like the Games page's (`TABS` in buy-data.js, labels `tab_<id>` in buyPage.labels.json): Missing expansions, and
+  Want to buy (your wishlist as a post: features/posts).
 
 ## Missing expansions
 

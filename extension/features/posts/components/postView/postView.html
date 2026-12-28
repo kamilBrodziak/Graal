@@ -1,0 +1,10 @@
+<div class="bar">
+    <g-tab-bar class="places" look="underline" tabs={places} active={view.place} onpick={pickPlace}></g-tab-bar>
+    <g-tab-bar g:if={manyLangs} class="langs" look="pills" tabs={langs} active={postLang} title={labels.langHint} onpick={pickLang}>
+    </g-tab-bar>
+    <g-tab-bar g:if={canCode} class="views" look="pills" tabs={views} active={shownView} onpick={pickView}></g-tab-bar>
+    <span class="grow"></span>
+    <a class="small" href={templateHref}>{labels.template}</a>
+</div>
+<p class="hint empty" g:if={empty}>{emptyText}</p>
+<g-preview-box g:else what={what} text={shown} look={look} code={code} oncopytext={copy}></g-preview-box>

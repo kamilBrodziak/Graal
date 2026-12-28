@@ -45,7 +45,10 @@ test("a page of a part turned off isn't shown; every route is known", () => {
   assert.equal(routeOn(off("sell"), "sell/:id"), false);
   assert.equal(routeOn(off("sell"), "templates/list"), false);
   assert.equal(routeOn(off("sell"), "templates"), true);
-  assert.equal(routeOn({ features: { sell: false, myModels: false } }, "templates"), false);
+  // the summaries' templates are there whatever is off; the want to buy post's with Buying
+  assert.equal(routeOn({ features: { sell: false, myModels: false } }, "templates"), true);
+  assert.equal(routeOn({}, "templates/want"), false);
+  assert.equal(routeOn({ features: { buy: true } }, "templates/want"), true);
   assert.equal(routeOn({ features: { sell: false, models: false } }, "templates"), true);
   assert.equal(routeOn(off("orders"), "orders"), false);
   assert.equal(routeOn(off("myModels"), ""), false);

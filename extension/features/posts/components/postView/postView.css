@@ -1,0 +1,14 @@
+:host {
+    display: block;
+    max-width: 860px;
+}
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+.places {
+    flex: 0 1 auto;
+}

@@ -1,5 +1,6 @@
 // The kinds of section template the template page edits – the model template (your listings on Printables,
-// MakerWorld and the forum), the sell offer template and the list post template (sale portals) – and what differs
+// MakerWorld and the forum), the sell offer template and the list post template (sale portals), the posts' templates
+// (a month, a year, want to buy: features/posts) – and what differs
 // between them: where each is kept, the sites a section shows on, the languages it has versions in, the offer types,
 // the records with their own text for a section (models, offers), and how the preview writes one for a site.
 import {
@@ -13,6 +14,7 @@ import {
   saveSellSectionTemplate,
   saveSell,
   gameNames,
+  savePostTemplate,
 } from "../../app/state.js";
 import { LANGS, BASE } from "../../core/lang.js";
 import { SITES, MODEL_VARS } from "../models/sections/scope.js";
@@ -24,6 +26,10 @@ import { renderSell } from "../sell/sections/render.js";
 import { langHeading } from "../sell/template/render.js";
 import { portalList, activePortals } from "../sell/portals.js";
 import { OFFER_TYPES } from "../sell/template/defaults.js";
+import { PLACES, renderPost } from "../posts/render.js";
+import { MONTH_VARS, YEAR_VARS, WANT_VARS } from "../posts/scope.js";
+import { sampleScope } from "../posts/samples.js";
+import { placeLang } from "../posts/posts-data.js";
 import { SAMPLE_IDS, SAMPLE_VARS, sampleOffer, sampleList } from "../sell/template/samples.js";
 
 const SITE_NAMES = { printables: "Printables", makerworld: "MakerWorld", forum: "Forum" };
@@ -90,6 +96,31 @@ function sellPreview(t, sample, site, kind) {
   return { title: r.title, format: r.format, blocks, text: r.text };
 }
 
+/** A made-up summary (or want to buy post) as the template writes it for a place, in the language it gets. */
+function postPreview(t, place) {
+  const lang = placeLang(place);
+  const r = renderPost(t, sampleScope(t.kind, { lang, site: place }), { place, lang });
+  return { ...r, format: r.format === "text" ? "text" : "bbcode" };
+}
+
+/** A post's kind (features/posts): written live from your data, so there are no records with their own text. */
+const postKind = (id, vars) => ({
+  id,
+  post: true,
+  file: `templates/sections/${id}.json`,
+  vars,
+  template: () => state.postTemplates[id],
+  save: (t) => savePostTemplate(t),
+  sites: () => PLACES.map((p) => ({ id: p.id, name: p.name })),
+  previewSites: () => PLACES.map((p) => ({ id: p.id, name: p.name })),
+  langs: (t) => otherLangs(t),
+  types: null,
+  records: () => [],
+  saveRecords: async () => {},
+  samples: () => [{ id, name: "", type: id }],
+  preview: (t, sample, place) => postPreview(t, place),
+});
+
 export const KINDS = {
   model: {
     id: "model",
@@ -144,6 +175,9 @@ export const KINDS = {
     samples: () => [{ id: "list", name: "", type: "list" }],
     preview: (t, sample, site) => sellPreview(t, sample, site, "list"),
   },
+  month: postKind("month", MONTH_VARS),
+  year: postKind("year", YEAR_VARS),
+  want: postKind("want", WANT_VARS),
 };
 
 /** A kind (the model template's when it's unknown). @param {string} kind */

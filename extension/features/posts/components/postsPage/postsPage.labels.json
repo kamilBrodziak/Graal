@@ -1,0 +1,28 @@
+{
+    "en": {
+        "intro": "Your month or year as a post, ready to copy. Tick what goes in it; one thing ticked makes a post about just that.",
+        "kind_month": "Month",
+        "kind_year": "Year",
+        "period": "The month or year the post is about",
+        "part_bought": "Bought",
+        "part_sold": "Sold",
+        "part_played": "Played",
+        "part_waiting": "Waiting for",
+        "prices": "Prices",
+        "pricesHint": "Show what you paid and what you sold for",
+        "noPlays": "Your plays weren't read from BGG yet: ↻ Sync (in the sidebar) reads them."
+    },
+    "pl": {
+        "intro": "Twój miesiąc lub rok jako post, gotowy do skopiowania. Zaznacz, co ma w nim być; jedna zaznaczona rzecz daje post tylko o niej.",
+        "kind_month": "Miesiąc",
+        "kind_year": "Rok",
+        "period": "Miesiąc lub rok, o którym jest post",
+        "part_bought": "Kupione",
+        "part_sold": "Sprzedane",
+        "part_played": "Zagrane",
+        "part_waiting": "Czekam na",
+        "prices": "Ceny",
+        "pricesHint": "Pokaż, ile zapłacono i za ile sprzedano",
+        "noPlays": "Rozgrywki nie zostały jeszcze odczytane z BGG: odczyta je ↻ Sync (w pasku bocznym)."
+    }
+}

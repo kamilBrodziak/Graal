@@ -1,0 +1,17 @@
+<g-stats-head active="posts"></g-stats-head>
+<p class="hint">{labels.intro}</p>
+<div class="card opts">
+    <g-tab-bar class="kinds" look="pills" tabs={kinds} active={view.kind} onpick={pickKind}></g-tab-bar>
+    <select class="period" value={period} title={labels.period} onchange={pickPeriod}>
+        <option g:for={periods} g:item="p" key={p.id} value={p.id}>{p.name}</option>
+    </select>
+    <span class="parts">
+        <g-switch-toggle g:for={parts} g:item="p" key={p.id} class={p.cls} checked={p.on} disabled={p.only} label={p.label}
+                         onchange={flipPart}></g-switch-toggle>
+    </span>
+    <span class="grow"></span>
+    <g-switch-toggle g:if={canPrice} class="sw-prices" checked={showPrices} label={labels.prices} hint={labels.pricesHint}
+                     onchange={flipPrices}></g-switch-toggle>
+</div>
+<p class="hint noplays" g:if={noPlays}>{labels.noPlays}</p>
+<g-post-view kind={view.kind}></g-post-view>

@@ -1,4 +1,4 @@
-// What the template page's components share (#/templates/model, /sell, /list): the section template open (`mt.t`, a
+// What the template page's components share (#/templates/model, /sell, /list, /month, /year, /want): the section template open (`mt.t`, a
 // reactive copy of templates/sections/<kind>.json, saved by itself after every change; kinds.js says what differs
 // between the kinds), the section picked and which version of it is edited (every site's, a language's, a site's
 // own), its titles, the inputs, and the preview: a record (one of your models, a made-up offer) as the template
@@ -48,7 +48,7 @@ export const previewSites = () => kind().previewSites();
 
 const persist = autosave(() => kind().save(structuredClone(raw())), { what: 'template' });
 
-/** The page opens on a kind's template: a copy to edit (what's saved replaces the app's). @param {string} [k] model | sell | list */
+/** The page opens on a kind's template: a copy to edit (what's saved replaces the app's). @param {string} [k] model | sell | list | month | year | want */
 export function openTemplate(k = mt.kind) {
     if (k !== mt.kind) Object.assign(mt, { kind: k, sel: '', variant: '', sample: '', site: '' });
     mt.error = '';
@@ -61,7 +61,7 @@ export function openTemplate(k = mt.kind) {
     }
     mt.t = structuredClone(t);
     // a sale portal's own titles and style are kept in the template: each one has its place (empty: the template's)
-    if (K.id !== 'model') for (const s of sites()) (mt.t.portals ||= {})[s.id] ||= {};
+    if (K.id !== 'model' && !K.post) for (const s of sites()) (mt.t.portals ||= {})[s.id] ||= {};
     mt.lang = t.lang || 'en';
     if (!mt.t.sections.some(s => s.id === mt.sel)) mt.sel = mt.t.sections[0]?.id || '';
     if (!K.samples().some(s => s.id === mt.sample)) mt.sample = K.samples()[0]?.id || '';

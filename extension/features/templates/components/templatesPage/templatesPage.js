@@ -1,6 +1,6 @@
 // <g-templates-page>: the Templates page – large tiles: the model template (the listings of your models on
 // Printables, MakerWorld and the forum), the sell offer template (what your offers on sale portals say) and the list
-// post template (several offers in one post), each with how many sections it has and what uses it – the ones of the
+// post template (several offers in one post), the posts' templates (a month, a year, want to buy), each with how many sections it has and what uses it – the ones of the
 // parts turned on (Settings › Features: the model template with Models, the others with Selling).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { state, modelTemplate, sellTemplate } from '../../../../app/state.js';
@@ -46,7 +46,22 @@ export class TemplatesPage extends Component {
                 text: this.labels.listText,
                 facts: [format(this.labels.sections, { n: list?.sections.length ?? 0 })],
             },
+            this.postTile('month', '🗓️'),
+            this.postTile('year', '🎆'),
+            { ...this.postTile('want', '🔎'), feature: 'buy' },
         ];
-        return tiles.filter(t => on[t.feature]);
+        return tiles.filter(t => !t.feature || on[t.feature]);
+    }
+
+    /** A post's template (features/posts). */
+    postTile(id, icon) {
+        return {
+            id,
+            href: `#/templates/${id}`,
+            icon,
+            name: this.labels[`${id}Name`],
+            text: this.labels[`${id}Text`],
+            facts: [format(this.labels.sections, { n: state.postTemplates[id]?.sections.length ?? 0 })],
+        };
     }
 }

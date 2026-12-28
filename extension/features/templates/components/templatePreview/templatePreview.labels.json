@@ -13,7 +13,11 @@
         "sample_expansion": "An expansion alone",
         "sample_accessories": "Accessories",
         "sample_insert": "An insert (made to order)",
-        "sample_list": "A list post"
+        "sample_list": "A list post",
+        "notePost": "A made-up collection, as the template writes it. The post itself is made from your own data.",
+        "sample_month": "A made-up month",
+        "sample_year": "A made-up year",
+        "sample_want": "A made-up wishlist"
     },
     "pl": {
         "title": "Podgląd",
@@ -29,6 +33,10 @@
         "sample_expansion": "Sam dodatek",
         "sample_accessories": "Akcesoria",
         "sample_insert": "Insert (na zamówienie)",
-        "sample_list": "Lista sprzedaży"
+        "sample_list": "Lista sprzedaży",
+        "notePost": "Zmyślona kolekcja, tak jak pisze ją szablon. Sam post powstaje z Twoich danych.",
+        "sample_month": "Zmyślony miesiąc",
+        "sample_year": "Zmyślony rok",
+        "sample_want": "Zmyślona lista życzeń"
     }
 }

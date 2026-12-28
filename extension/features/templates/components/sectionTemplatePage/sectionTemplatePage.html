@@ -13,8 +13,8 @@
                   g:if={r.count} class="n">{r.count}</span></button>
         <button type="button" class="link addsec" onclick={add}>{labels.addSection}</button>
         <div class="k2 ogrp">{perRecord}</div>
-        <button type="button" class={titlesCls} onclick={pickTitles}><span class="nm">{labels.titles}</span></button>
-        <button type="button" class={inputsCls} onclick={pickInputs}><span class="nm">{labels.inputs}</span><span
+        <button type="button" class={titlesCls} onclick={pickTitles}><span class="nm">{titlesLabel}</span></button>
+        <button g:if={hasInputs} type="button" class={inputsCls} onclick={pickInputs}><span class="nm">{labels.inputs}</span><span
                   class="n">{mt.t.inputs.length}</span></button>
         <button g:if={forSale} type="button" class={portalsCls} onclick={pickPortals}><span class="nm">{labels.portals}</span></button>
     </div>
@@ -31,6 +31,12 @@
                           class="small muted">{labels.forumTitlePatternHint}</span></label>
             </div>
             <g-template-titles g:elseif={onSaleTitles}></g-template-titles>
+            <div class="titles posttitle" g:elseif={onPostTitle}>
+                <p class="hint">{labels.postTitleHint}</p>
+                <g-tab-bar look="pills" tabs={titleLangs} active={mt.lang} onpick={pickTitleLang}></g-tab-bar>
+                <g-tr-field obj={mt.t} field="title" text-lang={mt.lang} field-key="title" onedit={titleEdited}></g-tr-field>
+                <p class="small muted">{titleVarsHint}</p>
+            </div>
             <g-template-portals g:elseif={onPortals}></g-template-portals>
             <div class="secedit" g:elseif={section}>
                 <div class="row">
@@ -48,7 +54,7 @@
                     <label g:for={typeSwitches} g:item="t" key={t.id} class="site"><input type="checkbox" checked={t.on}
                                onchange={flipType} />{t.name}</label>
                 </div>
-                <label class="site opt" title={optionalHint}><input type="checkbox" checked={optional}
+                <label g:if={hasInputs} class="site opt" title={optionalHint}><input type="checkbox" checked={optional}
                            onchange={flipOptional} />{optionalLabel}</label>
                 <div class="row vrow">
                     <g-tab-bar look="underline" tabs={variantTabs} active={mt.variant} onpick={pickVariant}></g-tab-bar>

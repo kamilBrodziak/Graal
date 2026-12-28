@@ -100,7 +100,7 @@ def run(T, v):
     page.goto(base + "#/templates")
     page.wait_for_timeout(600)
     rep["templatesNoSell"] = page.locator("g-templates-page [data-tile]").evaluate_all("els => els.map(e => e.dataset.tile)")
-    assert rep["templatesNoSell"] == ["model"], rep["templatesNoSell"]
+    assert rep["templatesNoSell"] == ["model", "month", "year"], rep["templatesNoSell"]
     flip("sw-sell")
 
     # ---- the two insert switches are separate: other people's inserts off leaves My models as it is ----

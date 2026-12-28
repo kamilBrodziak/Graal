@@ -22,7 +22,7 @@ export class TemplatePreview extends Component {
     }
 
     get sampleHint() {
-        return mt.kind === 'model' ? this.labels.modelHint : this.labels.sampleHint;
+        return kind().post ? this.labels.notePost : mt.kind === 'model' ? this.labels.modelHint : this.labels.sampleHint;
     }
 
     get siteTabs() {
@@ -38,7 +38,7 @@ export class TemplatePreview extends Component {
     }
 
     get note() {
-        return mt.kind === 'model' ? this.labels.note : this.labels.noteSell;
+        return kind().post ? this.labels.notePost : mt.kind === 'model' ? this.labels.note : this.labels.noteSell;
     }
 
     get siteName() {
@@ -68,9 +68,11 @@ export class TemplatePreview extends Component {
         const pv = this.pv.value;
         if (!pv) return '';
         if (this.code) return pv.text;
-        const as = text => (pv.format === 'bbcode' ? bbcodeToHtml(text) : pv.format === 'text' ? `<div class="txt">${escapeHtml(text)}</div>` : text);
+        const as = (text, html) => html ?? (pv.format === 'bbcode' ? bbcodeToHtml(text) : pv.format === 'text' ? `<div class="txt">${escapeHtml(text)}</div>` : text);
         const blocks = pv.blocks
-            .map(b => (b.sep ? `<p class="pv-sep"><strong>${escapeHtml(b.text)}</strong></p>` : `<div class="blk${b.id === mt.sel ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${as(b.text)}</div>`))
+            .map(b =>
+                b.sep ? `<p class="pv-sep"><strong>${escapeHtml(b.text)}</strong></p>` : `<div class="blk${b.id === mt.sel ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${as(b.text, b.html)}</div>`
+            )
             .join('');
         return pv.format === 'bbcode' ? `<div class="bb">${blocks}</div>` : blocks;
     }

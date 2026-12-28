@@ -32,6 +32,11 @@ export const DEFAULT_SETTINGS = {
   // your target; null: not set)
   statsHidden: [],
   statsPlayTarget: null,
+  // Posts (Stats › Posts, Buy › Want to buy; features/posts/posts-data.js): the parts a summary has, whether it shows
+  // prices, and the language each place gets (one missing: the forum's; BGG: English)
+  postParts: { bought: true, sold: true, played: true, waiting: false },
+  postPrices: false,
+  postLangs: {},
   // Sync by itself when the app opens: "manual" (never), "week", "month" (features/sync/sync.js syncDue)
   syncEvery: "manual",
   lastSync: "",
@@ -48,6 +53,8 @@ export function withDefaults(saved) {
   const s = { ...DEFAULT_SETTINGS, ...(saved || {}) };
   s.publishUrls = { ...DEFAULT_SETTINGS.publishUrls, ...(s.publishUrls || {}) };
   s.langs = { ...DEFAULT_SETTINGS.langs, ...(s.langs || {}) };
+  s.postParts = { ...DEFAULT_SETTINGS.postParts, ...(s.postParts || {}) };
+  s.postLangs = { ...(s.postLangs || {}) };
   s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };
   s.features = { ...DEFAULT_SETTINGS.features, ...(s.features || {}) };
   if (!Array.isArray(s.sleeves)) s.sleeves = structuredClone(DEFAULT_SLEEVES);

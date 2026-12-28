@@ -13,7 +13,13 @@
         "open": "Open →",
         "listName": "List post template",
         "listText": "Several offers in one post (the forum, a Facebook group): each game with its price, its expansions and upgrades, and links to every portal it's listed on; sold ones drop out.",
-        "inputs": "{n} inputs on each model"
+        "inputs": "{n} inputs on each model",
+        "monthName": "Month summary template",
+        "monthText": "What you bought, sold and played in a month, as a post (Stats › Posts).",
+        "yearName": "Year summary template",
+        "yearText": "Your year in board games: the same with its highlights and the games you're waiting for (Stats › Posts).",
+        "wantName": "Want to buy template",
+        "wantText": "The games on your BGG wishlist as a want to buy post (Market › Buy)."
     },
     "pl": {
         "title": "Szablony",
@@ -29,6 +35,12 @@
         "open": "Otwórz →",
         "listName": "Szablon listy ogłoszeń",
         "listText": "Kilka ofert w jednym poście (forum, grupa na Facebooku): każda gra z ceną, dodatkami i ulepszeniami oraz linkami do każdego portalu, gdzie jest wystawiona; sprzedane znikają z listy.",
-        "inputs": "Pola w każdym modelu: {n}"
+        "inputs": "Pola w każdym modelu: {n}",
+        "monthName": "Szablon podsumowania miesiąca",
+        "monthText": "Zakupy, sprzedaż i rozgrywki z miesiąca jako post (Statystyki › Posty).",
+        "yearName": "Szablon podsumowania roku",
+        "yearText": "Twój planszówkowy rok: to samo, z najciekawszymi liczbami i grami, na które czekasz (Statystyki › Posty).",
+        "wantName": "Szablon „Kupię”",
+        "wantText": "Gry z Twojej listy życzeń na BGG jako post „kupię” (Giełda › Kupno)."
     }
 }

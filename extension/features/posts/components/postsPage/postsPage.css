@@ -1,0 +1,15 @@
+.opts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.period {
+    width: auto;
+}
+.parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}

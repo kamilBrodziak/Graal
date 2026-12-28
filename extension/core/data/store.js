@@ -8,6 +8,7 @@
 //   bgg.json                   BoardGameGeek collection (games, expansions, statuses, details, what you paid)
 //   orders.json                { "<order id>": order } your orders (shop, shipping, items); in memory bgg's `orders`
 //   games.json                 { "<game>": { expansions: ["..."] } }
+//   templates/sections/month.json, year.json, want.json  the posts' templates, once changed (features/posts/)
 //   templates/sections/model.json  the model template (its sections, inputs and titles: features/models/sections/)
 //   templates/model/v1.json …  the model template's versions before section templates (kept, read by nothing but
 //                              the move to section templates and the importer)

@@ -63,7 +63,16 @@
         "variantLang": "{lang}",
         "versionIn": "{lang} version",
         "addVersion": "+ A version",
-        "variantLangNote": "Portals in {lang} get this text (a portal's own version still comes first)."
+        "variantLangNote": "Portals in {lang} get this text (a portal's own version still comes first).",
+        "title_month": "Month summary template",
+        "title_year": "Year summary template",
+        "title_want": "Want to buy template",
+        "cantRead_post": "This template couldn't be opened:",
+        "per_post": "For the whole post",
+        "postTitle": "Title",
+        "postTitleHint": "The post's title, in each language.",
+        "titleVars_post": "{{period}} is the month or the year, {{periodParts}} what's ticked (\"bought, sold, played\").",
+        "titleVars_want": "{{wantCount}} is how many games you want."
     },
     "pl": {
         "title": "Szablon modelu",
@@ -128,6 +137,15 @@
         "variantLang": "{lang}",
         "versionIn": "Wersja: {lang}",
         "addVersion": "+ Wersja",
-        "variantLangNote": "Portale w języku {lang} dostają ten tekst (własna wersja portalu i tak ma pierwszeństwo)."
+        "variantLangNote": "Portale w języku {lang} dostają ten tekst (własna wersja portalu i tak ma pierwszeństwo).",
+        "title_month": "Szablon podsumowania miesiąca",
+        "title_year": "Szablon podsumowania roku",
+        "title_want": "Szablon „Kupię”",
+        "cantRead_post": "Nie udało się otworzyć szablonu:",
+        "per_post": "Dla całego posta",
+        "postTitle": "Tytuł",
+        "postTitleHint": "Tytuł posta w każdym języku.",
+        "titleVars_post": "{{period}} to miesiąc lub rok, {{periodParts}} to, co zaznaczone („kupione, sprzedane, zagrane”).",
+        "titleVars_want": "{{wantCount}} to liczba gier, które chcesz kupić."
     }
 }

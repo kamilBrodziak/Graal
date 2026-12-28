@@ -1,4 +1,4 @@
-// Buy page · what its components share: the tabs (one for now: Missing expansions), the view state kept while the
+// Buy page · what its components share: the tabs (Missing expansions; Want to buy: features/posts), the view state kept while the
 // app is open (the tab, the search, the open rows) and the rows worked out from bgg.json (missing.js), once per data
 // version (app/reactive-state.js dataVersion: a sync or an edit elsewhere shows here) and Hide promos (settings.json
 // `buyHidePromos`).
@@ -8,7 +8,7 @@ import { rs, dataVersion } from '../../app/reactive-state.js';
 import { missingExpansions, findMissing } from './missing.js';
 
 /** The page's tabs (their labels: tab_<id> in buyPage.labels.json). */
-export const TABS = ['expansions'];
+export const TABS = ['expansions', 'want'];
 
 export const view = reactive({
     tab: 'expansions',

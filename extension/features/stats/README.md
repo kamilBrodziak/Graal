@@ -11,7 +11,7 @@ collection.js    counts, player-count fit, weight, ratings against BGG's, top ca
                  publishers, decades, playing time, BGG ranks, insert coverage (pure)
 stats-data.js    the tabs, the view state (tab, Customize, each card's mode), the cards turned off and the target per
                  play (settings.json), the figures once per data version and currency, small shapes for the cards
-stats-page.js    #/stats: mounts <g-stats-page>
+stats-page.js    #/stats: mounts <g-stats-page> (statsHead: the switch to Posts, features/posts)
 components/      statsPage (title, ⚙ Customize, tabs), statsSpending / statsPlays / statsCollection (a tab each:
                  builds its cards), statCard (one statistic: tiles, columns, ranked lists, a value to type, its
                  switch while customizing); stats.css (the tabs' grid)

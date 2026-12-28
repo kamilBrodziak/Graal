@@ -6,6 +6,7 @@ import { openedProfile } from "../core/data/profiles.js";
 import { defaultTemplate } from "../features/models/template.js";
 import { defaultSellTemplate, upgradeSellTemplate } from "../features/sell/template/defaults.js";
 import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
+import { POST_KINDS, defaultPostTemplate } from "../features/posts/defaults.js";
 import { upgradeOffer } from "../features/sell/offers.js";
 import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
@@ -35,6 +36,8 @@ export async function loadData(store, { modelId } = {}) {
   listTemplates.forEach(upgradeListTemplate);
   // saved before offer types had their own sections: shown with them (saved so with your next change)
   sellTemplates.forEach(upgradeSellTemplate);
+  const postTemplates = {};
+  for (const kind of POST_KINDS) postTemplates[kind] = (await store.sectionTemplate(kind)) || defaultPostTemplate(kind);
   const plans = await store.plans();
   plans.items ||= [];
   const bgg = (await store.bgg()) || emptyDb();
@@ -48,6 +51,8 @@ export async function loadData(store, { modelId } = {}) {
     // the sell offer and list post templates (null until the start-up moves them: state.js)
     sellTemplate,
     listTemplate,
+    // the posts' templates by kind (the default until your first change saves it)
+    postTemplates,
     sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
     listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },

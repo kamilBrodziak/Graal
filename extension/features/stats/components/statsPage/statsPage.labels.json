@@ -1,6 +1,5 @@
 {
     "en": {
-        "stats": "Stats",
         "tab_spending": "Spending",
         "tab_plays": "Plays",
         "tab_collection": "Collection",
@@ -13,7 +12,6 @@
         "nothingHint": "The statistics come from your BGG collection, its plays and what you paid: ↻ Sync (in the sidebar) reads them from BGG."
     },
     "pl": {
-        "stats": "Statystyki",
         "tab_spending": "Wydatki",
         "tab_plays": "Rozgrywki",
         "tab_collection": "Kolekcja",

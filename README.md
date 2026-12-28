@@ -95,6 +95,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
 - **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
 - Spending shows only with **Orders & prices** on; amounts hide with privacy.
+- **Posts** (the switch at the top): a month or a year as a post to copy – tick **Bought**, **Sold**, **Played** (one alone
+  makes its own post), **Prices** if you want them, and for this year and the next **Waiting for** (your preorders).
+- Every post comes for the forum (BBCode), Facebook (plain text) and BGG, each in the language you pick.
 
 ### Orders
 
@@ -110,6 +113,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Missing expansions**: each game you own, with the expansions BGG lists for it that you don't have yet; click a
   game to see them (a link to each on BGG, and its status when it's on your wishlist). **Hide promos** leaves out
   promo cards and packs.
+- **Want to buy**: your BGG wishlist as a post to copy, grouped by priority, with your wishlist comments.
 
 ### Market: Sell
 
@@ -138,6 +142,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   kinds of offer (game, expansion, accessories, insert) a section is for; **Portals** sets their text style and titles.
 - On an offer's Description tab each section is a card: switch it off, tick what's true, give a delivery its price, or
   **Edit for this offer** (**Use the template's text** brings the template's back).
+- **Month summary**, **Year summary** and **Want to buy** templates: what those posts say, in each language.
 - Sell templates and offers from before were moved when Graal updated; a copy is in the profile's
   `backups/before-sell-section-templates/`.
 

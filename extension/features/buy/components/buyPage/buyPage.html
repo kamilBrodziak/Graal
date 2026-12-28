@@ -1,6 +1,10 @@
 <g-market-head active="buy"></g-market-head>
 <g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>
-<div class="card" g:if={nothingAtAll}>
+<template g:if={onWant}>
+    <p class="hint">{labels.wantHint}</p>
+    <g-post-view kind="want"></g-post-view>
+</template>
+<div class="card" g:elseif={nothingAtAll}>
     <h2>{labels.nothing}</h2>
     <p class="hint">{labels.nothingHint}</p>
 </div>
