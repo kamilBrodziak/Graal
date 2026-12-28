@@ -39,6 +39,25 @@ test("bgg.json: broken data isn't saved (the file stays as it was); warnings are
   assert.deepEqual(info.warnings, ["orders.o: bgg:9 doesn't exist"]);
 });
 
+test("a change made while a save is being written is kept and saved next time", async () => {
+  const root = memFolder();
+  const f = new JsonFile(root, "settings.json");
+  const held = { over: 1500 };
+  await f.save(held);
+  held.over = 100;
+  const write = f.write.bind(f);
+  f.write = async (...a) => {
+    const r = await write(...a);
+    held.over = 120; // typed before the save is done
+    return r;
+  };
+  await f.save(held);
+  f.write = write;
+  await f.save(held);
+  assert.equal(held.over, 120);
+  assert.equal(JSON.parse(root.files.get("settings.json")).over, 120);
+});
+
 test("update() changes the file as it is on disk (two tabs appending to the log keep both entries)", async () => {
   const root = memFolder();
   const a = new ConfigStore(root);

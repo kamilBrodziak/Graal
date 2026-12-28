@@ -185,8 +185,10 @@ export class JsonFile {
         this.live = value;
         return { ...info, warnings: this.validate?.(value)?.warnings || [], unchanged: true };
       }
-      const warnings = await this.write(value, disk);
-      this.base = clone(this.stored(value));
+      // a copy as it is now: a change made while it's written isn't in the file, so the next save has to see it as one
+      const written = clone(this.stored(value));
+      const warnings = await this.write(written, disk);
+      this.base = written;
       this.live = value;
       return { ...info, warnings };
     });
