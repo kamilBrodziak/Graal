@@ -192,6 +192,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   added; it can run by itself weekly or monthly.
 - It asks first: **Normal sync** (only what changed on BGG – quick) or **Complete sync** (everything again, including
   games you removed on BGG and price or comment edits).
+- When it's done, click a step (such as **BoardGameGeek collection**) to see exactly what was synced.
 - Point at **Sync** in the sidebar to see when it last ran.
 - **Log** (at the bottom of **Settings**' tabs) shows what Graal did on its own; items that need a look are counted on
   **Settings** in the sidebar.

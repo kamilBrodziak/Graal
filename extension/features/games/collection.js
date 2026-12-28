@@ -16,6 +16,7 @@ import {
 } from "./bgg.js";
 import { languageName } from "./bgg-xml.js";
 import { mergePlays, playCounts } from "./plays.js";
+import { collectionBefore, collectionRows, playRows } from "./sync-report.js";
 import { LANGS } from "../../core/lang.js";
 import { mergeGameEntry } from "../models/games-json.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
@@ -37,7 +38,7 @@ export const summary = (r) => format(labels.summary, r) + (r.removed ? format(la
  * status changed since the last one (removals aren't seen) and only plays newer than the ones kept; a complete one
  * reads everything again: the whole collection (prices, comments, ratings, games you removed), every game's details
  * and every play. The first sync, and the first after Graal started keeping copies, is complete.
- * report(text) shows progress. Returns a summary line.
+ * report(text) shows progress. Returns { text: a summary line, rows: what changed, game by game (sync-report.js) }.
  * @param {App} app @param {(text: string) => void} [report] @param {{ complete?: boolean }} [opts]
  */
 export async function refreshBgg(app, report = () => {}, opts = {}) {
@@ -49,7 +50,9 @@ export async function refreshBgg(app, report = () => {}, opts = {}) {
   const at = new Date().toISOString();
   const partial = !opts.complete && !!db.lastApi && (db.collectionVersion || 1) >= COLLECTION_VERSION;
   const items = await fetchCollection(user, token, report, undefined, { since: partial ? db.lastApi : null });
+  const before = collectionBefore(db);
   const r = mergeCollection(db, items, "api", { partial, at });
+  const rows = collectionRows(before, db, items);
   linkByName(db);
   playCounts(db);
   await saveBgg();
@@ -70,30 +73,47 @@ export async function refreshBgg(app, report = () => {}, opts = {}) {
   let p = { added: 0, removed: 0, total: 0 };
   let playsError = "";
   try {
-    p = mergePlays(db, await fetchPlays(user, token, report, { known }), at);
+    const read = await fetchPlays(user, token, report, { known });
+    const playsBefore = db.plays?.items || {};
+    p = mergePlays(db, read, at);
+    rows.push(...playRows(playsBefore, db));
     await saveBgg();
   } catch (e) {
     playsError = format(labels.playsFailed, { error: e.message });
+    rows.push({ key: "playsFailed", kind: "failed", type: "playsFailed", text: e.message });
   }
+  if (ids.length)
+    rows.push({
+      key: "details",
+      kind: "none",
+      type: "details",
+      names: ids.map((id) => db.items[id].name || id).sort(),
+    });
+  if (!rows.length) rows.push({ key: "nothing", kind: "none", type: "nothing" });
   report("");
-  return [
+  const text = [
     `BGG: ${summary(r)}`,
     ids.length ? format(labels.detailsRead, { n: ids.length }) : "",
     format(partial ? labels.changedOnly : labels.complete, {}),
     p.added || p.removed ? format(labels.playsRead, p) : "",
     playsError,
   ].join("");
+  return { text, rows };
 }
 
-/** Merge a BGG collection CSV export. Returns a summary line. */
-/** @param {App} app */
+/**
+ * Merge a BGG collection CSV export. Returns { text, rows } like refreshBgg.
+ * @param {App} app @param {File} file
+ */
 export async function importBggCsv(app, file) {
   const { state, saveBgg } = app;
   const items = parseCollectionCsv(await file.text());
+  const before = collectionBefore(state.bgg);
   const r = mergeCollection(state.bgg, items, "csv");
+  const rows = collectionRows(before, state.bgg, items);
   linkByName(state.bgg);
   await saveBgg();
-  return format(labels.csvImport, { summary: summary(r) });
+  return { text: format(labels.csvImport, { summary: summary(r) }), rows };
 }
 
 /**

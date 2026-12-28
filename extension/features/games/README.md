@@ -7,6 +7,7 @@ bgg-xml.js         BGG's XML read: /collection (a row per copy: edition, private
 bgg-api.js         the XML API client: collection (all, or modified since), details, plays; retries BGG's queue
 plays.js           your plays in bgg.json: merging, each game's numplays / lastPlayed, a game's play numbers (pure)
 collection.js      Sync's BGG step (normal / complete) and CSV import, BGG names for models / plans / games.json
+sync-report.js     what a sync or CSV import changed, game by game: the rows of Sync's BGG step (pure)
 costs.js           prices: gameCost / costStats (tiles), discounts, sleeves and filament, bundles
 family.js          a game's family: standalone games put under another (myBaseId on a game), each expansion's one
                    home game (pure)

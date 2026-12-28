@@ -47,6 +47,25 @@ export function since(m, site, key) {
   return s && p && typeof s[key] === "number" && typeof p[key] === "number" ? s[key] - p[key] : null;
 }
 
+/**
+ * What the Sync at `at` changed in a model's counts, per site it read: counts: { downloads: 5, … } (only the ones that
+ * moved), or null for a site whose numbers were read for the first time.
+ * @param {any} m @param {string} at @returns {{ site: string, counts: Record<string, number> | null }[]}
+ */
+export function countChanges(m, at) {
+  const out = [];
+  for (const site of STAT_SITES) {
+    if (m?.published?.[site]?.stats?.at !== at) continue;
+    if (!m.published[site].statsPrev) {
+      out.push({ site, counts: null });
+      continue;
+    }
+    const counts = Object.fromEntries(COUNTS.map((k) => [k, since(m, site, k)]).filter(([, d]) => d));
+    if (Object.keys(counts).length) out.push({ site, counts });
+  }
+  return out;
+}
+
 /** Months a model has been on a site (at least 1, so a new model's "per month" isn't huge). */
 export function monthsUp(m, site, now = Date.now()) {
   const d = Date.parse(m?.published?.[site]?.date || "") || now;

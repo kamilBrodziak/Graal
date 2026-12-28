@@ -62,23 +62,28 @@ function withFallbacks(draft, page) {
 
 /**
  * ↻ Sync: other people's Printables and MakerWorld inserts read again (their counts, photos, files, profiles; your
- * fields stay). `inserts`: inserts.json's object. -> { read, updated: those the site changed since, failed }
+ * fields stay). `inserts`: inserts.json's object. -> { read, updated: those the site changed since, failed, list: each one
+ * as { id, title, updated } or { id, title, error } }
  * @param {Record<string, any>} inserts @param {(text: string) => void} [report]
  */
 export async function refreshSiteInserts(inserts, report = () => {}) {
   const list = Object.values(inserts).filter(
     (i) => !i.trashed && (i.source === "printables" || i.source === "makerworld"),
   );
-  const out = { read: 0, updated: 0, failed: 0 };
+  /** @type {{ read: number, updated: number, failed: number, list: any[] }} */
+  const out = { read: 0, updated: 0, failed: 0, list: [] };
   for (const [n, ins] of list.entries()) {
     report(format(labels.readingInsert, { n: n + 1, total: list.length }));
     try {
       const before = ins.updated;
       applyFetched(ins, await readLink(ins.url));
       out.read++;
-      if (before && ins.updated && ins.updated > before) out.updated++;
-    } catch {
+      const updated = Boolean(before && ins.updated && ins.updated > before);
+      if (updated) out.updated++;
+      out.list.push({ id: ins.id, title: ins.title || ins.url, updated });
+    } catch (e) {
       out.failed++;
+      out.list.push({ id: ins.id, title: ins.title || ins.url, error: e.message });
     }
   }
   return out;

@@ -8,7 +8,10 @@ CSV / Skip), then
 `fixGameNames` (models, plans and games.json picked by a local name get BGG's English name + id), then Printables +
 MakerWorld listings (`sources.js`: `printablesDates`, `makerworldModels`) paired with models by `matchListings`
 (site id first, then title) for links and dates, and their counts (downloads, likes, makes, views / collections /
-boosts) kept by `applyStats` (features/models/stats.js: `stats`, the previous Sync's in `statsPrev`). One report dialog.
+boosts) kept by `applyStats` (features/models/stats.js: `stats`, the previous Sync's in `statsPrev`). One report dialog: a line per step; a click on a step
+lists what it synced – games new / changed (status, price, rating…) / gone and plays per game (features/games/sync-report.js),
+each model's links, dates and count changes (`countChanges`), inserts updated on the site – and, in one row, what was read
+without a change. Only steps with a row that `needsLook` (warn / err) open by themselves.
 Printables' count fields (`likesCount downloadCount makesCount displayCount`) were read off the site, not
 confirmed: when the API refuses them the listing is read again without them (dates only).
 

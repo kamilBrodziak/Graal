@@ -3,11 +3,17 @@
 // the BGG question inline while it waits (import the collection's CSV or skip the games), and when it's done tiles
 // with what changed. It reads ../../sync.js `report`; the automatic sync has no dialog (a toast).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { rs } from '../../../../app/reactive-state.js';
-import { report, answerCsv, closeSync, chooseSync, SYNC_MODES } from '../../sync.js';
+import { rs, features } from '../../../../app/reactive-state.js';
+import { statusList } from '../../../games/bgg.js';
+import { bggUrl } from '../../../games/view.js';
+import { report, needsLook, answerCsv, closeSync, chooseSync, SYNC_MODES } from '../../sync.js';
 
 const SITE = { printables: 'Printables', makerworld: 'MakerWorld' };
-const MARK = { ok: 'mark ok', warn: 'mark warn', err: 'mark err' };
+const MARK = { ok: 'mark ok', warn: 'mark warn', err: 'mark err', failed: 'mark err', none: 'mark skip' };
+/** Names listed in one row; the rest is "and N more". */
+const NAMES = 40;
+/** A game's copy fields shown only with Orders & prices on. */
+const PRICES = ['paid', 'value'];
 
 export class SyncDialog extends Component {
     report = report;
@@ -35,7 +41,7 @@ export class SyncDialog extends Component {
         const L = this.labels;
         const [games, names, sites] = ['games', 'names', 'sites'].map(id => this.report.steps.find(s => s.id === id));
         const word = st => (!st ? '' : st.ok === null ? L.skipped : st.ok ? L.ok : L.failed);
-        const look = this.report.steps.reduce((a, st) => a + st.rows.filter(r => r.kind !== 'ok').length + (st.ok === false ? 1 : 0), 0);
+        const look = this.report.steps.reduce((a, st) => a + st.rows.filter(needsLook).length + (st.ok === false ? 1 : 0), 0);
         return [
             { id: 'games', k: L.tileGames, v: word(games), s: games?.ok === null ? '' : games?.text || '' },
             { id: 'names', k: L.tileNames, v: names?.sum ? String(names.sum.changed) : word(names), s: names?.sum ? L.tileNamesSub : names?.text || '' },
@@ -57,7 +63,7 @@ export class SyncDialog extends Component {
                 st,
                 name: this.labels[`step_${st.id}`],
                 open,
-                tone: st.ok === false || st.rows.some(r => r.kind !== 'ok') ? 'warn' : '',
+                tone: st.ok === false || st.rows.some(needsLook) ? 'warn' : '',
                 markCls: st.ok === undefined ? 'mark busy' : st.ok === null ? 'mark skip' : st.ok ? 'mark ok' : 'mark err',
                 line: st.ok === undefined ? st.progress || this.labels.working : this.summaryOf(st),
                 hasRows: st.rows.length > 0,
@@ -118,6 +124,8 @@ export class SyncDialog extends Component {
         if (r.type === 'model') {
             const what = r.changes
                 .map(c => {
+                    if (c.counts === null) return format(L.firstNumbers, { site: SITE[c.site] });
+                    if (c.counts) return format(L.changed, { site: SITE[c.site], fields: this.countsText(c.counts) });
                     const fields = c.fields.map(f => L[`field_${f}`] || f).join(', ');
                     return c.linked ? format(fields ? L.linkedWith : L.linked, { site: SITE[c.site], fields }) : format(L.changed, { site: SITE[c.site], fields });
                 })
@@ -126,6 +134,49 @@ export class SyncDialog extends Component {
         }
         if (r.type === 'unmatched') return { ...base, before: L.unmatched, href: r.url, linkText: r.title, target: '_blank', after: format(L.unmatchedAfter, { site: SITE[r.site] }) };
         if (r.type === 'noAccount') return { ...base, before: format(L.noAccount, { site: SITE[r.site] }) };
-        return { ...base, before: `${SITE[r.site] || ''}: ${r.text}` };
+        if (r.type === 'siteError') return { ...base, before: `${SITE[r.site] || ''}: ${r.text}` };
+        if (r.type === 'insert' || r.type === 'insertFailed') {
+            const link = { href: `#/insert/${encodeURIComponent(r.insert.id)}`, linkText: r.insert.title, internal: true };
+            return { ...base, ...link, after: r.type === 'insert' ? L.insertUpdated : `: ${r.text}` };
+        }
+        if (r.names) return { ...base, before: format(L[`row_${r.type}`], { n: r.names.length, names: this.namesText(r.names) }) };
+        if (r.type === 'playsFailed') return { ...base, before: format(L.playsFailed, { error: r.text }) };
+        if (r.type === 'nothing') return { ...base, before: L.nothing };
+        return { ...base, href: r.game.id ? bggUrl(r.game) : '', linkText: r.game.name, target: '_blank', before: r.game.id ? '' : r.game.name, after: `: ${this.gameText(r)}` };
+    }
+
+    /** What happened to a game in your collection, or to its plays. */
+    gameText(r) {
+        const L = this.labels;
+        if (r.type === 'gameRemoved') return L.gameRemoved;
+        if (r.type === 'plays') {
+            return ['added', 'changed', 'removed']
+                .filter(k => r[k].length)
+                .map(k => format(L[`plays_${k}`], { n: r[k].length, dates: this.namesText([...new Set(r[k].filter(Boolean))]) }))
+                .join(' · ');
+        }
+        if (r.type !== 'gameChanged') return `${L[r.type]} (${this.statusText(r.to)})`;
+        const fields = r.fields.filter(f => features().orders || !PRICES.includes(f)).map(f => L[`game_${f}`]);
+        const parts = r.to ? [`${this.statusText(r.from)} → ${this.statusText(r.to)}`, ...fields] : fields;
+        return parts.join(', ') || L.game_other;
+    }
+
+    /** "Owned, Want to play" from status keys. */
+    statusText(keys) {
+        const names = statusList({ status: Object.fromEntries(keys.map(k => [k, true])) }).map(s => s.label);
+        return names.join(', ') || this.labels.noStatus;
+    }
+
+    /** "downloads +5, likes −1" */
+    countsText(counts) {
+        return Object.entries(counts)
+            .map(([k, n]) => `${this.labels[`count_${k}`]} ${n > 0 ? '+' : '−'}${Math.abs(n)}`)
+            .join(', ');
+    }
+
+    /** The first names (or dates) of a list, and how many more there are. */
+    namesText(names) {
+        const shown = names.slice(0, NAMES).join(', ');
+        return names.length > NAMES ? format(this.labels.andMore, { names: shown, n: names.length - NAMES }) : shown;
     }
 }

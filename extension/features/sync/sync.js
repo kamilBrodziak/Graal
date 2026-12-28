@@ -14,7 +14,7 @@ import { refreshSiteInserts } from "../inserts/read.js";
 import { refreshBgg, importBggCsv, fixGameNames } from "../games/collection.js";
 import { printablesDates, makerworldModels, makerworldFiles } from "./sources.js";
 import { matchListings } from "../models/published.js";
-import { applyStats } from "../models/stats.js";
+import { applyStats, countChanges } from "../models/stats.js";
 import { syncDue, SYNC_EVERY } from "./sync-schedule.js";
 import { featuresOf } from "../../app/features.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
@@ -31,10 +31,14 @@ export const SYNC_MODES = ["normal", "complete"];
 /**
  * What the dialog shows. choosing: it waits for you to pick a kind of sync (SYNC_MODES). steps: [{ id: games | names | sites, ok (undefined running · true · false failed · null
  * skipped), progress, text (an outcome in words, or an error), sum (the step's figures), rows }]; a row is
- * { key, kind: ok | warn | err, type: name | model | unmatched | noAccount | siteError, … }. asking: the BGG
- * question (CSV or skip) is waiting for you.
+ * { key, kind, type: name | model | modelsSame | unmatched | noAccount | siteError | insert | insertsSame |
+ * insertFailed, or the BGG step's (games/sync-report.js), … }; kind: ok · none (read, nothing changed) · failed (the
+ * step's line says it already) · warn, err (needsLook). asking: the BGG question (CSV or skip) is waiting for you.
  */
 export const report = reactive({ open: false, choosing: false, running: false, steps: [], asking: false, opened: [] });
+
+/** A row that wants a look: its step opens by itself at the end and is counted in the dialog. */
+export const needsLook = (row) => row.kind === "warn" || row.kind === "err";
 
 let running = false;
 let answer = null;
@@ -101,11 +105,14 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
     const games = line("games", labels.games);
     try {
       if (s.bggUsername && (await app.bggToken())) {
-        games.done(true, await refreshBgg(app, games.progress, { complete: mode === "complete" }));
+        const r = await refreshBgg(app, games.progress, { complete: mode === "complete" });
+        games.done(true, r.text, r.rows);
       } else {
         const file = auto ? null : await askCsv();
-        if (file) games.done(true, await importBggCsv(app, file));
-        else games.done(null, labels.skipped);
+        if (file) {
+          const r = await importBggCsv(app, file);
+          games.done(true, r.text, r.rows);
+        } else games.done(null, labels.skipped);
       }
     } catch (e) {
       games.done(false, e.message);
@@ -156,7 +163,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
           }
         } else notes.push({ type: "noAccount", kind: "warn", site: "makerworld" });
         const { changes, unmatched } = matchListings(state.models, listings);
-        // one row per model: what changed on which site ({ site, linked, fields })
+        // one row per model: what changed on which site ({ site, linked, fields } or, its numbers, { site, counts })
         const perModel = new Map();
         const note = (m, change) => (perModel.get(m) || perModel.set(m, []).get(m)).push(change);
         for (const c of changes) {
@@ -182,8 +189,16 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
           }
         }
         // the counts (downloads, likes…): today's totals; the previous Sync's stay for "+N since the previous Sync"
-        const counted = applyStats(state.models, listings, new Date().toISOString());
-        for (const m of counted) await saveModel(m, { touch: false });
+        const updated = perModel.size; // models with a link or date changed: the numbers are counted apart
+        const at = new Date().toISOString();
+        const counted = applyStats(state.models, listings, at);
+        const same = [];
+        for (const m of counted) {
+          await saveModel(m, { touch: false });
+          const moved = countChanges(m, at);
+          moved.forEach((c) => note(m, c));
+          if (!perModel.has(m)) same.push(m.title || m.id);
+        }
         const rows = [...perModel].map(([m, list], i) => ({
           key: `m${i}`,
           kind: "ok",
@@ -191,6 +206,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
           model: ref(m),
           changes: list,
         }));
+        if (same.length) rows.push({ key: "same", kind: "none", type: "modelsSame", names: same.sort() });
         unmatched.forEach((u, i) =>
           rows.push({ key: `u${i}`, kind: "warn", type: "unmatched", url: u.url, title: u.title, site: u.site }),
         );
@@ -198,7 +214,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
         const skipped = !s.printablesUserId && !s.makerworldHandle;
         const sum = {
           listings: listings.length,
-          updated: perModel.size,
+          updated,
           counted: counted.length,
           unmatched: unmatched.length,
         };
@@ -223,9 +239,21 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
       try {
         const r = await refreshSiteInserts(state.inserts.inserts, others.progress);
         if (r.read) await saveInserts();
+        const rows = r.list
+          .filter((x) => x.updated || x.error)
+          .map((x) => ({
+            key: `i${x.id}`,
+            kind: x.error ? "failed" : "ok",
+            type: x.error ? "insertFailed" : "insert",
+            insert: { id: x.id, title: x.title },
+            text: x.error || "",
+          }));
+        const same = r.list.filter((x) => !x.updated && !x.error).map((x) => x.title);
+        if (same.length) rows.push({ key: "same", kind: "none", type: "insertsSame", names: same.sort() });
         others.done(
           r.read || r.failed ? !r.failed || r.read > 0 : null,
           r.read || r.failed ? format(labels.insertsRead, r) : labels.insertsNone,
+          rows,
         );
       } catch (e) {
         others.done(false, e.message);
@@ -237,7 +265,7 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
   } finally {
     running = false;
     report.running = false;
-    report.opened = report.steps.filter((st) => st.rows.some((r) => r.kind !== "ok")).map((st) => st.id);
+    report.opened = report.steps.filter((st) => st.rows.some((r) => needsLook(r))).map((st) => st.id);
     if (auto) {
       const failed = report.steps.filter((o) => o.ok === false);
       toast(

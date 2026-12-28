@@ -111,7 +111,7 @@ export class GamesPage extends Component {
         const f = e.currentTarget.files[0];
         if (!f) return;
         try {
-            toast(await importBggCsv(app, f));
+            toast((await importBggCsv(app, f)).text);
             bumpData();
         } catch (err) {
             toast(err.message, 'error');
