@@ -1,8 +1,11 @@
 // <g-model-tags>: the Tags & notes tab – the tags are made by themselves (the game's names + common insert tags; filled
-// chips), plus yours (outlined); × removes either kind (Restore brings a removed one back); MakerWorld takes 50,
-// Printables writes spaces as _. Private notes are never published.
+// chips), plus yours (outlined), the most important first (the game, its insert tags, yours); × removes either kind
+// (Restore brings a removed one back: removing one lets the next move up); MakerWorld takes the first 10, Printables
+// all of them, spaces written as _. Private notes are never published.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { buildTags } from '../../../../core/text.js';
+import { buildTags, TAG_LIMITS } from '../../../../core/text.js';
+
+const MW = TAG_LIMITS.makerworld;
 import { mp } from '../../model-data.js';
 
 export class ModelTags extends Component {
@@ -19,19 +22,19 @@ export class ModelTags extends Component {
         return buildTags(mp.model.game, { ...t, site: 'makerworld', max: 999 }).map((name, i) => ({
             key: name,
             name,
-            cls: ['chip', extra.has(name) ? 'mine' : 'gen', i >= 50 ? 'off' : ''].filter(Boolean).join(' '),
-            hint: i >= 50 ? this.labels.overLimit : '',
+            cls: ['chip', extra.has(name) ? 'mine' : 'gen', i >= MW ? 'off' : ''].filter(Boolean).join(' '),
+            hint: i >= MW ? format(this.labels.overLimit, { max: MW }) : '',
         }));
     }
 
     get counter() {
         const n = this.chips.length;
         const p = buildTags(mp.model.game, { ...this.tags, site: 'printables', max: 999 }).length;
-        return format(this.labels.counter, { n: Math.min(n, 50), p });
+        return format(this.labels.counter, { n: Math.min(n, MW), max: MW, p });
     }
 
     get counterCls() {
-        return this.chips.length > 50 ? 'small over' : 'small muted';
+        return this.chips.length > MW ? 'small over' : 'small muted';
     }
 
     get removed() {

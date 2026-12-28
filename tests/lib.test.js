@@ -126,8 +126,35 @@ test("tags: game variants first, printables uses underscores, max respected", ()
   const p = buildTags("Puerto Rico", { site: "printables" });
   assert.ok(p.includes("puerto_rico") && p.includes("board_game_insert"));
   assert.ok(!p.some((t) => t.includes(" ")));
-  const mw = buildTags("Puerto Rico", { removed: ["tabletop"], extra: ["Acrylic Tiles"], max: 50 });
-  assert.ok(!mw.includes("tabletop") && mw.includes("acrylic tiles") && mw.length <= 50);
+  assert.ok(p.length > 10, "Printables gets them all");
+  const all = buildTags("Puerto Rico", { removed: ["tabletop"], max: 999 });
+  assert.ok(!all.includes("tabletop") && all.includes("storage"));
+});
+
+test("MakerWorld's 10 tags: the game and its insert first, then yours", () => {
+  const insert = ["board game insert", "insert", "organizer", "board game organizer"];
+  assert.deepEqual(buildTags("Puerto Rico Special Edition", { extra: ["Acrylic Tiles"] }), [
+    "puerto rico",
+    "puerto rico insert",
+    "puerto rico organizer",
+    "puerto rico special edition",
+    ...insert,
+    "acrylic tiles",
+    "board game",
+  ]);
+  // a name without edition words, one tag removed: the next ones move up
+  assert.deepEqual(buildTags("Puerto Rico", { removed: ["organizer"] }).slice(0, 6), [
+    "puerto rico",
+    "puerto rico insert",
+    "puerto rico organizer",
+    "board game insert",
+    "insert",
+    "board game organizer",
+  ]);
+  // an imported listing's own tags: the ones Graal makes anyway don't push yours out
+  assert.equal(buildTags("Puerto Rico", { extra: ["rico", "storage", "acrylic tiles"] })[7], "acrylic tiles");
+  assert.equal(buildTags("Puerto Rico").length, 10);
+  assert.equal(buildTags("")[0], "board game insert");
 });
 
 test("versions and dates", () => {
@@ -293,6 +320,16 @@ test("splitSections finds headings, list items and nested points", () => {
   const s = splitSections(PUBLISHED);
   assert.equal(s[1].heading, "Update 01.11.2026 - version 1.1");
   assert.equal(s[1].items[0], "4 holders redesigned:\n- Tech Tiles Holder - now with shelves");
+});
+
+test("modelFromListing: a sleeves line keeps its words", () => {
+  const sleeves = (line) =>
+    modelFromListing(
+      { title: "Example Game insert", description: `<h3>Supports:</h3><ul><li><p>${line}</p></li></ul>`, tags: [] },
+      defaultTemplate(),
+    ).vars.sleeves;
+  assert.equal(sleeves("Sleeved cards, tested with 70 microns"), "Sleeved cards, tested with 70 microns");
+  assert.equal(sleeves("<strong>Sleeves</strong> - 70 microns"), "70 microns");
 });
 
 test("modelFromListing maps an old description onto the template", () => {

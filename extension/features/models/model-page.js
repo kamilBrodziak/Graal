@@ -3,7 +3,7 @@
 // docs/component-framework.md): <g-model-page> and the components it uses; what they share is model-data.js.
 import { load } from "../../core/ui/component/component.js";
 import { newId } from "../../core/id.js";
-import { state, latestTemplate } from "../../app/state.js";
+import { state } from "../../app/state.js";
 import { emptyModel } from "./template.js";
 import { openModel, mp } from "./model-data.js";
 
@@ -31,8 +31,7 @@ export const page = {
 };
 
 function emptyFor() {
-  const m = emptyModel(newId("new-"), latestTemplate());
-  m.sections.closing = {};
+  const m = emptyModel(newId("new-"));
   m.customTitle = false;
   const g = state.pendingGame && state.bgg.items[state.pendingGame];
   delete state.pendingGame;

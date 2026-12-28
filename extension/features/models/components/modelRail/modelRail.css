@@ -18,3 +18,7 @@
 .findbox {
     margin-top: 12px;
 }
+/* the tabs after Description (its sections listed under it) */
+.after {
+    margin-top: 6px;
+}

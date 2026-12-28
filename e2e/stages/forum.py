@@ -1,4 +1,4 @@
-"""forum sections added to the template, the model upgraded, checked in Polish, translated inline; Plans; the forum reply filled."""
+"""the model checked for the forum in Polish (what goes out in English listed), a text translated; Plans; the forum reply filled."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -11,21 +11,7 @@ def run(T, v):
     ctx, page, sw, out, base, folder, import_id = T.ctx, T.page, T.sw, T.out, T.base, T.folder, T.import_id
     tab = v["tab"]
     publish_to = v["publish_to"]
-    # ---- forum: add the forum sections to the old template (a new version), upgrade the model ----
-    model_url = page.url
-    page.goto(base + "#/templates/model")
-    page.wait_for_timeout(600)
-    page.locator("g-template-page .addsec button.primary").click()
-    page.locator("g-template-page .addsec .menu button", has_text="Forum sections").click()
-    page.wait_for_timeout(300)
-    page.wait_for_timeout(2500)  # autosave
-    tpl_saved = page.locator("#toast").inner_text()
-    page.goto(model_url)
-    page.wait_for_timeout(1500)
-    page.locator("g-model-page .upg").click()
-    page.wait_for_timeout(800)
-
-    # ---- forum: links in Basics, validation in Polish, a template text translated inline ----
+    # ---- forum: links in Basics, validation in Polish, a text translated ----
     tab("Basics")
     page.fill("input[placeholder^='Printables model URL']", "https://www.printables.com/model/1898654-puerto-rico")
     page.fill("input[placeholder^='MakerWorld model URL']", "https://makerworld.com/en/models/3530508-puerto-rico")
@@ -45,20 +31,10 @@ def run(T, v):
         "toast": page.locator("#toast").inner_text(),
     }
     page.screenshot(path=str(out / "06c-forum-check.png"), full_page=True)
-    # translate the Supports heading for the template, right from the model
+    # what would go out in English is listed; the first one is translated right there (the issue goes)
     tab("Description")
     forum_check["previewTab"] = page.locator("g-model-preview .itabs button.on").inner_text()
-    page.locator(".ttr input[data-fkey='heading:supports']").fill("Wspiera:")
-    page.wait_for_timeout(1500)
-    forum_check["templateHeadingPl"] = page.evaluate("""async () => {
-        const root = await navigator.storage.getDirectory();
-        const d = await (await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getDirectoryHandle('templates')).getDirectoryHandle('model');
-        const out = [];
-        for await (const [n, h] of d.entries()) out.push(JSON.parse(await (await h.getFile()).text()));
-        return out.map(t => t.sections.find(s => s.id === 'supports')?.i18n?.pl?.heading);
-    }""")
-    forum_check["previewHasPl"] = "Wspiera:" in page.inner_text(".pv")
-    forum_check["templateSaved"] = tpl_saved
+    forum_check["untranslated"] = page.locator("g-model-preview g-check-list li").all_inner_texts()[:6]
     forum_check["issuesAfter"] = page.locator(".warnbox.error li").count()
     model_url = page.url
 

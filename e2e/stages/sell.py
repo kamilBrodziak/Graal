@@ -43,6 +43,31 @@ def run(T, v):
     offer["preview"] = deep_text(page.locator("g-sell-preview .pv")).replace(" ", " ")
     assert "250 zł" in offer["preview"] and "New Buildings" in offer["preview"] and "Nobles" not in offer["preview"], f"the offer's preview (a preordered expansion left out): {offer['preview'][:900]!r}"
     page.screenshot(path=str(out / "08i-sell-offer.png"), full_page=True)
+    # Description: a card per section of the template for this type of offer, listed under the tab in the rail; a tick
+    # shows in the preview; a section picked is outlined there; Edit for this offer gives it its own text
+    rail.nth(2).click()
+    page.wait_for_selector("g-sell-offer-section", timeout=10000)
+    offer["outline"] = deep_texts(page.locator("g-sell-offer-rail .outline .oi"))
+    assert len(offer["outline"]) >= 5 and page.locator("g-sell-offer-section").count() == len(offer["outline"]), f"the Description sections: {offer['outline']}"
+    page.locator("g-sell-offer-section[data-sid='condition'] .it input[type=checkbox]").first.check()
+    page.wait_for_timeout(600)
+    assert "folii" in deep_text(page.locator("g-sell-preview .pv")), "a ticked condition isn't in the preview"
+    page.locator("g-sell-offer-rail .outline .oi", has_text="Delivery").first.click()
+    page.wait_for_timeout(400)
+    assert page.locator("g-sell-preview .blk.cur[data-sid='delivery']").count() == 1, "the section picked isn't outlined in the preview"
+    card = page.locator("g-sell-offer-section[data-sid='closing']")
+    card.locator("button", has_text="Edit for this offer").click()
+    page.wait_for_timeout(300)
+    assert card.locator("g-template-editor .surface").get_attribute("contenteditable") == "true", "Edit for this offer: the offer's copy is edited"
+    page.wait_for_timeout(800)
+    offer["own"] = page.evaluate("""async () => {
+        const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
+        const s = JSON.parse(await (await (await c.getFileHandle('sell.json')).getFile()).text());
+        const o = Object.values(s.offers).find(x => x.sections?.closing);
+        return { inputs: o?.inputs, closing: o?.sections?.closing };
+    }""")
+    assert offer["own"]["inputs"].get("condition_shrink") is True and offer["own"]["closing"].get("base"), f"the offer saved: {offer['own']}"
+    page.screenshot(path=str(out / "08i2-sell-offer-description.png"), full_page=True)
     page.goto(base + "#/sell")
     page.wait_for_selector("g-sell-page .offer", timeout=10000)
     offer["row"] = deep_text(page.locator("g-sell-page .offer").first)

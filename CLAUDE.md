@@ -63,14 +63,16 @@ extension/
               validate (bgg.json's check), problems, Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
-              stats (the sites' counts), templates (template/ parts), template page (template-data), imports, plans, files
+              stats (the sites' counts), sections/ (the model template: a section template, its move from the old
+              versioned one), template/ (the old one's parts), imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
               games-json (games.json edits), Plans page (plans-data: Create / Update model)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
     log/      Log page (#/log: log-data; the sidebar's "needs a look" count)
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
-    templates/ Templates page (#/templates): a tile for the model template and the sell template
+    templates/ Templates page (#/templates) and section templates: engine/ (syntax, fill, outputs, the editor's
+              HTML), the section template page (#/templates/model, /sell, /list: template-data, kinds), the template editor
     update/   Graal's version and updates: releases (versions, notes), github (the newest release), unzip, install
               (writing a release into Graal's own folder), update-data (Settings' version box, What's new)
     forum-editor/ the rich editor on phpBB forums (Settings › Features): tree (BBCode <-> a tree), render / from-dom
@@ -84,8 +86,8 @@ extension/
               statsHidden): spending, value (cost per play / hour), play-figures, collection (pure), stats-data, components/
     buy/      the Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
-    sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer template (#/templates/sell: template/, sell-template-data, components/) and the
-              list post template (#/templates/list: several offers in one post; the same page, template/kinds.js), the
+    sell/     selling: the Sell page (#/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer and list post templates (section
+              templates: sections/ – scope, render, the move from the old template/; offer-sections: an offer's cards), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
               there (fill, fill-sync, fill/: the panel filling the taught form), facts (a game's BGG facts

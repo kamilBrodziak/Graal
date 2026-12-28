@@ -1,0 +1,58 @@
+<div class={teCls}>
+    <div class="tb" g:if={!readonly}>
+        <button g:for={formatButtons} g:item="b" key={b.id} type="button" class="tbtn {b.cls}" title={b.title} onmousedown={keep}
+                onclick={press}>{b.text}</button>
+        <span class="pop">
+            <g-popup g:ref="link">
+                <button slot="trigger" type="button" class="tbtn" title={labels.hint_link} onmousedown={keep}>{labels.btn_link}</button>
+                <div class="menu ask">
+                    <input type="url" autofocus value={address} placeholder={labels.linkHint} oninput={typeAddress}
+                           onkeydown={addressKey} />
+                    <button type="button" class="small primary" data-close onclick={putLink}>{labels.put}</button>
+                </div>
+            </g-popup>
+        </span>
+        <span class="sep"></span>
+        <span class="pop">
+            <g-popup ontoggle={caretPlace}>
+                <button slot="trigger" type="button" class="tbtn own" title={labels.hint_var} onmousedown={keep}>{labels.btn_var}</button>
+                <div class="menu picks">
+                    <template g:for={varGroups} g:item="g" key={g.id}>
+                        <div class="k2 grp" g:if={g.name}>{g.name}</div>
+                        <button g:for={g.items} g:item="c" key={c.path} type="button" class="pick" data-close onmousedown={keep}
+                                onclick={putVar}>{c.label}</button>
+                    </template>
+                </div>
+            </g-popup>
+        </span>
+        <span class="pop">
+            <g-popup ontoggle={caretPlace}>
+                <button slot="trigger" type="button" class="tbtn own" title={labels.hint_repeat}
+                        onmousedown={keep}>{labels.btn_repeat}</button>
+                <div class="menu picks">
+                    <p class="hint">{labels.repeatHint}</p>
+                    <template g:for={listGroups} g:item="g" key={g.id}>
+                        <div class="k2 grp" g:if={g.name}>{g.name}</div>
+                        <button g:for={g.items} g:item="c" key={c.path} type="button" class="pick" data-close onmousedown={keep}
+                                onclick={putRepeat}>{c.label}</button>
+                    </template>
+                </div>
+            </g-popup>
+        </span>
+        <span class="pop">
+            <g-popup ontoggle={caretPlace}>
+                <button slot="trigger" type="button" class="tbtn own" title={labels.hint_if} onmousedown={keep}>{labels.btn_if}</button>
+                <div class="menu picks">
+                    <p class="hint">{labels.ifHint}</p>
+                    <template g:for={varGroups} g:item="g" key={g.id}>
+                        <div class="k2 grp" g:if={g.name}>{g.name}</div>
+                        <button g:for={g.items} g:item="c" key={c.path} type="button" class="pick" data-close onmousedown={keep}
+                                onclick={putCondition}>{c.label}</button>
+                    </template>
+                </div>
+            </g-popup>
+        </span>
+    </div>
+    <div class="surface" contenteditable={editable} spellcheck="true" g:ref="surface" oninput={edit} onchange={headChanged}
+         onclick={headClick} onkeydown={keys}></div>
+</div>

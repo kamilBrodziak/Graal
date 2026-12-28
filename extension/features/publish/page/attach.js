@@ -201,7 +201,11 @@
     return out;
   }
 
-  async function addTags({ tags, words }) {
+  /**
+   * Types the tags not there yet, the most important first. `max`: how many the site takes – a listing full of older
+   * tags refuses the new ones, so it then says which didn't go in and which older ones you can remove (never by itself).
+   */
+  async function addTags({ tags, words, max }) {
     const el = findControl('input:not([type]), input[type="text"], input[type="search"]', words || ["tag"]);
     if (!el) return { ok: false, detail: "No tag field found" };
     const have = existingTags(el);
@@ -226,6 +230,15 @@
       await sleep(120);
     }
     flash(el);
+    const now = [...existingTags(el)].map(norm);
+    const missing = todo.filter((t) => !now.includes(norm(t)));
+    const wanted = new Set(tags.map(norm));
+    const older = [...have].filter((t) => /\p{L}/u.test(t) && !wanted.has(norm(t)) && !words?.includes(norm(t)));
+    if (max && missing.length && older.length)
+      return {
+        ok: false,
+        detail: `Not added: ${missing.join(", ")}. The site takes ${max} tags – remove older ones (${older.join(", ")}) and run this step again`,
+      };
     const skipped = tags.length - todo.length;
     return {
       ok: true,

@@ -29,7 +29,8 @@ the forum's preview and its @mention lookup.
    script: a poll) go to the editor.
 4. **The editor** (editor/, an extension page: `<g-forum-editor>` with its toolbar and previews): editor-data.js holds
    the state – your text (`fe.text`, written to the box on every change: `change`), the tree, the unknown tags, the
-   previews; surface.js works on the contenteditable (the selection kept while the toolbar is used; the browser's
+   previews; surface.js works on the contenteditable (core/ui/rich-surface.js, shared with the template editor in
+   features/templates: the selection kept while the toolbar is used; the browser's
    commands for bold and lists, render.js's elements for the rest; with only a caret, bold / italic / underline /
    strikethrough, a colour and a size take the word it's in). The keys (forumEditor.js `SHORTCUTS`): Ctrl+B / I / U,
    Ctrl+Shift+X, Ctrl+K (the link field: `fe.asking`), Ctrl+Shift+7 / 8; Tab / Shift+Tab in a list nest it

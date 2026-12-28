@@ -638,6 +638,10 @@ table.list th {
 .sdot.forum {
   background: var(--info);
 }
+/* a sale portal (the sell templates' "Shows on") */
+.sdot.portal {
+  background: var(--accent);
+}
 .badge.st-ok {
   background: color-mix(in srgb, var(--ok) 15%, transparent);
   color: var(--ok);

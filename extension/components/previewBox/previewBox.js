@@ -1,7 +1,7 @@
-// <g-preview-box what={text} dot="sdot printables" text={html} look="pv printables" code={bool} current={sid} oncopytext={handler}>:
+// <g-preview-box what={text} dot="sdot printables" text={html} look="pv printables" code={bool} current={sid} hint={note} oncopytext={handler}>:
 // a listing as a site would show it – a header (the site's dot, what it shows, Copy) over the body: `text` as the
 // app's own HTML in the `look` box (core/ui/richText), or as code (HTML, BBCode) with `code`. Copy fires `copytext`:
-// the page knows what to copy (rich HTML or BBCode). Its body scrolls inside the window's height; `current` (a
+// the page knows what to copy (rich HTML or BBCode). `hint`: a note about what's shown, on the ? beside Copy. Its body scrolls inside the window's height; `current` (a
 // block's data-sid) is scrolled into view whenever it or the look changes – not on every edit, so your own scrolling stays.
 import { Component, prop } from '../../core/ui/component/component.js';
 import { deepAll } from '../../core/ui/marks.js';
@@ -10,6 +10,7 @@ export class PreviewBox extends Component {
     what = prop('');
     dot = prop('');
     text = prop('');
+    hint = prop('');
     code = prop(false);
     static api = ['look', 'current'];
     _look = 'pv';

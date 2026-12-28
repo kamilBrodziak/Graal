@@ -32,6 +32,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - One tile per model, with sorting and filters (where it's published, changed since the last update…).
 - A form with a live preview of each site: game, title, files, photos, numbers, description, tags.
+- **Tags**: the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them all);
+  remove one to let the next in.
 - Reads your model folder: print bed size, parts, plates, filament, print settings.
 - **Duplicate** starts a new model from an existing one.
 - Changes save by themselves.
@@ -59,13 +61,23 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Templates
 
-- **Model template**: the shared description of your listings (sections, items, variables, titles – including the
-  forum post title, e.g. `Inserts by <your name> - {{game}}`). Models keep their template version until you click
-  **Upgrade**.
+- **Model template**: the description of your listings as sections of rich text – a variable is a pill with its
+  name (**+ Variable**), **↻ Repeat** and **? Only if** are boxes you set in their header, and a site can get **its own
+  version** of a section (the forum's in Polish). **Titles** sets the listing's and the forum post's title (e.g.
+  `Inserts by <your name> - {{game}}`); **Inputs** are what you fill in on each model (on its Description tab).
 - `{{box}}` is the game's box size from BGG (your edition's); a line using it is left out when BGG has none.
-- **Sell template** and **List post template**: what your sale offers say, and several offers in one post. In the
-  sell template, **For offers:** picks which kinds of offer (game, expansion, accessories, insert) get a section or a
-  phrase.
+- On a model's Description tab, **Edit for this model** gives the model its own text for a section; when the template's
+  text changes later, the section says so, and **Use the template's text** brings it back (the template page does it
+  for every model at once).
+- Models made with the old, versioned template were moved to it when Graal updated; a copy of them is in the profile's
+  `backups/before-section-templates/`.
+- **Sell template** and **List post template**: what your sale offers say, and several offers in one post – sections
+  of rich text like the model template's, each with a **Polish version** and a portal's own; **For offers** picks the
+  kinds of offer (game, expansion, accessories, insert) a section is for; **Portals** sets their text style and titles.
+- On an offer's Description tab each section is a card: switch it off, tick what's true, give a delivery its price, or
+  **Edit for this offer** (**Use the template's text** brings the template's back).
+- Sell templates and offers from before were moved when Graal updated; a copy is in the profile's
+  `backups/before-sell-section-templates/`.
 
 ### Languages
 

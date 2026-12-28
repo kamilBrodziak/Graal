@@ -8,7 +8,11 @@
         "sold": "sold",
         "stateSold": "Sold",
         "stateDraft": "Not listed yet",
-        "stateListed": "Listed on {n}"
+        "stateListed": "Listed on {n}",
+        "sections": "Sections",
+        "offHere": "Off for this offer",
+        "templateChanged": "The template changed since this offer got its own text",
+        "ownText": "This offer's own text"
     },
     "pl": {
         "tab_contents": "Co sprzedaje",
@@ -19,6 +23,10 @@
         "sold": "sprzedana",
         "stateSold": "Sprzedana",
         "stateDraft": "Jeszcze nie wystawiona",
-        "stateListed": "Wystawiona: {n}"
+        "stateListed": "Wystawiona: {n}",
+        "sections": "Sekcje",
+        "offHere": "Wyłączona w tym ogłoszeniu",
+        "templateChanged": "Szablon zmienił się, odkąd ogłoszenie ma własny tekst",
+        "ownText": "Własny tekst tego ogłoszenia"
     }
 }

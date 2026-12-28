@@ -247,11 +247,39 @@ export function gameTagVariants(game) {
   return out;
 }
 
-/** Final tag list for a site. Printables gets "_" instead of spaces. */
-export function buildTags(game, { extra = [], removed = [], site = "makerworld", max = 50 } = {}) {
+/** How many tags a site takes (MakerWorld: 10); a site not listed takes them all. */
+export const TAG_LIMITS = { makerworld: 10 };
+
+/** The insert tags every model gets first: what someone looking for an insert searches for. */
+const INSERT_TAGS = ["board game insert", "insert", "organizer", "board game organizer"];
+
+/**
+ * The tags in the order they matter, so a site's limit keeps the important ones: the game (its name, "<game> insert",
+ * "<game> organizer", the edition's full name), the insert tags, then yours, then "board game" and the game's other forms (its words,
+ * its shorter names) and the generic ones. Printables gets "_" instead of spaces.
+ */
+export function buildTags(
+  game,
+  { extra = [], removed = [], site = "makerworld", max = TAG_LIMITS[site] ?? Infinity } = {},
+) {
   const rm = new Set(removed.map((t) => t.toLowerCase().replace(/_/g, " ")));
+  const variants = gameTagVariants(game);
+  const full = cleanWords(game).join(" ");
+  const base = cleanWords(String(game || "").replace(EDITION_WORDS, " ")).join(" ") || full;
+  const first = base ? [base, `${base} insert`, `${base} organizer`, full] : [];
+  // an imported listing's tags are all "yours": the ones made here anyway keep their own place
+  const made = new Set([...variants, ...GENERIC_TAGS]);
+  const yours = extra.map((x) => x.toLowerCase().trim()).filter((x) => !made.has(x.replace(/_/g, " ")));
   const all = [];
-  for (const t of [...gameTagVariants(game), ...extra.map((x) => x.toLowerCase().trim()), ...GENERIC_TAGS]) {
+  for (const t of [
+    ...first,
+    ...INSERT_TAGS,
+    ...yours,
+    "board game",
+    base && `${base} board game`,
+    ...variants,
+    ...GENERIC_TAGS,
+  ]) {
     const k = t.replace(/_/g, " ").trim();
     if (k && !rm.has(k) && !all.includes(k)) all.push(k);
   }

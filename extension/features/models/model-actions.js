@@ -3,7 +3,7 @@
 import { toast } from "../../core/ui/dom.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { statusNote } from "../../core/data/autosave.js";
-import { renderDescription, renderBBCode } from "./template.js";
+import { nextHtml, nextBBCode } from "./sections/render.js";
 import { thumbnailOf } from "./files.js";
 import { SITES } from "../publish/sites.js";
 import { buildJob, modeFor, openUrl, htmlToText } from "../publish/job.js";
@@ -22,11 +22,11 @@ export function escapeText(s) {
 export async function copyDescription(model, template, ctx, opts) {
   try {
     if (opts.site === "forum") {
-      await navigator.clipboard.writeText(renderBBCode(model, template, ctx, opts));
+      await navigator.clipboard.writeText(nextBBCode(model, template, ctx, opts));
       toast(labels.forumCopied);
       return;
     }
-    const html = renderDescription(model, template, ctx, opts);
+    const html = nextHtml(model, template, ctx, opts);
     await navigator.clipboard.write([
       new ClipboardItem({
         "text/html": new Blob([html], { type: "text/html" }),

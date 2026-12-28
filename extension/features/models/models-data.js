@@ -2,7 +2,8 @@
 // the view kept while the app is open (tab, search, sort, filters, the Statistics tab's choices), the cards' cover
 // thumbnails, and the numbers' formats.
 import { reactive } from '../../core/vendor/reactivity.js';
-import { state, thumbUrl, latestTemplate } from '../../app/state.js';
+import { state, thumbUrl, modelTemplate } from '../../app/state.js';
+import { templateChanged } from './sections/render.js';
 import { dataVersion } from '../../app/reactive-state.js';
 import { publishedAt, siteUpdatedAt, modifiedAt, changedSincePublished, byDateDesc } from './published.js';
 import { STAT_SITES, statsOf, monthsUp } from './stats.js';
@@ -45,7 +46,8 @@ export const total = (m, key) => STAT_SITES.reduce((a, site) => a + (statsOf(m, 
 export const perMonth = m => STAT_SITES.reduce((a, site) => a + (statsOf(m, site) ? (statsOf(m, site).downloads || 0) / monthsUp(m, site) : 0), 0);
 export const hasNumbers = m => STAT_SITES.some(site => statsOf(m, site));
 export const isDraft = m => !on(m, 'printables') && !on(m, 'makerworld');
-export const outdated = m => m.templateVersion !== latestTemplate().version;
+/** A model with its own text for a section whose text in the template changed since (its page says which). */
+export const outdated = m => (modelTemplate()?.sections || []).some(sec => templateChanged(m, sec));
 
 const BY_DATE = { modified: modifiedAt, published: publishedAt, siteUpdated: siteUpdatedAt, created: m => m.createdAt };
 const BY_COUNT = { downloads: m => total(m, 'downloads'), likes: m => total(m, 'likes'), makes: m => total(m, 'makes'), perMonth };

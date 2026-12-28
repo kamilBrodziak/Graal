@@ -1,0 +1,37 @@
+.hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+h2 {
+    margin: 0;
+    font-size: 17px;
+}
+.hint {
+    margin: 4px 0 10px;
+}
+.list {
+    display: grid;
+}
+.inp {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.2fr) auto minmax(160px, 1fr) auto;
+    gap: 4px 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+.def {
+    font-size: 13px;
+}
+label.def {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+}
+.sub {
+    grid-column: 1 / -1;
+    font-size: 12px;
+    color: var(--muted);
+}

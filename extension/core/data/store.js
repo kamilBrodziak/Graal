@@ -8,7 +8,9 @@
 //   bgg.json                   BoardGameGeek collection (games, expansions, statuses, details, what you paid)
 //   orders.json                { "<order id>": order } your orders (shop, shipping, items); in memory bgg's `orders`
 //   games.json                 { "<game>": { expansions: ["..."] } }
-//   templates/model/v1.json …  the description template's versions
+//   templates/sections/model.json  the model template (its sections, inputs and titles: features/models/sections/)
+//   templates/model/v1.json …  the model template's versions before section templates (kept, read by nothing but
+//                              the move to section templates and the importer)
 //   templates/sell/v1.json …   the sell offer template's versions
 //   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
 //   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js)
@@ -358,6 +360,53 @@ export class ConfigStore {
   }
   saveTemplate(t, kind = "model") {
     return this.file(`templates/${kind}/v${t.version}.json`).save(t);
+  }
+  /** A section template (templates/sections/<kind>.json: "model"), or null before there is one. */
+  sectionTemplate(kind = "model") {
+    return this.file(`templates/sections/${kind}.json`).read();
+  }
+  saveSectionTemplate(t, kind = "model") {
+    return this.file(`templates/sections/${kind}.json`).save(t);
+  }
+  /**
+   * A copy of folders of the config folder (their files, as they are) in backups/<name>/ – before a change to many
+   * files at once; a name ending in .json is one file. A copy already there isn't overwritten. -> how many files were
+   * copied @param {string} name @param {string[]} folders e.g. ["models", "templates/model", "sell.json"]
+   */
+  async copyToBackups(name, folders) {
+    let n = 0;
+    for (const path of folders) {
+      if (/\.json$/.test(path)) {
+        const text = await this.file(path)
+          .read()
+          .then((v) => (v == null ? null : JSON.stringify(v, null, 2)));
+        const to = await dir(await dir(this.root, "backups"), name);
+        const there = await to.getFileHandle(path).then(
+          () => true,
+          () => false,
+        );
+        if (text === null || there) continue;
+        await writeFile(to, path, text);
+        n++;
+        continue;
+      }
+      /** @type {any} the folder (lib.dom has no entries() on it) */
+      let from = this.root;
+      for (const seg of path.split("/")) from = await dir(from, seg);
+      let to = await dir(await dir(this.root, "backups"), name);
+      for (const seg of path.split("/")) to = await dir(to, seg);
+      for await (const [file, h] of from.entries()) {
+        if (h.kind !== "file") continue;
+        const there = await to.getFileHandle(file).then(
+          () => true,
+          () => false,
+        );
+        if (there) continue;
+        await writeFile(to, file, await (await /** @type {FileSystemFileHandle} */ (h).getFile()).text());
+        n++;
+      }
+    }
+    return n;
   }
   /** Moves model templates kept as templates/vN.json into templates/model/. -> the names moved. */
   async moveOldTemplates() {

@@ -42,12 +42,14 @@
 .outline {
     margin-top: 6px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1px;
 }
 .ogrp {
     margin: 12px 0 4px 12px;
 }
 .oi {
+    min-width: 0;
     display: flex;
     gap: 6px;
     align-items: center;
@@ -72,6 +74,15 @@
 .oi.off .nm {
     color: var(--muted);
     text-decoration: line-through;
+}
+/* the model's own text for the section (and the template's changed since: a dot) */
+.oi.own .nm {
+    font-style: italic;
+}
+.oi.changed .nm::after {
+    content: ' ●';
+    color: var(--warn);
+    font-size: 10px;
 }
 .oi .nm {
     flex: 1;

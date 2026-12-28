@@ -10,7 +10,7 @@ the site profile editor, the dialogs) – `h()` is gone. Shared components (`ext
 `statTiles` (figures, a split bar or a spark line), `foldCard` (a card that opens: head, strips, content – Orders,
 Plans, Log), `confirmBar` (asks before doing something, no dialog), `switchToggle`, `menuButton` (looks: add, button, primary, icon), `trField` (a text with translations;
 field keys and core/ui/marks.js outlines), `richText` (HTML the app made), `langSwitch` (the language pills),
-`findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `checkList` (things to fix
+`findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `helpTip` (a ? that shows a note on hover), `checkList` (things to fix
 or translate, each a link), `colHead` (a table's sortable column headers with filter menus), `filterChips` (the
 filters that are on), `suggestField` (a search field with suggestions; `meta` as badge data). Read this,
 CLAUDE.md and `extension/features/games/README.md` before working on components.
@@ -83,7 +83,8 @@ export class GameRow extends Component {
 - **Nothing registers a component by hand.** A module exports the class named after its file. `load(url)`
   (component.js) imports it, fetches its `.html` / `.css` once, loads every component its template uses (by tag: a
   sibling folder `../gameDetail/gameDetail.js`, or `extension/components/<name>/` for a shared one listed in
-  `components/index.js`) and registers it. A page module loads its top component once (`await load(…)` in games-page.js)
+  `components/index.js`; one of another feature only when the component names it: `static uses = { 'g-template-editor':
+'../../../templates/components/templateEditor/templateEditor.js' }`) and registers it. A page module loads its top component once (`await load(…)` in games-page.js)
   and names it in its `page` export (`{ tag, open?, refresh? }`, app/app.js); the router creates the element; children
   never import each other.
 - Order and spacing of a class's members: `.claude/skills/mygrail-conventions/SKILL.md`.

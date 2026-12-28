@@ -4,9 +4,10 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { teachStatus } from '../../teaching.js';
-import { latestSellTemplate } from '../../../../app/state.js';
+import { sellTemplate } from '../../../../app/state.js';
 import { sv, current, removeOffer, OFFER_TABS, portals, startFill } from '../../sell-data.js';
 import { offerName } from '../../offers.js';
+import { pickOfferSection } from '../../offer-sections.js';
 
 export class SellOfferPage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -43,7 +44,7 @@ export class SellOfferPage extends Component {
     }
 
     get template() {
-        return latestSellTemplate('sell');
+        return sellTemplate('sell');
     }
 
     get removeText() {
@@ -68,6 +69,11 @@ export class SellOfferPage extends Component {
         } catch (err) {
             toast(format(this.labels.put_failed, { error: err.message }), 'error');
         }
+    }
+
+    /** A section clicked in the preview: up in the form. */
+    pickSection(e) {
+        pickOfferSection(e.detail, { scroll: true });
     }
 
     askRemove() {

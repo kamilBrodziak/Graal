@@ -1,0 +1,47 @@
+<div class="sec" onfocusin={pickMe}>
+    <h3>
+        <g-switch-toggle checked={on} hint={onHint} onchange={toggleSection}></g-switch-toggle>
+        <span class="txt">{heading}</span>
+        <span class="r"><span g:for={badges} g:item="b" key={b.key} class={b.cls} title={b.hint}>{b.label}</span></span>
+    </h3>
+    <div class="body" g:if={on}>
+        <div class="inputs" g:if={inputs.length}>
+            <template g:for={inputs} g:item="i" key={i.id}>
+                <label class="it" g:if={i.isYes}>
+                    <input type="checkbox" checked={i.yes} onchange={tick} />
+                    <span class="grow txt">{i.label}</span>
+                    <input type="text" class="ip" g:if={i.price} value={i.price.value} placeholder={i.price.placeholder}
+                           oninput={setPrice} />
+                </label>
+                <label class="fld" g:elseif={i.isLong}><span class="lab"><span>{i.label}</span></span>
+                    <textarea rows="3" value={i.value} placeholder={i.placeholder} oninput={setText}></textarea>
+                </label>
+                <label class="fld" g:else><span class="lab"><span>{i.label}</span></span>
+                    <input type="text" value={i.value} placeholder={i.placeholder} oninput={setText} />
+                </label>
+            </template>
+        </div>
+        <div class="text">
+            <div class="row thd">
+                <button g:if={!own} type="button" class="link small fold" onclick={flipText}>{foldLabel}</button>
+                <span g:else class="k2">{textTitle}</span>
+                <g-tab-bar g:if={tabsShown} look="underline" tabs={variantTabs} active={variant} onpick={pickVariant}></g-tab-bar>
+                <span class="grow"></span>
+                <button g:if={!own} type="button" class="small" title={labels.customizeHint} onclick={customize}>{labels.customize}</button>
+                <button g:if={own} type="button" class="small link" onclick={askTemplate}>{labels.useTemplate}</button>
+            </div>
+            <g-confirm-bar g:if={confirmTemplate} text={labels.useTemplateAsk} ok={labels.useTemplate} danger oncancel={cancelTemplate}
+                           onconfirm={useTemplate}></g-confirm-bar>
+            <div class="warnbox" g:if={changedNote}>
+                <div class="row"><span class="grow">{labels.templateChanged}</span><button type="button" class="small link"
+                            onclick={flipTemplateText}>{compareLabel}</button></div>
+            </div>
+            <template g:if={showTemplateText}>
+                <span class="k2">{labels.templateNow}</span>
+                <g-template-editor class="tpl" text={templateText} template={tpl} readonly></g-template-editor>
+            </template>
+            <g-template-editor g:if={textShown} text={editorText} template={tpl} readonly={!own} onchange={textChanged}></g-template-editor>
+            <p class="hint" g:if={siteNote}>{siteNote}</p>
+        </div>
+    </div>
+</div>

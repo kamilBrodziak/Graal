@@ -23,6 +23,11 @@ page/           classic scripts injected into a site's page before a panel's own
   panel-frame.js  a panel there: its iframe, dragging, resizing, the remembered place, the panel <-> page messages
   picker.js       picking an element by clicking it (the click never reaches the page), selectors that find it again
 ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show a setting found), marks
+  rich-surface.js  RichSurface: an editable rich text area and what a toolbar does to it (the selection kept, the
+                browser's commands, an element around the selection, Backspace at a block's start, "- " makes a
+                list, undo / redo); the forum editor and the template editor each hold one
+  edit-history.js  EditHistory: undo / redo steps as in a word processor (a word typed, deleting in a row, any
+                other change), the caret with each
   component/    components: custom elements with an .html template, .css and a class, re-rendered when data they
                 read changes (docs/component-framework.md): component (define, Component), template (parse -> plan,
                 pure), bind (plan -> DOM, patches), styles

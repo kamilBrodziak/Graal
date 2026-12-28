@@ -1,0 +1,83 @@
+.sec > h3 g-switch-toggle {
+    margin-right: 2px;
+}
+.body {
+    display: grid;
+    gap: 12px;
+}
+.inputs {
+    display: grid;
+    gap: 2px;
+}
+.it2 {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: start;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+}
+.it2 input[type='checkbox'] {
+    width: auto;
+    margin: 3px 0 0;
+}
+.acts {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 12.5px;
+}
+.fld {
+    display: grid;
+    gap: 4px;
+    padding: 6px 0;
+}
+.lines {
+    display: grid;
+    gap: 4px;
+    padding: 6px 0;
+}
+.line {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: start;
+}
+.lines .add {
+    justify-self: start;
+}
+.text {
+    display: grid;
+    gap: 6px;
+}
+.thd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.grow {
+    flex: 1;
+}
+.tpl {
+    opacity: 0.85;
+}
+.hint {
+    margin: 0;
+}
+.it {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+}
+.it input[type='checkbox'] {
+    width: auto;
+    margin: 0;
+}
+.ip {
+    width: 100px;
+}

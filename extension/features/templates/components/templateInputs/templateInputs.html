@@ -1,0 +1,18 @@
+<div class="hd">
+    <h2>{labels.title}</h2>
+    <g-menu-button items={kinds} label={labels.add} heading={labels.addHeading} look="button" align="right" onpick={add}></g-menu-button>
+</div>
+<p class="hint">{labels.intro}</p>
+<div class="list">
+    <div g:for={rows} g:item="r" key={r.id} class="inp">
+        <input class="nm" value={r.label} title={labels.nameHint} onchange={rename} />
+        <span class="badge">{r.kind}</span>
+        <label g:if={r.isYes} class="def"><input type="checkbox" checked={r.yes} onchange={setYes} />{labels.onByDefault}</label>
+        <input g:elseif={r.isText} class="def txt" value={r.text} placeholder={labels.defaultHint} onchange={setText} />
+        <textarea g:elseif={r.isLong} class="def txt" rows="2" value={r.text} placeholder={labels.defaultHint}
+                  onchange={setText}></textarea>
+        <span g:else></span>
+        <button type="button" class="small link" title={labels.removeHint} onclick={drop}>✕</button>
+        <span class="sub" g:if={r.rule}>{r.rule}</span>
+    </div>
+</div>

@@ -26,7 +26,8 @@ results.js     applySiteResults: what the site's button did -> links, dates, man
 - Content hashes of the files are remembered (IndexedDB `hash:<name>|<size>|<modified>`): an unchanged file isn't
   read again for a job or an update check.
 - Commands: `core/messages.js` PUBLISH_PANEL (tests/structure.test.js checks each is handled). Steps must be safe
-  to run twice: `attach` skips files already handed to that field in this tab; `addTags` skips existing chips;
+  to run twice: `attach` skips files already handed to that field in this tab; `addTags` skips existing chips
+  (a full MakerWorld listing refuses new ones: it says which, and which older tags to remove);
   `choose` never un-ticks. Fill all runs lanes in parallel (uploads in one, typing in the other; a step can set
   `lane` and `after`).
 - Printables: `<label for=f-category-…>Main category (required)</label>` + a button opening a list; Board Games under

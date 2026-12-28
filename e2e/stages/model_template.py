@@ -1,60 +1,168 @@
-"""the model template page: the forum preview, a section, translations, versions."""
+"""the model template (a section template, moved from the old one when the app started): a section edited in the rich editor (text, a variable, undo, a site's own version, a heading, italics on a pill), the titles; a model's own text for a section, the template changing under it, the template's text again."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
 
 NEEDS = ['forum']
 
+CONFIG = """(await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')"""
+READ_TEMPLATE = """async () => {
+    const c = await %s;
+    const d = await (await c.getDirectoryHandle('templates')).getDirectoryHandle('sections');
+    return JSON.parse(await (await (await d.getFileHandle('model.json')).getFile()).text());
+}""" % CONFIG
+READ_MODELS = """async () => {
+    const d = await (await %s).getDirectoryHandle('models');
+    const out = [];
+    for await (const [n, h] of d.entries()) out.push(JSON.parse(await (await h.getFile()).text()));
+    return out;
+}""" % CONFIG
+
 
 def run(T, v):
     """T: the run (its browser, app page, folders); v: what earlier stages left for later ones."""
-    ctx, page, sw, out, base, folder, import_id = T.ctx, T.page, T.sw, T.out, T.base, T.folder, T.import_id
-    page.goto(base + "#/templates/model")
-    page.wait_for_timeout(800)
+    page, out, base = T.page, T.out, T.base
+    page.goto(base + "#/templates")
+    page.wait_for_selector("g-templates-page .tile[data-tile='model']", timeout=10000)
+    page.locator("g-templates-page .tile[data-tile='model']").click()
+    page.wait_for_selector("g-section-template-page .rail .oi", timeout=10000)
+    page.wait_for_selector("g-template-preview g-preview-box", timeout=10000)
+    page.wait_for_timeout(500)
+    saved = page.evaluate(READ_TEMPLATE)
+    tpl = {"sections": len(saved["sections"]), "inputs": len(saved["inputs"])}
+    assert tpl["sections"] > 3 and tpl["inputs"] > 3, f"the model template made from the old one: {tpl}"
+    # the old shape is gone from the model (its settings are the template's inputs now)
+    models = page.evaluate(READ_MODELS)
+    tpl["modelShape"] = [sorted(k for k in ("templateVersion", "vars", "inputs") if k in m) for m in models]
+    assert all("templateVersion" not in m and "vars" not in m for m in models), f"models after the move: {tpl['modelShape']}"
     page.screenshot(path=str(out / "08-template.png"), full_page=True)
-    page.locator("g-template-preview .itabs button", has_text="Forum").click()
-    page.wait_for_timeout(600)
-    tpl_lang = lambda: page.locator("g-template-page .langs .seg button.on").inner_text()
-    tpl_forum = {"lang": tpl_lang(), "preview": page.inner_text(".pv")[:400]}
-    page.screenshot(path=str(out / "08b-template-forum.png"), full_page=True)
+    read_sec = lambda name: next(s for s in page.evaluate(READ_TEMPLATE)["sections"] if s["name"] == name)
 
-    def tpl_tab(name):
-        page.locator("g-template-rail .vtabs button", has_text=name).first.click()
-        page.wait_for_timeout(300)
-
-    # the template page: a section picked in the outline is edited and outlined in the preview
-    page.locator("g-template-preview .itabs button", has_text="Printables").click()
-    tpl_tab("Sections")
-    page.locator("g-template-rail .oi", has_text="Requirements").click()
+    # a section in the rich editor: variables are pills (their names, never {{…}}), boxes for repeats / conditions
+    page.locator("g-section-template-page .rail .oi", has_text="What's included").first.click()
     page.wait_for_timeout(400)
-    tpl_forum["section"] = {
-        "picked": page.locator("g-template-rail .oi.on").inner_text(),
-        "editor": deep_text(page.locator("g-template-section h3")),
-        "outlined": page.locator(".pv .blk.cur").count(),
-        "dimmed": page.locator(".pv .blk.dim").count(),
-        "items": page.locator("g-template-items .it").count(),
-    }
-    page.locator("g-template-items button.add", has_text="+ Item").click()
-    page.wait_for_timeout(300)
-    tpl_forum["section"]["itemAdded"] = page.locator("g-template-items .it").count()
-    tpl_forum["section"]["optionsOpen"] = page.locator("g-template-items .opts").count()
-    page.screenshot(path=str(out / "08c-template-section.png"), full_page=True)
-    # Translations: English switches to the first other language, and back when you leave
-    page.locator("g-template-page .langs .seg button", has_text="EN").click()
+    surface = page.locator("g-section-template-page g-template-editor .surface")
+    tpl["boxes"] = surface.locator(".tbox").count()
+    tpl["pills"] = surface.locator(".tvar").count()
+    assert tpl["boxes"] >= 1 and tpl["pills"] >= 1, f"the editor's boxes / pills: {tpl}"
+    assert "{{" not in surface.inner_text(), f"the editor shows {{{{…}}}}: {surface.inner_text()[:600]!r}"
+    # typing at the end, then a variable from the picker: saved as the template's text
+    surface.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Enter")
+    page.keyboard.type("Made for ")
+    page.locator("g-template-editor .tbtn.own", has_text="Variable").click()
+    page.locator("g-template-editor .menu .pick", has_text="Game").first.click()
+    page.wait_for_timeout(1500)
+    text = read_sec("What's included")["text"]
+    tpl["typed"] = text[-40:]
+    assert "Made for {{game}}" in text, f"the section's text after typing: {text[-80:]!r}"
+    assert "Made for" in deep_text(page.locator("g-template-preview g-preview-box")), "the preview shows the change"
+    # Ctrl+Z takes the variable and then the typing back; Ctrl+Y puts them back
+    surface.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(1500)
+    tpl["undone"] = read_sec("What's included")["text"][-40:]
+    assert "Made for {{game}}" not in read_sec("What's included")["text"], f"after Ctrl+Z: {tpl['undone']!r}"
+    assert surface.locator(".tvar", has_text="Game").count() == 0, "the pill is still there after Ctrl+Z"
+    page.keyboard.press("Control+y")
+    page.wait_for_timeout(1500)
+    assert "Made for {{game}}" in read_sec("What's included")["text"], "after Ctrl+Y"
+    # a site's own version: a copy of every site's text, its own tab
+    page.locator("g-section-template-page .vrow g-menu-button button").first.click()
+    page.locator("g-section-template-page .vrow g-menu-button .menu button", has_text="MakerWorld").first.click()
+    page.wait_for_timeout(1500)
+    tpl["variants"] = sorted((read_sec("What's included").get("variants") or {}).keys())
+    assert "makerworld" in tpl["variants"], f"variants after + A site's own version: {tpl['variants']}"
+    page.screenshot(path=str(out / "08b-template-editor.png"), full_page=True)
+    # list lines that are conditions: drawn as boxes like a block, not squeezed into the line
+    page.locator("g-section-template-page .rail .oi", has_text="At a glance").first.click()
+    page.wait_for_timeout(400)
+    tpl["lineBoxes"] = surface.locator("li > .tbox.block").count()
+    assert tpl["lineBoxes"] >= 3, f"At a glance: line boxes {tpl['lineBoxes']}"
+    page.locator("g-section-template-page g-template-editor").screenshot(path=str(out / "08c-template-glance.png"))
+    # Heading turns a plain line into a heading ([h]); Italic styles a variable's pill too
+    page.locator("g-section-template-page .rail .oi", has_text="Enjoy!").first.click()
+    page.wait_for_timeout(400)
+    surface.click()
+    page.keyboard.press("Control+a")
+    page.locator("g-template-editor .tbtn", has_text="Heading").click()
+    page.wait_for_timeout(1500)
+    closing = next(s for s in page.evaluate(READ_TEMPLATE)["sections"] if s["id"] == "closing")["text"]
+    tpl["heading"] = closing
+    assert closing.startswith("[h]") and "Enjoy!" in closing, f"after Heading: {closing!r}"
+    assert surface.locator("h3").evaluate("h => getComputedStyle(h).textTransform") == "none"
+    page.locator("g-section-template-page .rail .oi", has_text="What's next").first.click()
+    page.wait_for_timeout(400)
+    surface.click()
+    page.keyboard.press("Control+a")
+    page.locator("g-template-editor .tbtn.b-i").click()
+    page.wait_for_timeout(1500)
+    tpl["italicPill"] = surface.locator(".tvar").first.evaluate("p => !!p.closest('i, em')")
+    future = next(s for s in page.evaluate(READ_TEMPLATE)["sections"] if s["id"] == "future")["text"]
+    assert tpl["italicPill"] and "[i]" in future, f"italic on a pill: {future!r}"
+    # the titles: the forum's pattern saved
+    page.locator("g-section-template-page .rail .oi", has_text="Titles").first.click()
+    page.locator("g-section-template-page input.ftp").fill("Inserts - {{game}} (test)")
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(1500)
+    tpl["forumTitle"] = page.evaluate(READ_TEMPLATE).get("forumTitlePattern")
+    assert tpl["forumTitle"] == "Inserts - {{game}} (test)", f"forum title pattern: {tpl['forumTitle']!r}"
+
+    # ---- a model's own text for a section; the template changes; the template's text again ----
+    model = page.evaluate(READ_MODELS)[0]
+    page.goto(base + f"#/model/{model['id']}")
+    page.wait_for_selector("g-model-page", timeout=10000)
+    page.locator("g-model-rail .vtabs button", has_text="Description").first.click()
+    # Printables' preview (the forum has its own, Polish version of the section)
+    page.locator("g-model-preview .itabs button", has_text="Printables").click()
+    page.wait_for_timeout(400)
+    page.locator("g-model-rail").screenshot(path=str(out / "08e-model-rail.png"))
+    card = page.locator("g-model-section[data-sid='closing']")
+    assert card.locator("g-template-editor").count() == 0, "the template's text is folded away at first"
+    card.locator("button.fold").click()
     page.wait_for_timeout(200)
-    tpl_tab("Translations")
-    rows = page.locator("g-template-translations .tr")
-    tr_check = {"langOn": tpl_lang(), "langs": page.locator("g-template-page .langs .seg").inner_text(), "rows": rows.count()}
-    first = rows.first.locator("input, textarea").first
-    first.fill("Test")
+    tpl["readOnly"] = card.locator("g-template-editor .surface").get_attribute("contenteditable")
+    assert tpl["readOnly"] == "false", "the template's text isn't edited on the model"
+    card.locator("button", has_text="Edit for this model").click()
     page.wait_for_timeout(300)
-    tr_check["rowStays"] = rows.count() == tr_check["rows"]
-    first.fill("")
-    page.screenshot(path=str(out / "08d-template-translations.png"), full_page=True)
-    tpl_tab("Titles")
-    tr_check["langAfter"] = tpl_lang()
-    tpl_tab("Versions")
-    tr_check["versions"] = page.locator("g-template-versions .ver").count()
-    tpl_forum["translations"] = tr_check
-    here = locals()
-    v.update({k: here[k] for k in ['tpl_forum']})
+    own = card.locator("g-template-editor .surface")
+    assert own.get_attribute("contenteditable") == "true", "Edit for this model: the model's copy is edited"
+    # (the section is a heading by now: a line under it, or the listing leaves a heading-only section out)
+    own.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Enter")
+    page.keyboard.type("Have fun!")
+    page.wait_for_timeout(1500)
+    st = next(m for m in page.evaluate(READ_MODELS) if m["id"] == model["id"])["sections"]["closing"]
+    tpl["ownText"] = st.get("text")
+    assert "Have fun!" in (st.get("text") or "") and st.get("base"), f"the model's own text: {st!r}"
+    assert "Have fun!" in page.inner_text(".pv"), "the model's preview shows its own text"
+    page.screenshot(path=str(out / "08d-model-own-text.png"), full_page=True)
+    # the template's text of that section changes: the model keeps its own, and says so
+    page.goto(base + "#/templates/model")
+    page.wait_for_selector("g-section-template-page .rail .oi", timeout=10000)
+    page.locator("g-section-template-page .rail .oi", has_text="Enjoy!").first.click()
+    page.wait_for_timeout(400)
+    tpl["ownTextNote"] = deep_text(page.locator("g-section-template-page .owntext"))
+    surface.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Enter")
+    page.keyboard.type("Thanks!")
+    page.wait_for_timeout(1500)
+    page.goto(base + f"#/model/{model['id']}")
+    page.wait_for_selector("g-model-page", timeout=10000)
+    page.locator("g-model-rail .vtabs button", has_text="Description").first.click()
+    page.wait_for_timeout(400)
+    card = page.locator("g-model-section[data-sid='closing']")
+    tpl["badges"] = deep_texts(card.locator("h3 .badge"))
+    assert "template changed" in tpl["badges"], f"the section's badges: {tpl['badges']}"
+    card.locator("button", has_text="Use the template's text").first.click()
+    card.locator("g-confirm-bar button", has_text="Use the template's text").click()
+    page.wait_for_timeout(1500)
+    st = next(m for m in page.evaluate(READ_MODELS) if m["id"] == model["id"])["sections"].get("closing") or {}
+    assert "text" not in st and "base" not in st, f"after Use the template's text: {st!r}"
+    assert "Thanks!" in page.inner_text(".pv"), "the preview shows the template's text again"
+    print("TEMPLATE", json.dumps(tpl)[:700], flush=True)
+    v.update({"tpl_forum": tpl})

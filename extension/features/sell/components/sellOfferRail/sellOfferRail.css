@@ -19,3 +19,7 @@
     height: 100%;
     object-fit: cover;
 }
+/* the tabs after Description (its sections listed under it) */
+.after {
+    margin-top: 6px;
+}

@@ -5,9 +5,10 @@
 // what to replace or remove on the site by hand.
 // The functions get the data they work from (`data`: the app's state, or a panel's workspace – app/workspace.js:
 // settings, templates, games, bgg, plans, modelsRoot) instead of importing the app.
-import { templateFor, siteLang, ctxFor } from "../models/context.js";
+import { modelTemplate, siteLang, ctxFor } from "../models/context.js";
+import { nextHtml, nextBBCode } from "../models/sections/render.js";
 import { modelDir } from "../models/folders.js";
-import { renderDescription, renderBBCode, titleFor } from "../models/template.js";
+import { titleFor } from "../models/template.js";
 import { buildTags } from "../../core/text.js";
 import { photoFiles, orderPhotos, stlFiles, threeMfFiles } from "../models/files.js";
 import { saveJob, kvGet, kvSet } from "../../core/data/store.js";
@@ -177,7 +178,7 @@ export async function buildJob(data, site, model, opts = {}) {
   const lang = opts.lang || siteLang(data, site);
   const mode = opts.mode || modeFor(site, model);
   const report = opts.report || (() => {});
-  const template = templateFor(data, model.templateVersion);
+  const template = modelTemplate(data);
   const ctx = ctxFor(data, model, lang);
   const r = { lang, site };
   const files = await collectFiles(data, site, model, report);
@@ -187,8 +188,8 @@ export async function buildJob(data, site, model, opts = {}) {
   // update: attach only what's new or changed since the site got it
   const update = mode === "update" && manifest ? await planUpdate(site, model, files, manifest, report) : null;
   if (update) applyPlan(files, update);
-  const html = site === "forum" ? "" : renderDescription(model, template, ctx, r);
-  const bbcode = site === "forum" ? renderBBCode(model, template, ctx, r) : "";
+  const html = site === "forum" ? "" : nextHtml(model, template, ctx, r);
+  const bbcode = site === "forum" ? nextBBCode(model, template, ctx, r) : "";
   const job = {
     site,
     lang,
@@ -202,7 +203,7 @@ export async function buildJob(data, site, model, opts = {}) {
     html,
     bbcode,
     text: site === "forum" ? bbcode : htmlToText(html),
-    tags: site === "forum" ? [] : buildTags(model.game, { ...model.tags, site, max: site === "makerworld" ? 50 : 999 }),
+    tags: site === "forum" ? [] : buildTags(model.game, { ...model.tags, site }),
     files,
     manifest,
     update,

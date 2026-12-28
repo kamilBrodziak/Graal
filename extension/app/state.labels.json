@@ -14,7 +14,10 @@
     "listedOffers": "listings from the portals",
     "forums": "forums for the rich editor",
     "features": "Settings › Features",
-    "insertsIsConfig": "That's the Graal folder. Pick another folder for the inserts' photos and files (e.g. D:\\3dPrints\\Others)."
+    "insertsIsConfig": "That's the Graal folder. Pick another folder for the inserts' photos and files (e.g. D:\\3dPrints\\Others).",
+    "ownLines": "{section} – your own lines",
+    "movedToSections": "The model template is a section template now: each section one text (variables, repeats and conditions), your models' settings moved with it. A section a model's template version wrote differently is that model's own text (its listing reads as before).",
+    "sellMovedToSections": "The sell offer and list post templates are section templates now: each section one rich text, with its Polish version. What your offers ticked and priced moved with them."
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -31,6 +34,9 @@
     "listedOffers": "ogłoszenia z portali",
     "forums": "fora edytora tekstu",
     "features": "Ustawienia › Funkcje",
-    "insertsIsConfig": "To folder Graala. Wybierz inny folder na zdjęcia i pliki insertów (np. D:\\3dPrints\\Cudze)."
+    "insertsIsConfig": "To folder Graala. Wybierz inny folder na zdjęcia i pliki insertów (np. D:\\3dPrints\\Cudze).",
+    "ownLines": "{section} – własne linie",
+    "movedToSections": "Szablon modelu jest teraz szablonem sekcji: każda sekcja to jeden tekst (zmienne, powtórzenia i warunki), ustawienia modeli przeniesione razem z nim. Sekcja, którą wersja szablonu modelu pisała inaczej, jest własnym tekstem tego modelu (jego opis brzmi tak jak wcześniej).",
+    "sellMovedToSections": "Szablony ogłoszenia i listy sprzedaży są teraz szablonami sekcji: każda sekcja to jeden tekst, z wersją po polsku. Zaznaczenia i ceny z ogłoszeń przeszły razem z nimi."
   }
 }

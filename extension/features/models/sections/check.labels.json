@@ -1,0 +1,26 @@
+{
+  "en": {
+    "title": "Title",
+    "summary": "Summary",
+    "printSettings": "Print settings",
+    "featureName": "Feature name",
+    "feature": "Feature {name}",
+    "update": "Update {v}",
+    "expansion": "Expansion {n}",
+    "upgrade": "Upgrade {n}",
+    "plan": "Plan {game}",
+    "byDefault": "{name} (the template's default)"
+  },
+  "pl": {
+    "title": "Tytuł",
+    "summary": "Podsumowanie",
+    "printSettings": "Ustawienia druku",
+    "featureName": "Nazwa cechy",
+    "feature": "Cecha {name}",
+    "update": "Aktualizacja {v}",
+    "expansion": "Dodatek {n}",
+    "upgrade": "Ulepszenie {n}",
+    "plan": "Plan {game}",
+    "byDefault": "{name} (domyślne z szablonu)"
+  }
+}

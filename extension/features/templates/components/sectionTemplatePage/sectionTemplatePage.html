@@ -1,0 +1,74 @@
+<div class="mhd">
+    <h1>{heading}</h1>
+    <div class="acts"><span g:if={mt.dirty} class="badge warn">{labels.unsaved}</span></div>
+</div>
+<div class="warnbox error" g:if={mt.error}>{errorText} {mt.error}</div>
+<p class="hint" g:elseif={!ready}>{labels.loading}</p>
+<div class="lay" g:else>
+    <div class="rail">
+        <div class="k2 ogrp">{labels.sections}</div>
+        <button g:for={rows} g:item="r" key={r.id} type="button" class={r.cls} draggable="true" title={r.own} onclick={pick}
+                ondragstart={dragStart} ondragover={dragOver} ondragleave={dragLeave} ondrop={drop}><span class="grip">⠿</span><span
+                  class="nm">{r.name}</span><span class="dots"><span g:for={r.dots} g:item="d" key={d.key} class={d.cls}></span></span><span
+                  g:if={r.count} class="n">{r.count}</span></button>
+        <button type="button" class="link addsec" onclick={add}>{labels.addSection}</button>
+        <div class="k2 ogrp">{perRecord}</div>
+        <button type="button" class={titlesCls} onclick={pickTitles}><span class="nm">{labels.titles}</span></button>
+        <button type="button" class={inputsCls} onclick={pickInputs}><span class="nm">{labels.inputs}</span><span
+                  class="n">{mt.t.inputs.length}</span></button>
+        <button g:if={forSale} type="button" class={portalsCls} onclick={pickPortals}><span class="nm">{labels.portals}</span></button>
+    </div>
+    <div class="fp">
+        <div class="main">
+            <g-template-inputs g:if={onInputs}></g-template-inputs>
+            <div class="titles" g:elseif={onTitles}>
+                <p class="hint">{labels.titlesHint}</p>
+                <label class="fld"><span class="lab">{labels.titlePattern}</span><input class="tp" value={titlePattern}
+                           placeholder={defaultPattern} onchange={setTitle} /><span
+                          class="small muted">{labels.titlePatternHint}</span></label>
+                <label class="fld"><span class="lab">{labels.forumTitlePattern}</span><input class="ftp" value={forumTitlePattern}
+                           placeholder={defaultForumPattern} onchange={setForumTitle} /><span
+                          class="small muted">{labels.forumTitlePatternHint}</span></label>
+            </div>
+            <g-template-titles g:elseif={onSaleTitles}></g-template-titles>
+            <g-template-portals g:elseif={onPortals}></g-template-portals>
+            <div class="secedit" g:elseif={section}>
+                <div class="row">
+                    <input class="secname" value={sectionName} placeholder={labels.sectionName} title={labels.sectionNameHint}
+                           onchange={rename} />
+                    <button type="button" class="small link danger" onclick={dropSection}>{labels.removeSection}</button>
+                </div>
+                <div class="row sites">
+                    <span class="k2">{labels.showsOn}</span>
+                    <label g:for={siteSwitches} g:item="s" key={s.id} class="site"><input type="checkbox" checked={s.on}
+                               onchange={flipSite} /><span class={s.dot}></span>{s.name}</label>
+                </div>
+                <div class="row types" g:if={hasTypes}>
+                    <span class="k2">{labels.forOffers}</span>
+                    <label g:for={typeSwitches} g:item="t" key={t.id} class="site"><input type="checkbox" checked={t.on}
+                               onchange={flipType} />{t.name}</label>
+                </div>
+                <label class="site opt" title={optionalHint}><input type="checkbox" checked={optional}
+                           onchange={flipOptional} />{optionalLabel}</label>
+                <div class="row vrow">
+                    <g-tab-bar look="underline" tabs={variantTabs} active={mt.variant} onpick={pickVariant}></g-tab-bar>
+                    <g-menu-button g:if={variantChoices.length} items={variantChoices} label={addVariantLabel} hint={labels.addVariantHint}
+                                   look="button" onpick={newVariant}></g-menu-button>
+                    <button g:if={mt.variant} type="button" class="small link" onclick={dropVariant}>{labels.removeVariant}</button>
+                </div>
+                <p class="hint">{variantNote}</p>
+                <g-template-editor text={text} template={mt.t} onchange={textChanged}></g-template-editor>
+                <div class="warnbox owntext" g:if={ownText}>
+                    <div class="row"><span class="grow">{ownText}</span><button type="button" class="small"
+                                onclick={askUseOnAll}>{labels.useOnAll}</button>
+                    </div>
+                </div>
+                <g-confirm-bar g:if={confirmAll} text={confirmAllText} ok={labels.useOnAllOk} danger oncancel={cancelUseOnAll}
+                               onconfirm={useTemplateOnAll}></g-confirm-bar>
+            </div>
+            <p class="hint" g:else>{labels.noSection}</p>
+        </div>
+        <g-template-preview></g-template-preview>
+    </div>
+</div>
+<g-loading g:if={mt.busy} text={usingText} progress={mt.progress}></g-loading>

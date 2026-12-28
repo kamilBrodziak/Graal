@@ -161,7 +161,10 @@ function presetMatch(section, text) {
  */
 export function modelFromListing(src, template, id) {
   /** @type {any} */
-  const model = emptyModel(id || slugify(src.title), template);
+  const model = emptyModel(id || slugify(src.title));
+  // read against the latest model template from before section templates: import-data.js moves it on (sections/migrate.js)
+  model.templateVersion = template.version;
+  model.vars = {};
   model.title = src.title || "";
   model.summary = src.summary || "";
   model.game = gameFromTitle(src.title);
@@ -256,7 +259,7 @@ export function modelFromListing(src, template, id) {
         if (preset.id === "sleeves") {
           const v = t
             .replace(/\*\*/g, "")
-            .replace(/^sleeves?\s*[-–:]?\s*/i, "")
+            .replace(/^sleeves?\b\s*[-–:]?\s*/i, "") // ("Sleeved cards…" is a text of its own)
             .trim();
           if (v) model.vars.sleeves = v;
         }

@@ -1,15 +1,17 @@
 // <g-model-preview>: the description as each site gets it (Printables, MakerWorld, the forum; HTML and BBCode as
 // text), in that site's language and in the app's theme (each site's own dark look in the dark theme), with Copy in
-// its header. Above it: what the last Publish found missing (each a link to the field), the template's checks, and
-// what would go out in English. Sticky beside the form. On Description the section you're on is outlined (and scrolled
+// its header. Above it: what the last Publish found missing (each a link to the field) and what would go
+// out in English. Sticky beside the form. On Description the section you're on is outlined (and scrolled
 // into view); clicking a section in the preview brings it up in the form.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel, tr } from '../../../../core/lang.js';
 import { bbcodeToHtml } from '../../../../core/bbcode.js';
 import { escapeText, copyDescription } from '../../model-actions.js';
-import { renderDescription, renderBBCode, renderBlocks, blocksToHtml, blocksToBBCode, titleFor } from '../../template.js';
+import { titleFor } from '../../template.js';
+import { renderSections } from '../../sections/render.js';
+import { toHtml, toBBCode } from '../../../templates/engine/output.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
-import { mp, ui, pvSiteOf, showPreview, template, ctx, untranslatedNow, lintNow, issuesNow, goTo, siteName, pickSection } from '../../model-data.js';
+import { mp, ui, pvSiteOf, showPreview, template, ctx, untranslatedNow, issuesNow, goTo, siteName, pickSection } from '../../model-data.js';
 
 /** the checks model-data.js checkFor() adds itself (the others come worded from the template checks) */
 const OWN_CHECKS = ['game', 'title', 'folder', 'links'];
@@ -50,13 +52,17 @@ export class ModelPreview extends Component {
         const t = template();
         const opts = { lang: mp.lang, site: this.site };
         const title = titleFor(m, t, ctx(), opts);
-        if (ui.pv === 'html') return renderDescription(m, t, ctx(), opts);
-        if (ui.pv === 'bbcode') return `${title}\n\n${renderBBCode(m, t, ctx(), opts)}`;
-        const blocks = renderBlocks(m, t, ctx(), opts);
-        const wrap = (b, html) => `<div class="blk${b.sid === this.current ? ' cur' : ''}" data-sid="${escapeText(b.sid)}">${html}</div>`;
-        if (ui.pv === 'forum') return `<p class="pv-title">${escapeText(title)}</p><div class="bb">${blocks.map(b => wrap(b, bbcodeToHtml(blocksToBBCode([b])))).join('')}</div>`;
+        const secs = renderSections(m, t, ctx(), opts);
+        if (ui.pv === 'html') return secs.map(b => toHtml(b.nodes)).join('');
+        if (ui.pv === 'bbcode')
+            return `${title}\n\n${secs
+                .map(b => toBBCode(b.nodes))
+                .filter(Boolean)
+                .join('\n\n')}`;
+        const wrap = (b, html) => `<div class="blk${b.id === this.current ? ' cur' : ''}" data-sid="${escapeText(b.id)}">${html}</div>`;
+        if (ui.pv === 'forum') return `<p class="pv-title">${escapeText(title)}</p><div class="bb">${secs.map(b => wrap(b, bbcodeToHtml(toBBCode(b.nodes)))).join('')}</div>`;
         const summary = tr(m, 'summary', mp.lang);
-        return `<p class="pv-title">${escapeText(title)}</p>${ui.pv === 'printables' && summary ? `<p class="pv-sum">${escapeText(summary)}</p>` : ''}${blocks.map(b => wrap(b, blocksToHtml([b]))).join('')}`;
+        return `<p class="pv-title">${escapeText(title)}</p>${ui.pv === 'printables' && summary ? `<p class="pv-sum">${escapeText(summary)}</p>` : ''}${secs.map(b => wrap(b, toHtml(b.nodes))).join('')}`;
     }
 
     get issues() {
@@ -64,7 +70,7 @@ export class ModelPreview extends Component {
             ? issuesNow().map((it, i) => ({
                   ...it,
                   key: `${i}:${it.key}`,
-                  where: it.scope === 'template' ? this.labels.inTemplate : it.scope === 'plan' ? this.labels.onPlans : '',
+                  where: it.scope === 'plan' ? this.labels.onPlans : '',
                   text: this.issueText(it),
               }))
             : [];
@@ -82,12 +88,8 @@ export class ModelPreview extends Component {
         return format(this.labels.ready, { site: siteName(mp.issues) });
     }
 
-    get lint() {
-        return lintNow().map((text, key) => ({ key, text }));
-    }
-
     get untranslated() {
-        return untranslatedNow().map((it, i) => ({ ...it, key: `${i}:${it.key}`, where: it.scope === 'template' ? this.labels.inTemplate : it.scope === 'plan' ? this.labels.onPlans : '' }));
+        return untranslatedNow().map((it, i) => ({ ...it, key: `${i}:${it.key}`, where: it.scope === 'plan' ? this.labels.onPlans : '' }));
     }
 
     get untranslatedTitle() {

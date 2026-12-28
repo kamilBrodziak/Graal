@@ -6,9 +6,9 @@ import { Component } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { formIndex } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
-import { showsOn } from '../../template.js';
+import { modelShows, modelSectionOn, ownSection, templateChanged } from '../../sections/render.js';
 import { thumbOf, thumbs } from '../../models-data.js';
-import { mp, ui, TABS, template, sectionHeading, pickSection } from '../../model-data.js';
+import { mp, ui, TABS, template, pickSection } from '../../model-data.js';
 
 const SITE_IDS = ['printables', 'makerworld', 'forum'];
 
@@ -21,8 +21,13 @@ export class ModelRail extends Component {
         return thumbOf(mp.model.id);
     }
 
-    get tabs() {
-        return TABS.map(id => ({ id, label: this.labels[`tab_${id}`] }));
+    /** The tabs up to Description: its sections' outline goes right under it, then the other tabs. */
+    get tabsUpToSections() {
+        return this.tabsOf(TABS.slice(0, TABS.indexOf('description') + 1));
+    }
+
+    get tabsAfterSections() {
+        return this.tabsOf(TABS.slice(TABS.indexOf('description') + 1));
     }
 
     get onDescription() {
@@ -32,13 +37,15 @@ export class ModelRail extends Component {
     get outline() {
         mp.rev;
         return template().sections.map(sec => {
-            const off = !!mp.model.sections?.[sec.id]?.off;
+            const off = !modelShows(mp.model, sec);
+            const own = !!ownSection(mp.model, sec.id);
+            const changed = templateChanged(mp.model, sec);
             return {
                 id: sec.id,
-                name: sec.kind === 'updates' ? this.labels.updates : sectionHeading(sec),
-                hint: off ? this.labels.offHere : '',
-                cls: { oi: true, on: sec.id === mp.sec, off },
-                dots: SITE_IDS.map(site => ({ key: site, cls: showsOn(sec, site) ? `sdot ${site}` : 'sdot' })),
+                name: sec.name || sec.id,
+                hint: [off ? this.labels.offHere : '', changed ? this.labels.templateChanged : own ? this.labels.ownText : ''].filter(Boolean).join(' · '),
+                cls: { oi: true, on: sec.id === mp.sec, off, own, changed },
+                dots: SITE_IDS.map(site => ({ key: site, cls: modelSectionOn(mp.model, sec, site) ? `sdot ${site}` : 'sdot' })),
             };
         });
     }
@@ -74,5 +81,9 @@ export class ModelRail extends Component {
         const form = this.getRootNode().host?.shadowRoot?.querySelector('.form');
         if (!form) return [];
         return formIndex(form, 'h3, .lab > span:first-child, label.switch, .txt').map(it => ({ ...it, where: this.labels[`tab_${it.tab}`], status: {} }));
+    }
+
+    tabsOf(ids) {
+        return ids.map(id => ({ id, label: this.labels[`tab_${id}`] }));
     }
 }

@@ -180,6 +180,16 @@ export function localizeModel(model, lang, gameNames = {}) {
   m.game = gameNames[model.game] || model.game;
   for (const k of ["title", "summary", "titleMakerWorld"]) if (typeof L[k] === "string" && L[k].trim()) m[k] = L[k];
   m.vars = { ...(model.vars || {}), ...nonEmpty(L.vars) };
+  // a section template's inputs: a text translated, a list of lines line by line
+  if (model.inputs || L.inputs) {
+    m.inputs = { ...(model.inputs || {}) };
+    for (const [k, v] of Object.entries(L.inputs || {})) {
+      if (typeof v === "string" && v.trim()) m.inputs[k] = v;
+      else if (Array.isArray(v) && Array.isArray(m.inputs[k]))
+        m.inputs[k] = m.inputs[k].map((x, i) => (String(v[i] ?? "").trim() ? v[i] : x));
+      else if (Array.isArray(v) && v.length && m.inputs[k] === undefined) m.inputs[k] = v;
+    }
+  }
   m.expansionNotes = { ...(model.expansionNotes || {}), ...nonEmpty(L.expansionNotes) };
   m.upgradeNotes = { ...(model.upgradeNotes || {}), ...nonEmpty(L.upgradeNotes) };
   for (const st of Object.values(m.sections || {})) {

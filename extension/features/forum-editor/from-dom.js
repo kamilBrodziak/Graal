@@ -2,7 +2,8 @@
 // The rich editor's content (its DOM) -> the tree (tree.js), written to the forum's message box as BBCode. What
 // render.js drew carries its tag (data-bb, data-arg, a pill's data-raw, a smiley's data-smiley); what the browser
 // made while you typed (Enter's <div>, Ctrl+B's <b>, a colour's <font>) is read by its element. Only the node's plain
-// properties are used, so the unit tests give it simple objects.
+// properties are used, so the unit tests give it simple objects. The template editor (features/templates) reads its
+// content with it too: its boxes' headers are marked data-ui and left out, its headings are <h3 data-bb="h">.
 
 /** @typedef {import("./tree.js").Node} Node @typedef {import("./tree.js").TagNode} TagNode */
 /**
@@ -41,10 +42,11 @@ export function fromDom(root) {
 function kidsOf(el) {
   /** @type {Node[]} */
   const out = [];
-  const kids = Array.from(el.childNodes || []);
+  // an editor's own controls (a box's header: data-ui) aren't part of the text
+  const kids = Array.from(el.childNodes || []).filter((k) => !(k.nodeType === 1 && get(k, "data-ui") != null));
   kids.forEach((k, i) => {
     const block = k.nodeType === 1 && BLOCKS.has(k.nodeName) && !get(k, "data-bb");
-    const bbBlock = k.nodeType === 1 && ["BLOCKQUOTE", "PRE", "UL", "OL", "DIV"].includes(k.nodeName);
+    const bbBlock = k.nodeType === 1 && ["BLOCKQUOTE", "PRE", "UL", "OL", "DIV", "H3"].includes(k.nodeName);
     // a block starts its own line
     if ((block || bbBlock) && i > 0 && !endsLine(out)) push(out, { t: "text", v: "\n" });
     for (const n of nodeOf(k)) push(out, n);
@@ -104,7 +106,13 @@ function nodeOf(el) {
     const same = kids.length === 1 && kids[0].t === "text" && kids[0].v === href;
     return [{ t: "tag", name: "url", arg: same ? "" : `=${href}`, kids }];
   }
-  if (bb) return [{ t: "tag", name: bb, arg, kids: kidsOf(el) }];
+  if (bb) {
+    const kids = kidsOf(el);
+    // the line breaks render.js didn't draw at a quote's start and end (the forum leaves them out)
+    if (get(el, "data-lead") != null) kids.unshift({ t: "text", v: "\n" });
+    if (get(el, "data-trail") != null) kids.push({ t: "text", v: "\n" });
+    return [{ t: "tag", name: bb, arg, kids: joinText(kids) }];
+  }
   if (name in BY_ELEMENT)
     return [{ t: "tag", name: BY_ELEMENT[/** @type {keyof typeof BY_ELEMENT} */ (name)], arg: "", kids: kidsOf(el) }];
   if (name === "BLOCKQUOTE") return [{ t: "tag", name: "quote", arg: "", kids: kidsOf(el) }];
@@ -112,6 +120,14 @@ function nodeOf(el) {
   const color = get(el, "color") || el.style?.color || "";
   if (color) return [{ t: "tag", name: "color", arg: `=${hexColor(color)}`, kids: kidsOf(el) }];
   return kidsOf(el);
+}
+
+/** Text nodes side by side made one. @param {Node[]} kids */
+function joinText(kids) {
+  /** @type {Node[]} */
+  const out = [];
+  for (const k of kids) push(out, k.t === "text" ? { ...k } : k);
+  return out;
 }
 
 /** @param {DomLike} el @returns {Node[]} */

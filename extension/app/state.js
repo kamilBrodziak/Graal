@@ -3,8 +3,12 @@
 // `app` (below) or the data as an argument, and pages outside this tab (the site and capture panels) never load it.
 import { debounceAsync } from "../core/async.js";
 import { ConfigStore, kvGet, kvSet, permissionOf } from "../core/data/store.js";
-import { onlyTranslationsDiffer, copyTranslations } from "../features/models/template.js";
 import { runMigrations } from "./migrations.js";
+import { toSections, needsSections } from "../features/models/sections/migrate.js";
+import { addForumSections } from "../features/models/template/defaults.js";
+import { sellToSections, offerNeedsSections } from "../features/sell/sections/migrate.js";
+import { convertSellTemplate } from "../features/sell/sections/convert.js";
+import { portalList } from "../features/sell/portals.js";
 import { fetchRates, converter } from "../features/games/rates.js";
 import { loadData, VALIDATORS } from "./workspace.js";
 import { applyLanguages as applyLanguagesTo } from "./settings.js";
@@ -40,9 +44,12 @@ export const state = {
   modelsRoot: null, // the profile's models folder
   insertsRoot: null, // the profile's folder for other people's inserts: their photos and files (features/inserts)
   settings: {},
-  templates: [],
-  sellTemplates: [], // templates/sell/: the sell offer template's versions (features/sell/template.js)
-  listTemplates: [], // templates/list/: the list post template's versions (features/sell/template/list.js)
+  templates: [], // templates/model/: the model template's versions from before section templates (read-only now)
+  modelTemplate: null, // templates/sections/model.json: the model template (features/models/sections/)
+  sellTemplates: [], // templates/sell/: the sell offer template's old versions (features/sell/template.js; read by the move)
+  listTemplates: [], // templates/list/: the list post template's old versions (features/sell/template/list.js)
+  sellTemplate: null, // templates/sections/sell.json: the sell offer template (features/sell/sections/)
+  listTemplate: null, // templates/sections/list.json: the list post template
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
   inserts: { inserts: {} }, // inserts.json: other people's inserts (features/inserts/insert.js)
@@ -188,12 +195,9 @@ async function load() {
   if (moved.length) await state.store.log("migration", "Model templates moved to templates/model/", { files: moved });
   const fresh = !(await state.store.templates()).length;
   const freshSell = !(await state.store.templates("sell")).length;
-  const freshList = !(await state.store.templates("list")).length;
   Object.assign(state, await loadData(state.store));
-  // the default templates, the first time
-  if (fresh) await state.store.saveTemplate(state.templates[0]);
-  if (freshSell) await state.store.saveTemplate(state.sellTemplates[0], "sell");
-  if (freshList) await state.store.saveTemplate(state.listTemplates[0], "list");
+  // the default templates, the first time (the model template: a section template, made by the move below)
+  if (fresh) addForumSections(state.templates[0]);
   // data clean-ups (app/migrations.js), saved when one changed something
   const { changed, recorded } = runMigrations({ bgg: state.bgg });
   if (changed.length || recorded) await state.store.saveBgg(state.bgg);
@@ -201,6 +205,8 @@ async function load() {
     for (const m of changed)
       await state.store.log("migration", m.why, { id: m.id, ...(m.details ? { details: m.details } : {}) });
   }
+  await moveToSectionTemplates(fresh);
+  await moveSellToSections(freshSell);
   revokeThumbs();
   // what the panels left for the app: one that fails (stays queued for next time) doesn't stop the app opening
   setLanguage(state.settings.uiLanguage); // (the texts below, and the components' labels)
@@ -221,6 +227,76 @@ async function load() {
     });
   writeModelIndex();
   writeGamesIndex();
+}
+
+/**
+ * The model template becomes a section template, and every model with it (features/models/sections/migrate.js):
+ * once, after a copy of the models and the old templates in backups/before-section-templates/. A model that still has
+ * the old shape later (a copy put back from a backup) is moved on the next start-up the same way.
+ */
+async function moveToSectionTemplates(fresh) {
+  const left = state.models.filter(needsSections);
+  if (state.modelTemplate && !left.length) return;
+  const copied = fresh ? 0 : await state.store.copyToBackups("before-section-templates", ["models", "templates/model"]);
+  const { template, models } = toSections(state.templates, left, {
+    langs: state.settings.langs,
+    words: { ownLines: labels.ownLines },
+    ctxOf: (m) => ctxFor(m, "en"),
+    current: state.modelTemplate,
+  });
+  if (!state.modelTemplate || JSON.stringify(template) !== JSON.stringify(state.modelTemplate)) {
+    await state.store.saveSectionTemplate(template);
+    state.modelTemplate = template;
+  }
+  for (const m of models) await state.store.saveModel(m);
+  state.models = state.models.map((m) => models.find((x) => x.id === m.id) || m);
+  if (fresh && !left.length) return;
+  await state.store.log("migration", labels.movedToSections, {
+    models: models.length,
+    ownText: models.filter((m) => Object.values(m.sections || {}).some((s) => typeof s.text === "string")).length,
+    backup: copied ? "backups/before-section-templates/" : undefined,
+  });
+}
+
+/**
+ * The sell offer and list post templates become section templates, and every offer with them
+ * (features/sell/sections/migrate.js): once, after a copy of sell.json and the old templates in
+ * backups/before-sell-section-templates/. An offer that still has the old shape later is moved the same way.
+ */
+async function moveSellToSections(fresh) {
+  const offers = Object.values(state.sell.offers || {});
+  const left = offers.filter(offerNeedsSections);
+  if (state.sellTemplate && state.listTemplate && !left.length) return;
+  const copied = fresh
+    ? 0
+    : await state.store.copyToBackups("before-sell-section-templates", [
+        "templates/sell",
+        "templates/list",
+        "sell.json",
+      ]);
+  const portals = portalList(state.portals).map((p) => p.id);
+  const { template, offers: moved } = sellToSections(latestSellTemplate("sell"), left, {
+    portals,
+    current: state.sellTemplate,
+  });
+  if (!state.sellTemplate) {
+    await state.store.saveSectionTemplate(template, "sell");
+    state.sellTemplate = template;
+  }
+  if (!state.listTemplate) {
+    state.listTemplate = convertSellTemplate(latestSellTemplate("list"), { portals });
+    await state.store.saveSectionTemplate(state.listTemplate, "list");
+  }
+  if (moved.length) {
+    for (const o of moved) state.sell.offers[o.id] = o;
+    await saveSell();
+  }
+  if (fresh && !left.length) return;
+  await state.store.log("migration", labels.sellMovedToSections, {
+    offers: moved.length,
+    ownText: moved.filter((o) => Object.values(o.sections || {}).some((s) => typeof s.text === "string")).length,
+    backup: copied ? "backups/before-sell-section-templates/" : undefined,
+  });
 }
 
 export async function reloadModels() {
@@ -263,7 +339,21 @@ export async function trashModel(id) {
 /* ---------- lookups over the loaded data (features/models/context.js, bound to this tab's state) ---------- */
 
 export const latestTemplate = () => context.latestTemplate(state);
-export const templateFor = (v) => context.templateFor(state, v);
+/** The model template (a section template: features/models/sections/). */
+export const modelTemplate = () => state.modelTemplate;
+/** Saves the model template (one file, no versions: a model's own text remembers what it came from). */
+export async function saveModelTemplate(t) {
+  await state.store.saveSectionTemplate(t);
+  state.modelTemplate = t;
+}
+/** The sell offer template (kind "sell") or the list post template ("list"): section templates. */
+export const sellTemplate = (kind = "sell") => (kind === "list" ? state.listTemplate : state.sellTemplate);
+/** Saves the sell offer or list post template (one file each: an offer's own text remembers what it came from). */
+export async function saveSellSectionTemplate(t) {
+  const kind = t.kind === "list" ? "list" : "sell";
+  await state.store.saveSectionTemplate(t, kind);
+  state[kind === "list" ? "listTemplate" : "sellTemplate"] = t;
+}
 export const gameExpansions = (game) => context.gameExpansions(state, game);
 export const gameUpgrades = (game, bggId) => context.gameUpgrades(state, game, bggId);
 export const gameNames = (lang) => context.gameNames(state, lang);
@@ -363,56 +453,13 @@ export const addUpgrade = (game, name) => editGames(gamesJson.addUpgrade(state.g
 export const removeUpgrade = (game, name) => editGames(gamesJson.removeUpgrade(state.games, game, name));
 export const setGameName = (game, lang, name) => editGames(gamesJson.setGameName(state.games, game, lang, name));
 
-/**
- * Save a template. Overwrites the latest version unless models use it, then creates a new version.
- * A change to translations only never makes a new version: it's saved in place, and copied to older
- * versions wherever their English text is the same (so models on those versions get it too).
- */
-export async function saveTemplate(t) {
-  const latest = latestTemplate();
-  const used = state.models.some((m) => m.templateVersion === latest.version);
-  const next = structuredClone(t);
-  next.version = used && !onlyTranslationsDiffer(t, latest) ? latest.version + 1 : latest.version;
-  next.savedAt = new Date().toISOString();
-  await state.store.saveTemplate(next);
-  for (const old of state.templates) {
-    if (old.version !== next.version && copyTranslations(next, old)) await state.store.saveTemplate(old);
-  }
-  state.templates = await state.store.templates();
-  return next;
-}
-
 /** Where each kind of sell template keeps its versions: the offer template (sell), the list post template (list). */
 const SELL_TEMPLATES = { sell: "sellTemplates", list: "listTemplates" };
 /** The versions of a kind of sell template, oldest first. @param {string} [kind] sell | list */
 export const sellTemplatesOf = (kind = "sell") => state[SELL_TEMPLATES[kind] || SELL_TEMPLATES.sell];
 
-/** The latest version of the sell offer template (or of the list post template: kind "list"). */
+/** The latest old version of the sell offer template (or of the list post template: kind "list"): what the move to section templates reads. */
 export const latestSellTemplate = (kind = "sell") => sellTemplatesOf(kind)[sellTemplatesOf(kind).length - 1];
-
-/**
- * Save a sell template (its kind: the offer template or the list post template): the latest version, in place.
- * Offers will record the version they were made from (the Sell page); a version they use then gets a new one, as the
- * description template does. newSellVersion() starts a new one by hand (to compare how two versions do).
- */
-export async function saveSellTemplate(t) {
-  return saveSellVersion(t, latestSellTemplate(t.kind).version);
-}
-
-/** A new version of a sell template: a copy of `t` as the next version. */
-export async function newSellVersion(t) {
-  return saveSellVersion(t, latestSellTemplate(t.kind).version + 1);
-}
-
-async function saveSellVersion(t, version) {
-  const kind = t.kind === "list" ? "list" : "sell";
-  const next = structuredClone(t);
-  next.version = version;
-  next.savedAt = new Date().toISOString();
-  await state.store.saveTemplate(next, kind);
-  state[SELL_TEMPLATES[kind]] = await state.store.templates(kind);
-  return next;
-}
 
 /** Save inserts.json (other people's inserts). */
 export const saveInserts = () => state.store.file("inserts.json").save(state.inserts);
@@ -444,16 +491,6 @@ export const applyListedOffers = (sell = state.sell) =>
     save: () => state.store.file("sell.json").save(state.sell),
     log: (text, details) => state.store.log("sell", text, details),
   });
-
-/** Change one template version's translation from a model editor (applies to every version with the same English). */
-export async function translateTemplate(version, mutate) {
-  const t = state.templates.find((x) => x.version === version);
-  if (!t) return;
-  mutate(t);
-  t.savedAt = new Date().toISOString();
-  await state.store.saveTemplate(t);
-  for (const old of state.templates) if (old !== t && copyTranslations(t, old)) await state.store.saveTemplate(old);
-}
 
 /* ---------- languages, plans ---------- */
 

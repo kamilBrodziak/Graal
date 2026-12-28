@@ -4,7 +4,6 @@
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
 import { currentVersion } from '../../../../core/text.js';
-import { latestTemplate } from '../../../../app/state.js';
 import { publishedAt, siteUpdatedAt, modifiedAt, changedSincePublished } from '../../published.js';
 import { thumbOf, total, hasNumbers, isDraft, outdated, short } from '../../models-data.js';
 
@@ -59,11 +58,11 @@ export class ModelCard extends Component {
     }
 
     get templateBadge() {
-        return format(this.labels.templateOld, { v: this.item.templateVersion });
+        return this.labels.templateOld;
     }
 
     get templateHint() {
-        return format(this.labels.templateHint, { v: latestTemplate().version });
+        return this.labels.templateHint;
     }
 
     get hasNums() {

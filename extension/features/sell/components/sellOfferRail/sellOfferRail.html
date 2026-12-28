@@ -1,3 +1,9 @@
 <div class="cover"><img g:if={cover} src={cover} alt="" /></div>
-<g-tab-bar look="rail" tabs={tabs} active={sv.otab} onpick={pickTab}></g-tab-bar>
+<g-tab-bar look="rail" tabs={tabsUpToSections} active={sv.otab} onpick={pickTab}></g-tab-bar>
+<div class="outline" g:if={onDescription}>
+    <div class="k2 ogrp">{labels.sections}</div>
+    <button g:for={outline} g:item="o" key={o.id} type="button" class={o.cls} title={o.hint} onclick={pick}><span
+              class="nm">{o.name}</span></button>
+</div>
+<g-tab-bar look="rail" class="after" tabs={tabsAfterSections} active={sv.otab} onpick={pickTab}></g-tab-bar>
 <p class="small muted state">{state}</p>

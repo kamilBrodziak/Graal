@@ -3,18 +3,19 @@
 // app is open, the title, the checks before publishing and the yellow / red marks (core/ui/marks.js), publishing,
 // jumping to a field. Bookkeeping (links, dates, numbers) is saved without moving "last modified".
 import { reactive, watch, toRaw } from '../../core/vendor/reactivity.js';
-import { state, saveModel, templateFor, latestTemplate, ctxFor, siteLang, newModelId, translateTemplate } from '../../app/state.js';
+import { state, saveModel, modelTemplate, ctxFor, siteLang, newModelId } from '../../app/state.js';
 import { bumpData } from '../../app/reactive-state.js';
-import { titleFor, untranslated, lintModel, upgradeModel, enabledExpansions, showsOn, buildVars, PREVIEWS, pvSiteOf } from './template.js';
+import { titleFor, enabledExpansions, PREVIEWS, pvSiteOf } from './template.js';
+import { untranslated } from './sections/check.js';
+import { modelSectionOn, modelShows, modelSectionText, ownSection } from './sections/render.js';
+import { parse, varsIn } from '../templates/engine/syntax.js';
 import { autoTitle, groupParts } from '../../core/text.js';
 import { newId } from '../../core/id.js';
-import { BASE, setTr, tr } from '../../core/lang.js';
-import { fillVars, stripMd } from '../../core/md.js';
-import { debounce } from '../../core/ui/dom.js';
-import { autosave, saveFailed, watchBurst } from '../../core/data/autosave.js';
+import { BASE } from '../../core/lang.js';
+import { autosave, watchBurst } from '../../core/data/autosave.js';
 import { marks, reveal, deepAll } from '../../core/ui/marks.js';
 import { SITES } from '../publish/sites.js';
-import { publishModel, labelFor } from './model-actions.js';
+import { publishModel } from './model-actions.js';
 
 export { PREVIEWS, pvSiteOf };
 export const TABS = ['basics', 'files', 'numbers', 'description', 'tags', 'stats'];
@@ -39,7 +40,7 @@ export const mp = reactive({
 });
 
 const raw = () => toRaw(mp.model);
-export const template = () => templateFor(raw().templateVersion);
+export const template = () => modelTemplate();
 export const ctx = (lang = mp.lang) => ctxFor(raw(), lang);
 export const translating = () => mp.lang !== BASE;
 export const pvSite = () => pvSiteOf(ui.pv);
@@ -63,14 +64,17 @@ export function checkFor(site) {
     if (!(m.game || '').trim()) list.push({ key: 'game', scope: 'model', label: 'game' });
     if (!titleFor(m, t, ctx(lang), { lang, site }).trim()) list.push({ key: 'title', scope: 'model', label: 'title' });
     if (site !== 'forum' && !m.files.folder) list.push({ key: 'folder', scope: 'model', label: 'folder' });
-    if (site === 'forum' && t.sections.some(s => s.kind === 'links' && showsOn(s, 'forum') && !m.sections?.[s.id]?.off) && !m.published?.printables?.url && !m.published?.makerworld?.url)
+    // the forum post links to the listings: one of them published first
+    if (site === 'forum' && !m.published?.printables?.url && !m.published?.makerworld?.url && usedOn(m, t, 'forum').some(v => v === 'printablesUrl' || v === 'makerworldUrl'))
         list.push({ key: 'links', scope: 'model', label: 'links' });
     return [...list, ...untranslated(m, t, ctx(lang), { lang, site })];
 }
 
+/** The variables the sections a site gets read (by their first part: "feature.title" -> "feature"). */
+const usedOn = (m, t, site) => t.sections.filter(sec => modelSectionOn(m, sec, site) && modelShows(m, sec)).flatMap(sec => varsIn(parse(modelSectionText(m, sec, site))).map(p => p.split('.')[0]));
+
 /** What the open preview's language and site would publish in English (yellow), and what Publish found (red). */
 export const untranslatedNow = () => (mp.rev, untranslated(raw(), template(), ctx(), { lang: mp.lang, site: pvSite() }));
-export const lintNow = () => (mp.rev, lintModel(raw(), template(), ctx()));
 export const issuesNow = () => (mp.rev, mp.issues ? checkFor(mp.issues) : []);
 
 function refreshMarks() {
@@ -153,9 +157,7 @@ export function openModel(model, isNew) {
     stopWatch?.();
     marks.invalid.clear();
     marks.untr.clear();
-    // every section of its template has its state object (the form writes into it)
     model.sections = model.sections || {};
-    for (const sec of templateFor(model.templateVersion).sections) model.sections[sec.id] = model.sections[sec.id] || {};
     mp.model = model;
     mp.isNew = isNew;
     mp.issues = '';
@@ -183,12 +185,6 @@ export function showPreview(id) {
     if (want !== mp.lang) mp.lang = want;
 }
 
-export function upgradeToLatest() {
-    const latest = latestTemplate();
-    Object.assign(mp.model, upgradeModel(raw(), latest, template(), ctx()));
-    return latest.version;
-}
-
 /* ---------- features from the STL names ---------- */
 
 /** A feature per holder from the STL file names (files already in a feature are left out; your edits stay). -> how many added */
@@ -212,10 +208,36 @@ export function generateFeatures() {
 
 /* ---------- the Description sections ---------- */
 
-/** A section's heading as the form shows it (variables filled in, in the language edited); its id's name when it has none. */
-export function sectionHeading(sec) {
+/** What each section reads, by its first part ({sid: Set}): its texts on every site (this model's own when it has them). */
+const usesCache = { rev: -1, model: null, t: null, map: {} };
+function usesAll() {
+    const m = raw();
+    const t = template();
+    if (usesCache.rev === mp.rev && usesCache.model === m && usesCache.t === t) return usesCache.map;
+    const map = {};
+    for (const sec of t.sections) {
+        const src = ownSection(m, sec.id) || sec;
+        const texts = [src.text, ...Object.values(src.variants || {})];
+        map[sec.id] = new Set(texts.flatMap(x => varsIn(parse(x || ''))).map(p => p.split('.')[0]));
+    }
+    Object.assign(usesCache, { rev: mp.rev, model: m, t, map });
+    return map;
+}
+
+/** The variables a section reads (its first parts: "features", "sleeves"…). */
+export const sectionUses = sid => (mp.rev, usesAll()[sid] || new Set());
+
+/** The inputs each section shows on the Description tab ({sid: [input]}): the ones it reads that no section above it shows. */
+export function sectionInputs() {
     mp.rev;
-    return stripMd(fillVars(tr(sec, 'heading', mp.lang), buildVars(raw(), template())) || '') || labelFor(sec);
+    const seen = new Set();
+    const out = {};
+    const uses = usesAll();
+    for (const sec of template().sections) {
+        out[sec.id] = template().inputs.filter(i => uses[sec.id]?.has(i.id) && !seen.has(i.id));
+        out[sec.id].forEach(i => seen.add(i.id));
+    }
+    return out;
 }
 
 /** Picks a Description section: the preview outlines it; `scroll` also brings it into view in the form. */
@@ -233,11 +255,11 @@ export async function pickSection(id, { scroll = false } = {}) {
 export function tabOfKey(key) {
     if (/^(folder)$/.test(key)) return 'files';
     if (/^(var|tvar):/.test(key)) return 'numbers';
-    if (/^(heading|sec|item|custom|feat|upd|format|plan|slot):/.test(key)) return 'description';
+    if (/^(in|feat|upd|plan):/.test(key)) return 'description';
     return 'basics';
 }
 
-/** Show a field (switching tabs), or open the template / plans page when the text is theirs. */
+/** Show a field (switching tabs), or open the plans page when the text is a plan's. */
 export async function goTo(it) {
     if (it.scope === 'plan') {
         state.focusKey = it.key;
@@ -247,11 +269,7 @@ export async function goTo(it) {
     const tab = tabOfKey(it.key);
     ui.tab = tab;
     await Promise.resolve(); // the components drawn (one batch of renders, renderedCallbacks included)
-    if (reveal(it.key)) return;
-    if (it.scope === 'template') {
-        state.templateFocus = { key: it.key, lang: mp.lang };
-        location.hash = '#/templates/model';
-    }
+    reveal(it.key);
 }
 
 /* ---------- publishing ---------- */
@@ -274,19 +292,3 @@ export async function publishTo(site) {
 }
 
 export const siteName = site => SITES[site].name;
-
-/* ---------- template texts translated from here ---------- */
-
-/** A template text translated right here (no translation in this language yet): saved into the template. */
-export const saveTemplateTr = debounce(async (find, key, value) => {
-    try {
-        const lang = mp.lang;
-        await translateTemplate(raw().templateVersion, t => {
-            const target = find(t);
-            if (target) setTr(target, key, lang, value);
-        });
-        changed();
-    } catch (e) {
-        saveFailed(e, 'template');
-    }
-}, 600);

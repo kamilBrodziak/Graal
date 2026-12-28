@@ -3,7 +3,18 @@
 // models on the latest template. The listings are matched by title (sync/sources.js similarity).
 import { reactive } from "../../core/vendor/reactivity.js";
 import { toast, confirmModal } from "../../core/ui/dom.js";
-import { state, latestTemplate, saveModel, saveSettings, setThumb, addExpansion, newModelId } from "../../app/state.js";
+import {
+  state,
+  latestTemplate,
+  modelTemplate,
+  ctxFor,
+  saveModel,
+  saveSettings,
+  setThumb,
+  addExpansion,
+  newModelId,
+} from "../../app/state.js";
+import { toSections } from "./sections/migrate.js";
 import { printablesModels, makerworldModels, bestMatch, similarity } from "../sync/sources.js";
 import { modelFromListing } from "./importer.js";
 import { listEntries, resolvePath } from "../../core/data/store.js";
@@ -119,11 +130,22 @@ export async function runImport() {
   imp.result = String(sel.length);
 }
 
+/** A model read against the old template's sections, moved to the model template (its inputs, its own text). */
+function onSections(m) {
+  const { models } = toSections(state.templates, [m], {
+    langs: state.settings.langs,
+    words: { ownLines: labels.ownLines },
+    ctxOf: (x) => ctxFor(x, "en"),
+    current: modelTemplate(),
+  });
+  return models[0] || m;
+}
+
 /** One row as a model: its text on the template, both sites' links and dates, its folder's files, the thumbnail. */
 async function importOne(r, t) {
   // a new model gets an id of its own: two listings with one title don't overwrite each other
   const id = r.existing?.id || (await newModelId(r.p.title));
-  const m = modelFromListing(r.p, t, id);
+  const m = onSections(modelFromListing(r.p, t, id));
   m.published.printables = { id: r.p.id, url: r.p.url, date: r.p.firstPublish, updated: r.p.datePublished };
   if (r.mw)
     m.published.makerworld = { id: r.mw.id, url: r.mw.url, date: r.mw.firstPublish, updated: r.mw.datePublished };

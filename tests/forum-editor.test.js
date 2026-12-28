@@ -6,6 +6,7 @@ import { parse, serialize, unknownTags, openingTags, knownTags } from "../extens
 import { editorHtml, previewHtml, argValue, youtubeId } from "../extension/features/forum-editor/render.js";
 import { spoilerLongQuotes } from "../extension/features/forum-editor/quote-reply.js";
 import { fromDom, hexColor } from "../extension/features/forum-editor/from-dom.js";
+import { dom } from "./helpers/tiny-dom.js";
 import {
   previewBody,
   postsSomething,
@@ -68,37 +69,6 @@ test("tags the forum doesn't know stay locked pieces; known custom tags are edit
   assert.ok(!knownTags({ tags: [], img: false }).has("img"));
 });
 
-/** A tiny DOM from the editor's HTML (enough for from-dom.js): elements, text, attributes, entities. */
-function dom(html) {
-  const root = { nodeType: 1, nodeName: "ROOT", childNodes: [], attrs: {} };
-  const stack = [root];
-  const VOID = new Set(["BR", "IMG"]);
-  const decode = (s) =>
-    s
-      .replace(/&quot;/g, '"')
-      .replace(/&#39;/g, "'")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
-      .replace(/&amp;/g, "&");
-  for (const m of html.matchAll(/<(\/?)([a-z0-9]+)((?:\s+[a-z-]+(?:="[^"]*")?)*)\s*>|([^<]+)/gi)) {
-    const top = stack[stack.length - 1];
-    if (m[4]) {
-      top.childNodes.push({ nodeType: 3, nodeName: "#text", nodeValue: decode(m[4]), childNodes: [] });
-      continue;
-    }
-    const name = m[2].toUpperCase();
-    if (m[1]) {
-      stack.pop();
-      continue;
-    }
-    const attrs = {};
-    for (const a of m[3].matchAll(/([a-z-]+)(?:="([^"]*)")?/gi)) attrs[a[1]] = decode(a[2] ?? "");
-    const el = { nodeType: 1, nodeName: name, childNodes: [], attrs, getAttribute: (k) => attrs[k] ?? null };
-    top.childNodes.push(el);
-    if (!VOID.has(name)) stack.push(el);
-  }
-  return root;
-}
 const smilies = [{ code: ":D", src: "https://forum.example/images/smilies/icon_biggrin.gif", title: "Very Happy" }];
 const viaEditor = (bb) => serialize(fromDom(dom(editorHtml(parse(bb, { known }), { smilies }))));
 
@@ -392,4 +362,17 @@ test("the forum's page script and the editor agree on its version (an older copy
   const v = Number(/const VERSION = (\d+);/.exec(script)?.[1]);
   assert.ok(v > 0);
   assert.equal(v, Number(/export const PAGE_SCRIPT = (\d+);/.exec(data)?.[1]));
+});
+
+test("a quote's first and last line break (the forum leaves them out) aren't empty lines in the editor, and stay in the BBCode", () => {
+  const known = ["quote", "spoiler", "b"];
+  const html = editorHtml(parse('[quote="Jan" post_id=1]\nI teraz\n[/quote]', { known }));
+  assert.match(html, /<blockquote [^>]*data-lead="" data-trail=""[^>]*>I teraz<\/blockquote>/);
+  for (const bb of [
+    '[quote="Jan" post_id=1]\nI teraz\n[/quote]',
+    "[quote]\n\ntwo\n[/quote]",
+    "[spoiler]\ns\n[/spoiler]",
+    "[quote]q[/quote]",
+  ])
+    assert.equal(serialize(fromDom(dom(editorHtml(parse(bb, { known }))))), bb);
 });

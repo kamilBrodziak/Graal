@@ -1,0 +1,29 @@
+/* the backdrop is app.css's .modal-back (over everything, the sidebar too) */
+.busy {
+    z-index: 60;
+    cursor: progress;
+}
+.box {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    min-width: 260px;
+    padding: 22px 26px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+}
+.spin {
+    width: 26px;
+    height: 26px;
+    border: 3px solid var(--line);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

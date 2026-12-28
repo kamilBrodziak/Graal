@@ -1,8 +1,9 @@
 <div class="cover"><img g:if={thumb} src={thumb} alt="" /></div>
-<g-tab-bar look="rail" tabs={tabs} active={ui.tab} onpick={pickTab}></g-tab-bar>
+<g-tab-bar look="rail" tabs={tabsUpToSections} active={ui.tab} onpick={pickTab}></g-tab-bar>
 <div class="outline" g:if={onDescription}>
     <div class="k2 ogrp">{labels.sections}</div>
     <button g:for={outline} g:item="o" key={o.id} type="button" class={o.cls} title={o.hint} onclick={pick}><span
               class="nm">{o.name}</span><span class="dots"><span g:for={o.dots} g:item="d" key={d.key} class={d.cls}></span></span></button>
 </div>
+<g-tab-bar look="rail" class="after" tabs={tabsAfterSections} active={ui.tab} onpick={pickTab}></g-tab-bar>
 <g-find-box class="findbox" search={search} placeholder={labels.find} onpick={pickFound}></g-find-box>

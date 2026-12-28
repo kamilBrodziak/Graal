@@ -8,8 +8,9 @@
         "tab_stats": "Statistics",
         "find": "Find a setting…  (Ctrl+K)",
         "sections": "Sections",
-        "updates": "Updates",
-        "offHere": "Off for this model"
+        "offHere": "Off for this model",
+        "ownText": "This model's own text",
+        "templateChanged": "This model's own text: the template's changed since"
     },
     "pl": {
         "tab_basics": "Podstawy",
@@ -20,7 +21,8 @@
         "tab_stats": "Statystyki",
         "find": "Znajdź ustawienie…  (Ctrl+K)",
         "sections": "Sekcje",
-        "updates": "Aktualizacje",
-        "offHere": "Wyłączona w tym modelu"
+        "offHere": "Wyłączona w tym modelu",
+        "ownText": "Własny tekst tego modelu",
+        "templateChanged": "Własny tekst tego modelu: szablon zmienił się od tego czasu"
     }
 }

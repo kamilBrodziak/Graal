@@ -26,6 +26,9 @@ export const VALIDATORS = { "bgg.json": checkBgg };
 export async function loadData(store, { modelId } = {}) {
   const settings = withDefaults(await store.settings());
   const templates = await store.templates();
+  const modelTemplate = await store.sectionTemplate();
+  const sellTemplate = await store.sectionTemplate("sell");
+  const listTemplate = await store.sectionTemplate("list");
   const sellTemplates = await store.templates("sell");
   const listTemplates = await store.templates("list");
   // saved before the Offers section had its groups: shown with them (saved so with your next change)
@@ -40,6 +43,11 @@ export async function loadData(store, { modelId } = {}) {
   return {
     settings,
     templates: templates.length ? templates : [defaultTemplate()],
+    // the model template (null until the app's start-up moves to section templates: state.js)
+    modelTemplate,
+    // the sell offer and list post templates (null until the start-up moves them: state.js)
+    sellTemplate,
+    listTemplate,
     sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
     listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },

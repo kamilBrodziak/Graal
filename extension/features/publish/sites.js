@@ -3,6 +3,8 @@
 // The selectors are text-based guesses (labels, placeholders, option texts), so each step reports
 // what it found and the user checks the result. Nothing here clicks the final Publish button.
 
+import { TAG_LIMITS } from "../../core/text.js";
+
 export const SITES = {
   printables: {
     name: "Printables",
@@ -236,7 +238,7 @@ export function stepsFor(site, job) {
         {
           id: "tags",
           label: `Tags (${job.tags.length})`,
-          cmds: [{ cmd: "addTags", args: { tags: job.tags, words: ["tag"] } }],
+          cmds: [{ cmd: "addTags", args: { tags: job.tags, words: ["tag"], max: TAG_LIMITS.makerworld } }],
         },
         { id: "category", label: "Category: Board Games", cmds: [{ cmd: "pickPath", args: CATEGORY_MAKERWORLD }] },
         {

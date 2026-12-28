@@ -9,7 +9,7 @@ import { LANGS, BASE } from "../../core/lang.js";
 import {
   state,
   saveSell,
-  latestSellTemplate,
+  sellTemplate,
   gameNames,
   itemNames,
   priceConverter,
@@ -19,7 +19,7 @@ import {
 import { listEntries } from "../../core/data/store.js";
 import { currentLanguage } from "../../core/ui/component/labels.js";
 import { IMAGE_RE, orderPhotos } from "../models/files.js";
-import { renderOffer } from "./template.js";
+import { renderSell } from "./sections/render.js";
 import { fillJob } from "./fill.js";
 import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
@@ -45,7 +45,8 @@ import { activePortals, portalList, portalCurrency } from "./portals.js";
 export const OFFER_TABS = ["contents", "price", "description", "photos", "listings"];
 
 /** What the pages show: the list's tab, the offer open and its tab, the preview's portal and language. */
-export const sv = reactive({ tab: "open", id: "", otab: "contents", pv: "", lang: "" });
+/** sec: the section of the offer you're on (outlined in the preview, which scrolls to it) */
+export const sv = reactive({ tab: "open", id: "", otab: "contents", pv: "", lang: "", sec: "" });
 
 export const persist = autosave(() => saveSell(), { delay: 300, what: "sell" });
 
@@ -304,12 +305,12 @@ export const langFor = (portal) => (portal?.langs.includes(sv.lang) ? sv.lang : 
 
 /**
  * What an offer (or the list post) renders with: game names in the language, the offer template, portal names – and,
- * per language the portal gets, the offer's item names in it (`inLang`: template/render.js renderOffer).
+ * per language the portal gets, the offer's item names in it (`inLang`: sections/render.js renderSell).
  */
 export function renderCtx(lang) {
   const ctx = {
     gameNames: gameNames(lang),
-    offerTemplate: latestSellTemplate("sell"),
+    offerTemplate: sellTemplate("sell"),
     portalNames: Object.fromEntries(allPortals().map((p) => [p.id, p.name])),
   };
   const local = (o, l, games) => localNames(o, games, itemNames(o.game, o.bggId, l));
@@ -362,7 +363,7 @@ function factsItem(offer) {
 }
 
 /** Whether a portal's condition is "new": still in shrink, or an insert made for the buyer (a new print). */
-const isNew = (offer) => offer.type === "insert" || offer.sections?.condition?.items?.shrink === true;
+const isNew = (offer) => offer.type === "insert" || offer.inputs?.condition_shrink === true;
 
 /**
  * Put an offer – or, with `list`, the list post of the offers still for sale – up on a portal: its "new offer" page
@@ -375,9 +376,9 @@ export async function startFill(offer, portal, { list = false } = {}) {
   const access = await askPortalAccess(portal.taught?.url || portal.url);
   if (access !== "ok") return access;
   const lang = portal.langs[0];
-  const template = latestSellTemplate(list ? "list" : "sell");
+  const template = sellTemplate(list ? "list" : "sell");
   const thing = list ? listPost() : offer;
-  const r = renderOffer(asPortalGets(thing, template, portal, lang), template, portal, { lang, ctx: renderCtx(lang) });
+  const r = renderSell(asPortalGets(thing, template, portal, lang), template, portal, { lang, ctx: renderCtx(lang) });
   let files = [];
   if (!list)
     try {

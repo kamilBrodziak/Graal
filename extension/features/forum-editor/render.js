@@ -74,6 +74,21 @@ function forumBreaks(xs) {
   });
   return out;
 }
+/**
+ * A block's content without the line break at its start and end (the forum drops them). @param {Node[]} kids
+ * @returns {{ kids: Node[], lead: boolean, trail: boolean }}
+ */
+function edgeBreaks(kids) {
+  const out = kids.map((k) => ({ ...k }));
+  const first = out[0];
+  const lead = first?.t === "text" && /^[ \t]*\n/.test(first.v);
+  if (lead) first.v = first.v.replace(/^[ \t]*\n/, "");
+  const last = out[out.length - 1];
+  const trail = last?.t === "text" && /\n[ \t]*$/.test(last.v);
+  if (trail) last.v = last.v.replace(/\n[ \t]*$/, "");
+  return { kids: out.filter((k) => k.t !== "text" || k.v), lead, trail };
+}
+
 /** A tag's own value: "=red" -> "red", '="Jan" post_id=5' -> "Jan". */
 export function argValue(/** @type {string} */ arg) {
   const m = /^=\s*(?:"([^"]*)"|'([^']*)'|(.*))/.exec(arg || "");
@@ -157,8 +172,13 @@ export function editorHtml(nodes, opts = {}) {
       if (n.name === "attachment" || n.name === "flash") return pill(n.v, "pill atom", n.v);
       return pill(n.v, "pill locked", n.v.length > 80 ? `${n.v.slice(0, 77)}…` : n.v);
     }
-    const data = `data-bb="${attr(n.name)}" data-arg="${attr(n.arg)}"`;
-    const inner = draw(n.kids);
+    // the line break the forum leaves out at a quote's or a spoiler's start and end isn't drawn either (an empty
+    // line you can't get rid of); data-lead / data-trail keep it for from-dom.js
+    const edges =
+      n.name === "quote" || n.name === "spoiler" ? edgeBreaks(n.kids) : { kids: n.kids, lead: false, trail: false };
+    const keep = `${edges.lead ? ' data-lead=""' : ""}${edges.trail ? ' data-trail=""' : ""}`;
+    const data = `data-bb="${attr(n.name)}" data-arg="${attr(n.arg)}"${keep}`;
+    const inner = draw(edges.kids);
     if (n.name in INLINE_EDITOR) return `<${INLINE_EDITOR[n.name]} ${data}>${inner}</${INLINE_EDITOR[n.name]}>`;
     switch (n.name) {
       case "color": {

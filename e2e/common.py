@@ -70,11 +70,17 @@ STUB_MW = """<html><body><main>
 <section><div><span>Web/App cover 4:3</span><input id=c43 type=file accept='image/*'></div>
 <div><span>App cover 3:4</span><input id=c34 type=file accept='image/*'></div>
 <div><span>Real life photos ( 0 / 16 )</span><input id=real type=file accept='image/*' multiple><div id=previews></div></div></section>
-<div class=tags><span class=chip>board games</span><span class=chip>insert</span></div>
+<div class=tags><span class=chip>board games</span><span class=chip>insert</span><input placeholder='Add tag' id=mwtag></div>
 <div class=modelCategory><div><div class=require>Category</div></div><div class=MuiStack-root><div class=MuiAutocomplete-root><div class=MuiFormControl-root><label for=":r2g:" id=":r2g:-label">Quick search by entering category keywords</label><div class=MuiInputBase-root><input id=":r2g:" type=text role=combobox aria-autocomplete=list value=""><div><button tabindex=-1 type=button aria-label=Open title=Open></button></div></div></div></div></div></div>
 <div id=chosen></div>
 </main><script>
 window.realOrder = []; window.events = [];
+// 10 tags at most: a full listing refuses the next one
+document.getElementById('mwtag').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.value) return;
+  if (document.querySelectorAll('.tags .chip').length < 10) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = e.target.value; e.target.before(c); }
+  e.target.value = '';
+});
 const ev = (x) => window.events.push(x);
 document.querySelectorAll('input[name=p3]').forEach((r) => r.addEventListener('change', () => {
   setTimeout(() => { if (r.value === 'y' && !document.getElementById('tmf')) document.getElementById('tmfbox').innerHTML = "<h3>Upload 3MF</h3><input id=tmf type=file accept='.3mf'>"; }, 400);

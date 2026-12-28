@@ -1,0 +1,42 @@
+{
+    "en": {
+        "title": "Inputs",
+        "intro": "What you fill in on each model. In the template's text each is a variable: put it in with + Variable, or check it with ? Only if.",
+        "add": "+ Input",
+        "addHeading": "A new input",
+        "newInput": "New input",
+        "nameHint": "Its name: in the template's pickers and on the model page",
+        "kind_yesno": "Yes / no",
+        "kind_text": "Text",
+        "kind_longtext": "Longer text",
+        "kind_lines": "Lines",
+        "kindHint_yesno": "Switched on or off on each model (a line of a list)",
+        "kindHint_text": "A short text (a sleeve size, a note)",
+        "kindHint_longtext": "Paragraphs (what's next for the model)",
+        "kindHint_lines": "Lines of your own, repeated with ↻ Repeat",
+        "onByDefault": "On unless the model says otherwise",
+        "defaultHint": "Default text",
+        "byFiles": "On by default when the model's files match: {rule}",
+        "removeHint": "Remove the input (the template's text keeps its name)"
+    },
+    "pl": {
+        "title": "Pola",
+        "intro": "Co wypełniasz w każdym modelu. W tekście szablonu każde jest zmienną: wstaw je przez + Zmienna albo sprawdź przez ? Tylko jeśli.",
+        "add": "+ Pole",
+        "addHeading": "Nowe pole",
+        "newInput": "Nowe pole",
+        "nameHint": "Jego nazwa: w wyborach szablonu i na stronie modelu",
+        "kind_yesno": "Tak / nie",
+        "kind_text": "Tekst",
+        "kind_longtext": "Dłuższy tekst",
+        "kind_lines": "Linie",
+        "kindHint_yesno": "Włączane lub wyłączane w każdym modelu (linia listy)",
+        "kindHint_text": "Krótki tekst (rozmiar koszulek, uwaga)",
+        "kindHint_longtext": "Akapity (co dalej z modelem)",
+        "kindHint_lines": "Twoje własne linie, powtarzane przez ↻ Powtórz",
+        "onByDefault": "Włączone, chyba że model mówi inaczej",
+        "defaultHint": "Domyślny tekst",
+        "byFiles": "Domyślnie włączone, gdy pliki modelu pasują: {rule}",
+        "removeHint": "Usuń pole (tekst szablonu zachowa jego nazwę)"
+    }
+}

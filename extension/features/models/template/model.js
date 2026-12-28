@@ -6,12 +6,12 @@ import { tr } from "../../../core/lang.js";
 
 /* ---------- model helpers ---------- */
 
-export function emptyModel(id, template) {
+/** A new model (the model template's inputs: their defaults until it sets them). @param {string} id */
+export function emptyModel(id) {
   const now = new Date().toISOString();
   return {
     schema: 1,
     id,
-    templateVersion: template.version,
     game: "",
     title: "",
     titleMakerWorld: "",
@@ -22,7 +22,7 @@ export function emptyModel(id, template) {
     published: { printables: null, makerworld: null },
     files: { folder: "", photosDir: "", stlDir: "", threeMf: [], photoOrder: [], photoExcluded: [], extraSets: [] },
     stats: { filament: "", bedX: "", bedY: "", parts: "", plates: "", printSettings: "" },
-    vars: {},
+    inputs: {},
     sections: {},
     features: [],
     expansions: {},

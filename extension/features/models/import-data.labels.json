@@ -5,7 +5,8 @@
     "nothingSelected": "Nothing selected",
     "overwriteAsk": "Some selected models were imported before. Overwrite them?",
     "overwrite": "Overwrite",
-    "rowFailed": "{title}: {error}"
+    "rowFailed": "{title}: {error}",
+    "ownLines": "{section} – your own lines"
   },
   "pl": {
     "enterPrintablesId": "Wpisz swój identyfikator użytkownika Printables",
@@ -13,6 +14,7 @@
     "nothingSelected": "Nic nie zaznaczono",
     "overwriteAsk": "Niektóre zaznaczone modele zostały już zaimportowane. Nadpisać je?",
     "overwrite": "Nadpisz",
-    "rowFailed": "{title}: {error}"
+    "rowFailed": "{title}: {error}",
+    "ownLines": "{section} – własne linie"
   }
 }

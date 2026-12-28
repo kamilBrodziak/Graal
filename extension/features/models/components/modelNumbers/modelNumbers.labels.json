@@ -16,9 +16,7 @@
         "printSettingsField": "Print settings",
         "from3mfHint": "Read from the 3MF; you can overwrite it",
         "printSettingsPlaceholder": "12% gyroid infill, 2 walls, 4 top / 3 bottom layers, 0.42 mm line width",
-        "rereadHint": "Re-reading the files changes a number only while it's still what was read: numbers you typed stay.",
-        "variables": "Variables",
-        "variablesHint": "From the template · empty ones use its default (grey)"
+        "rereadHint": "Re-reading the files changes a number only while it's still what was read: numbers you typed stay."
     },
     "pl": {
         "printSettings": "Ustawienia druku",
@@ -37,8 +35,6 @@
         "printSettingsField": "Ustawienia druku",
         "from3mfHint": "Odczytane z 3MF; możesz to zmienić",
         "printSettingsPlaceholder": "12% gyroid infill, 2 ściany, 4 górne / 3 dolne warstwy, szerokość linii 0.42 mm",
-        "rereadHint": "Ponowne wczytanie plików zmienia liczbę tylko, gdy wciąż jest taka, jak odczytana: wpisane przez Ciebie zostają.",
-        "variables": "Zmienne",
-        "variablesHint": "Z szablonu · puste używają domyślnej wartości (szara)"
+        "rereadHint": "Ponowne wczytanie plików zmienia liczbę tylko, gdy wciąż jest taka, jak odczytana: wpisane przez Ciebie zostają."
     }
 }

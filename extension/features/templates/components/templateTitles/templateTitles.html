@@ -1,0 +1,36 @@
+<g-tab-bar look="pills" tabs={langTabs} active={mt.lang} onpick={pickLang}></g-tab-bar>
+<div class="sec">
+    <h3>{labels.titles}</h3>
+    <p class="hint">{titlesHint}</p>
+    <div class="fld" g:for={patterns} g:item="p" key={p.id}>
+        <span class="lab"><span>{p.label}</span></span>
+        <g-tr-field obj={mt.t} field={p.field} text-lang={mt.lang} field-key={p.key} onedit={edited}></g-tr-field>
+    </div>
+    <div class="legend">
+        <template g:for={legend} g:item="l" key={l.code}><code>{l.code}</code><span class="muted">{l.text}</span></template>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.pieces}</h3>
+    <p class="hint">{piecesHint}</p>
+    <div class="f2">
+        <div class="fld" g:for={pieces} g:item="p" key={p.id}>
+            <span class="lab"><span>{p.label}</span></span>
+            <g-tr-field obj={mt.t} field={p.field} text-lang={mt.lang} field-key={p.key} onedit={edited}></g-tr-field>
+        </div>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.languages}</h3>
+    <div class="fld">
+        <span class="lab"><span>{separatorLabel}</span></span>
+        <g-tr-field obj={mt.t} field="langSeparator" text-lang={mt.lang} field-key="title:langSeparator" onedit={edited}>
+        </g-tr-field>
+        <p class="hint">{labels.separatorHint}</p>
+    </div>
+</div>
+<div class="sec">
+    <h3>{labels.examplesHead}</h3>
+    <p class="hint">{examplesHint}</p>
+    <div class="ex" g:for={examples} g:item="x" key={x.id}><span class="muted">{x.type}</span><strong>{x.title}</strong></div>
+</div>

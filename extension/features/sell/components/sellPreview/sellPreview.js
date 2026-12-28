@@ -1,16 +1,19 @@
 // <g-sell-preview offer={offer} template={template}>: an offer (or the list post, with the list template) as each
 // portal you sell on gets it – its title with the portal's limit, the text in every language the portal is set to,
 // shown as the portal shows it or as code (BBCode, HTML) – with Copy (the title and the text, rich HTML for portals
-// that take it). Sticky beside the form.
+// that take it). Sticky beside the form; the section you're on is outlined (and scrolled into view), a click on one
+// brings it up in the form.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { toast } from '../../../../core/ui/dom.js';
 import { escapeHtml } from '../../../../core/md.js';
 import { bbcodeToHtml } from '../../../../core/bbcode.js';
 import { langLabel } from '../../../../core/lang.js';
-import { renderOffer, formatBlocks, styleFor, langHeading } from '../../template.js';
+import { langHeading } from '../../template.js';
+import { renderSell } from '../../sections/render.js';
 import { portals, renderCtx, sv, asPortalGets } from '../../sell-data.js';
 
 export class SellPreview extends Component {
+    sv = sv;
     offer = prop(null);
     template = prop(null);
     asCode = false;
@@ -49,7 +52,7 @@ export class SellPreview extends Component {
 
     get result() {
         const p = this.portal;
-        return renderOffer(this.shown, this.template, p, { lang: p.langs[0], ctx: renderCtx(p.langs[0]) });
+        return renderSell(this.shown, this.template, p, { lang: p.langs[0], ctx: renderCtx(p.langs[0]) });
     }
 
     /** The offer (or the list post) with its prices in the portal's currency and language. */
@@ -94,15 +97,21 @@ export class SellPreview extends Component {
         const r = this.result;
         if (this.code) return r.text;
         const p = this.portal;
-        const style = styleFor(this.template, p);
-        const body = r.blocks
+        const body = r.parts
             .map(
                 x =>
                     (r.langs.length > 1 ? `<p class="pv-sep"><strong>${escapeHtml(langHeading(this.template, x.lang))}</strong></p>` : '') +
-                    x.blocks.map(b => `<div class="blk">${this.blockHtml(b, p.format, style)}</div>`).join('')
+                    x.sections.map(b => `<div class="blk${b.id === sv.sec ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${this.blockHtml(b.text, p.format)}</div>`).join('')
             )
             .join('');
         return `<p class="pv-title">${escapeHtml(r.title)}</p>${body}`;
+    }
+
+    /** A click on a section brings it up in the form. */
+    pickBlock(e) {
+        if (this.code) return;
+        const el = e.composedPath().find(n => n.dataset?.sid);
+        if (el) this.dispatch('picksection', el.dataset.sid);
     }
 
     pickPortal(e) {
@@ -125,10 +134,10 @@ export class SellPreview extends Component {
         }
     }
 
-    /** One block as the portal shows it. */
-    blockHtml(b, fmt, style) {
-        if (fmt === 'bbcode') return bbcodeToHtml(formatBlocks([b], 'bbcode', style));
-        if (fmt === 'html') return formatBlocks([b], 'html', style);
-        return `<div class="txt">${escapeHtml(formatBlocks([b], 'text', style))}</div>`;
+    /** One section as the portal shows it. */
+    blockHtml(text, fmt) {
+        if (fmt === 'bbcode') return bbcodeToHtml(text);
+        if (fmt === 'html') return text;
+        return `<div class="txt">${escapeHtml(text)}</div>`;
     }
 }

@@ -5,7 +5,7 @@
 // turned on, what you paid with Orders & prices (hidden while privacy is on): Settings › Features.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
-import { latestSellTemplate } from '../../../../app/state.js';
+import { sellTemplate } from '../../../../app/state.js';
 import { currentLanguage } from '../../../../core/ui/component/labels.js';
 import {
     sv,
@@ -160,7 +160,7 @@ export class SellPage extends Component {
     }
 
     get listTemplate() {
-        return latestSellTemplate('list');
+        return sellTemplate('list');
     }
 
     get noOpen() {

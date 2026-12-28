@@ -1,5 +1,4 @@
-// <g-model-page>: a model (#/model/<id>, #/model/new) – its title with Upgrade (when its template isn't the latest),
-// the language it's edited in, the Publish menu (each site in its own language) and ⋯ (Duplicate, Move to trash); the
+// <g-model-page>: a model (#/model/<id>, #/model/new) – its title, the language it's edited in, the Publish menu (each site in its own language) and ⋯ (Duplicate, Move to trash); the
 // rail on the left (the tabs, the outline of the Description sections, Find a setting), where it's published with the
 // site numbers, the form's tabs and the sticky preview. Every tab is drawn (the hidden ones too), so Find a setting
 // sees them all.
@@ -9,10 +8,10 @@ import { newId } from '../../../../core/id.js';
 import { BASE, langLabel } from '../../../../core/lang.js';
 import { currentVersion } from '../../../../core/text.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { latestTemplate, siteLang, trashModel } from '../../../../app/state.js';
+import { siteLang, trashModel } from '../../../../app/state.js';
 import { modeFor } from '../../../publish/job.js';
 import { publishedAt, siteUpdatedAt, modifiedAt, changedSincePublished } from '../../published.js';
-import { mp, ui, openModel, setLang, publishTo, dropChanges, upgradeToLatest, template, siteName } from '../../model-data.js';
+import { mp, ui, openModel, setLang, publishTo, dropChanges, template, siteName } from '../../model-data.js';
 
 const SITES = ['printables', 'makerworld', 'forum'];
 const DOT = { printables: 'var(--printables)', makerworld: 'var(--makerworld)', forum: 'var(--info)' };
@@ -75,18 +74,6 @@ export class ModelPage extends Component {
         return changedSincePublished(mp.model);
     }
 
-    get outdated() {
-        return mp.model.templateVersion !== latestTemplate().version;
-    }
-
-    get upgradeNote() {
-        return format(this.labels.upgradeNote, { v: mp.model.templateVersion, latest: latestTemplate().version });
-    }
-
-    get upgradeLabel() {
-        return format(this.labels.upgradeTo, { v: mp.model.templateVersion, latest: latestTemplate().version });
-    }
-
     get translating() {
         return mp.lang !== BASE;
     }
@@ -130,10 +117,6 @@ export class ModelPage extends Component {
     async more(e) {
         if (e.detail === 'duplicate') return this.duplicate();
         if (e.detail === 'trash') return this.trash();
-    }
-
-    upgrade() {
-        toast(format(this.labels.upgraded, { v: upgradeToLatest() }));
     }
 
     /** A copy as a starting point for a new model (e.g. a Big Box edition): not published, no updates. */

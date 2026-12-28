@@ -1,0 +1,34 @@
+{
+    "en": {
+        "title": "Preview",
+        "modelHint": "One of your models, as the template writes it",
+        "code": "Code",
+        "noModel": "No models yet: the preview shows one of yours.",
+        "note": "The template's text in every section (a model with its own text for a section keeps that).",
+        "what": "{site} · {title}",
+        "sampleHint": "A made-up offer, as the template writes it",
+        "noPortal": "No sale portal to show: Settings › Portals.",
+        "noteSell": "A made-up offer with the template's text (your own variables still empty get a made-up value).",
+        "sample_game": "A game with expansions",
+        "sample_expansion": "An expansion alone",
+        "sample_accessories": "Accessories",
+        "sample_insert": "An insert (made to order)",
+        "sample_list": "A list post"
+    },
+    "pl": {
+        "title": "Podgląd",
+        "modelHint": "Jeden z Twoich modeli, tak jak pisze go szablon",
+        "code": "Kod",
+        "noModel": "Nie ma jeszcze modeli: podgląd pokazuje jeden z Twoich.",
+        "note": "Tekst szablonu w każdej sekcji (model z własnym tekstem sekcji zachowuje go).",
+        "what": "{site} · {title}",
+        "sampleHint": "Zmyślone ogłoszenie, tak jak pisze je szablon",
+        "noPortal": "Brak portalu do pokazania: Ustawienia › Portale.",
+        "noteSell": "Zmyślone ogłoszenie z tekstem szablonu (Twoje puste zmienne dostają zmyśloną wartość).",
+        "sample_game": "Gra z dodatkami",
+        "sample_expansion": "Sam dodatek",
+        "sample_accessories": "Akcesoria",
+        "sample_insert": "Insert (na zamówienie)",
+        "sample_list": "Lista sprzedaży"
+    }
+}

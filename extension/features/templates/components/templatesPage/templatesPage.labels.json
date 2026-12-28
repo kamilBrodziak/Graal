@@ -3,30 +3,32 @@
         "title": "Templates",
         "sub": "What your listings and offers are written from: change a template once, every new one follows.",
         "modelName": "Model template",
-        "modelText": "The description of your inserts on Printables, MakerWorld and the forum: titles, sections, translations.",
+        "modelText": "The description of your inserts on Printables, MakerWorld and the forum: sections of rich text with variables, repeats and conditions, a site's own version of a section, the titles.",
         "sellName": "Sell template",
         "sellText": "What your offers on sale portals say: what's included, sleeves, the insert, condition, price, delivery, exchanges.",
         "version": "Version {v}",
         "sections": "{n} sections",
-        "models": "Used by {n} models",
+        "models": "{n} models",
         "portals": "{n} portals on",
         "open": "Open →",
         "listName": "List post template",
-        "listText": "Several offers in one post (the forum, a Facebook group): each game with its price, its expansions and upgrades, and links to every portal it's listed on; sold ones drop out."
+        "listText": "Several offers in one post (the forum, a Facebook group): each game with its price, its expansions and upgrades, and links to every portal it's listed on; sold ones drop out.",
+        "inputs": "{n} inputs on each model"
     },
     "pl": {
         "title": "Szablony",
         "sub": "Z nich powstają opisy i ogłoszenia: zmień szablon raz, każde nowe za nim pójdzie.",
         "modelName": "Szablon modelu",
-        "modelText": "Opis twoich insertów na Printables, MakerWorld i forum: tytuły, sekcje, tłumaczenia.",
+        "modelText": "Opis twoich insertów na Printables, MakerWorld i forum: sekcje tekstu z formatowaniem, zmiennymi, powtórzeniami i warunkami, własna wersja sekcji dla strony, tytuły.",
         "sellName": "Szablon sprzedaży",
         "sellText": "Co mówią twoje ogłoszenia na portalach sprzedażowych: zawartość, koszulki, insert, stan, cena, wysyłka, wymiana.",
         "version": "Wersja {v}",
         "sections": "Sekcje: {n}",
-        "models": "Modele, które go używają: {n}",
+        "models": "Modele: {n}",
         "portals": "Włączone portale: {n}",
         "open": "Otwórz →",
         "listName": "Szablon listy ogłoszeń",
-        "listText": "Kilka ofert w jednym poście (forum, grupa na Facebooku): każda gra z ceną, dodatkami i ulepszeniami oraz linkami do każdego portalu, gdzie jest wystawiona; sprzedane znikają z listy."
+        "listText": "Kilka ofert w jednym poście (forum, grupa na Facebooku): każda gra z ceną, dodatkami i ulepszeniami oraz linkami do każdego portalu, gdzie jest wystawiona; sprzedane znikają z listy.",
+        "inputs": "Pola w każdym modelu: {n}"
     }
 }

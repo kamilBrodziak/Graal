@@ -49,7 +49,7 @@
       "features",
       "profiles"
     ],
-    "extension/features/forum-editor/": ["forum_editor"],
+    "extension/features/forum-editor/": ["forum_editor", "model_template"],
     "extension/features/log/": ["log_and_games", "features"],
     "extension/features/buy/": ["buy"],
     "extension/features/stats/": ["stats"],

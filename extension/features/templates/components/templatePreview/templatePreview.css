@@ -1,0 +1,23 @@
+:host {
+    position: sticky;
+    top: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+.hd {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.hd h2 {
+    margin: 0;
+    font-size: 15px;
+}
+.model {
+    flex: 0 1 320px;
+    min-width: 0;
+}
+.hint {
+    margin: 0;
+}

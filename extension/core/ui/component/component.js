@@ -229,7 +229,8 @@ async function loadNow(url, within) {
     }
     // the components it uses first (one that uses itself, or an ancestor, is registered by then)
     const chain = new Set([...within, url]);
-    const kids = await Promise.all([...tagsIn(plan)].filter(t => t !== tag).map(t => urlOf(t, url)));
+    // a component of another feature it names itself (static uses = { 'g-tag': '../relative/path.js' })
+    const kids = await Promise.all([...tagsIn(plan)].filter(t => t !== tag).map(t => (Cls.uses?.[t] ? new URL(Cls.uses[t], url) : urlOf(t, url))));
     await Promise.all(kids.filter(k => !chain.has(k.href)).map(k => load(k, chain)));
     return register(tag, Cls, plan, [...sheets, ...(css ? [sheetOf(css, url)] : [])]);
 }

@@ -28,9 +28,9 @@ def run(T, v):
     settings_report["languages"] = deep_texts(page.locator("g-settings-languages .lrow .badge"))
     settings_report["hashAfter"] = page.evaluate("location.hash")
     page.screenshot(path=str(out / "09-settings.png"), full_page=True)
-    page.goto(base + "#/templates/model")
+    page.goto(base + "#/model/new")
     page.wait_for_timeout(700)
-    lang_switch = page.locator("g-template-page .langs .seg").inner_text()
+    lang_switch = page.locator("g-model-page .langs .seg").inner_text()
 
     here = locals()
     v.update({k: here[k] for k in ['settings_report', 'lang_switch']})

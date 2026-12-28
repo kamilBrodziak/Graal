@@ -319,8 +319,18 @@ test("every component has its files, and every tag it uses is found", async () =
       bad.push(`${base}.html missing`);
       continue;
     }
+    // static uses = { "g-tag": "../path.js" }: a component of another feature, named by the component
+    const uses = Object.fromEntries(
+      [
+        ...(js.match(/static uses = \{([^}]*)\}/)?.[1] || "").matchAll(/["'](g-[a-z-]+)["']\s*:\s*["']([^"']+)["']/g),
+      ].map((x) => [x[1], x[2]]),
+    );
+    for (const [tag, p] of Object.entries(uses))
+      if (!exists(path.join(EXT, path.dirname(f), p)) || !p.endsWith(`/${nameOf(tag)}.js`))
+        bad.push(`${f}: uses ${tag} from ${p}: no such component`);
     for (const m of fs.readFileSync(path.join(EXT, `${base}.html`), "utf8").matchAll(/<(g-[a-z-]+)/g)) {
       const n = nameOf(m[1]);
+      if (uses[m[1]]) continue;
       const at = SHARED.includes(n)
         ? path.join(EXT, "components", n, `${n}.js`)
         : path.join(EXT, path.dirname(f), "..", n, `${n}.js`);

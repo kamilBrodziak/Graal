@@ -6,10 +6,15 @@ import { BASE } from "../../core/lang.js";
 import { findGame, expansionsOf, extrasOf, shortExpansionName, boxOf, boxText } from "../games/bgg.js";
 
 /**
- * @typedef {{ settings: any, templates: any[], games: Record<string, any>, bgg: any, plans: { items: any[] } }} Data
+ * @typedef {{ settings: any, templates: any[], modelTemplate?: any, games: Record<string, any>, bgg: any,
+ *   plans: { items: any[] } }} Data
+ *   templates: the model template's versions from before section templates; modelTemplate: the model template
  */
 
-/** @param {Data} data */
+/** The model template (templates/sections/model.json: features/models/sections/). @param {Data} data */
+export const modelTemplate = (data) => data.modelTemplate;
+
+/** The latest version of the model template from before section templates. @param {Data} data */
 export const latestTemplate = (data) => data.templates[data.templates.length - 1];
 /** @param {Data} data @param {number} [v] */
 export const templateFor = (data, v) => data.templates.find((t) => t.version === v) || latestTemplate(data);

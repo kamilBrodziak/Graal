@@ -1,0 +1,14 @@
+<div class="hd">
+    <h2>{labels.title}</h2>
+    <select class="model" value={mt.sample} title={sampleHint} onchange={pickSample}>
+        <option g:for={samples} g:item="m" key={m.id} value={m.id}>{m.name}</option>
+    </select>
+    <g-switch-toggle checked={code} label={labels.code} onchange={flipCode}></g-switch-toggle>
+</div>
+<g-tab-bar look="pills" tabs={siteTabs} active={mt.site} onpick={pickSite}></g-tab-bar>
+<p class="hint" g:if={none}>{noneText}</p>
+<template g:else>
+    <g-preview-box what={what} dot={dot} hint={note} text={shown} look={look} code={code} current={current} oncopytext={copy}
+                   onclick={pickBlock}>
+    </g-preview-box>
+</template>

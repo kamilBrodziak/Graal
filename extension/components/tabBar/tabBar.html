@@ -1,4 +1,12 @@
-<div class={barCls} role="tablist">
+<div class={barCls} role="tablist" g:ref="bar">
     <button g:for={rows} g:item="t" key={t.id} type="button" role="tab" class={t.cls} title={t.title} aria-selected={t.selected}
             onclick={pick}>{t.label}<i g:if={t.hasCount}>{t.count}</i></button>
+    <g-popup g:if={more.length}>
+        <button slot="trigger" type="button" class="more" title={labels.more} aria-label={labels.more} aria-haspopup="listbox">⋯</button>
+        <div class="menu" role="listbox">
+            <button type="button" role="option" g:for={more} g:item="t" key={t.id} title={t.title} data-close onclick={pick}>{t.label}<i
+                   g:if={t.hasCount}>{t.count}</i></button>
+        </div>
+    </g-popup>
 </div>
+<div class="full" g:ref="full"></div>

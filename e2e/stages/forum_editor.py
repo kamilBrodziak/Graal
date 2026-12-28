@@ -212,6 +212,35 @@ def run(T, v):
     fp.wait_for_timeout(300)
     fe["quoteGone"] = box()
     assert "[quote]" not in fe["quoteGone"][-40:] and fe["quoteGone"].rstrip() == before.replace("[quote][/quote]", "").rstrip(), repr(fe["quoteGone"][-60:])
+    # Ctrl+Z brings the quote back, Ctrl+Y takes it away again (the editor's own undo: the browser's misses it)
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    assert box().rstrip().endswith("[quote][/quote]"), f"after Ctrl+Z: {box()[-40:]!r}"
+    fp.keyboard.press("Control+y")
+    fp.wait_for_timeout(300)
+    assert box().rstrip() == fe["quoteGone"].rstrip(), f"after Ctrl+Y: {box()[-40:]!r}"
+    # a spoiler, words typed in it: undone a word at a time, then the spoiler
+    ed.locator("g-forum-editor-toolbar .b-spoiler").click()
+    fp.keyboard.type("first second")
+    fp.wait_for_timeout(300)
+    assert "[spoiler]first second[/spoiler]" in box(), repr(box()[-60:])
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    fe["undoWord"] = box()[-40:]
+    assert "[spoiler]first [/spoiler]" in box() or "[spoiler]first[/spoiler]" in box(), f"after one Ctrl+Z: {fe['undoWord']!r}"
+    fp.keyboard.press("Control+z")
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    assert "[spoiler]" not in box(), f"after three Ctrl+Z: {box()[-40:]!r}"
+    fp.keyboard.press("Control+y")
+    fp.keyboard.press("Control+y")
+    fp.keyboard.press("Control+y")
+    fp.wait_for_timeout(300)
+    assert "[spoiler]first second[/spoiler]" in box(), f"after Ctrl+Y: {box()[-40:]!r}"
+    fp.keyboard.press("Control+z")
+    fp.keyboard.press("Control+z")
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
 
     # the smiley menu opens under its own button (not at the toolbar's left edge)
     sb = ed.locator("g-forum-editor-toolbar .b-smiley")

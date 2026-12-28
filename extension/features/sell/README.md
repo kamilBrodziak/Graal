@@ -38,17 +38,16 @@ template.js          the public entry for template/ (pure):
                          the list post's shape (offers with `listings` per portal and `sold`)
   template/kinds.js      what differs between the two kinds the template page edits (titles, section kinds,
                          variables, samples, defaults): the page's components ask it
-sell-template-page.js #/templates/sell: mounts <g-sell-template-page>
-list-template-page.js #/templates/list: the same page, opened for the list post template
-sell-template-data.js what its components share: the template on the page (`sp.t`, saved by itself), the language,
-                     the tab, the section picked, the portal and sample previewed; sections per portal (`sec.off`)
-components/          sellTemplatePage (header, + Section), sellTemplateRail (tabs, outline, Find, sections per
-                     portal), sellTemplateTitles, sellTemplateVars, sellTemplateSection (+ sellTemplateItems: phrases,
-                     lines, delivery methods), sellTemplatePortals (text style, per-portal titles and sections),
-                     sellTemplateTranslations, sellTemplateVersions, sellTemplatePreview;
-                     sellPage (the offers, New offer – games you own, Want to sell first –, the List post tab), sellOfferPage (an
+sections/            the sell offer and list post templates as section templates (features/templates): scope.js
+                     (an offer's / a list post's variables: OFFER_VARS, LIST_VARS; offerScope, listScope), render.js
+                     (renderSell: an offer or list post for a portal – per section, per language, the text style;
+                     offerTitle), convert.js (an old versioned template -> sections), migrate.js (offers' ticks,
+                     prices and variables -> inputs; their own texts -> own section text)
+offer-sections.js    an offer's Description sections: the ones for its type, the inputs each shows, picking one
+components/          sellPage (the offers, New offer – games you own, Want to sell first –, the List post tab), sellOfferPage (an
                      offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
-                     – amount, currency, exchange, notes –, sellOfferDetails – facts, the template's sections for it –,
+                     – amount, currency, exchange, notes –, sellOfferDetails – facts, a sellOfferSection card per
+                     template section (on / off, its ticks and prices, Edit for this offer) –,
                      sellOfferPhotos, sellOfferListings – listings and sales), sellPreview (an offer or the list post
                      per portal, with Copy)
 ```
@@ -74,59 +73,41 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
   Settings › Portals; "" = your main one), converting (rounded) when it differs; the template still reads
   `price.total` / `.sum`, `items[].price` and `sales[].price` as text. Offers saved with text prices get numbers when
   read (`upgradeOffer`, app/workspace.js).
-- An offer's own section settings are `sections: { <section id>: { off?, items?: { <item id>: on }, prices?: {
-<delivery method id>: price } } }`: the template's defaults until you change them on the offer's page.
-- The list post (Sell › List post) is every offer not sold out, rendered with the latest list template.
+- What you set on an offer for the template is `inputs: { <input id>: value }` – the ticks (`condition_shrink`: true),
+  a delivery's price (`delivery_inpost_price`), your own variables (`city`) –: the template's defaults until you change
+  them on the offer's Description tab. `sections: { <section id>: { off?, show?, text?, langs?, variants?, base? } }`:
+  a section switched off (or on, one the template has off), or the offer's own text (**Edit for this offer**; `base`:
+  the template's text it was copied from – the page says when the template changed since).
+- The list post (Sell › List post) is every offer not sold out, rendered with the list post template.
 
-The template page shares the model template page's shell styles (`models/components/page.css`, `model.css`).
+## The templates
 
-## The template
-
-- Versioned like the description template: `templates/sell/vN.json` (store.js `templates("sell")`). Changes go to
-  the latest version; **New version** (Versions tab) starts the next one as a copy, so offers made from two versions
-  can be compared. Offers will record the version they were made from; once they do, a change to a version offers
-  use should make a new version (app/state.js `saveSellTemplate`).
-- Sections: `{ id, kind, heading, icon, off?: [portal ids], types?: [offer types], …the kind's fields (KIND_FIELDS),
-items? }`. Kinds: contents, condition, sleeves, insert (its lines: what it holds – `{{fits}}`, or all of it –, its
-  sleeves, its link; one insert: `headingOne` is the heading, its material and those lines one list under it;
-  several: a line each, `itemFormat`, its lines under it; missing fields added when read: `upgradeInsertFields`),
-  about, price, stock (Availability: copies left, unlimited, made to order – `{{copies}}`,
-  `{{days}}`), delivery, payment, exchange, text, list. `types`: the offer types that get the section (none: every
-  type); an item has its own `types` too (a condition phrase for a game only). The editor's **For offers:** switches
-  (sell-template-data.js `typesOf` / `setForType`: the last type on can't go). A template from before types
-  gets the default's types, the insert's lines and the requires / fits / stock sections once (`upgradeSellTemplate`:
-  it has no `titleExpansion` yet). Item kinds
-  (list, condition, payment: phrases ticked per offer, `on` = ticked to start with; about: lines; delivery: methods
-  `{ text, price, places, on, controlled: keep | noPrice | drop }`).
-- A section of one line goes after its heading ("💰 **Price:** 250 zł"; render.js `inlineLine` / formatBlocks, every
-  format): one paragraph line, one list item, or a few short items without lines under them (joined with commas, up
-  to `INLINE_LIST` characters). The price is one line: the total, `bundle` after it, `negotiable` after a comma; a
-  template with the old sentences ("Price negotiable.") gets the new texts while you haven't changed them
-  (defaults.js `upgradePriceTexts`, run by `upgradeSellTemplate`).
-- Contents with one item (an expansion or an upgrade alone, a game alone) repeats the title: left out, or – the item
-  with its language or a note – that line alone without the heading (render.js `alone`).
-- A section is left out for an offer of a type it isn't for (`types`; an item likewise), on a portal when the
-  template says so (`off`), when the portal's own form asks for the same
-  (`fields.price` / `condition` / `exchange`), or when the offer switches it off. On a portal that handles delivery
-  (`delivery: "controlled"`) each method follows its `controlled` rule.
-- Titles per offer type (`titleGame`, `titleExpansion`, `titleAccessories`, `titleInsert`) with `{{expansions}}`, `{{insert}}`,
-  `{{sleeves}}`, `{{items}}`; a portal's own patterns in `template.portals[id]`, with its own text style (`style`).
-- Texts translate like the description template's (core/lang.js `i18n`); a portal with several languages gets the
+- Section templates (features/templates/README.md): `templates/sections/sell.json` (kind "sell") and
+  `templates/sections/list.json` (kind "list"), edited on the section template page (`#/templates/sell`, `/list`;
+  templates/kinds.js says what differs from the model template). English, with a version per language
+  (`sec.langs.pl`: a portal in Polish gets it) and a portal's own (`sec.variants[portal]`, first); `on`: the portals
+  a section shows on; `types`: the offer types it's for (none: every type).
+- Inputs come from the old template's phrases: a tick each (`<section>_<item>`, `i18n.pl.label` its Polish words; a
+  label with `{{facts}}` shows the offer's), a delivery method's price beside its tick (`price: true`), your variables.
+- What the old section kinds did is in the text now: a section a portal's own form asks for is in
+  `[if=!asksPrice]` / `asksCondition` / `asksExchange`; a delivery method on a portal that handles delivery in
+  `[if=controlled]`; an item for some offer types in `[if=isGame]`… sections/scope.js gives every value.
+- render.js: a section of one line goes after its heading ("💰 **Price:** 250 zł"; `inlined`: a paragraph line, one
+  list item, or a few short items joined with commas); plain text in the portal's text style (engine/output.js
+  `toStyledText`: headings in capitals or underlined, the icons, the bullet); a portal with several languages gets the
   description once per language, `langSeparator` before each.
-
-## The list post template
-
-- Several offers in one post (the forum's sale topic, a Facebook group), published after the offers are listed and
-  updated as they sell. `templates/list/vN.json`, kind "list"; the same page (`sp.kind`), versions, portals and
-  translations as the offer template.
-- Section kinds: offers (an item per offer), text, list, delivery, payment, exchange. render.js renders it like an
-  offer (`renderOffer` sees `kind: "list"`): an offer is the game and its price (`itemFormat`; `{{title}}` is its title
-  from the offer template, `ctx.offerTemplate`, as that portal gets it), with groups under it (list.js OFFER_GROUPS:
-  expansions, upgrades, accessories, insert, the portals it's listed on – not the one the post goes to,
-  `ctx.portalNames` words them) and their names under each group: a list two levels deep (core/md.js `itemTree`:
-  "- " lines, " - " under the one before). A sold offer is left out. `listTitle`: `{{games}}` (the ones still for
-  sale), the short pattern near the portal's title limit. A template saved before the groups gets them when it's
-  read (list.js `upgradeListTemplate`).
+- What's included names the inserts too (`Insert: …`, and sleeves; the insert's section says what it holds), and a game with an
+  insert or sleeves is more than one item alone (`single` is false), so the section shows.
+- Titles per offer type (`titleGame`, `titleExpansion`, `titleAccessories`, `titleInsert`; the list post's `titleList`)
+  with their pieces, translated (`i18n`); a portal's own patterns and text style in `template.portals[id]`
+  (template/render.js `sellTitle` still writes them).
+- The list post: an item per offer still for sale (`[each=offers]`: its game, title, price, expansions, upgrades,
+  accessories, inserts, the portals it's listed on besides the one the post goes to).
+- **The move** (app/state.js at start-up, sections/migrate.js `sellToSections`): the latest old versions converted;
+  each offer's `vars`, ticks (`sections[id].items`) and prices (`.prices`) move to `inputs`. A copy of
+  `templates/sell/`, `templates/list/` and `sell.json` goes to `backups/before-sell-section-templates/` first.
+  tests/sell-sections.test.js checks every sample reads the same on every portal as before; the old template/ code
+  is kept for that and for the move.
 
 ## Portals
 

@@ -31,6 +31,11 @@ import {
   selectedFragment,
   listMarkBeforeCaret,
   command,
+  caretOffset,
+  placeCaret,
+  useHistory,
+  resetHistory,
+  record,
 } from "./surface.js";
 import { bbcodeOfHtml, copyOf } from "./clipboard.js";
 
@@ -99,6 +104,7 @@ export async function init() {
     if (text === fe.text) return;
     fe.text = text;
     draw();
+    record();
     // typed in the forum's own box (Forum editor) or filled by the publish panel: the forum's preview follows
     if (fe.tab === "forum") forumPreview();
   });
@@ -137,10 +143,18 @@ async function learnLooks() {
   fe.localVersion++;
 }
 
-/** The editable area is on the page: your text drawn in it. @param {HTMLElement} el */
+/** The editable area is on the page: your text drawn in it; undo / redo know how to read and show it. @param {HTMLElement} el */
 export function surfaceReady(el) {
   useSurface(el);
+  useHistory({
+    read: () => serialize(fromDom(/** @type {any} */ (surface()))),
+    show: (text) => {
+      changed(text, parse(text, { known }));
+      draw();
+    },
+  });
   draw();
+  resetHistory(fe.text);
 }
 
 /** The text drawn in the rich view. */
@@ -195,12 +209,15 @@ export function copied() {
 
 /** The list "1. " just made, until you type something else (Backspace then gives "1. " back, as word processors do). */
 let justListed = false;
+/** the text with the "1. " typed, before it made a list */
+let listBefore = { text: "", caret: 0 };
 
 /** "1. " or "- " typed at a line's start: a numbered or bulleted list (the marks go). -> true when it made one */
 export function typedListMark() {
   justListed = false;
   const mark = listMarkBeforeCaret();
   if (!mark) return false;
+  listBefore = { text: serialize(fromDom(/** @type {any} */ (surface()))), caret: caretOffset() };
   const root = /** @type {any} */ (surface()?.getRootNode());
   const sel = root?.getSelection?.();
   sel?.removeAllRanges();
@@ -220,8 +237,10 @@ export function undoListMark(e) {
   justListed = false;
   if (e.key !== "Backspace" || e.ctrlKey || e.altKey || e.metaKey) return false;
   e.preventDefault();
-  document.execCommand("undo");
-  document.execCommand("undo");
+  changed(listBefore.text, parse(listBefore.text, { known }));
+  draw();
+  placeCaret(listBefore.caret);
+  record();
   return true;
 }
 

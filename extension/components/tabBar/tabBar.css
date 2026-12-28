@@ -1,6 +1,7 @@
 /* .ftabs (boxed) and .seg (pills) are app.css's (the older pages use them too); these are the other looks */
 :host {
     display: block;
+    min-width: 0;
 }
 .ftabs i,
 .itabs i,
@@ -55,6 +56,71 @@
     border-left-color: var(--gTabBarLine, var(--accent));
     color: var(--text);
     font-weight: 600;
+}
+/* one row; the tabs that don't fit are in the menu at its end */
+.seg,
+.itabs {
+    position: relative;
+}
+.seg {
+    overflow: visible;
+}
+.seg > button,
+.itabs > button {
+    flex: none;
+    white-space: nowrap;
+}
+.off {
+    display: none;
+}
+.measuring > .off {
+    display: block;
+}
+.seg > button:first-child {
+    border-radius: 7px 0 0 7px;
+}
+.seg > button:last-child {
+    border-radius: 0 7px 7px 0;
+}
+.seg > button:only-child {
+    border-radius: 7px;
+}
+.seg .more {
+    border-left: 1px solid var(--line);
+    border-radius: 0 7px 7px 0;
+}
+.more[aria-expanded='true'] {
+    color: var(--text);
+}
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 15;
+    display: grid;
+    min-width: 180px;
+    max-height: 320px;
+    overflow: auto;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+.menu button,
+.menu button + button {
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    padding: 6px 8px;
+    text-align: left;
+    color: var(--text);
+}
+.menu button:hover {
+    background: var(--soft);
+}
+.full {
+    height: 0;
 }
 .seg button.warn {
     color: var(--warn);

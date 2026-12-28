@@ -63,8 +63,14 @@ def run(T, v):
         c43: [...document.getElementById('c43').files].map(f => f.name),
         c34: [...document.getElementById('c34').files].map(f => f.name),
         real: window.realOrder,
+        tags: [...document.querySelectorAll('.tags .chip')].map(c => c.textContent),
         category: document.getElementById('chosen').textContent,
     })""")
     mw.close()
+    if mframe:
+        # MakerWorld takes 10 tags: the game's come first; the one an older tag left no room for is named, with that tag
+        tags = mw_filled["tags"]
+        assert len(tags) == 10 and tags[2:4] == ["puerto rico", "puerto rico insert"] and tags.count("insert") == 1, f"MakerWorld tags: {tags}"
+        assert any("Not added:" in r and "board games" in r for r in mw_results), f"a full tag list isn't reported: {mw_results}"
     here = locals()
     v.update({k: here[k] for k in ['panel_text', 'results', 'again', 'mw_results', 'mw_filled', 'filled']})

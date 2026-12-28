@@ -1,7 +1,6 @@
 <div class="mhd">
     <h1>{heading}</h1>
     <div class="acts">
-        <button g:if={outdated} type="button" class="upg" title={upgradeNote} onclick={upgrade}>{upgradeLabel}</button>
         <span class="small muted">{langHint}</span>
         <g-lang-switch class="langs" active={mp.lang} onpick={pickLang}></g-lang-switch>
         <g-menu-button class="publish" look="primary" label={labels.publish} items={publishItems} heading={labels.publishHeading}

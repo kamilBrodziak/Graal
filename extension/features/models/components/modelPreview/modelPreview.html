@@ -4,11 +4,6 @@
     <div class="row"><strong class="grow">{readyText}</strong><button type="button" class="icon" title={labels.hide}
                 onclick={hideIssues}>×</button></div>
 </div>
-<div class="warnbox" g:if={lint.length}><strong>{labels.check}</strong>
-    <ul>
-        <li g:for={lint} g:item="w" key={w.key}>{w.text}</li>
-    </ul>
-</div>
 <g-check-list g:if={untranslated.length} items={untranslated} heading={untranslatedTitle} onpick={jump}></g-check-list>
 <g-preview-box what={what} dot={dot} text={rendered} look={look} code={code} current={current} oncopytext={copy} onclick={pickBlock}>
 </g-preview-box>

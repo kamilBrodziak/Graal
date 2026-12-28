@@ -76,12 +76,15 @@ export function insertsFor(models, game) {
   return (models || []).filter((m) => (m.bggId && m.bggId === game.id) || names.has(norm(m.game))).map(insertOf);
 }
 
+/** The sleeves an insert model says it's for: its Sleeves input (models from before section templates: their variable). */
+const sleevesOf = (/** @type {any} */ x) => x?.inputs?.sleeves || x?.vars?.sleeves || "";
+
 /** An insert model as an offer's insert (insertsFor says what it has). @param {any} m */
 export function insertOf(m) {
   const i18n = Object.fromEntries(
     Object.entries(m.i18n || {})
-      .filter(([, x]) => x?.vars?.sleeves)
-      .map(([lang, x]) => [lang, { sleeves: x.vars.sleeves }]),
+      .filter(([, x]) => sleevesOf(x))
+      .map(([lang, x]) => [lang, { sleeves: sleevesOf(x) }]),
   );
   return {
     name: m.title || m.game,
@@ -90,7 +93,7 @@ export function insertOf(m) {
     model: m.id,
     fits: Object.keys(m.expansions || {}).filter((n) => m.expansions[n]),
     allIn: !!m.allIn,
-    sleeves: m.vars?.sleeves || "",
+    sleeves: sleevesOf(m),
     ...(Object.keys(i18n).length ? { i18n } : {}),
   };
 }
@@ -193,7 +196,7 @@ export function newOffer(
     price: { amount: null, sum: null, currency, negotiable: true },
     exchange: "no",
     wanted: "",
-    vars: {},
+    inputs: {},
     sections: {},
     photos: { folder: "", order: [], excluded: [] },
     listings: {},

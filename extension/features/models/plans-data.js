@@ -4,7 +4,7 @@
 // moving, removing, the forum lines, and turning a plan into a model: Create model (a new insert) or Update model (an
 // update of a model you have), after which the plan is done.
 import { reactive, toRaw } from '../../core/vendor/reactivity.js';
-import { state, savePlans, saveModel, newModelId, latestTemplate, templateFor, ctxFor, gameNames, siteLang } from '../../app/state.js';
+import { state, savePlans, saveModel, newModelId, latestTemplate, modelTemplate, ctxFor, gameNames, siteLang } from '../../app/state.js';
 import { dataVersion } from '../../app/reactive-state.js';
 import { autosave, watchBurst } from '../../core/data/autosave.js';
 import { newId } from '../../core/id.js';
@@ -187,9 +187,8 @@ function copyText(p, obj, key, wrap = t => t) {
 /** Create model: a new model with the plan's game, expansions (ALL IN), upgrades and its text as the summary. */
 export async function createModel(plan) {
     const p = toRaw(plan);
-    const t = latestTemplate();
-    const m = emptyModel('new-plan', t);
-    m.sections.closing = {};
+    const t = modelTemplate() || {};
+    const m = emptyModel('new-plan');
     m.customTitle = false;
     m.game = p.game;
     if (p.bggId) m.bggId = p.bggId;
@@ -221,7 +220,7 @@ export async function updateModel(plan) {
     }
     // a generated title follows the expansions and ALL IN
     if (m.customTitle === false) {
-        const t = templateFor(m.templateVersion);
+        const t = modelTemplate() || {};
         m.title = autoTitle(m.game, { count: enabledExpansions(m, ctxFor(m, BASE)).length, allIn: !!m.allIn }, t.titlePattern || state.settings.titlePattern);
     }
     m.updatedAt = new Date().toISOString();

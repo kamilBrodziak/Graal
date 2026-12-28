@@ -21,4 +21,6 @@ export const SHARED = [
     'toastHost',
     'popup',
     'releaseNotes',
+    'loading',
+    'helpTip',
 ];
