@@ -6,17 +6,7 @@
         "lacksPlayers": "Who played, their scores and the comments come with the next ↻ Sync.",
         "search": "Search a game, a player, a place, a comment…",
         "collapseAll": "Collapse all",
-        "since": "since {date}",
-        "until": "until {date}",
-        "game": "Game",
-        "date": "Date",
-        "result": "Result",
-        "players": "With",
-        "state_won": "Won",
-        "state_lost": "Lost",
-        "state_winner": "Someone won, you weren't in it",
-        "state_none": "No winner noted",
-        "state_unfinished": "Unfinished"
+        "filtersTitle": "Filter your plays: game, date, time, place, result, players…"
     },
     "pl": {
         "nothing": "Nie ma jeszcze rozgrywek",
@@ -25,16 +15,6 @@
         "lacksPlayers": "Gracze, ich wyniki i komentarze pojawią się po następnym ↻ Sync.",
         "search": "Szukaj gry, gracza, miejsca, komentarza…",
         "collapseAll": "Zwiń wszystko",
-        "since": "od {date}",
-        "until": "do {date}",
-        "game": "Gra",
-        "date": "Data",
-        "result": "Wynik",
-        "players": "Z graczami",
-        "state_won": "Wygrana",
-        "state_lost": "Przegrana",
-        "state_winner": "Ktoś wygrał, bez Ciebie w grze",
-        "state_none": "Bez zapisanego zwycięzcy",
-        "state_unfinished": "Niedokończona"
+        "filtersTitle": "Filtruj rozgrywki: gra, data, czas, miejsce, wynik, gracze…"
     }
 }

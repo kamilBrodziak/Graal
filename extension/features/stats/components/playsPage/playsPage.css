@@ -1,3 +1,7 @@
+/* the Filters panel opens under the bar */
+.pfind {
+    position: relative;
+}
 .pfind input[type='search'] {
     max-width: 340px;
 }

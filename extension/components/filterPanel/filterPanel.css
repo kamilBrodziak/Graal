@@ -48,6 +48,7 @@
 }
 .fctl {
     display: grid;
+    align-content: start;
     gap: 10px;
 }
 .opts {
@@ -83,9 +84,44 @@ input[aria-invalid='true'] {
 .problem {
     color: var(--bad);
 }
+/* the saved sets: a name and what it filters, Apply, × */
+.fsets {
+    padding: 4px 20px;
+    min-width: 0;
+}
+.fset {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+}
+.fset + .fset {
+    border-top: 1px solid var(--line);
+}
+.fset > g-confirm-bar,
+.fsum {
+    flex: 1;
+    min-width: 0;
+}
+.fsum .fname {
+    padding: 0 0 2px;
+    overflow-wrap: anywhere;
+}
+.fpart b {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.fpart + .fpart::before {
+    content: ' · ';
+}
 .ffoot {
     display: flex;
-    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
     padding: 10px 20px;
     border-top: 1px solid var(--line);
+}
+.ffoot .grow,
+.ffoot .setname {
+    flex: 1;
 }

@@ -1,4 +1,4 @@
-// Orders page · what its components share: the view kept while the app is open (tab, search, date and shop filters,
+// Orders page · what its components share: the view kept while the app is open (tab, search, filters – orders-filters.js –,
 // sorting, the currency of the totals, open orders, the orders being edited and a new one) and what acts on the
 // orders – the order editor in place (read, ✎ edit, + New order, text pasted from a PDF), saving it (applyPurchase,
 // as the capture panel does), Move to…, merging, deleting. Figures run on the raw data and read `dataVersion`.
@@ -15,7 +15,8 @@ import { readOrder, rulesFor, textSnapshot } from "./reader/index.js";
 import { appSession, readingOfOrder, readingWithItem } from "./review.js";
 import { makeEditor } from "./editor.js";
 import { busy } from "../../core/async.js";
-import { norm } from "../../core/search.js";
+import { emptyFilters } from "../../core/filters.js";
+import { FILTERS } from "./filters.js";
 
 /** bgg.json's data, raw (for pure modules); a render that reads it re-renders after any change (dataVersion). */
 export const raw = () => (dataVersion.value, state.bgg);
@@ -23,12 +24,8 @@ export const raw = () => (dataVersion.value, state.bgg);
 export const view = reactive({
   tab: "all",
   q: "",
-  /** the Date column's filter: all | a year | '12m' | 'range' (from–to) */
-  period: "all",
-  from: "",
-  to: "",
-  /** the Shop column's filter: the shops ticked */
-  shops: [],
+  /** filter id -> its value (filters.js) */
+  filters: emptyFilters(FILTERS),
   sort: "date",
   desc: true,
   menu: null,
@@ -47,7 +44,8 @@ export const view = reactive({
 
 /* ---------- reading the orders ---------- */
 
-const itemsOf = (o) => (o.items || []).map((m) => ({ m, it: itemOf(raw(), m.kind, m.id) }));
+/** The order's items: [{ m (kind, id), it (the item; undefined when it's gone) }]. */
+export const itemsOf = (o) => (o.items || []).map((m) => ({ m, it: itemOf(raw(), m.kind, m.id) }));
 /** An amount paid in `from` in the order's currency (an item or the shipping paid in another: mixed currencies). */
 const inOrderCur = (amount, from, o) =>
   from && from !== (o.currency || "PLN")
@@ -68,7 +66,7 @@ export const shopOf = (o) => o.shop || o.name || "";
 export const problemsOf = (o) => orderProblems(raw(), o);
 export const namesOf = (o) => itemsOf(o).map((x) => x.it?.name || "?");
 /** Every name of the order's items, for the search: BGG's, your own (Polish…), games.json's. */
-const allNamesOf = (o) =>
+export const allNamesOf = (o) =>
   itemsOf(o).flatMap(({ it }) =>
     it
       ? [
@@ -83,61 +81,6 @@ const allNamesOf = (o) =>
 /** An amount in the "Totals in" currency (NBP rate of the order's date, or Settings' rates). */
 export function inCurrency(amount, o) {
   return priceConverter()(amount, o.currency || "PLN", view.currency || "PLN", o.date).value;
-}
-
-/** Every typed word somewhere in the texts (any case, accents or not: "zamki" finds "Zamki"). */
-const hasWords = (texts, words) => {
-  const t = norm(texts.filter(Boolean).join(" | "));
-  return words.every((w) => t.includes(w));
-};
-
-const thisYear = () => new Date().getFullYear();
-/** The Date filter as [from, to] (ISO days), or null for all time. */
-export function periodRange() {
-  const p = view.period;
-  if (p === "all") return null;
-  if (p === "12m") {
-    const d = new Date();
-    d.setFullYear(d.getFullYear() - 1);
-    return [d.toISOString().slice(0, 10), "9999"];
-  }
-  if (p === "range") return [view.from || "0000", view.to || "9999"];
-  return [`${p}-01-01`, `${p}-12-31`];
-}
-export const periods = () => ["all", String(thisYear()), String(thisYear() - 1), "12m", "range"];
-
-/** The orders after the date, shop and search filters (the tabs and the tiles count these). */
-export function filtered() {
-  const words = norm(view.q).split(" ").filter(Boolean);
-  const range = periodRange();
-  return ordersOf(raw()).filter(
-    (o) =>
-      (!range || (o.date && o.date >= range[0] && o.date <= range[1])) &&
-      (!view.shops.length || view.shops.includes(shopOf(o))) &&
-      (!words.length || hasWords([o.shop, o.name, o.url, ...allNamesOf(o)], words)),
-  );
-}
-
-const SORTS = {
-  date: (o) => o.date || "",
-  shop: (o) => shopOf(o).toLowerCase(),
-  products: (o) => inCurrency(productsOf(o), o),
-  shipping: (o) => inCurrency(shippingOf(o), o),
-  paid: (o) => inCurrency(paidOf(o), o),
-};
-/** The shown orders (the tab's), sorted by the column you picked; then the newest first. */
-export function shown() {
-  const all = filtered();
-  const list = view.tab === "problems" ? all.filter((o) => (o.items || []).length && problemsOf(o).length) : all;
-  const f = SORTS[view.sort] || SORTS.date;
-  const dir = view.desc ? -1 : 1;
-  return list
-    .map((o) => ({ o, k: f(o) }))
-    .sort(
-      (a, b) =>
-        (a.k < b.k ? -dir : a.k > b.k ? dir : 0) || String(b.o.date || "").localeCompare(String(a.o.date || "")),
-    )
-    .map((x) => x.o);
 }
 
 /** Everything saved with an order link, by link (↻ Recheck). */

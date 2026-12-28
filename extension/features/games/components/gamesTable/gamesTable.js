@@ -5,8 +5,8 @@ import { computed } from '../../../../core/vendor/reactivity.js';
 import { live } from '../../../../app/reactive-state.js';
 import { norm, extrasOf, mainStatus } from '../../bgg.js';
 import { tabOf, view, columns, gridColumns } from '../../view.js';
-import { FILTERS, passes } from '../../filters.js';
-import { filtersOn, gameFacts, itemFacts } from '../../games-filters.js';
+import { FILTERS } from '../../filters.js';
+import { filters, gameFacts, itemFacts } from '../../games-filters.js';
 import { raw, tabGames, kidsOf, paidOf, looseHere, costOf, insertsFor } from '../../games-data.js';
 
 /** The tab's rows: { games, rows, orphans, info, empty }; labels: the component's. */
@@ -15,13 +15,14 @@ function tableOf(labels) {
     const when = iso => (iso ? new Date(iso).toLocaleString() : labels.never);
     const words = norm(view.q).split(' ').filter(Boolean);
     const match = it => words.every(w => norm([it.name, ...Object.values(it.names || {})].join(' ')).includes(w));
-    const on = filtersOn();
+    const on = filters.onIds();
+    const passes = filters.matcher();
 
     if (tabOf().universal) {
         // your own upgrades for no game in particular; every model can pick them as upgrades
         let ups = extrasOf(db, null)
             .map(live)
-            .filter(x => match(x) && passes(view.filters, on, itemFacts(x, 'extra')));
+            .filter(x => match(x) && passes(itemFacts(x, 'extra')));
         ups.sort((a, b) => (view.desc ? -1 : 1) * a.name.localeCompare(b.name));
         return {
             games: [],
@@ -35,7 +36,7 @@ function tableOf(labels) {
     const games = tabGames();
     let shown = games;
     if (words.length) shown = shown.filter(g => match(g) || kidsOf(g).some(match));
-    if (on.length) shown = shown.filter(g => passes(view.filters, on, gameFacts(g)));
+    if (on.length) shown = shown.filter(g => passes(gameFacts(g)));
     const designer = it => (it.designers || [])[0] || '\uffff';
     const byName = (a, b) => a.name.localeCompare(b.name);
     const key = {
@@ -60,7 +61,7 @@ function tableOf(labels) {
 
     // expansions in this status whose base game isn't in this tab (counted in the tab's total); a filter about games
     // (players, plays, an insert…) leaves them out
-    const orphans = on.every(id => FILTERS[id].own) ? looseHere().filter(e => (!words.length || match(e)) && passes(view.filters, on, itemFacts(e, 'bgg'))) : [];
+    const orphans = on.every(id => FILTERS[id].own) ? looseHere().filter(e => (!words.length || match(e)) && passes(itemFacts(e, 'bgg'))) : [];
     return {
         games,
         rows: shown.map(g => ({ key: `g:${g.id}`, item: g, kind: 'game' })),

@@ -1,12 +1,14 @@
-// <g-models-page>: the Models page (#/) – your models as cards (search, sort, the site filter, "changed since the last
-// site update", "older template") or, on another tab, the Statistics from Printables and MakerWorld (the tabs: <g-models-head>); Plans opens what you plan next.
+// <g-models-page>: the Models page (#/) – your models as cards (search, sort, filters:
+// <g-filter-panel>) or, on another tab, the Statistics from Printables and MakerWorld (the tabs: <g-models-head>); Plans opens what you plan next.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { lib, models, shownModels, thumbs, SORTS, SITE_FILTERS } from '../../models-data.js';
+import { lib, models, thumbs, SORTS } from '../../models-data.js';
+import { filters, shownModels } from '../../models-filters.js';
 import { STAT_SITES, statsOf } from '../../stats.js';
 
 export class ModelsPage extends Component {
     lib = lib;
+    filters = filters;
 
     get isStats() {
         return lib.tab === 'stats';
@@ -21,10 +23,6 @@ export class ModelsPage extends Component {
 
     get sorts() {
         return SORTS.map(id => ({ id, label: this.labels[`sort_${id}`] }));
-    }
-
-    get siteFilters() {
-        return SITE_FILTERS.map(id => ({ id, label: this.labels[`site_${id}`] }));
     }
 
     get shown() {
@@ -61,17 +59,5 @@ export class ModelsPage extends Component {
 
     setSort(e) {
         lib.sort = e.currentTarget.value;
-    }
-
-    setSite(e) {
-        lib.site = e.currentTarget.value;
-    }
-
-    setChanged(e) {
-        lib.changed = e.detail;
-    }
-
-    setOutdated(e) {
-        lib.outdated = e.detail;
     }
 }

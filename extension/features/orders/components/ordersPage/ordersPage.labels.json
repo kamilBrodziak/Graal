@@ -32,14 +32,12 @@
         "filterShop": "Filter by shop",
         "datesTitle": "Orders placed",
         "shopsTitle": "Shops",
-        "noDateNote": "Orders with no date show only under All time.",
-        "period_all": "All time",
-        "period_12m": "Last 12 months",
-        "period_range": "Between dates…",
+        "noDateNote": "Orders with no date aren't in any dates.",
         "noMatch": "No order matches.",
         "noOrders": "No orders yet. Capture one on a shop's order page (right-click › Graal: capture this order), or + New order.",
         "privacyOn": "Privacy is on: your orders are hidden.",
-        "showOrders": "Turn privacy off"
+        "showOrders": "Turn privacy off",
+        "filtersTitle": "Filter your orders: date, shop, amounts, what's in them…"
     },
     "pl": {
         "orders": "Zamówienia",
@@ -74,13 +72,11 @@
         "filterShop": "Filtruj po sklepie",
         "datesTitle": "Zamówione",
         "shopsTitle": "Sklepy",
-        "noDateNote": "Zamówienia bez daty są widoczne tylko przy Cały czas.",
-        "period_all": "Cały czas",
-        "period_12m": "Ostatnie 12 miesięcy",
-        "period_range": "Między datami…",
+        "noDateNote": "Zamówienia bez daty nie mieszczą się w żadnych datach.",
         "noMatch": "Żadne zamówienie nie pasuje.",
         "noOrders": "Jeszcze brak zamówień. Przechwyć je na stronie zamówienia w sklepie (prawy przycisk › Graal: przechwyć to zamówienie) albo + Nowe zamówienie.",
         "privacyOn": "Prywatność jest włączona: Twoje zamówienia są ukryte.",
-        "showOrders": "Wyłącz prywatność"
+        "showOrders": "Wyłącz prywatność",
+        "filtersTitle": "Filtruj zamówienia: data, sklep, kwoty, zawartość…"
     }
 }

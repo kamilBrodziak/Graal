@@ -23,7 +23,7 @@
         <p class="tnote small muted" g:if={convNote}>{convNote}</p>
         <div class="toolbar ofind">
             <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
-            <g-filter-chips chips={chips} ondrop={dropFilter} onclearall={clearFilters}></g-filter-chips>
+            <g-filter-panel filters={filters} hint={labels.filtersTitle}></g-filter-panel>
             <span class="grow"></span>
             <button g:if={anyOpen} onclick={collapse}>{labels.collapseAll}</button>
         </div>

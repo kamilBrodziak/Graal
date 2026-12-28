@@ -1,7 +1,8 @@
 // <g-plays-table>: your plays as a table – the column headers (<g-col-head>: a name sorts, the funnel filters by date,
 // result or who played), a row per play (<g-play-row>), and Show more under a long list.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { view, STATES, rows, allRows, setFilters, showMore, playersList, stateCounts } from '../../plays-data.js';
+import { view, allRows, showMore } from '../../plays-data.js';
+import { filters, rows } from '../../plays-filters.js';
 
 /** The columns after the toggle and the cover; `fn`: it has a filter. */
 const COLS = [{ id: 'game' }, { id: 'date', fn: true }, { id: 'result', fn: true }, { id: 'players', fn: true }, { id: 'time' }, { id: 'place' }];
@@ -12,8 +13,6 @@ export class PlaysTable extends Component {
 
     get cols() {
         const L = this.labels;
-        const f = view.filters;
-        const on = { date: !!(f.from || f.to), result: f.result.length > 0, players: f.players.length > 0 };
         return [
             { id: '_tog' },
             { id: '_img' },
@@ -21,12 +20,12 @@ export class PlaysTable extends Component {
                 id: c.id,
                 label: L[`col_${c.id}`],
                 fn: !!c.fn,
-                fnOn: !!on[c.id],
+                fnOn: !!c.fn && filters.on(c.id),
                 fnTitle: c.fn ? L[`filterBy_${c.id}`] : '',
                 menuTitle: c.fn ? L[`filter_${c.id}`] : '',
-                opts: view.menu === c.id ? this.optsOf(c.id) : [],
-                multi: true,
-                range: c.id === 'date' ? { from: f.from, to: f.to } : null,
+                opts: view.menu !== c.id ? [] : c.id === 'players' ? filters.options(c.id) : filters.choices(c.id),
+                multi: c.id !== 'date',
+                range: c.id === 'date' ? filters.range('date') : null,
                 foot: true,
             })),
         ];
@@ -65,17 +64,15 @@ export class PlaysTable extends Component {
     }
 
     pick(e) {
-        const { id, value, on } = e.detail;
-        const v = view.filters[id];
-        setFilters({ [id]: on ? [...v, value] : v.filter(x => x !== value) });
+        filters.choose(e.detail.id, e.detail.value, e.detail.on);
     }
 
     setRange(e) {
-        setFilters({ from: e.detail.from, to: e.detail.to });
+        filters.setRange(e.detail.id, e.detail.from, e.detail.to);
     }
 
     clear(e) {
-        setFilters(e.detail === 'date' ? { from: '', to: '' } : { [e.detail]: [] });
+        filters.clear(e.detail);
         view.menu = null;
     }
 
@@ -85,13 +82,5 @@ export class PlaysTable extends Component {
 
     moreRows() {
         showMore();
-    }
-
-    optsOf(id) {
-        const f = view.filters;
-        if (id === 'players') return playersList().map(p => ({ value: p.id, label: p.name, on: f.players.includes(p.id), count: p.count }));
-        if (id !== 'result') return [];
-        const n = stateCounts();
-        return STATES.filter(s => n[s]).map(s => ({ value: s, label: this.labels[`state_${s}`], on: f.result.includes(s), count: n[s] }));
     }
 }

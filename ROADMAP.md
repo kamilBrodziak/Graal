@@ -25,16 +25,6 @@ it's done; add notes under it as decisions are made. Only things to build belong
 - Then a filter on the Games page: games without sleeves (none / partly / fully sleeved, no cards). What to buy is in
   Market: stock.
 
-### Games: filters
-
-- **Saved sets of filters**: a button in the Filters panel saves what's on under a name; a new entry in its rail lists the
-  sets, each applied with one click. Sets are dynamic: "last year" is always the last year. Today a preset fills in
-  fixed dates (games/filters.js `presetRange`), so a set has to keep the preset's name, not its dates; the same for
-  "over the average".
-- **The same panel on other pages**: make `gamesFilters` a shared component. Orders (date, shop) and Plays (result,
-  players, dates, game) first, then Models (site, changed, outdated). Inserts, Buy, Sell and the Log have too little to
-  filter.
-
 ### Market: games to consider selling
 
 - Games played little or long ago, ranked by a score, not only filtered (a plain "not played for a year" lists most of a

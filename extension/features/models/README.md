@@ -1,8 +1,9 @@
 # Models: writing the listings
 
 ```
-models-page.js     #/ : mounts <g-models-page> – your models as cards (search, sort, site filter, switches) and the
-                   Statistics tab; models-data.js: the view state, sorting / filters, covers, number formats
+models-page.js     #/ : mounts <g-models-page> – your models as cards (search, sort, filters) and the
+                   Statistics tab; models-data.js: the view state, covers, number formats;
+                   filters.js, models-filters.js: the filters (core/README.md › Filters) and the models they leave, sorted
 model-page.js      #/model/<id>, #/model/new: mounts <g-model-page> (opens a copy: model-data.js openModel);
                    model-data.js: the open model (reactive, saved by itself), language, checks, marks, publishing;
                    model-actions.js: copy, publish job, photo thumbnails

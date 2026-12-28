@@ -5,6 +5,7 @@
 // "?open=<order id>" (its "→ order": that order open and in view).
 import { load } from "../../core/ui/component/component.js";
 import { view, startNew } from "./orders-data.js";
+import { filters } from "./orders-filters.js";
 import { state } from "../../app/state.js";
 
 await load(new URL("./components/ordersPage/ordersPage.js", import.meta.url));
@@ -14,7 +15,12 @@ export const page = {
   open({ query }) {
     if (query.get("add")) startNew(query.get("add"));
     const want = query.get("open");
-    if (want && state.bgg.orders?.[want]) view.open.add(want);
+    if (want && state.bgg.orders?.[want]) {
+      view.open.add(want);
+      // its row is there whatever was searched or filtered
+      Object.assign(view, { tab: "all", q: "" });
+      filters.clearAll();
+    }
     if (query.toString()) history.replaceState(null, "", "#/orders");
     if (!want) return;
     return {

@@ -10,12 +10,7 @@
         <select class="sort" value={lib.sort} onchange={setSort}>
             <option g:for={sorts} g:item="o" key={o.id} value={o.id}>{o.label}</option>
         </select>
-        <select class="sitefilter" value={lib.site} onchange={setSite}>
-            <option g:for={siteFilters} g:item="o" key={o.id} value={o.id}>{o.label}</option>
-        </select>
-        <g-switch-toggle checked={lib.changed} label={labels.changed} hint={labels.changedTitle} onchange={setChanged}></g-switch-toggle>
-        <g-switch-toggle checked={lib.outdated} label={labels.outdated} hint={labels.outdatedTitle} onchange={setOutdated}>
-        </g-switch-toggle>
+        <g-filter-panel filters={filters} hint={labels.filtersTitle}></g-filter-panel>
         <span class="grow"></span>
         <span class="small muted">{count}</span>
     </div>

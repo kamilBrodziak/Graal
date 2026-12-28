@@ -42,6 +42,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Filters** (beside the search) narrows the list: price, cost per play, purchase date, your and BGG's rating, plays and
   when you last played, player count (can be played, recommended, best), play time, weight, inserts, expansions,
   mechanic, category, designer, publisher and your edition's language. Filters combine; each shows as a chip to drop.
+- **Save filters…** (in **Filters**, also on Models, Orders and Plays) keeps the filters that are on under a name; **Saved
+  filters** lists them, each with **Apply**. "Last year" in a saved one is always the last year.
 - An open game's **General** tab: BGG's facts (players and the counts it's best with, time, age, weight,
   categories, language dependence, box size), your copies (each, when a game is in your collection more than once)
   and its editions in your languages; **Stats**: ratings, ranks and your plays, with the price per play and per hour, average time and score,
@@ -57,7 +59,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 ### Models (your insert listings)
 
-- One tile per model, with sorting and filters (where it's published, changed since the last update…).
+- One tile per model, with sorting and **Filters**: where it's published, changed since the last update, dates, downloads,
+  likes, makes, game.
 - A form with a live preview of each site: game, title, files, photos, numbers, description, tags.
 - **Tags**: the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them all);
   remove one to let the next in.
@@ -99,8 +102,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **⚙ Customize** turns each statistic on or off; **Show all** brings them back.
 - **Plays to your target**: type what a play may cost you, and see how many more plays each game needs.
 - Spending shows only with **Orders & prices** on; amounts hide with privacy.
-- **Plays** (the switch at the top): every play in a table to search, sort and filter by date, result or player; open one
-  for its players, scores and comment.
+- **Plays** (the switch at the top): every play in a table to search, sort and filter (game, date, time, place, result, players…);
+  open one for its players, scores and comment.
 - **Posts** (the switch at the top): a month or a year as a post to copy – tick **Bought**, **Sold**, **Played** (one alone
   makes its own post), **Prices** if you want them, and for this year and the next **Waiting for** (your preorders).
 - Every post comes for the forum (BBCode), Facebook (plain text) and BGG, each in the language you pick.

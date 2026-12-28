@@ -6,7 +6,8 @@ import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
 import { norm } from "./bgg.js";
 import { homeOf, parentOf } from "./family.js";
-import { emptyFilters } from "./filters.js";
+import { emptyFilters } from "../../core/filters.js";
+import { FILTERS } from "./filters.js";
 
 // tabs by BGG status. Owned / Preordered / Previously owned don't overlap; Want to play and Want to sell (BGG's
 // "for trade") also show games that are in another tab. edit: prices and order links can be changed; tiles: cost tiles.
@@ -60,8 +61,8 @@ export const view = reactive({
   gameSort: "name",
   ratingSort: "mine", // the Rating column sorts by your rating or BGG's average (RATING_SORTS)
   desc: false,
-  /** filter id -> its value (filters.js); the same whatever tab is open, each used where it applies */
-  filters: emptyFilters(),
+  /** filter id -> its value (core/filters.js); the same whatever tab is open, each used where it applies */
+  filters: emptyFilters(FILTERS),
   /** the column whose filter / sort menu is open */
   menu: null,
   /** open games (row keys) and the inner tab each shows */

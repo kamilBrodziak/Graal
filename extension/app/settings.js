@@ -32,6 +32,8 @@ export const DEFAULT_SETTINGS = {
   // your target; null: not set)
   statsHidden: [],
   statsPlayTarget: null,
+  // the filters you saved under a name, of every page (app/page-filters.js): { id, page, name, filters, currency? }
+  filterSets: [],
   // Posts (Stats › Posts, Buy › Want to buy; features/posts/posts-data.js): the parts a summary has, whether it shows
   // prices, and the language each place gets (one missing: the forum's; BGG: English)
   postParts: { bought: true, sold: true, played: true, waiting: false },

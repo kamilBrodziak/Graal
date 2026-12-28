@@ -15,6 +15,7 @@ export const SHARED = [
     'checkList',
     'colHead',
     'filterChips',
+    'filterPanel',
     'suggestField',
     'foldCard',
     'confirmBar',

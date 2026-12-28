@@ -7,7 +7,9 @@
 .tnote {
     margin: -6px 0 4px;
 }
+/* the Filters panel opens under the bar */
 .ofind {
+    position: relative;
     margin: 12px 0 10px;
 }
 .ofind input[type='search'] {

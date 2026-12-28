@@ -111,6 +111,19 @@ def run(T, v):
     page.wait_for_timeout(300)
     assert rows.count() == 2
 
+    # ---- the Filters panel: who played, by name ----
+    plays_panel = page.locator("g-plays-page g-filter-panel")
+    plays_panel.locator("button.fbtn").click()
+    plays_panel.locator("g-tab-bar button", has_text="Players").click()
+    plays_panel.locator("[data-filter=players] g-suggest-field input").type("ewa")
+    page.wait_for_timeout(300)
+    plays_panel.locator("[data-filter=players] .sg").first.click()
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(out / "stats-plays-panel.png"))
+    assert rows.count() == 1 and "Ewa" in deep_text(plays_panel.locator("g-filter-chips")), deep_text(plays_panel.locator("g-filter-chips"))
+    plays_panel.locator(".ffoot button", has_text="Clear all").click()
+    page.keyboard.press("Escape")
+
     # ---- a game's link: only its plays, as a filter ----
     page.goto(base + "#/stats/plays?game=1")
     page.wait_for_timeout(500)

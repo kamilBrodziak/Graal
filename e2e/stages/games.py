@@ -215,7 +215,7 @@ def run(T, v):
     page.wait_for_timeout(300)
     # the Filters panel: a player count BGG calls best, a price range, a searched category, a preset; their chips
     rows = page.locator(".gtable .grow-row[data-key^='g:']")
-    panel = page.locator("g-games-filters")
+    panel = page.locator("g-filter-panel")
     field = lambda name: panel.locator(f"[data-filter={name}]")
     category = lambda name: panel.locator("g-tab-bar button", has_text=name).click()
     all_rows = rows.count()
@@ -243,7 +243,7 @@ def run(T, v):
     field("category").locator(".sg", has_text="Economic").click()
     page.wait_for_timeout(400)
     page.screenshot(path=str(out / "09f-games-filters-on.png"))
-    chips = deep_text(page.locator("g-games-chips"))
+    chips = deep_text(page.locator("g-filter-chips"))
     for part in ["Players", "4 · best", "from 100 PLN", "Economic"]:
         assert part in chips, (part, chips)
     assert rows.count() == 1 and "Filters (3)" in panel.locator("button.fbtn").inner_text(), (rows.count(), panel.locator("button.fbtn").inner_text())
@@ -266,7 +266,7 @@ def run(T, v):
     assert rows.count() == all_rows and page.locator(".fchip").count() == 0, "an impossible range filters nothing"
     field("plays").locator("button", has_text="Never played").click()
     page.wait_for_timeout(300)
-    assert rows.count() == 0 and "Never played" in deep_text(page.locator("g-games-chips")), "a played game isn't never played"
+    assert rows.count() == 0 and "Never played" in deep_text(page.locator("g-filter-chips")), "a played game isn't never played"
     page.keyboard.press("Escape")
     page.wait_for_timeout(200)
     assert panel.locator(".fpanel").count() == 0, "Escape didn't close the Filters panel"
@@ -278,7 +278,7 @@ def run(T, v):
     page.locator(".colmenu .range input").nth(1).fill("7.5")
     page.locator(".colmenu .range input").nth(1).press("Tab")
     page.wait_for_timeout(300)
-    assert rows.count() == 0 and "up to 7.5" in deep_text(page.locator("g-games-chips")), deep_text(page.locator("g-games-chips"))
+    assert rows.count() == 0 and "up to 7.5" in deep_text(page.locator("g-filter-chips")), deep_text(page.locator("g-filter-chips"))
     page.locator(".colmenu .range input").nth(1).fill("11")
     page.locator(".colmenu .range input").nth(1).press("Tab")
     page.wait_for_timeout(300)
@@ -286,6 +286,57 @@ def run(T, v):
     page.locator(".colmenu .mfoot button", has_text="Clear").click()
     page.wait_for_timeout(300)
     assert rows.count() == all_rows and page.locator(".fchip").count() == 0
+    # saved filters: none at first; what's on is kept under a name (a preset by its name) in settings.json, not the browser
+    saved = lambda: page.evaluate("""async () => (await (await import('../app/state.js')).state.store.file('settings.json').read()).filterSets""")
+    foot = lambda text: panel.locator(".ffoot button", has_text=text)
+    panel.locator("button.fbtn").click()
+    assert foot("Save filters").is_disabled() and panel.locator("g-tab-bar button", has_text="Saved filters").count() == 0
+    category("Buying")
+    field("bought").locator("button", has_text="Last year").click()
+    category("Players & time")
+    field("players").locator("input").fill("4")
+    field("players").locator("input").press("Tab")
+    foot("Save filters").click()
+    page.keyboard.type("Four players")
+    page.screenshot(path=str(out / "09i-games-filters-name.png"))
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(1200)
+    page.screenshot(path=str(out / "09j-games-filters-saved.png"))
+    fset = panel.locator(".fset")
+    summary = deep_text(fset)
+    for part in ["Four players", "Bought: Last year", "Players: 4 · can be played"]:
+        assert part in summary, (part, summary)
+    assert [(s["page"], s["name"], s["filters"]["bought"]["pick"]) for s in saved()] == [("games", "Four players", "lastYear")], saved()
+    foot("Clear all").click()
+    # a filter Graal doesn't have (any more) is left out of the summary and of what's applied
+    page.evaluate("""async () => {
+        const { rs } = await import('../app/reactive-state.js');
+        const [s] = rs.settings.filterSets;
+        s.filters.goneFilter = ['x'];
+        s.filters.bought = { pick: 'goneChoice', from: '', to: '' };
+    }""")
+    page.wait_for_timeout(300)
+    assert "Players: 4" in deep_text(fset) and "Bought" not in deep_text(fset) and "gone" not in deep_text(fset), deep_text(fset)
+    fset.locator("button", has_text="Apply").click()
+    page.wait_for_timeout(300)
+    assert panel.locator(".fpanel").count() == 0 and page.locator(".fchip").count() == 1, "applied, and the panel closed"
+    assert "4 · can be played" in deep_text(page.locator("g-filter-chips"))
+    # the same name replaces the set; × asks first, and with the last set its entry goes
+    panel.locator("button.fbtn").click()
+    foot("Save filters").click()
+    page.keyboard.type("four players")
+    assert foot("Replace").count() == 1
+    page.keyboard.press("Escape")
+    assert panel.locator(".fpanel").count() == 1 and foot("Save filters").count() == 1, "Escape leaves only the naming"
+    category("Saved filters")
+    fset.locator("button", has_text="×").click()
+    fset.locator("g-confirm-bar button", has_text="Remove").click()
+    page.wait_for_timeout(1200)
+    assert fset.count() == 0 and panel.locator("g-tab-bar button", has_text="Saved filters").count() == 0 and saved() == [], saved()
+    foot("Clear all").click()
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(300)
+    assert rows.count() == all_rows
     open_game()
     inner("General")
     general_tab = deep_text(page.locator(".gopen g-game-about"))

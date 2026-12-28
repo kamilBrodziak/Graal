@@ -1,0 +1,42 @@
+{
+  "en": {
+    "opt_thisYear": "This year",
+    "opt_lastYear": "Last year",
+    "opt_last12": "Last 12 months",
+    "opt_not6": "Not in the last 6 months",
+    "opt_not12": "Not in the last 12 months",
+    "opt_yes": "Yes",
+    "opt_no": "No",
+    "how_can": "can be played",
+    "how_recommended": "recommended",
+    "how_best": "best",
+    "playersText": "{n} · {how}",
+    "fromText": "from {v}",
+    "toText": "up to {v}",
+    "problem_min": "Can't be less than {n}",
+    "problem_max": "Can't be more than {n}",
+    "problem_whole": "Whole numbers only",
+    "problem_order": "“From” can't be more than “To”",
+    "problem_orderDate": "“From” can't be after “To”"
+  },
+  "pl": {
+    "opt_thisYear": "W tym roku",
+    "opt_lastYear": "W zeszłym roku",
+    "opt_last12": "Ostatnie 12 miesięcy",
+    "opt_not6": "Nie w ostatnich 6 miesiącach",
+    "opt_not12": "Nie w ostatnich 12 miesiącach",
+    "opt_yes": "Tak",
+    "opt_no": "Nie",
+    "how_can": "da się zagrać",
+    "how_recommended": "polecana",
+    "how_best": "najlepsza",
+    "playersText": "{n} · {how}",
+    "fromText": "od {v}",
+    "toText": "do {v}",
+    "problem_min": "Nie mniej niż {n}",
+    "problem_max": "Nie więcej niż {n}",
+    "problem_whole": "Tylko liczby całkowite",
+    "problem_order": "„Od” nie może być większe niż „Do”",
+    "problem_orderDate": "„Od” nie może być później niż „Do”"
+  }
+}

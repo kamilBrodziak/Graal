@@ -12,7 +12,8 @@ Plans, Log), `confirmBar` (asks before doing something, no dialog), `switchToggl
 field keys and core/ui/marks.js outlines), `richText` (HTML the app made), `langSwitch` (the language pills),
 `findBox` (Find a setting, Ctrl+K), `previewBox` (a listing as a site shows it, with Copy), `helpTip` (a ? that shows a note on hover), `checkList` (things to fix
 or translate, each a link), `colHead` (a table's sortable column headers with filter menus), `filterChips` (the
-filters that are on), `suggestField` (a search field with suggestions; `meta` as badge data). Read this,
+filters that are on), `filterPanel` (a page's Filters button, panel, chips and saved filters: core/README.md › Filters),
+`suggestField` (a search field with suggestions; `meta` as badge data). Read this,
 CLAUDE.md and `extension/features/games/README.md` before working on components.
 
 ## Why

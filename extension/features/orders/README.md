@@ -31,7 +31,8 @@ editor.js          the order editor's shared state: a reactive Session (`makeEdi
 review.js          a Session from a saved / new / pasted order (`appSession`), the Saves as search (`pickerResults`),
                    issues, fixes (pure)
 words.js           the editor's words from its components' labels (what a line saves as, issues, short dates)
-orders-data.js     the Orders page's view (tab, search, date / shop filters, sorting, "Totals in"), editing in place,
+filters.js, orders-filters.js  the Orders page's filters (core/README.md › Filters) and the orders they leave, sorted
+orders-data.js     the Orders page's view (tab, search, filters, sorting, "Totals in"), editing in place,
                    saving (applyPurchase under the lock), Move to…, merge, delete
 orders-page.js     #/orders: mounts <g-orders-page>; "?add=kind:id" (a new order with it), "?open=<id>"
 recheck-data.js    ↻ Recheck (the Recheck tab, <g-order-recheck>): reading the order links, fixes; recheck.js compares a

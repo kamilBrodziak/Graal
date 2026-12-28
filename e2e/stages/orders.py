@@ -224,6 +224,45 @@ def run(T, v):
     capture["ordersPage"] = deep_text(page.locator(".olist"))[:600]
     capture["ordersTiles"] = deep_text(page.locator("g-orders-page g-stat-tiles"))[:300]
     page.screenshot(path=str(out / "09d-orders.png"), full_page=True)
+    # the Filters panel: an amount and what's in the orders, then a column's menu
+    order_rows = page.locator("g-order-row")
+    all_orders = order_rows.count()
+    orders_panel = page.locator("g-orders-page g-filter-panel")
+    orders_panel.locator("button.fbtn").click()
+    orders_panel.locator("g-tab-bar button", has_text="Amounts").click()
+    orders_panel.locator("[data-filter=paid] input").first.fill("1000000")
+    orders_panel.locator("[data-filter=paid] input").first.press("Tab")
+    page.wait_for_timeout(300)
+    assert order_rows.count() == 0, "no order cost a million"
+    # saved, its amount stays in the currency it was typed in: applying goes back to it
+    orders_panel.locator(".ffoot button", has_text="Save filters").click()
+    page.keyboard.type("A million")
+    page.keyboard.press("Enter")
+    page.keyboard.press("Escape")
+    page.locator("g-orders-page select.cur").select_option("EUR")
+    page.wait_for_timeout(300)
+    orders_panel.locator("button.fbtn").click()
+    million = deep_text(orders_panel.locator(".fset"))
+    assert "A million" in million and "PLN" in million and "EUR" not in million, million
+    orders_panel.locator(".fset button", has_text="Apply").click()
+    page.wait_for_timeout(300)
+    assert page.locator("g-orders-page select.cur").input_value() == "PLN" and order_rows.count() == 0
+    orders_panel.locator("button.fbtn").click()
+    orders_panel.locator(".ffoot button", has_text="Clear all").click()
+    orders_panel.locator("g-tab-bar button", has_text="What's in it").click()
+    orders_panel.locator("[data-filter=contents] button", has_text="Bundles").click()
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(out / "09d2-orders-filters.png"))
+    assert 0 < order_rows.count() <= all_orders and "Bundles" in deep_text(orders_panel.locator("g-filter-chips")), order_rows.count()
+    orders_panel.locator(".ffoot button", has_text="Clear all").click()
+    page.keyboard.press("Escape")
+    page.locator(".olist .th", has_text="Shop").locator("button.fn").click()
+    page.locator(".colmenu label").first.click()
+    page.wait_for_timeout(300)
+    assert 0 < order_rows.count() and page.locator(".fchip").count() == 1
+    page.locator(".colmenu .mfoot button", has_text="Clear").click()
+    page.wait_for_timeout(300)
+    assert order_rows.count() == all_orders
     # the order read (its receipt), then ✎: the same receipt editable in place; left without saving
     page.locator(".order .oacts button", has_text="✎").first.click()
     page.locator(".order.editing .rows .row").first.wait_for(timeout=10000)

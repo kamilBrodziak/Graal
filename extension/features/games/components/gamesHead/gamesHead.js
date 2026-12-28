@@ -5,7 +5,7 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { view, columns, SORT_MENUS } from '../../view.js';
 import { FILTERS } from '../../filters.js';
-import { usable, editable, filterOn, clearFilter, chooseFilter, setFilterRange, choicesOf, filterName, filterProblem, unitOf } from '../../games-filters.js';
+import { filters } from '../../games-filters.js';
 
 /** The filters a column's menu can hold: the Rating column's is the rating it sorts by. */
 const filtersOfColumn = id => (id === 'rating' ? ['rating', 'bggRating'] : [id]);
@@ -13,11 +13,9 @@ const filterOf = id => (id === 'rating' && view.ratingSort === 'bgg' ? 'bggRatin
 
 /** A column menu's from – to, or nothing for a filter without one. */
 function rangeOf(id) {
-    const f = FILTERS[id];
-    if (!f?.type || !editable(id)) return undefined;
-    const { from, to } = view.filters[id];
-    const unit = unitOf(id);
-    return { from, to, type: f.type === 'date' ? 'date' : 'number', min: f.min, max: f.max, step: f.step, problem: filterProblem(id), label: unit ? `${filterName(id)} (${unit})` : filterName(id) };
+    if (!FILTERS[id]?.type || !filters.editable(id)) return undefined;
+    const unit = filters.unit(id);
+    return { ...filters.range(id), label: unit ? `${filters.name(id)} (${unit})` : filters.name(id) };
 }
 
 export class GamesHead extends Component {
@@ -35,8 +33,8 @@ export class GamesHead extends Component {
                 const picked = sorts && view[sorts.field];
                 let opts = [];
                 if (view.menu === c.id && sorts) opts = sorts.sorts.map(value => ({ value, label: l[`sort_${c.id}_${value}`], on: picked === value }));
-                else if (view.menu === c.id && usable(c.id)) opts = choicesOf(c.id);
-                const fn = !!sorts || usable(c.id);
+                else if (view.menu === c.id && filters.usable(c.id)) opts = filters.choices(c.id);
+                const fn = !!sorts || filters.usable(c.id);
                 // the column's name says what it sorts by when it isn't its first sort
                 const by = sorts && picked !== sorts.sorts[0] ? format(l.colBy, { col: l[`col_${c.id}`], sort: l[`sort_${c.id}_${picked}`] }) : '';
                 return {
@@ -44,14 +42,14 @@ export class GamesHead extends Component {
                     align: c.align,
                     label: by || l[`col_${c.id}`],
                     fn,
-                    fnOn: filtersOfColumn(c.id).some(id => usable(id) && filterOn(id)),
+                    fnOn: filtersOfColumn(c.id).some(id => filters.usable(id) && filters.on(id)),
                     fnTitle: sorts ? l[`sortBy_${c.id}`] : fn ? l[`filterBy_${c.id}`] : '',
                     more: !!sorts,
-                    menuTitle: sorts ? l[`sortBy_${c.id}`] : fn ? filterName(c.id) : '',
+                    menuTitle: sorts ? l[`sortBy_${c.id}`] : fn ? filters.name(c.id) : '',
                     opts,
                     multi: !sorts && FILTERS[c.id]?.kind === 'list',
                     range: view.menu === c.id ? rangeOf(filterOf(c.id)) : undefined,
-                    foot: usable(c.id),
+                    foot: filters.usable(c.id),
                 };
             }),
         ];
@@ -72,16 +70,16 @@ export class GamesHead extends Component {
         if (SORT_MENUS[id]) {
             view[SORT_MENUS[id].field] = value;
             view.sort = id;
-        } else chooseFilter(id, value, on);
+        } else filters.choose(id, value, on);
     }
 
     setRange(e) {
         const { id, from, to } = e.detail;
-        setFilterRange(filterOf(id), from, to);
+        filters.setRange(filterOf(id), from, to);
     }
 
     clear(e) {
-        clearFilter(filterOf(e.detail));
+        filters.clear(filterOf(e.detail));
         view.menu = null;
     }
 

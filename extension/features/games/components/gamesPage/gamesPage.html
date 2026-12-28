@@ -42,8 +42,7 @@
         <g-games-tiles></g-games-tiles>
         <div class="toolbar gfind">
             <input type="search" placeholder={labels.search} value={view.q} oninput={search} />
-            <g-games-filters></g-games-filters>
-            <g-games-chips></g-games-chips>
+            <g-filter-panel filters={filters} hint={labels.filtersTitle}></g-filter-panel>
             <span class="grow"></span>
             <button hidden={!anyOpen} onclick={collapse}>{labels.collapseAll}</button>
         </div>

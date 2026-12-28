@@ -35,7 +35,8 @@
         "ratesChecking": "Checking exchange rates…",
         "ratesFetchedOne": "Fetched NBP rates (1 request)",
         "ratesFetched": "Fetched NBP rates ({n} requests)",
-        "ratesError": "NBP rates unavailable ({error}) – using the Settings rates"
+        "ratesError": "NBP rates unavailable ({error}) – using the Settings rates",
+        "filtersTitle": "Filter your games: price, dates, ratings, plays, players, mechanics…"
     },
     "pl": {
         "games": "Gry",
@@ -72,6 +73,7 @@
         "ratesChecking": "Sprawdzam kursy walut…",
         "ratesFetchedOne": "Pobrano kursy NBP (1 zapytanie)",
         "ratesFetched": "Pobrano kursy NBP (zapytań: {n})",
-        "ratesError": "Kursy NBP niedostępne ({error}) – używam kursów z Ustawień"
+        "ratesError": "Kursy NBP niedostępne ({error}) – używam kursów z Ustawień",
+        "filtersTitle": "Filtruj gry: cena, daty, oceny, rozgrywki, liczba graczy, mechaniki…"
     }
 }

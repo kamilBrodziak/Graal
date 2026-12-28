@@ -1,5 +1,5 @@
 // <g-games-page>: the Games page (#/games) – toolbar (View menu, currency, CSV import), the tabs, the find bar with
-// the Filters panel and the filter chips, and the table (or the ⚠ Problems list); the empty state before any BGG data. Prices (the currency,
+// the filters (<g-filter-panel>: the panel, saved sets, chips), and the table (or the ⚠ Problems list); the empty state before any BGG data. Prices (the currency,
 // rates, shipping) and inserts show with their parts turned on (Settings › Features).
 import { Component, renderAround, format } from '../../../../core/ui/component/component.js';
 import { state, app, saveSettings } from '../../../../app/state.js';
@@ -9,6 +9,7 @@ import { importBggCsv } from '../../collection.js';
 import { extrasOf } from '../../bgg.js';
 import { indexed } from '../../lookup.js';
 import { TABS, view } from '../../view.js';
+import { filters } from '../../games-filters.js';
 import { raw, allItems, currencies, showSleeves, showInserts, showShipping, problems, notes, loadRates } from '../../games-data.js';
 
 // one draw, one lookup index (lookup.js): every batch of renders answers its orders / bundles / expansions from it
@@ -16,6 +17,7 @@ renderAround(run => (state.bgg ? indexed(state.bgg, run) : run()));
 
 export class GamesPage extends Component {
     view = view;
+    filters = filters;
 
     get empty() {
         return !allItems().length;

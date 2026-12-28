@@ -14,12 +14,7 @@
         "filter_players": "Plays with all of them",
         "nothing": "No plays match.",
         "showMore": "Show more ({n} left)",
-        "info": "{shown} of {total} plays, from BGG (↻ Sync).",
-        "state_won": "Won",
-        "state_lost": "Lost",
-        "state_winner": "Someone won, you weren't in it",
-        "state_none": "No winner noted",
-        "state_unfinished": "Unfinished"
+        "info": "{shown} of {total} plays, from BGG (↻ Sync)."
     },
     "pl": {
         "col_game": "Gra",
@@ -36,11 +31,6 @@
         "filter_players": "Rozgrywki z nimi wszystkimi",
         "nothing": "Żadna rozgrywka nie pasuje.",
         "showMore": "Pokaż więcej (zostało: {n})",
-        "info": "Rozgrywki: {shown} z {total}, z BGG (↻ Sync).",
-        "state_won": "Wygrana",
-        "state_lost": "Przegrana",
-        "state_winner": "Ktoś wygrał, bez Ciebie w grze",
-        "state_none": "Bez zapisanego zwycięzcy",
-        "state_unfinished": "Niedokończona"
+        "info": "Rozgrywki: {shown} z {total}, z BGG (↻ Sync)."
     }
 }

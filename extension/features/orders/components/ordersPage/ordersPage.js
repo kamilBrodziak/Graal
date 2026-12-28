@@ -1,5 +1,5 @@
 // <g-orders-page>: the Orders page (#/orders) – the toolbar ("Totals in", + New order), the tabs (All orders /
-// Problems), what the shown orders add up to (tiles), search with the filters that are on, the new order being typed
+// Problems), what the shown orders add up to (tiles), search, the filters (<g-filter-panel>), the new order being typed
 // (<g-order-new>), the column headers (sort; filter by date and shop) and a row per order (<g-order-row>); the
 // Recheck tab is <g-order-recheck>. While privacy is on (Settings › Features) the page shows none of it, only the way to
 // turn privacy off. What the components share is in ../../orders-data.js.
@@ -8,7 +8,8 @@ import { state, saveSettings } from '../../../../app/state.js';
 import { rs, features } from '../../../../app/reactive-state.js';
 import { formatMoney } from '../../../games/costs.js';
 import { recheck, problems } from '../../recheck-data.js';
-import { view, raw, filtered, shown, shopOf, paidOf, shippingOf, problemsOf, inCurrency, periods, periodRange, startNew, loadRates } from '../../orders-data.js';
+import { view, raw, shopOf, paidOf, shippingOf, problemsOf, inCurrency, startNew, loadRates } from '../../orders-data.js';
+import { filters, filtered, shown } from '../../orders-filters.js';
 import { shortDate } from '../../words.js';
 import { ordersOf } from '../../data.js';
 
@@ -18,6 +19,7 @@ const SHADES = [100, 70, 45, 28, 16];
 export class OrdersPage extends Component {
     static sheets = ['../orders.css'];
     view = view;
+    filters = filters;
     recheck = recheck;
 
     /** Privacy: your orders aren't shown. */
@@ -114,38 +116,19 @@ export class OrdersPage extends Component {
         return others.length ? format(this.labels.converted, { currencies: others.join(', ') }) : '';
     }
 
-    get chips() {
-        const L = this.labels;
-        const out = [];
-        if (view.period !== 'all') out.push({ id: 'date', label: L.col_date, text: this.periodText });
-        if (view.shops.length) out.push({ id: 'shop', label: L.col_shop, text: view.shops.join(', ') });
-        return out;
-    }
-
-    get periodText() {
-        const p = view.period;
-        if (p === 'range') {
-            const [a, b] = periodRange();
-            return `${view.from ? shortDate(a) : '…'} – ${view.to ? shortDate(b) : '…'}`;
-        }
-        return this.periodWord(p);
-    }
-
     get cols() {
         const L = this.labels;
-        const counts = new Map();
-        for (const o of ordersOf(raw())) counts.set(shopOf(o) || L.noShop, (counts.get(shopOf(o) || L.noShop) || 0) + 1);
         return [
             { id: '_tog' },
             {
                 id: 'date',
                 label: L.col_date,
                 fn: true,
-                fnOn: view.period !== 'all',
+                fnOn: filters.on('date'),
                 fnTitle: L.filterDate,
                 menuTitle: L.datesTitle,
-                opts: periods().map(p => ({ value: p, label: this.periodWord(p), on: view.period === p })),
-                range: view.period === 'range' ? { from: view.from, to: view.to } : null,
+                opts: filters.choices('date'),
+                range: filters.range('date'),
                 menuNote: L.noDateNote,
                 foot: true,
             },
@@ -153,11 +136,11 @@ export class OrdersPage extends Component {
                 id: 'shop',
                 label: L.col_shop,
                 fn: true,
-                fnOn: view.shops.length > 0,
+                fnOn: filters.on('shop'),
                 fnTitle: L.filterShop,
                 menuTitle: L.shopsTitle,
                 multi: true,
-                opts: [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([k, n]) => ({ value: k, label: k, on: view.shops.includes(k), count: n })),
+                opts: view.menu === 'shop' ? filters.options('shop') : [],
                 foot: true,
             },
             { id: 'products', label: L.col_products, align: 'r' },
@@ -220,15 +203,6 @@ export class OrdersPage extends Component {
         view.q = e.currentTarget.value;
     }
 
-    dropFilter(e) {
-        this.clearFilter(e.detail);
-    }
-
-    clearFilters() {
-        this.clearFilter('date');
-        this.clearFilter('shop');
-    }
-
     collapse() {
         view.open.clear();
     }
@@ -244,32 +218,19 @@ export class OrdersPage extends Component {
     }
 
     pick(e) {
-        const { id, value, on } = e.detail;
-        if (id === 'date') view.period = value;
-        if (id === 'shop') view.shops = on ? [...view.shops, value] : view.shops.filter(x => x !== value);
+        filters.choose(e.detail.id, e.detail.value, e.detail.on);
     }
 
     setRange(e) {
-        view.from = e.detail.from;
-        view.to = e.detail.to;
+        filters.setRange(e.detail.id, e.detail.from, e.detail.to);
     }
 
     clearColumn(e) {
-        this.clearFilter(e.detail);
+        filters.clear(e.detail);
         view.menu = null;
     }
 
     menuDone() {
         view.menu = null;
-    }
-
-    clearFilter(id) {
-        if (id === 'date') Object.assign(view, { period: 'all', from: '', to: '' });
-        if (id === 'shop') view.shops = [];
-    }
-
-    periodWord(p) {
-        const L = this.labels;
-        return p === 'all' ? L.period_all : p === '12m' ? L.period_12m : p === 'range' ? L.period_range : p;
     }
 }

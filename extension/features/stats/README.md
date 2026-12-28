@@ -13,6 +13,7 @@ stats-data.js    the tabs, the view state (tab, Customize, each card's mode), th
                  play (settings.json), the figures once per data version and currency, small shapes for the cards
 stats-page.js    #/stats: mounts <g-stats-page> (statsHead: the switch to Plays and Posts, features/posts)
 plays-page.js    #/stats/plays (?game=<id>: only its plays): mounts <g-plays-page>
+filters.js, plays-filters.js  the Plays page's filters (core/README.md › Filters) and the plays they leave, sorted
 plays-data.js    the Plays page's view state (search, filters, sort, open rows) and its rows
 components/      statsPage (title, ⚙ Customize, tabs), statsSpending / statsPlays / statsCollection (a tab each:
                  builds its cards), statCard (one statistic: tiles, columns, ranked lists, a value to type, its

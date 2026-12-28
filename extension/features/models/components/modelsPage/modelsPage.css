@@ -1,8 +1,10 @@
+.find {
+    position: relative; /* the Filters panel opens under the bar */
+}
 .find input[type='search'] {
     flex: 0 1 280px;
     min-width: 180px;
 }
-.find g-switch-toggle,
 .find .small {
     white-space: nowrap;
 }

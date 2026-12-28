@@ -7,6 +7,7 @@ lang.js, md.js, bbcode.js, text.js   languages, markdown subset, BBCode, names /
 search.js       searching by name in any language (norm, searchByName)
 async.js        debounceAsync; busy(obj, key, fn): a busy / loading flag on while fn runs, off however it ends
 net.js          fetchTimeout: every network request (Sync, BGG, NBP, imports) fails after 30 s instead of hanging
+filters.js      a list page's filters: their kinds, choices and presets, which rows pass, saved sets read back (Filters below)
 id.js           newId(prefix): ids for new records (time + random: two pages never collide)
 storage.js      entriesWithPrefix: chrome.storage entries by key prefix (the queues) without reading everything
 privacy.js      personal details in page text (PERSONAL, redactLines): practice pages, the fixtures test
@@ -33,6 +34,24 @@ ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show 
                 pure), bind (plan -> DOM, patches), styles
 vendor/         reactivity.js: @vue/reactivity 3.5.46, unchanged (the components' reactivity)
 ```
+
+## Filters
+
+Games, Orders, Stats › Plays and Models filter the same way. Each has a pure `filters.js` (`FILTERS`: what each filter
+holds, `GROUPS`: the panel's categories, `TESTS`: which rows pass) and a `<page>-filters.js` making `filters` with
+app/page-filters.js `pageFilters()`: a row's facts, the values to pick, the words (`name_`, `group_`, `opt_<filter>_<choice>`;
+the ones pages share: app/page-filters.labels.json). `<g-filter-panel filters={filters}>` draws the button, the panel and the
+chips; column menus call the same object.
+
+- Ranges include both ends. What can't be (from over to, outside `min` / `max`, a fraction where `whole`) is marked in its
+  field with the reason (`problemOf`) and doesn't filter: no chip, not counted.
+- **A preset is kept by its name** (`{ pick: "lastYear" }`) and turned into a range when used (`resolved`): "Last year" and
+  "Over the average" follow the day, the tab and the currency.
+- **Saved sets** are in settings.json `filterSets`: `{ id, page, name, filters, currency? }` (currency: only with typed amounts;
+  applying goes back to it). Applying replaces the filters that are on.
+- **A filter, choice or value Graal no longer has** is left out of a set's summary and of what's applied (`readFilters`); the
+  file keeps it. Renaming a filter or a choice therefore drops it from people's sets, unless a clean-up renames it there too
+  (app/migrations.js runs on bgg.json only today: settings.json would need adding).
 
 ## Saving data (data/)
 

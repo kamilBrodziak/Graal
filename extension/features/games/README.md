@@ -20,14 +20,14 @@ problems.js        dataProblems (the ⚠ Problems tab: entries the other tabs ca
                    orderProblems (the Orders page)
 games-page.js      #/games: mounts <g-games-page> (the page is built from components: components/, below)
 filters.js         the filters: their kinds, choices and presets, which rows pass (pure)
-games-filters.js   the filters on your games: a row's facts, the open tab's choices, names and chips' texts
+games-filters.js   the filters on your games: a row's facts, the open tab's choices (app/page-filters.js)
 view.js            tabs, columns, inner tabs, the view state (reactive, kept while the app is open)
 games-data.js      what the components share: which tab an item counts in, paid, materials, costs, tab figures, saving
 components/        the page's components (docs/component-framework.md); games.css: styles several of them share
 ```
 
 The page is components (docs/component-framework.md): `gamesPage` (toolbar, tabs, find bar) holds `gamesTiles`,
-`gamesFilters` (the Filters panel), `gamesChips`, `gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
+`gamesTable` (`gamesHead` + a `gameRow` per game) or `gamesProblems`. An open row is `gameDetail` with
 the inner tabs `gameBought` (`paidCell`, `expansionLink`, `addExtra`), `gameAbout` (General), `gameMaterials`,
 `gameInsert`, `gameNames` (`nameCell`), `gameStats` and `gameTotal`. They read the data through `rs` (app/reactive-state.js) and games-data.js, and re-render
 when what they read changes: a handler changes the data (through the proxies) and calls `persist()`, nothing else.
@@ -49,17 +49,15 @@ when what they read changes: a handler changes the data (through the proxies) an
 
 ## Filters
 
-- `view.filters` holds every filter's value (`filters.js`: a list, a range with its choices, a player count). The
-  **Filters** panel (`gamesFilters`) shows them by category (`GROUPS`: a rail, one category at a time); the column menus of Status, Rating, Bought, Insert
-  and Total change the same ones (the Rating column's: the rating it sorts by). Chips say what's on.
+- `view.filters` holds every filter's value: a list, a range with its choices, a player count (core/filters.js; how the
+  pages' filters work: core/README.md › Filters). `filters` (games-filters.js) is this page's: the **Filters** panel
+  (`<g-filter-panel>`: by category, `GROUPS`; chips; saved filters) and the column menus of Status, Rating, Bought, Insert
+  and Total change the same ones (the Rating column's: the rating it sorts by).
 - A new filter: an entry in `FILTERS` and `GROUPS`, its test in `TESTS` (a list: `valuesOf`), the fact it needs in
   `gameFacts` (games-filters.js), and its words in games-filters.labels.json (`name_…`, `opt_<filter>_<choice>`).
-- What can't be (from over to, outside a filter's `min` / `max`, a fraction where `whole`) is marked in its field with the
-  reason (`problemOf`) and doesn't filter: no chip, not counted.
-- Ranges include both ends. A preset ("This year", "Over the tab's average") only fills the range in. Bought's range is the
-  game's own purchase date; Total's and Cost per play's are in the page's currency, of the total the row shows. A game
-  never played has cost its whole total; "last played … up to" a date includes games never played. Plays count the
-  standalone games put under the game too. Play time is BGG's longest.
+- Bought's range is the game's own purchase date; Total's and Cost per play's are in the page's currency, of the total the
+  row shows. "Over the tab's average" is the open tab's. A game never played has cost its whole total; "last played … up to" a
+  date includes games never played. Plays count the standalone games put under the game too. Play time is BGG's longest.
 - Only filters marked `own` (Bought, Total) apply to loose expansions and universal upgrades: any other one leaves the
   loose expansions out. Filters of a part that's off, or that the tab doesn't have, don't count (`usable`). With privacy
   on, amounts can't be seen or typed, but a filter that's on stays on.
