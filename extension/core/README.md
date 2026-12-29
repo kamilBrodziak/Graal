@@ -34,6 +34,8 @@ ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show 
                 list, undo / redo); the forum editor and the template editor each hold one
   rich-blocks.js  its blocks (useBlocks: a quote, a spoiler, a box): selected whole by a click on their heading, the
                 caret beside them (gap) with no line added; both looks: rich-surface.css (`static sheets`)
+  theme.js      light / dark / system (Settings › Look) on <html data-theme>: a classic script first in every page's
+                <head>; app.css's colours are light-dark(), so they follow it (in shadow roots too)
   edit-history.js  EditHistory: undo / redo steps as in a word processor (a word typed, deleting in a row, any
                 other change), the caret with each
   component/    components: custom elements with an .html template, .css and a class, re-rendered when data they

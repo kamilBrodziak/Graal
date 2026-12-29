@@ -6,12 +6,17 @@ import { BASE, setLanguages, DEFAULT_LANGUAGES } from "../core/lang.js";
 import { DEFAULT_RATES, CURRENCIES, DEFAULT_SLEEVES } from "../features/games/costs.js";
 import { FEATURE_DEFAULTS } from "./features.js";
 
+/** Settings › Look. */
+export const THEMES = ["system", "light", "dark"];
+
 export const DEFAULT_SETTINGS = {
   printablesUserId: "",
   makerworldHandle: "",
   publishUrls: { printables: SITES.printables.newUrl, makerworld: SITES.makerworld.newUrl, forum: SITES.forum.newUrl },
   // the language of the app itself (Settings › App language): the components' labels (core/ui/component/labels.js)
   uiLanguage: "en",
+  // Settings › Look: light, dark or as the system (THEMES)
+  theme: "system",
   // the languages besides English (Settings › Languages), and the one each site gets (preview, publish)
   languages: DEFAULT_LANGUAGES,
   langs: { printables: "en", makerworld: "en", forum: "pl" },

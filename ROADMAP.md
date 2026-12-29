@@ -51,20 +51,6 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
 - Not the same as Settings › Prices' `sellShare` (60% of what you **paid**, a sell offer's suggested price); once this is
   there, that suggestion and Consider selling's money factor (features/sell/consider.js) should use today's value.
 
-### Games: preorders (Gamefound)
-
-Small, so no page of its own: a **Campaign** tab in an open preordered game on the Games page.
-
-- The public API (help.gamefound.com/article/425) needs no key and returns a project by its name in the address, also years
-  after its campaign. The order's link has that name, so there's nothing to set up.
-- The tab: the campaign's dates and picture, the number of updates and comments ("2 new updates" since you last looked),
-  links to the project, its updates and your pledge.
-- **Refresh** (started by you) reads two pages in a tab, the way Recheck opens orders, for what the API doesn't give:
-  - the project's updates page (public): each update's title, summary, date and number, so the tab lists the latest;
-  - your pledge page: shipped or not, payment status, installments left.
-- BackerKit: its order page shows the estimated delivery date, locked and shipped. Other pledge managers: an expected month
-  you type.
-
 ### Market: campaigns that concern you (Gamefound)
 
 - A **Campaigns** tab in the Market, beside Sell and Buy: active and upcoming campaigns from Gamefound's public API, only
@@ -126,7 +112,6 @@ Small, so no page of its own: a **Campaign** tab in an open preordered game on t
 
 ### Look
 
-- **Light / dark / system switch** in Settings (today Graal follows the system).
 - **Redesign**, page by page: about six font sizes and larger text, far fewer colours, less on the screen at once (less
   important things in menus), easier to read, working on small screens.
 

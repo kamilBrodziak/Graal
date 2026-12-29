@@ -1,6 +1,6 @@
 // <g-settings-page>: Settings (#/settings/<tab>) – the version and updates (top right), where they're saved, the rail on the left (the tabs, Find a setting:
 // Ctrl+K) and the tab's settings: Features (the parts of Graal you turn on – first, as they decide which of the other
-// tabs and settings show), Folders, Accounts (Printables, MakerWorld, BoardGameGeek), Publishing (the sites' pages),
+// tabs and settings show), Look (light / dark), Folders, Accounts (Printables, MakerWorld, BoardGameGeek), Publishing (the sites' pages),
 // Languages (the app's, your texts', each site's), Portals, Currencies, Materials, Sync, Backups. Every tab shown is drawn (the
 // hidden ones too), so Find a setting sees them all. The Log (<g-log-page>) opens from the button at the bottom
 // of the rail. What they share is settings-data.js.

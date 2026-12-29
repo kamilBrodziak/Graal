@@ -245,6 +245,21 @@ test("no raw invisible characters in the extension's code", () => {
   assert.deepEqual(bad, []);
 });
 
+// light / dark (Settings › Look) is on every page before it's drawn, and no style goes by the system alone
+test("every page has the theme, every style follows it", () => {
+  const all = fs.readdirSync(EXT, { recursive: true }).map(String);
+  const bad = [];
+  for (const f of all.filter((x) => x.endsWith(".html"))) {
+    const s = fs.readFileSync(path.join(EXT, f), "utf8");
+    if (!/<!doctype/i.test(s)) continue;
+    const at = s.match(/<script src="([^"]*core\/ui\/theme\.js)"><\/script>\s*<link rel="stylesheet"/)?.[1];
+    if (!at || !fs.existsSync(path.join(EXT, path.dirname(f), at))) bad.push(`${f}: no theme.js before its styles`);
+  }
+  for (const f of all.filter((x) => x.endsWith(".css")))
+    if (fs.readFileSync(path.join(EXT, f), "utf8").includes("prefers-color-scheme")) bad.push(`${f}: use light-dark()`);
+  assert.deepEqual(bad, []);
+});
+
 // every chrome.storage key the code uses is listed in core/messages.js STORAGE ("purchase:<time>" covers a prefix)
 test("every chrome.storage key is listed in core/messages.js", async () => {
   const { STORAGE } = await import("../extension/core/messages.js");

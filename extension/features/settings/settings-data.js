@@ -9,7 +9,7 @@ import { applyLanguages } from '../../app/settings.js';
 import { loadLog } from '../log/log-data.js';
 
 // Features first: what's turned on there decides which of the others show (TAB_ON)
-export const TABS = ['features', 'folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync', 'backups'];
+export const TABS = ['features', 'look', 'folders', 'accounts', 'publish', 'languages', 'portals', 'prices', 'materials', 'sync', 'backups'];
 /** The Log is here too, on a button of its own under the tabs (features/log). */
 export const LOG = 'log';
 /** The tabs only some features have (app/features.js); the rest always show. */

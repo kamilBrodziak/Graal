@@ -213,6 +213,7 @@ async function load() {
   revokeThumbs();
   // what the panels left for the app: one that fails (stays queued for next time) doesn't stop the app opening
   setLanguage(state.settings.uiLanguage); // (the texts below, and the components' labels)
+  shareTheme();
   for (const [what, step] of [
     [labels.publishResults, applySiteResults],
     [labels.capturedOrders, applyPurchases],
@@ -390,6 +391,9 @@ export const gameNames = (lang) => context.gameNames(state, lang);
 export const itemNames = (game, bggId, lang) => context.itemNames(state, game, bggId, lang);
 export const siteLang = (site) => context.siteLang(state, site);
 export const ctxFor = (model, lang) => context.ctxFor(state, model, lang);
+
+/** Light or dark (Settings › Look) for every page and panel: core/ui/theme.js shows it. */
+export const shareTheme = () => chrome.storage.local.set({ theme: state.settings.theme });
 
 export async function saveSettings() {
   await state.store.saveSettings(state.settings);

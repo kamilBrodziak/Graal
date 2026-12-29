@@ -2,37 +2,27 @@
   display: none !important;
 }
 :root {
-  --bg: #f6f7f9;
-  --panel: #fff;
-  --text: #1f2328;
-  --muted: #59636e;
-  --line: #d8dee4;
-  --soft: #eef1f4;
-  --accent: #1f6f5c;
-  --accent-soft: #e3f1ec;
-  --warn: #b7791f;
-  --warn-soft: #fff6e0;
-  --bad: #b42318;
-  --ok: #1a7f37;
+  --bg: light-dark(#f6f7f9, #111418);
+  --panel: light-dark(#fff, #1a1e23);
+  --text: light-dark(#1f2328, #e6e8eb);
+  --muted: light-dark(#59636e, #9aa4af);
+  --line: light-dark(#d8dee4, #2d333b);
+  --soft: light-dark(#eef1f4, #22272e);
+  --accent: light-dark(#1f6f5c, #3fb68f);
+  --accent-soft: light-dark(#e3f1ec, #173a30);
+  --warn: light-dark(#b7791f, #e3b341);
+  --warn-soft: light-dark(#fff6e0, #3a2f12);
+  --bad: light-dark(#b42318, #f47067);
+  --ok: light-dark(#1a7f37, #57ab5a);
   --radius: 10px;
+  /* each colour is light-dark(light, dark): the system's choice, or the one in Settings › Look (core/ui/theme.js) */
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111418;
-    --panel: #1a1e23;
-    --text: #e6e8eb;
-    --muted: #9aa4af;
-    --line: #2d333b;
-    --soft: #22272e;
-    --accent: #3fb68f;
-    --accent-soft: #173a30;
-    --warn: #e3b341;
-    --warn-soft: #3a2f12;
-    --bad: #f47067;
-    --ok: #57ab5a;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -540,38 +530,38 @@ label.check {
   margin: 2px 0;
 }
 .pv.printables {
-  background: #fff;
-  color: #202020;
+  background: light-dark(#fff, #18191b);
+  color: light-dark(#202020, #e9e9ea);
   font:
     15px/1.6 "Inter",
     system-ui,
     sans-serif;
 }
 .pv.printables h3 {
-  color: #202020;
+  color: light-dark(#202020, #e9e9ea);
   font-size: 19px;
   font-weight: 700;
   margin: 20px 0 6px;
 }
 .pv.printables a {
-  color: #fa6831;
+  color: light-dark(#fa6831, #ff7a45);
 }
 .pv.makerworld {
-  background: #fff;
-  color: #1b1b1b;
+  background: light-dark(#fff, #1c1e21);
+  color: light-dark(#1b1b1b, #e6e7e9);
   font:
     14px/1.7 "Helvetica Neue",
     Arial,
     sans-serif;
 }
 .pv.makerworld h3 {
-  color: #1b1b1b;
+  color: light-dark(#1b1b1b, #e6e7e9);
   font-size: 18px;
   font-weight: 600;
   margin: 18px 0 6px;
 }
 .pv.makerworld a {
-  color: #00ae42;
+  color: light-dark(#00ae42, #2fd16b);
 }
 .pv .pv-title {
   font-size: 22px;
@@ -579,7 +569,7 @@ label.check {
   margin: 0 0 4px;
 }
 .pv .pv-sum {
-  color: #666;
+  color: light-dark(#666, #9a9ba0);
   margin: 0 0 14px;
 }
 .pv pre {
@@ -635,18 +625,10 @@ table.list th {
 /* BGG status colours; the sites' colours (bars and dots on the Models page and the model page: checked for
    colour-blind readers in both themes) */
 :root {
-  --info: #1f5fbf;
-  --info-soft: #e5eefb;
-  --printables: #e8622c;
-  --makerworld: #1e9e55;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --info: #6ea8fe;
-    --info-soft: #1a2a44;
-    --printables: #dc6029;
-    --makerworld: #45b873;
-  }
+  --info: light-dark(#1f5fbf, #6ea8fe);
+  --info-soft: light-dark(#e5eefb, #1a2a44);
+  --printables: light-dark(#e8622c, #dc6029);
+  --makerworld: light-dark(#1e9e55, #45b873);
 }
 .badge.site-printables {
   background: color-mix(in srgb, var(--printables) 16%, transparent);
@@ -911,10 +893,11 @@ ul.issues button.link {
   white-space: normal;
 }
 
-/* forum preview (phpBB-like) */
+/* forum preview (phpBB-like; in the dark each site's own dark look: Printables and MakerWorld have one, the forum's is close
+   to its style) */
 .pv.forum {
-  background: #fff;
-  color: #333;
+  background: light-dark(#fff, #1d2227);
+  color: light-dark(#333, #d6dbe0);
   font:
     13px/1.5 Verdana,
     Helvetica,
@@ -922,61 +905,24 @@ ul.issues button.link {
     sans-serif;
 }
 .pv.forum a {
-  color: #105289;
+  color: light-dark(#105289, #7fb2e5);
 }
 .pv.forum ul {
   margin: 4px 0 4px 0;
   padding-left: 28px;
 }
 .pv.forum details.spoiler {
-  border: 1px solid #ccc;
-  background: #f5f5f5;
+  border: 1px solid light-dark(#ccc, #3a434c);
+  background: light-dark(#f5f5f5, #252b31);
   border-radius: 4px;
   padding: 4px 8px;
   margin: 2px 0;
 }
 .pv.forum details.spoiler summary {
   cursor: pointer;
-  color: #105289;
+  color: light-dark(#105289, #7fb2e5);
   font-weight: bold;
 }
-/* in the dark theme each site's own dark look (Printables and MakerWorld have one; the forum's is close to its style) */
-@media (prefers-color-scheme: dark) {
-  .pv.printables {
-    background: #18191b;
-    color: #e9e9ea;
-  }
-  .pv.printables h3,
-  .pv.makerworld h3 {
-    color: inherit;
-  }
-  .pv.printables a {
-    color: #ff7a45;
-  }
-  .pv.makerworld {
-    background: #1c1e21;
-    color: #e6e7e9;
-  }
-  .pv.makerworld a {
-    color: #2fd16b;
-  }
-  .pv.forum {
-    background: #1d2227;
-    color: #d6dbe0;
-  }
-  .pv.forum a,
-  .pv.forum details.spoiler summary {
-    color: #7fb2e5;
-  }
-  .pv.forum details.spoiler {
-    border-color: #3a434c;
-    background: #252b31;
-  }
-  .pv .pv-sum {
-    color: #9a9ba0;
-  }
-}
-
 .warnbox.error ul.issues,
 .warnbox.soft ul.issues {
   max-height: 38vh;

@@ -184,6 +184,10 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Settings › Folders** renames the profile (its folder too), deletes it (its folder goes to the Graal folder's
   `trash/`, from where you can move it back) or changes the Graal folder.
 
+### Look
+
+- **Settings › Look**: light, dark or as your system – for Graal's panels on other sites and the forum editor too.
+
 ### Parts of Graal and privacy
 
 - **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **My

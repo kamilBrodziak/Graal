@@ -1,0 +1,6 @@
+<div class="sec">
+    <h3>{labels.theme}</h3>
+    <label g:for={options} g:item="o" key={o.id} data-theme-choice={o.id}><input type="radio" name="theme" checked={o.on}
+               onchange={pick} /><span><strong>{o.label}</strong><span class="small muted">{o.hint}</span></span></label>
+    <p class="hint">{labels.about}</p>
+</div>

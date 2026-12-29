@@ -1,0 +1,22 @@
+{
+    "en": {
+        "theme": "Light or dark",
+        "theme_system": "System",
+        "theme_light": "Light",
+        "theme_dark": "Dark",
+        "hint_system": "As your computer is set, changing with it",
+        "hint_light": "Always light",
+        "hint_dark": "Always dark",
+        "about": "Also for Graal's panels on other sites and the forum editor."
+    },
+    "pl": {
+        "theme": "Jasny lub ciemny",
+        "theme_system": "Systemowy",
+        "theme_light": "Jasny",
+        "theme_dark": "Ciemny",
+        "hint_system": "Tak jak ustawiony jest komputer, zmienia się razem z nim",
+        "hint_light": "Zawsze jasny",
+        "hint_dark": "Zawsze ciemny",
+        "about": "Także w panelach Graala na innych stronach i w edytorze forum."
+    }
+}
