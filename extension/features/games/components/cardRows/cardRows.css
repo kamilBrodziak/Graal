@@ -1,0 +1,21 @@
+:host {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+}
+.line {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+input {
+    width: 100px;
+    font-size: 12.5px;
+    padding: 3px 6px;
+}
+input.count {
+    width: 80px;
+}
+input.bad {
+    border-color: var(--warn);
+}

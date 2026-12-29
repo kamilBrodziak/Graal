@@ -15,6 +15,13 @@ def run(T, v):
     def width():
         return page.locator(".appnav").evaluate("e => e.getBoundingClientRect().width")
 
+    # opened without a page (the toolbar icon): the first one, Games; "#/" stays the Models page
+    page.goto("about:blank")
+    page.goto(base)
+    page.wait_for_selector("g-games-page", timeout=10000)
+    assert page.url.endswith("#/games"), page.url
+    page.goto(base + "#/")
+    page.wait_for_selector("g-models-page", timeout=10000)
     page.goto(base + "#/games")
     page.reload()
     page.wait_for_selector("g-games-page", timeout=10000)

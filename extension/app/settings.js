@@ -31,6 +31,8 @@ export const DEFAULT_SETTINGS = {
   // Settings › Materials (in the default currency): sleeve products, filament per kg
   sleeves: null,
   filamentPerKg: null,
+  // Games › Card counts…: the lists read (own, preordered, wishlist; features/games/games-data.js CARD_LISTS)
+  cardsFrom: ["own"],
   // the Stats page: the statistics you turned off (⚙ Customize; their ids) and what a play may cost you (Plays to
   // your target; null: not set)
   statsHidden: [],

@@ -29,6 +29,7 @@
     "extension/features/sync/": ["sync", "publish", "printables_edit", "features", "inserts"],
     "extension/features/games/": [
       "games",
+      "cards",
       "stats",
       "inserts",
       "orders",

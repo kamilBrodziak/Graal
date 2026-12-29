@@ -1,0 +1,27 @@
+<div class="edit" g:if={editing}>
+    <g-card-rows rows={draft}></g-card-rows>
+    <div class="acts">
+        <button type="button" class="small savecards" onclick={saveCards}>{labels.save}</button>
+        <button type="button" class="link small nocards" onclick={setNone}>{labels.setNone}</button>
+        <button type="button" class="link small" onclick={stopEditing}>{labels.cancel}</button>
+    </div>
+</div>
+<template g:else>
+    <div g:for={sets} g:item="c" key={c.i} class={c.cls}>
+        <span class="num">{c.size}</span>
+        <span class="num">{c.count}</span>
+        <span class="small muted" g:if={c.s.name}>{c.s.name}</span>
+        <button type="button" class="link small" g:if={!sleeveless} title={labels.skipTitle} onclick={toggleSkip}>{c.skipLabel}</button>
+        <span class="small muted note" g:if={c.s.note}>{c.s.note}</span>
+    </div>
+    <span class="small muted" g:if={noCards}>{labels.noCards}</span>
+    <span class="small muted" g:if={!counted}>{labels.unknown}</span>
+    <span class="small muted" g:if={item.cards.note}>{item.cards.note}</span>
+    <div class="acts">
+        <button type="button" class="small sleeveall" g:if={canSleeve} title={labels.sleeveAllTitle}
+                onclick={sleeveAll}>{labels.sleeveAll}</button>
+        <span class="small yes" g:if={sleeved}>{labels.sleeved}</span>
+        <button type="button" class="link small editcards" title={labels.editTitle} onclick={edit}>{labels.edit}</button>
+        <span class="small muted" g:if={source}>{source}</span>
+    </div>
+</template>

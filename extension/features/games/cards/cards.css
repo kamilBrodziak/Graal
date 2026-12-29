@@ -1,0 +1,15 @@
+/* The card reader's frame (an iframe on BGG's Card Sets page). The colours, buttons and fields are the app's
+   (app/app.css, linked first); the panel is <g-cards-panel>. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  font-size: 14px;
+}
+g-cards-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

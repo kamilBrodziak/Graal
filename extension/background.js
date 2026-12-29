@@ -37,6 +37,13 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       if (f && (!sender.tab || f.tabId === sender.tab.id))
         chrome.storage.local.set({ portalFill: { ...f, closed: true } });
     });
+  } else if (msg?.type === "readCards" && msg.url?.startsWith("https://boardgamegeek.com/")) {
+    openCards(msg, sender.tab);
+    // (a background from before this message existed answers without it: cards-sync.js)
+    reply?.({ ok: true, opening: true });
+    return;
+  } else if (msg?.type === "cardsClosed") {
+    cardsLeft(sender.tab?.id);
   } else if (msg?.type === "forumEditorOn") {
     forumEditorOn(msg.tabId);
   } else if (msg?.type === "teachClosed") {
@@ -223,6 +230,35 @@ async function fillIn(tabId) {
     await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.fill });
   } catch (e) {
     console.warn("Graal: can't open the fill panel here:", e.message);
+  }
+}
+
+// Reading card counts from BGG (the Games page's Card counts…): one tab, the reader's panel put in on each game's Card
+// Sets page (features/games/page/cards.js; the panel goes to the next one) until the panel or the tab is closed.
+async function openCards(msg, from) {
+  const tab = await chrome.tabs.create({ url: msg.url, ...(from ? { index: from.index + 1 } : {}) });
+  await chrome.storage.local.set({ cardRead: { ...msg.read, tabId: tab.id } });
+  if ((await chrome.tabs.get(tab.id)).status === "complete") await cardsIn(tab.id);
+}
+async function cardsLeft(tabId) {
+  const { cardRead: r } = await chrome.storage.local.get("cardRead");
+  if (r?.tabId && r.tabId === tabId) await chrome.storage.local.set({ cardRead: { ...r, tabId: null } });
+}
+chrome.tabs.onRemoved.addListener(cardsLeft);
+chrome.tabs.onUpdated.addListener((tabId, info) => info.status === "complete" && cardsIn(tabId));
+async function cardsIn(tabId) {
+  const { cardRead: r } = await chrome.storage.local.get("cardRead");
+  const game = r?.tabId === tabId && r.games[r.at];
+  // only on the page of the game it's at (you may go somewhere else in that tab)
+  if (
+    !game ||
+    !new RegExp(`^https://boardgamegeek\\.com/[a-z]+/${game.id}/.*sleeves`).test((await chrome.tabs.get(tabId)).url)
+  )
+    return;
+  try {
+    await chrome.scripting.executeScript({ target: { tabId }, files: PAGE_SCRIPTS.cards });
+  } catch (e) {
+    console.warn("Graal: can't open the card reader here:", e.message);
   }
 }
 

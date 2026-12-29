@@ -22,6 +22,10 @@ games-page.js      #/games: mounts <g-games-page> (the page is built from compon
 filters.js         the filters: their kinds, choices and presets, which rows pass (pure)
 games-filters.js   the filters on your games: a row's facts, the open tab's choices (app/page-filters.js)
 view.js            tabs, columns, inner tabs, the view state (reactive, kept while the app is open)
+cards.js           card counts and sizes: the sleeve that fits, how much is sleeved, a BGG page's reading -> your items,
+                   which pages to read (pure)
+cards-sync.js      starting the card reader, and what it read -> bgg.json
+cards/             the card reader's panel (an iframe on BGG's Card Sets page); page/cards.js: its page script
 games-data.js      what the components share: which tab an item counts in, paid, materials, costs, tab figures, saving
 components/        the page's components (docs/component-framework.md); games.css: styles several of them share
 ```
@@ -114,6 +118,30 @@ when what they read changes: a handler changes the data (through the proxies) an
   CSV linking (`linkByName`): exact base-name prefix, else the one base of the series before ":"; two equally
   fitting games -> no link. Re-run at load (app/migrations.js).
 
+## Card counts
+
+- Kept per item, not per game: `item.cards = { at, from: "bgg" | "you", sets: [{ size, count, name?, note?, skip? }], set?,
+note? }`. `sets: []`: no cards; no `cards`: not counted. `skip`: a size you don't sleeve. `set`: the BGG card set counted
+  (the page's first: editions can differ). `item.sleeves` are the sleeves on it.
+- BGG's API has no card counts: they're on a game's Card Sets page (`…/boardgame/<id>/<anything>/sleeves`, checked
+  2026-12-29), which covers its expansions and promos. So the reader always opens the **game's** page, also for one new
+  expansion, or for expansions whose game isn't on the lists read (`cardGroups`); an expansion without a game: its own.
+- **Card counts…** (`gamesCards`: owned, preordered, wishlist / want to buy, any
+  together – `cardsFrom` in settings.json; the games with something not counted) or, with **Check the
+  counted ones again**, all of them (the longest unchecked first: `item.cards.checked`, else `at`); or a game's Materials tab -> `startReading` -> background.js opens one tab and puts the panel in on each game's page.
+  `page/cards.js` ticks the add-ons, presses Update, opens Detailed Overview and reads it (BGG lists the add-ons about half
+  a second after the drawer opens, and adds them in after a
+  moment: read until all are there); its one click (`press`) refuses anything but the card sets' buttons.
+- The panel (`cards/cards-data.js`) shows what matches your items (BGG id, else name) and asks about wanted items the page
+  lacks. What was counted before is compared in every reading (`matchReading`, `sameCards`): the same or not on the page
+  (stays), or different: keep yours or take BGG's (picked at first: yours if you typed it, else BGG's). **Nothing is saved and no page opened without your click**: Save and open the next game writes both as
+  `cardsRead:<time>`, which the app applies (`applyReadCards`); Skip saves nothing. The next page opens a random 5–10 (`PAGE_GAP`)
+  seconds after the last one (robots.txt). What isn't saved stays uncounted: its game comes back next time, last.
+- `sleeveFor`: never smaller than the card, the closest on the longer side, then the shorter. `sleevedState`: the Sleeves
+  filter, over a game with its expansions and the games put under it (not your own entries).
+- `item.noSleeves` (the Materials tab's tick: plastic cards) covers the game's expansions and the games put under it too,
+  whenever they're added (`needsNoSleeves`, family.js): "nothing to sleeve" in the filter; the counts stay.
+
 ## Prices
 
 - Read-only here: a purchase is edited on the Orders page (features/orders). `paid.date / url / currency / orderId` are
@@ -142,7 +170,7 @@ when what they read changes: a handler changes the data (through the proxies) an
   26 Nov 2026) and filament per kg; `item.sleeves = [{ productId, count }]`; a game's insert (games-data.js
   `usedInsert`: the one picked on the Insert tab – `insertModel`, a model id or `ins:<id>` for someone else's – else
   your most recently changed model with filament, else the last of the others' printed or bought) = its filament
-  grams × price per kg, or a bought one's price (what you paid, else the shop's: costs.js `materials.insertPrice`). No API has sleeve sizes / counts per game: entered by hand.
+  grams × price per kg, or a bought one's price (what you paid, else the shop's: costs.js `materials.insertPrice`).
 - Rates: NBP table A (api.nbp.pl, free, checked 2026-11-26), one request per up to 93 days; a price uses the rate of
   its purchase date (weekends / holidays: the last working day before); cached in rates.json; Settings rates
   (marked "≈") when unknown. Frankfurter (ECB) is the alternative if NBP goes away.

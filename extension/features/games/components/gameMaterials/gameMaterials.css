@@ -40,3 +40,15 @@
     min-width: 70px;
     color: var(--muted);
 }
+.materials .readcards {
+    justify-self: start;
+}
+.materials .nosleeves {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 8px;
+}
+.materials .nosleeves input {
+    width: auto;
+}

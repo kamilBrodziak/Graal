@@ -3,6 +3,7 @@
 // kinds and how they work, games-filters.js gives the games' facts and the words).
 import { AVERAGE_PRESETS, DATE_PRESETS, LONG_AGO_PRESETS, inRange } from "../../core/filters.js";
 import { STATUS_KEYS } from "./bgg-xml.js";
+import { SLEEVED } from "./cards.js";
 
 /**
  * prices: only on tabs with prices. own: also for things that aren't a game with a row of its own (an expansion whose
@@ -13,6 +14,7 @@ export const FILTERS = {
   status: { kind: "list", values: STATUS_KEYS },
   insert: { kind: "range", feature: "inserts", picks: ["yes", "no"] },
   expansions: { kind: "range", picks: ["yes", "no"] },
+  sleeves: { kind: "list", values: SLEEVED },
   bought: {
     kind: "range",
     type: "date",
@@ -59,7 +61,7 @@ export const GROUPS = [
   { id: "plays", filters: ["plays", "lastPlayed"] },
   { id: "players", filters: ["players", "playTime", "weight"] },
   { id: "ratings", filters: ["rating", "bggRating"] },
-  { id: "collection", filters: ["status", "insert", "expansions", "language"] },
+  { id: "collection", filters: ["status", "insert", "sleeves", "expansions", "language"] },
   { id: "about", filters: ["mechanic", "category", "designer", "publisher"] },
 ];
 
@@ -88,7 +90,7 @@ export function valuesOf(id, it) {
 
 /**
  * What the filters look at in a row; games-filters.js works each out only when a filter asks.
- * @typedef {{ item: any, statuses: string[], insert: boolean, expansions: boolean, date: string, lacksDate: boolean,
+ * @typedef {{ item: any, statuses: string[], insert: boolean, sleeved: string, expansions: boolean, date: string, lacksDate: boolean,
  *   lacksPrice: boolean, total: number | null, plays: number, lastPlayed: string }} Row
  */
 
@@ -96,6 +98,7 @@ export function valuesOf(id, it) {
 export const TESTS = {
   status: (v, row) => row.statuses.some((s) => v.includes(s)),
   insert: (v, row) => row.insert === (v.pick === "yes"),
+  sleeves: (v, row) => v.includes(row.sleeved),
   expansions: (v, row) => row.expansions === (v.pick === "yes"),
   bought: (v, row) => (v.pick ? row.lacksDate === (v.pick === "without") : inRange(row.date, v)),
   total: (v, row) => (v.pick ? row.lacksPrice === (v.pick === "without") : inRange(row.total, v)),

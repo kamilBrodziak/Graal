@@ -6,25 +6,6 @@ it's done; add notes under it as decisions are made. Only things to build belong
 
 ## Next
 
-### Games: sleeves and card counts
-
-- Card counts and sizes for games, expansions and promos, gone through **per game**: a game's Card Sets page on BGG (the
-  API doesn't have it) covers its expansions and promos too.
-- **A guided reader**, started by the user: Graal opens the game's Card Sets page in a normal tab, ticks all its add-ons
-  (Default Card Set › Add-ons › Update) and opens Detailed Overview. Its Card Totals list, per card size (some named, like
-  "Organization Cards"), how many cards each item has, with notes ("including 19 cards for solo play").
-- Each line is saved to the item with that name in the collection; notes are kept. Lines for items you don't have are left
-  out; names that don't match are shown to pick by hand.
-- **Going on**: when the page has the cards, Graal saves them and goes to the next game by itself. When it has none, or an
-  item you have is missing from it, it stops: type the size and count, mark "no cards", or **Skip** (it comes back next
-  time).
-- One tab, a person's pace (at least 5 s between pages, robots.txt's crawl delay), never in the background, stopping at a
-  bot check, carrying on later where it stopped; games already done aren't opened again. Only the page shown is read, never
-  BGG's internal endpoints. (The user's decision, 2026-12-28: this is what a person would do, not the mass scraping BGG's
-  terms are about.)
-- Then a filter on the Games page: games without sleeves (none / partly / fully sleeved, no cards). What to buy is in
-  Market: stock.
-
 ### Market: more automation in sales
 
 - **Parcel size** worked out from the box (`boxOf`) plus room for packing, chosen in the offer's form: a new fact in

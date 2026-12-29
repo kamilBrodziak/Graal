@@ -1,9 +1,13 @@
 <div class="materials">
     <template g:if={sleeves}>
+        <label class="nosleeves small" g:if={canRead} title={labels.noSleevesTitle}>
+            <input type="checkbox" checked={noSleeves} disabled={gameSaysSo} onchange={setNoSleeves} /> {labels.noSleeves}
+        </label>
         <div class="mhead"><span>{labels.for}</span><span>{labels.sleevesHead}</span></div>
         <div class="mitem" g:for={blocks} g:item="b" key={b.key}>
             <div class="mname">{b.name}</div>
             <div class="mrows">
+                <g-game-cards g:if={b.counts} item={b.it} sleeveless={b.sleeveless}></g-game-cards>
                 <div class="slrow" g:for={b.rows} g:item="s" key={s.i}>
                     <select title={labels.productTitle} value={s.r.productId} onchange={setProduct}>
                         <option value="">{labels.noProduct}</option>
@@ -14,8 +18,12 @@
                     <span class="num mcost">{s.cost}</span>
                     <button class="link small" title={labels.removeRow} onclick={removeRow}>×</button>
                 </div>
-                <button class="link small" title={labels.addRowTitle} onclick={addRow}>{labels.addRow}</button>
+                <button class="link small" g:if={!b.sleeveless} title={labels.addRowTitle} onclick={addRow}>{labels.addRow}</button>
             </div>
+        </div>
+        <div class="mitem" g:if={canRead}>
+            <span></span>
+            <button class="link small readcards" title={labels.readCardsTitle} onclick={readFromBgg}>{labels.readCards}</button>
         </div>
     </template>
     <p g:else class="small muted">{labels.sleevesOff}</p>

@@ -1,0 +1,38 @@
+{
+    "en": {
+        "cards": "{n} cards",
+        "skip": "don't sleeve",
+        "unskip": "sleeve these too",
+        "skipTitle": "Leave these cards out of what there is to sleeve",
+        "noCards": "No cards",
+        "unknown": "Cards not counted yet",
+        "fromBgg": "from BGG, {date}",
+        "fromYou": "yours, {date}",
+        "sleeveAll": "Mark as sleeved",
+        "sleeveAllTitle": "Adds sleeves for all these cards, in the products that fit them best (Settings › Materials)",
+        "sleeved": "✓ sleeved",
+        "edit": "✎ cards",
+        "editTitle": "Type or correct the card sizes and counts",
+        "save": "Save",
+        "setNone": "It has no cards",
+        "cancel": "Cancel"
+    },
+    "pl": {
+        "cards": "kart: {n}",
+        "skip": "bez koszulek",
+        "unskip": "też w koszulki",
+        "skipTitle": "Nie licz tych kart do włożenia w koszulki",
+        "noCards": "Bez kart",
+        "unknown": "Karty jeszcze niepoliczone",
+        "fromBgg": "z BGG, {date}",
+        "fromYou": "Twoje, {date}",
+        "sleeveAll": "Oznacz jako zakoszulkowane",
+        "sleeveAllTitle": "Dodaje koszulki na wszystkie te karty, najlepiej pasujące (Ustawienia › Materials)",
+        "sleeved": "✓ w koszulkach",
+        "edit": "✎ karty",
+        "editTitle": "Wpisz albo popraw rozmiary i liczbę kart",
+        "save": "Zapisz",
+        "setNone": "Nie ma kart",
+        "cancel": "Anuluj"
+    }
+}

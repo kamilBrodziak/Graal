@@ -1,0 +1,64 @@
+<header onmousedown={grab}>
+    <strong>{labels.panelTitle}</strong>
+    <span class="pname" g:if={cp.job}>{place}</span>
+    <button type="button" class="hb" title={labels.close} onclick={closePanel}>×</button>
+</header>
+<main>
+    <template g:switch={cp.step}>
+        <p g:case="none" class="muted">{labels.nothing}</p>
+        <p g:case="done" class="donetext"><strong>{doneText}</strong> {skippedText} {labels.closeTab}</p>
+    </template>
+    <h3 g:if={working}>{gameName}</h3>
+    <template g:switch={cp.step}>
+        <p g:case="reading" class="muted">{labels.reading}</p>
+        <template g:case="failed">
+            <p class="note warn">{labels.failed}</p>
+            <p class="hint" g:if={cp.why}>{cp.why}</p>
+            <div class="acts">
+                <button type="button" class="primary again" onclick={tryAgain}>{labels.tryAgain}</button>
+                <button type="button" class="skipit" title={labels.skipTitle} onclick={skip}>{labels.skip}</button>
+            </div>
+        </template>
+    </template>
+    <template g:if={review}>
+        <template g:if={hasFound}>
+            <h4>{labels.found}</h4>
+            <p class="frow" g:for={found} g:item="f" key={f.id}><span>✓ {f.name}</span> <span class="muted">{f.text}</span></p>
+        </template>
+        <template g:if={hasChanged}>
+            <h4>{labels.changed}</h4>
+            <div class="ask diff" g:for={changed} g:item="x" key={x.id}>
+                <strong>{x.c.name}</strong>
+                <label><input type="radio" class="keepit" name={x.id} checked={x.keep} onchange={keepMine} /> {x.keepText}</label>
+                <label><input type="radio" class="takeit" name={x.id} checked={x.c.take} onchange={takeBgg} /> {x.takeText}</label>
+            </div>
+        </template>
+        <template g:if={hasAsks}>
+            <h4>{labels.missing}</h4>
+            <p class="hint">{labels.missingHint} <button type="button" class="link noneit"
+                        onclick={noneHaveCards}>{labels.noneOfThese}</button></p>
+            <div class="ask" g:for={asks} g:item="x" key={x.id}>
+                <strong>{x.a.name}</strong>
+                <select value={x.a.pick} onchange={setPick}>
+                    <option value="">{labels.pick_later}</option>
+                    <option value="none">{labels.pick_none}</option>
+                    <option value="typed">{labels.pick_typed}</option>
+                    <option g:for={lines} g:item="l" key={l.value} value={l.value}>{l.label}</option>
+                </select>
+                <g-card-rows g:if={x.typed} rows={x.a.rows}></g-card-rows>
+            </div>
+        </template>
+        <template g:if={hasKept}>
+            <h4>{labels.savedBefore}</h4>
+            <p class="frow kept" g:for={kept} g:item="k" key={k.id}><span>{k.name}</span> <span class="muted">{k.text} · {k.why}</span></p>
+        </template>
+        <p g:if={nothingNew} class="muted">{labels.nothingNew}</p>
+        <div class="acts">
+            <button type="button" class="primary saveit" onclick={save}>{saveLabel}</button>
+            <button type="button" class="rereadit" title={labels.readAgainTitle} onclick={readAgain}>{labels.readAgain}</button>
+            <button type="button" class="skipit" title={labels.skipTitle} onclick={skip}>{labels.skip}</button>
+        </div>
+        <p class="hint">{labels.notSaved}</p>
+    </template>
+    <p g:if={opening} class="nexttext">{nextText}</p>
+</main>

@@ -8,7 +8,7 @@ import { toast } from '../../../../core/ui/dom.js';
 import { importBggCsv } from '../../collection.js';
 import { extrasOf } from '../../bgg.js';
 import { indexed } from '../../lookup.js';
-import { TABS, view } from '../../view.js';
+import { TABS, view, tabOf } from '../../view.js';
 import { filters } from '../../games-filters.js';
 import { raw, allItems, currencies, showSleeves, showInserts, showShipping, problems, notes, loadRates } from '../../games-data.js';
 
@@ -59,6 +59,11 @@ export class GamesPage extends Component {
 
     get sleeves() {
         return showSleeves();
+    }
+
+    /** Card counts…: on the tabs of games, with sleeves on. */
+    get cardCounts() {
+        return showSleeves() && !this.isProblems && !tabOf().universal;
     }
 
     get inserts() {

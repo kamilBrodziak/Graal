@@ -1,0 +1,36 @@
+h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    text-transform: none;
+    letter-spacing: normal;
+    color: inherit;
+}
+.frow {
+    margin: 0 0 4px;
+    font-size: 13px;
+}
+.ask {
+    display: grid;
+    gap: 6px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+.diff label {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 13px;
+}
+.diff input {
+    width: auto;
+}
+.acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 14px;
+}
+.nexttext {
+    flex: 1;
+}

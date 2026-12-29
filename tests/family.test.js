@@ -10,6 +10,7 @@ import {
   homeOf,
   otherBases,
   countedExpansions,
+  needsNoSleeves,
 } from "../extension/features/games/family.js";
 import { gameCost } from "../extension/features/games/costs.js";
 import { indexed } from "../extension/features/games/lookup.js";
@@ -123,4 +124,22 @@ test("Stats: a standalone put under an owned game counts as its expansion, not a
   const c = collectionCounts(d);
   assert.equal(c.games, 1);
   assert.equal(c.expansions, 5);
+});
+
+test("a game that needs no sleeves: its expansions and the games put under it need none either", () => {
+  const db = {
+    items: {
+      1: { id: "1", type: "game", inCollection: true, noSleeves: true },
+      2: { id: "2", type: "game", inCollection: true, myBaseId: "1" },
+      3: { id: "3", type: "expansion", inCollection: true, baseIds: ["1"] },
+      4: { id: "4", type: "expansion", inCollection: true, baseIds: ["2"] },
+      5: { id: "5", type: "game", inCollection: true },
+      6: { id: "6", type: "expansion", inCollection: true, baseIds: ["5"], noSleeves: true },
+    },
+  };
+  const none = Object.values(db.items).filter((it) => needsNoSleeves(db, it));
+  assert.deepEqual(
+    none.map((it) => it.id),
+    ["1", "2", "3", "4", "6"],
+  );
 });

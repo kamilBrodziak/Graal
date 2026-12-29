@@ -28,6 +28,7 @@ import { syncPaid } from "../features/orders/data.js";
 import { slugify } from "../core/text.js";
 import { moduleLabels, format, setLanguage } from "../core/ui/component/labels.js";
 import { applyTaught } from "../features/sell/teach-sync.js";
+import { applyCards } from "../features/games/cards-sync.js";
 import { applyListed } from "../features/sell/fill-sync.js";
 import { syncForums, writeAppFeatures } from "../features/forum-editor/forum-sync.js";
 import { openedProfile, profileKey } from "../core/data/profiles.js";
@@ -219,6 +220,7 @@ async function load() {
     [labels.orderRules, syncOrderRules],
     [labels.taughtPortals, () => applyTaughtPortals()],
     [labels.listedOffers, () => applyListedOffers()],
+    [labels.cardCounts, () => applyReadCards()],
     [labels.forums, () => syncForums(state.store)],
     [labels.features, () => writeAppFeatures(state.settings)],
   ])
@@ -496,6 +498,15 @@ export const applyListedOffers = (sell = state.sell) =>
     sell,
     save: () => state.store.file("sell.json").save(state.sell),
     log: (text, details) => state.store.log("sell", text, details),
+  });
+
+/** Card counts read on BGG (`cardsRead:<time>`) -> bgg.json. `bgg`: the reactive one when a page shows it. */
+export const applyReadCards = (bgg = state.bgg) =>
+  applyCards({
+    bgg,
+    profile: state.profile,
+    save: saveBgg,
+    log: (text, details) => state.store.log("cards", text, details),
   });
 
 /* ---------- languages, plans ---------- */

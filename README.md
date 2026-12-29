@@ -40,7 +40,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   **Rating** column shows your rating and BGG's average (its ⋯ sorts by either). Tables keep their column headers
   in view as you scroll.
 - **Filters** (beside the search) narrows the list: price, cost per play, purchase date, your and BGG's rating, plays and
-  when you last played, player count (can be played, recommended, best), play time, weight, inserts, expansions,
+  when you last played, player count (can be played, recommended, best), play time, weight, inserts, sleeves, expansions,
   mechanic, category, designer, publisher and your edition's language. Filters combine; each shows as a chip to drop.
 - **Save filters…** (in **Filters**, also on Models, Orders and Plays) keeps the filters that are on under a name; **Saved
   filters** lists them, each with **Apply**. "Last year" in a saved one is always the last year.
@@ -53,6 +53,13 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - A standalone game (one that's also an expansion, like a game's standalone sequel) can go under its base game: ⋯
   **Put under another game…** in its **Bought** tab. It then shows in that game's row with its own expansions under
   it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
+- **Card counts…** reads how many cards your games, expansions and promos have, and their sizes, from BGG, one game's page
+  at a time, for the games you own, preordered or want to buy (any of them together): you check them, fill in what BGG
+  doesn't have, and click to save and open the next. New expansions are picked up next time.
+- It also shows what you saved before and where BGG differs now, to keep yours or take BGG's; **Check the counted ones
+  again** goes through all your games that way.
+- A game's **Materials** tab lists its cards by size and suggests the sleeves that fit (from **Settings › Materials**);
+  **Mark as sleeved** adds them all; **No sleeves needed** is for games with plastic cards. The **Sleeves** filter finds games not sleeved, partly or fully.
 - Sleeves and your insert (your model's filament, or someone else's insert printed or bought) count in a game's
   total; the **Insert** tab picks which one.
 - Prices in other currencies are converted at the NBP rate of the purchase date.
@@ -168,7 +175,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Each **profile** has its own collection, models, offers, settings and models folder, kept in its own folder inside
   the Graal folder (`profiles/<name>`); the exchange rates are shared.
 - The sidebar's last button, with the profile's name, opens another profile, or **New profile…** (it starts empty, as on the first
-  start). Graal opens on the profile you used last.
+  start). Graal opens on the **Games** page of the profile you used last.
 - **Settings › Folders** renames the profile (its folder too), deletes it (its folder goes to the Graal folder's
   `trash/`, from where you can move it back) or changes the Graal folder.
 

@@ -110,7 +110,7 @@ test("every imported name is exported by its module", () => {
 
 // core/messages.js lists every command; the page scripts that handle them can't import it, so check by name
 test("every listed message is handled where it goes", async () => {
-  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL, TEACH_PANEL, FORUM_EDITOR } = await import(
+  const { RUNTIME, PUBLISH_PANEL, CAPTURE_PANEL, TEACH_PANEL, CARDS_PANEL, FORUM_EDITOR } = await import(
     "../extension/core/messages.js"
   );
   const src = (p) => fs.readFileSync(path.join(EXT, p), "utf8");
@@ -122,6 +122,7 @@ test("every listed message is handled where it goes", async () => {
   const frame = src("core/page/panel-frame.js");
   const shop = src("features/orders/page/shop.js") + frame;
   const teach = src("features/sell/page/teach.js") + frame;
+  const cards = src("features/games/page/cards.js") + frame;
   const forum = src("features/forum-editor/page/editor.js");
   const bg = src("background.js");
   // a command in the script's `const COMMANDS = { … }` or compared by name
@@ -147,6 +148,9 @@ test("every listed message is handled where it goes", async () => {
     ...Object.keys(TEACH_PANEL)
       .filter((c) => !handles(teach, c))
       .map((c) => `sell/page/teach.js: ${c}`),
+    ...Object.keys(CARDS_PANEL)
+      .filter((c) => !handles(cards, c))
+      .map((c) => `games/page/cards.js: ${c}`),
     ...Object.keys(FORUM_EDITOR)
       .filter((c) => !handles(forum, c))
       .map((c) => `forum-editor/page/editor.js: ${c}`),
@@ -266,6 +270,15 @@ test("the publish page scripts never press the site's final button", () => {
   const press = choose.slice(choose.indexOf("function press("), choose.indexOf(".click()"));
   assert.match(press, /if \(MG\.finalButton\(el\)\)\s*throw/);
   assert.match(src("features/publish/page/dom.js"), /FINAL_BUTTON =\s*\/\^\(publish\|/);
+});
+
+// the card reader on BGG clicks only the card sets' own buttons and boxes, never a link (Submit a Card Set…)
+test("the card reader's only click refuses anything but the card sets' buttons", () => {
+  const s = fs.readFileSync(path.join(EXT, "features/games/page/cards.js"), "utf8");
+  assert.equal(s.match(/\.click\(|\.submit\(|requestSubmit|dispatchEvent/g)?.length, 1);
+  const press = s.slice(s.indexOf("function press("), s.indexOf(".click()"));
+  assert.match(press, /if \(!ours \|\| !el\.matches\("button, input\[type=checkbox\]"\)\) throw/);
+  assert.equal(/fetch\(|XMLHttpRequest/.test(s), false);
 });
 
 // the forum editor on a forum's pages never clicks or submits anything (the forum's Send stays yours), and the

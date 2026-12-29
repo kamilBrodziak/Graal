@@ -1,0 +1,16 @@
+{
+    "en": {
+        "size": "63.5 x 88",
+        "sizeTitle": "The cards' size in mm: width x height",
+        "cards": "cards",
+        "removeRow": "Remove this size",
+        "addRow": "+ another size"
+    },
+    "pl": {
+        "size": "63,5 x 88",
+        "sizeTitle": "Rozmiar kart w mm: szerokość x wysokość",
+        "cards": "karty",
+        "removeRow": "Usuń ten rozmiar",
+        "addRow": "+ kolejny rozmiar"
+    }
+}

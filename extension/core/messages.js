@@ -19,6 +19,8 @@ export const PAGE_SCRIPTS = {
     "features/sell/page/fill-mode.js",
     "features/sell/page/teach.js",
   ],
+  // the card counts of a game, on its Card Sets page on BGG
+  cards: ["core/page/panel-frame.js", "features/games/page/cards.js"],
   // the rich editor on a forum you recognised (features/forum-editor): also registered for its pages
   forumEditor: ["features/forum-editor/page/editor.js"],
 };
@@ -34,6 +36,9 @@ export const RUNTIME = {
   fillPortal:
     "the app puts an offer up on a sale portal: open { url } in a new tab with the fill panel { fill } (portalFill)",
   fillClosed: "the fill panel was closed: not put in again (the tab's address is still watched for the listing)",
+  readCards:
+    "the app starts reading card counts from BGG: open { url } (a game's Card Sets page) in a new tab with the reader's panel { read } (cardRead)",
+  cardsClosed: "the card reader's panel was closed: not put in again",
   forumEditorOn:
     "a forum was recognised (its profile saved, access given): the editor's page script registered for it and put in { tabId } now",
 };
@@ -103,6 +108,15 @@ export const TEACH_PANEL = {
   where: "-> { url, title } of the page",
 };
 
+/** The card reader's panel (features/games/cards, an iframe) -> BGG's Card Sets page (features/games/page/cards.js). */
+export const CARDS_PANEL = {
+  close: "remove the panel (the reading stops)",
+  dragStart: "the header was grabbed at { cx, cy } (in the panel): the page moves the panel",
+  dragMove: "the pointer moved to { cx, cy } in the panel while dragging its header",
+  dragEnd: "the header was let go: the place is saved",
+  read: "tick the game's add-ons, open Detailed Overview -> { state: cards | none | notShown, set, items, totals }",
+};
+
 /** chrome.storage.local keys shared between the app, the panels and the page scripts. */
 export const STORAGE = {
   "job:<site>":
@@ -124,6 +138,11 @@ export const STORAGE = {
     "teaching a sale portal: { portal, draft (what's picked so far), lang, tabId } (features/sell/teach-sync.js)",
   "portalTaught:<portal>": "what the teaching panel saved, waiting for the app (portals.json `taught`)",
   teachPanelRect: "the teaching panel's size and place",
+  cardRead:
+    "reading card counts from BGG: { profile, lang, games, at (the place in them), counted, skipped (ids), tabId } (features/games/cards-sync.js)",
+  "cardsRead:<time>":
+    "card counts read or typed there { profile, items }, waiting for the app (bgg.json items' `cards`)",
+  cardsPanelRect: "the card reader's panel's size and place",
   portalFill:
     "an offer being put up on a sale portal: the fill job (features/sell/fill.js fillJob) and its tabId; its photos are in IndexedDB fillfile:<n>",
   "portalListed:<offer>:<portal>":

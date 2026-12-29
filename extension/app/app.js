@@ -10,7 +10,7 @@
 import { toast } from "../core/ui/dom.js";
 import { load, renderAll } from "../core/ui/component/component.js";
 import { matchRoute } from "../core/ui/router.js";
-import { ROUTES } from "./routes.js";
+import { ROUTES, START } from "./routes.js";
 import {
   state,
   init,
@@ -20,6 +20,7 @@ import {
   applyQueued,
   applyTaughtPortals,
   applyListedOffers,
+  applyReadCards,
   syncForumProfiles,
 } from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
@@ -55,12 +56,14 @@ let ready = false;
 export const markReady = () => (ready = true);
 
 export async function route() {
-  const hash = location.hash || "#/";
+  // opened without a page: the start page (its address in the bar, so the menu and reloading agree)
+  if (!location.hash) history.replaceState(null, "", START);
+  const hash = location.hash;
   // a page's "leave?" check (the editor's unsaved changes) belongs to the page drawn until now: the page drawn
   // next sets its own
   window.__beforeLeave = null;
-  // an address no route has: the models
-  const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, "#/");
+  // an address no route has: the start page
+  const to = matchRoute(ROUTES, hash) || matchRoute(ROUTES, START);
   showInMenu(hash === "#/profiles" ? null : to.pattern);
   if (!ready) {
     // the sidebar's profile switch as soon as the profile is known, while its data still loads
@@ -87,8 +90,8 @@ export async function route() {
   if (hash === "#/profiles") return renderProfiles();
   // the menu's count of log entries that want a look
   refreshBadge();
-  // the start page is the models: with them turned off, the games
-  if (to.pattern === "" && !routeOn(state.settings, "")) return void location.replace("#/games");
+  // the models' address with them turned off: the start page
+  if (to.pattern === "" && !routeOn(state.settings, "")) return void location.replace(START);
   // a page of a part that's turned off (Settings › Features): said, with the way to turn it on
   if (!routeOn(state.settings, to.pattern)) {
     current = null;
@@ -98,7 +101,7 @@ export async function route() {
   try {
     const { page } = await to.route();
     // another address while the page loaded: that one is drawn instead
-    if ((location.hash || "#/") !== hash) return;
+    if (location.hash !== hash) return;
     const r = page.open?.({ params: to.params, query: to.query, redraw: route }) || {};
     $view.replaceChildren(r.element || document.createElement(page.tag));
     current = page;
@@ -164,7 +167,7 @@ function followFeatures() {
   effect(() => {
     const s = rs.settings;
     JSON.stringify(s.features); // every switch
-    const to = matchRoute(ROUTES, location.hash || "#/");
+    const to = matchRoute(ROUTES, location.hash || START);
     // the first time, route() is drawing the page itself
     if (!first && to && !routeOn(s, to.pattern)) queueMicrotask(route);
     first = false;
@@ -220,6 +223,8 @@ async function onPanelChange(ch) {
     const done = await applyListedOffers(rs.sell);
     if (done.length) toast(format(labels.listed, { n: done.length }));
   }
+  // card counts read on BGG: onto the games (the Games page shows them)
+  if (Object.keys(ch).some((k) => k.startsWith("cardsRead:") && ch[k].newValue)) await applyReadCards(rs.bgg);
   if (!Object.keys(ch).some((k) => k.startsWith("result:") && ch[k].newValue)) return;
   const done = await applySiteResults();
   if (!done.length) return;
@@ -238,7 +243,7 @@ window.addEventListener("mg:file-merged", (e) => {
 window.addEventListener("hashchange", (e) => {
   // staying: the address goes back to the page you're on
   if (window.__beforeLeave && !window.__beforeLeave())
-    return history.replaceState(null, "", new URL(e.oldURL).hash || "#/");
+    return history.replaceState(null, "", new URL(e.oldURL).hash || START);
   route();
 });
 route();

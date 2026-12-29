@@ -1,0 +1,6 @@
+<div class="line" g:for={lines} g:item="l" key={l.i}>
+    <input type="text" class={l.cls} value={l.r.size} placeholder={labels.size} title={labels.sizeTitle} onchange={setSize} />
+    <input type="number" class="count" min="1" step="1" value={l.r.count} placeholder={labels.cards} onchange={setCount} />
+    <button type="button" class="link small" title={labels.removeRow} onclick={removeRow}>×</button>
+</div>
+<button type="button" class="link small addsize" onclick={addRow}>{labels.addRow}</button>

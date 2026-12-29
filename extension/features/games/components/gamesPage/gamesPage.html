@@ -34,6 +34,7 @@
                 <option g:for={currencies} g:item="c" key={c} value={c}>{c}</option>
             </select>
         </template>
+        <g-games-cards g:if={cardCounts}></g-games-cards>
         <button title={labels.importCsvTitle} onclick={pickCsv}>{labels.importCsv}</button>
     </div>
     <g-tab-bar class="pagetabs" tabs={tabs} active={view.tab} onpick={pickTab}></g-tab-bar>

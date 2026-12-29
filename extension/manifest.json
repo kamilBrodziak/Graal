@@ -73,6 +73,7 @@
         "features/orders/capture/capture.html",
         "features/sell/teach/teach.html",
         "features/sell/fill/fill.html",
+        "features/games/cards/cards.html",
         "features/forum-editor/editor/editor.html"
       ],
       "matches": ["<all_urls>"],

@@ -27,3 +27,6 @@ export const ROUTES = {
   "settings/:tab?": () => import("../features/settings/settings-page.js"),
   "prepare/:site/:id/:mode?/:tabId?": () => import("./prepare.js"),
 };
+
+/** The page Graal opens on: the menu's first, on whatever parts are turned off. ("#/" is the Models page's address.) */
+export const START = "#/games";

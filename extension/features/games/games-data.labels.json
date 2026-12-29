@@ -1,0 +1,12 @@
+{
+  "en": {
+    "nothingToRead": "Nothing to read: these games have their cards counted already.",
+    "reloadGraal": "Graal was updated but not reloaded: open chrome://extensions, press ↻ on Graal, then refresh this page.",
+    "cantRead": "Couldn't start reading: {error}"
+  },
+  "pl": {
+    "nothingToRead": "Nie ma czego czytać: karty tych gier są już policzone.",
+    "reloadGraal": "Graal został zaktualizowany, ale nie przeładowany: otwórz chrome://extensions, kliknij ↻ przy Graalu i odśwież tę stronę.",
+    "cantRead": "Nie udało się zacząć odczytu: {error}"
+  }
+}

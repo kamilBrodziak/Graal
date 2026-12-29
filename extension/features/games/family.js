@@ -33,6 +33,17 @@ export const isUnder = (db, g, here = inCollection) => {
   return !!p && here(p);
 };
 
+/**
+ * An item needs no sleeves (plastic cards: `noSleeves`): marked itself, or its game is – the one an expansion counts under,
+ * the one a standalone game is put under. So an expansion added later needs none either.
+ * @param {any} db @param {any} it @param {Here} [here] @returns {boolean}
+ */
+export function needsNoSleeves(db, it, here = inCollection) {
+  if (it?.noSleeves) return true;
+  const game = it?.type === "expansion" ? db?.items?.[homeOf(db, it, here) || ""] : parentOf(db, it);
+  return !!game && game !== it && game.type !== "expansion" && needsNoSleeves(db, game, here);
+}
+
 /** Can a game be put under another: not under one already, and no game under it. @param {any} db @param {any} g */
 export const canPutUnder = (db, g) => !!g && g.type !== "expansion" && !g.myBaseId && !standalonesOf(db, g.id).length;
 

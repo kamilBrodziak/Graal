@@ -1,18 +1,24 @@
 // Games page · what its components share (it was the `page` object of the old page parts): which tab an item counts
 // in, what it was paid, the View switches, materials, costs and the tab's figures, saving. Costs and figures run on
 // the raw data and read `dataVersion` (app/reactive-state.js), so components showing them re-render after any change.
-import { state, saveBgg, priceConverter, ensureRates } from '../../app/state.js';
+import { state, saveBgg, saveSettings, priceConverter, ensureRates } from '../../app/state.js';
 import { rs, dataVersion, bumpData, toRaw, live, features, priv } from '../../app/reactive-state.js';
 import { autosave } from '../../core/data/autosave.js';
 import { extrasOf } from './bgg.js';
-import { countedExpansions, standalonesOf, isUnder, homeOf, parentOf } from './family.js';
+import { countedExpansions, standalonesOf, isUnder, homeOf, parentOf, needsNoSleeves } from './family.js';
 import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
 import { shippingShare } from '../orders/data.js';
 import { peopleOf } from './play-results.js';
 import { dataProblems } from './problems.js';
-import { tabOf, view, lacks, modelsFor } from './view.js';
+import { TABS, tabOf, view, lacks, modelsFor } from './view.js';
 import { reactive } from '../../core/vendor/reactivity.js';
+import { startReading } from './cards-sync.js';
+import { cardGroups as groupCards } from './cards.js';
+import { currentLanguage, format, moduleLabels } from '../../core/ui/component/labels.js';
+import { toast } from '../../core/ui/dom.js';
 import { insertsOfGame, counts, kindOf as insertKind, insertCost } from '../inserts/insert.js';
+
+const labels = await moduleLabels(import.meta.url);
 
 /** bgg.json's data, raw (for pure modules and lookups); a render that reads it re-renders after any change (dataVersion). */
 export const raw = () => (dataVersion.value, state.bgg);
@@ -152,6 +158,39 @@ export function gramsOf(u) {
     if (u?.model) return Number(u.model.stats?.filament) || 0;
     if (u?.insert && insertKind(u.insert) === 'print') return Number(u.insert.grams) || 0;
     return 0;
+}
+
+/* ---------- card counts ---------- */
+
+/** An item needs no sleeves: marked itself, or its game is (family.js). */
+export const sleeveless = it => needsNoSleeves(raw(), toRaw(it), gameHere);
+
+/** The lists Card counts… can read, any of them together: tabs of the page (view.js TABS). */
+export const CARD_LISTS = ['own', 'preordered', 'wishlist'];
+const saveLists = autosave(saveSettings);
+/** The lists picked (settings.json cardsFrom). */
+export const cardLists = () => CARD_LISTS.filter(id => rs.settings.cardsFrom.includes(id));
+export function pickCardList(id, on) {
+    const now = cardLists().filter(x => x !== id);
+    rs.settings.cardsFrom = on ? [...now, id] : now;
+    saveLists();
+}
+/** What's in these lists, by the game whose Card Sets page has it (cards.js). */
+export const cardGroups = ids =>
+    groupCards(
+        raw(),
+        ids.map(id => TABS.find(t => t.id === id).test)
+    );
+
+/** Read the card counts of these groups from BGG, page by page in a tab of its own (cards/). again: what was read before too. */
+export async function readCards(groups, again = false) {
+    try {
+        const n = await startReading(groups, { profile: state.profile, lang: currentLanguage(), again });
+        if (!n) toast(labels.nothingToRead);
+    } catch (e) {
+        console.error('Graal: reading card counts', e);
+        toast(e.name === 'OldBackground' ? labels.reloadGraal : format(labels.cantRead, { error: e.message }), 'error');
+    }
 }
 
 /* ---------- costs ---------- */

@@ -60,7 +60,8 @@ extension/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
     games/    BGG collection (bgg-xml: BGG's XML read, bgg-api: the API client, plays), prices, materials, rates,
-              validate (bgg.json's check), problems, Games page
+              validate (bgg.json's check), problems, cards (card counts and sizes; cards/ + page/: the reader on BGG's Card Sets
+              page), Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
               stats (the sites' counts), sections/ (the model template: a section template, its move from the old
@@ -205,7 +206,8 @@ check whether it needs an edit, and make it in the same change:
 - Data lives as files in the user's config folder, never only in browser storage (chrome.storage is a channel to the
   panels). The BGG token stays in chrome.storage. No addresses are read or kept from order pages; practice pages are
   redacted (core/privacy.js); test pages are checked for personal details (tests/orders/privacy.test.js).
-- Don't probe BGG's undocumented internal endpoints.
+- Don't probe BGG's undocumented internal endpoints. The card reader (features/games/cards) reads only the page shown,
+  started by the user, at a person's pace.
 - Commit and push only when the user says so ("commit", "publish": the skills above); never commit to main except
   by publishing, never force-push, never tag (the release workflow does).
 - The code is under a personal-use license (LICENSE): don't add third-party code whose license conflicts with it

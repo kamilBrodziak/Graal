@@ -5,6 +5,7 @@
 //   profile – one of the profiles there, or a new one (also from the sidebar's New profile: #/profiles)
 //   parts   – a new profile: the parts of Graal you'll use and its models folder
 // and reconnecting after a restart (mode "reconnect").
+import { START } from "./routes.js";
 import { load } from "../core/ui/component/component.js";
 import { reactive } from "../core/vendor/reactivity.js";
 import { toast } from "../core/ui/dom.js";
@@ -148,12 +149,12 @@ function allow() {
 
 /** The sidebar's New profile: back to the profile open. */
 function back() {
-  location.hash = "#/";
+  location.hash = START;
   route();
 }
 
 function finish() {
   markReady();
-  location.hash = "#/";
+  location.hash = START;
   route();
 }

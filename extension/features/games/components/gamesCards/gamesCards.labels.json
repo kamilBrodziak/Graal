@@ -1,0 +1,40 @@
+{
+    "en": {
+        "open": "Card counts…",
+        "openTitle": "How many cards your games have, read from BGG",
+        "left": "Pages to go through: {n}",
+        "allDone": "Everything picked has its cards counted.",
+        "how": "Graal opens each game's Card Sets page on BGG in one tab and shows the card counts it finds for the game, its expansions and promos. You check them, fill in what BGG doesn't have, and click to save and open the next game.",
+        "pace": "Nothing is saved without your click. Close the tab to stop; next time it goes on with what's left.",
+        "start": "Start reading",
+        "which": "Which games to count",
+        "list_own": "Owned",
+        "list_preordered": "Preordered",
+        "list_wishlist": "Wishlist and want to buy",
+        "toCount": "{n} of {all} to count",
+        "counted": "all counted",
+        "noGames": "none",
+        "pickOne": "Pick at least one list.",
+        "again": "Check the counted ones again",
+        "againTitle": "Goes through the games you've counted too, and shows where BGG differs from what's saved; the ones not checked for the longest come first"
+    },
+    "pl": {
+        "open": "Liczba kart…",
+        "openTitle": "Ile kart mają Twoje gry, odczytane z BGG",
+        "left": "Stron do przejrzenia: {n}",
+        "allDone": "Wszystko, co wybrano, ma policzone karty.",
+        "how": "Graal otwiera w jednej karcie strony Card Sets Twoich gier na BGG i pokazuje znalezioną liczbę kart gry, jej dodatków i promek. Sprawdzasz, uzupełniasz to, czego BGG nie ma, i klikasz, żeby zapisać i otworzyć następną grę.",
+        "pace": "Nic nie zapisuje się bez Twojego kliknięcia. Zamknij kartę, żeby przerwać; następnym razem dokończy resztę.",
+        "start": "Zacznij odczyt",
+        "which": "Które gry policzyć",
+        "list_own": "Posiadane",
+        "list_preordered": "Przedsprzedaż",
+        "list_wishlist": "Lista życzeń i do kupienia",
+        "toCount": "do policzenia: {n} z {all}",
+        "counted": "wszystkie policzone",
+        "noGames": "brak",
+        "pickOne": "Wybierz co najmniej jedną listę.",
+        "again": "Sprawdź też już policzone",
+        "againTitle": "Przechodzi też przez policzone gry i pokazuje, gdzie BGG różni się od tego, co zapisane; najpierw te najdawniej sprawdzane"
+    }
+}

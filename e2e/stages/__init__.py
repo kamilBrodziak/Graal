@@ -8,6 +8,7 @@ ORDER = [
     'printables_edit',
     'sync',
     'games',
+    'cards',
     'orders',
     'library',
     'model_template',

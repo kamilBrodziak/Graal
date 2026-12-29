@@ -3,10 +3,12 @@
 // Inserts switches leave them out. Costs only with Orders & prices, the insert only with Models (Settings › Features).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { state } from '../../../../app/state.js';
-import { rs, features } from '../../../../app/reactive-state.js';
+import { rs, features, toRaw } from '../../../../app/reactive-state.js';
 import { shortExpansionName } from '../../bgg.js';
+import { homeOf } from '../../family.js';
 import { sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
-import { expsOf, standalonesHere, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
+import { newSleeveRow } from '../../cards.js';
+import { sleeveless, readCards, raw, gameHere, expsOf, standalonesHere, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
 import { insertCost, kindOf } from '../../../inserts/insert.js';
 
 export class GameMaterials extends Component {
@@ -57,11 +59,34 @@ export class GameMaterials extends Component {
             key: it.id,
             it,
             name,
+            counts: !!it.type,
+            sleeveless: sleeveless(it),
             rows: (it.sleeves || []).map((r, i) => {
                 const cost = sleevesCost([r], products);
                 return { i, r, cost: cost && this.prices ? money(cost, cur) : '' };
             }),
         }));
+    }
+
+    /** The games whose Card Sets pages have the row's cards: its own, and those put under it (games-data.js cardGroups). */
+    get cardPages() {
+        const it = this.item;
+        if (this.isGame) return [it, ...standalonesHere(it)].map(g => ({ page: g, items: [g, ...expsOf(g)] }));
+        const id = homeOf(raw(), toRaw(it), gameHere);
+        return [{ page: id ? { id, name: rs.bgg.items[id]?.name || it.name } : it, items: [it] }];
+    }
+
+    /** No sleeves for anything in this row (plastic cards): marked here, or on the game a loose expansion belongs to. */
+    get noSleeves() {
+        return sleeveless(this.item);
+    }
+
+    get gameSaysSo() {
+        return this.noSleeves && !this.item.noSleeves;
+    }
+
+    get canRead() {
+        return !!this.item.type;
     }
 
     /** The insert: the model it comes from (yours, or someone else's insert), its grams and cost – or a bought one's price. */
@@ -89,6 +114,12 @@ export class GameMaterials extends Component {
         };
     }
 
+    setNoSleeves(e) {
+        if (e.currentTarget.checked) this.item.noSleeves = true;
+        else delete this.item.noSleeves;
+        persist();
+    }
+
     setProduct(e, { s }) {
         s.r.productId = e.currentTarget.value;
         persist();
@@ -108,7 +139,11 @@ export class GameMaterials extends Component {
 
     addRow(e, { b }) {
         if (!b.it.sleeves) b.it.sleeves = [];
-        b.it.sleeves.push({ productId: rs.settings.sleeves?.[0]?.id || '', count: null });
+        b.it.sleeves.push(newSleeveRow(toRaw(b.it), toRaw(rs.settings).sleeves));
         persist();
+    }
+
+    readFromBgg() {
+        readCards(this.cardPages, true);
     }
 }

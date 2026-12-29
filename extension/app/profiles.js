@@ -15,6 +15,7 @@ import {
   applySiteResults,
   applyTaughtPortals,
   applyListedOffers,
+  applyReadCards,
 } from "./state.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -23,7 +24,7 @@ const labels = await moduleLabels(import.meta.url);
 export const NEW_PROFILE = "mg-new-profile";
 
 // what the panels get from the open profile (written again when one opens), and work begun in it on a site
-const CHANNELS = ["gamesIndex", "modelIndex", "orderRules", "portalFill", "portalTeach"];
+const CHANNELS = ["gamesIndex", "modelIndex", "orderRules", "portalFill", "portalTeach", "cardRead"];
 const IN_FLIGHT = ["job:", "submit:"];
 
 /** The profiles there are and the open one, for the sidebar and the setup screen. */
@@ -66,6 +67,7 @@ async function finishPanelWork() {
     applyQueued,
     () => applyTaughtPortals(),
     () => applyListedOffers(),
+    () => applyReadCards(),
     syncForumProfiles,
   ];
   for (const step of steps) await step().catch((e) => console.error("Graal: before opening another profile", e));

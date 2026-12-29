@@ -20,6 +20,7 @@ const row = (over = {}) => ({
   item: {},
   statuses: ["own"],
   insert: false,
+  sleeved: "unknown",
   expansions: false,
   date: "",
   lacksDate: false,
@@ -64,6 +65,11 @@ test("choices: without a date or price, not rated, an insert, expansions", () =>
   assert.equal(ok({ rating: pick("none") }, { item: { rating: 6 } }), false);
   assert.equal(ok({ insert: pick("no") }, { insert: true }), false);
   assert.equal(ok({ expansions: pick("yes") }, { expansions: true }), true);
+});
+
+test("sleeves: any of the picked states", () => {
+  assert.equal(ok({ sleeves: ["none", "partly"] }, { sleeved: "partly" }), true);
+  assert.equal(ok({ sleeves: ["none", "partly"] }, { sleeved: "noCards" }), false);
 });
 
 test("plays: never, when last, and what a play has cost", () => {

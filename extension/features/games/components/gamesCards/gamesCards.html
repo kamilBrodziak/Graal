@@ -1,0 +1,21 @@
+<span class="wrap">
+    <g-popup>
+        <button slot="trigger" class="cardsbtn" title={labels.openTitle}>{labels.open}</button>
+        <div class="menu">
+            <strong>{labels.which}</strong>
+            <label class="list" g:for={lists} g:item="l" key={l.id}>
+                <input type="checkbox" value={l.id} checked={l.picked} onchange={pickList} />
+                <span>{l.name}</span> <span class="small muted">{l.text}</span>
+            </label>
+            <label class="list" title={labels.againTitle}>
+                <input type="checkbox" class="again" checked={again} onchange={setAgain} /> {labels.again}
+            </label>
+            <p class="status">{status}</p>
+            <template g:if={left}>
+                <p class="small muted">{labels.how}</p>
+                <p class="small muted">{labels.pace}</p>
+                <button class="primary startcards" data-close onclick={start}>{labels.start}</button>
+            </template>
+        </div>
+    </g-popup>
+</span>

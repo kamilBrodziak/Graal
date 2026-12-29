@@ -3,6 +3,7 @@
 import { pageFilters } from "../../app/page-filters.js";
 import { moduleLabels } from "../../core/ui/component/labels.js";
 import { statusList } from "./bgg.js";
+import { SLEEVED, sleevedState } from "./cards.js";
 import { FILTERS, GROUPS, TESTS, valuesOf } from "./filters.js";
 import { view, tabOf, lacks } from "./view.js";
 import {
@@ -18,6 +19,9 @@ import {
   itemCost,
   tabStats,
   insertsFor,
+  isExtra,
+  sleeveless,
+  showSleeves,
 } from "./games-data.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -26,6 +30,7 @@ const labels = await moduleLabels(import.meta.url);
 function here(id) {
   const f = FILTERS[id];
   if (f.prices && !tabOf().tiles) return false;
+  if (id === "sleeves" && !showSleeves()) return false;
   return !tabOf().universal || !!f.own;
 }
 
@@ -33,6 +38,7 @@ function here(id) {
 function values(id) {
   if (id === "status")
     return [...new Set(tabGames().flatMap((g) => statusList(g).map((s) => s.key)))].map((value) => ({ value }));
+  if (id === "sleeves") return SLEEVED.map((value) => ({ value }));
   /** @type {Map<string, number>} */
   const by = new Map();
   for (const g of tabGames()) for (const v of new Set(valuesOf(id, g))) by.set(v, (by.get(v) || 0) + 1);
@@ -49,7 +55,10 @@ export const filters = pageFilters({
   valuesOf: (id, row) => valuesOf(id, row.item),
   here,
   values,
-  valueName: (id, value) => (id === "status" ? statusList({ status: { [value]: true } })[0]?.label || value : value),
+  valueName: (id, value) => {
+    if (id === "status") return statusList({ status: { [value]: true } })[0]?.label || value;
+    return id === "sleeves" ? labels[`sleeves_${value}`] : value;
+  },
   average: () => tabStats().average,
   currency: {
     get: () => view.currency,
@@ -75,6 +84,9 @@ export function gameFacts(g) {
     },
     get insert() {
       return insertsFor(g).length > 0;
+    },
+    get sleeved() {
+      return sleevedState([g, ...kidsOf(g)].filter((it) => !isExtra(it) && !sleeveless(it)));
     },
     get expansions() {
       return family().some((x) => ownKidsOf(x).some((k) => k.type === "expansion" || k.kind === "expansion"));
