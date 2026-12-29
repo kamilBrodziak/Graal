@@ -1,28 +1,28 @@
 /* the card, its head's hover and open tints; what's in the slots is styled by the parent */
 :host {
     display: block;
-    margin-bottom: var(--gFoldCardGap, 8px);
+    margin-bottom: var(--gFoldCardGap, var(--space-2));
 }
 .fold {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 .fold.accent {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
 }
 .fold.warn {
-    border-left: 3px solid var(--warn);
+    border-left: 3px solid var(--color-warning);
 }
 .head {
     cursor: pointer;
 }
 .head:hover {
-    background: color-mix(in srgb, var(--soft) 60%, transparent);
+    background: var(--color-surface-alt);
 }
 .fold.open .head {
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-selected);
 }

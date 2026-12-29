@@ -1,5 +1,5 @@
 .hint.top {
-    margin: -6px 0 14px;
+    margin: calc(-1 * var(--space-2)) 0 var(--space-3);
 }
 .acct {
     max-width: 220px;
@@ -8,34 +8,34 @@
     max-width: 280px;
 }
 .ilist {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     /* clip, not hidden: the header row can stick while the list scrolls */
     overflow: clip;
 }
 .irow {
     display: grid;
     grid-template-columns: 24px minmax(0, 1.7fr) 84px minmax(0, 1.3fr) minmax(0, 1fr) 96px;
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 9px 16px;
+    padding: var(--space-2) var(--space-4);
 }
 .irow + .irow {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
 }
 .ihead {
     position: sticky;
     top: 0;
-    z-index: 1;
-    background: var(--soft);
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    z-index: var(--z-raised);
+    background: var(--color-surface-soft);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
 }
 .iwho {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
     min-width: 0;
 }
@@ -45,51 +45,51 @@
     width: 40px;
     height: 32px;
     object-fit: cover;
-    border-radius: 6px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
 }
 .iwho a {
-    color: var(--text);
+    color: var(--color-text);
     text-decoration: none;
 }
 .iwho a:hover {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .conf {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
     font-variant-numeric: tabular-nums;
 }
 .cbar {
     width: 36px;
     height: 6px;
-    border-radius: 99px;
-    background: var(--soft);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
     overflow: hidden;
 }
 .cbar span {
     display: block;
     height: 100%;
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
 }
 /* the import bar stays at the bottom of the window while the list scrolls */
 .ibar {
     position: sticky;
     bottom: 0;
-    margin-top: 14px;
+    margin-top: var(--space-3);
     display: flex;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 10px 14px;
-    background: var(--panel);
-    border: 1px solid var(--accent);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .empty {
-    padding: 28px;
+    padding: var(--space-6);
     text-align: center;
     margin: 0;
 }

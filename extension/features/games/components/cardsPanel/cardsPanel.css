@@ -1,25 +1,25 @@
 h3 {
-    margin: 0 0 6px;
-    font-size: 16px;
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-lg);
     text-transform: none;
     letter-spacing: normal;
     color: inherit;
 }
 .frow {
-    margin: 0 0 4px;
-    font-size: 13px;
+    margin: 0 0 var(--space-1);
+    font-size: var(--font-size-md);
 }
 .ask {
     display: grid;
-    gap: 6px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--line);
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
 }
 .diff label {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: baseline;
-    font-size: 13px;
+    font-size: var(--font-size-md);
 }
 .diff input {
     width: auto;
@@ -27,9 +27,9 @@ h3 {
 .acts {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 .nexttext {
     flex: 1;

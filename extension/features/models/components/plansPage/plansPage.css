@@ -1,30 +1,30 @@
 /* the tabs keep their distance to what follows */
 .pagetabs {
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
 }
 .hint.top {
-    margin: 0 0 14px;
+    margin: 0 0 var(--space-3);
 }
 /* New inserts: the games you own without an insert */
 .sugg {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
     flex-wrap: wrap;
-    padding: 10px 12px;
-    margin-bottom: 12px;
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
-    font-size: 12.5px;
-    color: var(--muted);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 .sugg button.small {
-    font-size: 12.5px;
-    padding: 3px 10px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-3);
 }
 .empty {
-    padding: 28px;
+    padding: var(--space-6);
     text-align: center;
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
 }

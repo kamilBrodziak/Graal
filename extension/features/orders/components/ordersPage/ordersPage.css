@@ -2,29 +2,27 @@
     width: auto;
 }
 .pagetabs {
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
 }
 .tnote {
-    margin: -6px 0 4px;
+    margin: calc(-1 * var(--space-2)) 0 var(--space-1);
 }
 /* the Filters panel opens under the bar */
 .ofind {
     position: relative;
-    margin: 12px 0 10px;
+    margin: var(--space-3) 0 var(--space-2);
 }
 .ofind input[type='search'] {
     max-width: 300px;
 }
 .olist g-col-head {
     --gColHeadCols: var(--ordersCols);
-    --gColHeadGap: 12px;
-    --gColHeadPad: 6px 14px;
-    --gColHeadRadius: var(--radius);
-    --gColHeadBorder: 1px solid var(--line);
-    --gColHeadMargin: 0 0 8px;
+    --gColHeadRadius: var(--radius-lg);
+    --gColHeadBorder: 1px solid var(--color-border);
+    --gColHeadMargin: 0 0 var(--space-2);
 }
 .empty {
-    padding: 14px;
+    padding: var(--space-4);
 }
 @media (max-width: 860px) {
     .olist g-col-head {

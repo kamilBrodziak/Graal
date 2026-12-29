@@ -6,5 +6,5 @@ textarea {
     overflow: hidden;
 }
 input[readonly] {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }

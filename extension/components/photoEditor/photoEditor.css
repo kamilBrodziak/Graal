@@ -8,7 +8,7 @@
 .cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 270px;
-    gap: 18px;
+    gap: var(--space-4);
 }
 .cols[hidden] {
     display: none;
@@ -16,9 +16,9 @@
 .view {
     display: grid;
     place-items: center;
-    padding: 10px;
-    border-radius: var(--radius);
-    background: var(--soft);
+    padding: var(--space-3);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-soft);
 }
 .stage {
     position: relative;
@@ -33,9 +33,9 @@ canvas {
 .crop {
     position: absolute;
     box-sizing: border-box;
-    outline: 1.5px solid #fff;
-    outline-offset: -1.5px;
-    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    outline: 2px solid var(--color-on-fill);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 9999px var(--color-overlay);
     cursor: move;
 }
 .h {
@@ -47,9 +47,9 @@ canvas {
     content: '';
     position: absolute;
     inset: 4px;
-    border-radius: 2px;
-    background: #fff;
-    box-shadow: 0 0 2px rgba(0, 0, 0, 0.6);
+    border-radius: var(--radius-sm);
+    background: var(--color-on-fill);
+    box-shadow: 0 0 2px var(--color-overlay);
 }
 .nw,
 .n,
@@ -92,7 +92,7 @@ canvas {
 .tools {
     display: grid;
     align-content: start;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .tools .fld {
     margin: 0;
@@ -100,27 +100,27 @@ canvas {
 .ratios {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .ratios button {
-    padding: 4px 9px;
+    padding: var(--space-1) var(--space-2);
 }
 .ratios button.on {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 input[type='range'] {
     width: 100%;
     margin: 0;
     padding: 0;
-    accent-color: var(--accent);
+    accent-color: var(--color-accent);
 }
 .sizes {
     display: grid;
-    gap: 2px;
+    gap: var(--space-half);
     margin: 0;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 }
 @media (max-width: 760px) {
     .cols {

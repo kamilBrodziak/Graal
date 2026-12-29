@@ -4,19 +4,19 @@
     left: 50%;
     transform: translateX(-50%) translateY(20px);
     opacity: 0;
-    background: var(--text);
-    color: var(--bg);
-    padding: 8px 14px;
-    border-radius: 8px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
     transition: 0.2s;
     pointer-events: none;
-    z-index: 100;
+    z-index: var(--z-toast);
 }
 #toast.show {
     opacity: 1;
     transform: translateX(-50%);
 }
 #toast.error {
-    background: var(--bad);
-    color: #fff;
+    background: var(--color-critical-fill);
+    color: var(--color-on-fill);
 }

@@ -8,30 +8,30 @@
 .grow-row {
     display: grid;
     grid-template-columns: var(--gamesCols);
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 10px 16px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border-soft);
     cursor: pointer;
 }
 .grow-row:hover {
-    background: color-mix(in srgb, var(--soft) 60%, transparent);
+    background: var(--color-surface-alt);
 }
 .grow-row.open {
-    background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+    background: var(--color-surface-selected);
 }
 .grow-row .tog {
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 .num {
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
 .k {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
 }
 .yes,
 .no {
@@ -39,42 +39,42 @@
     place-items: center;
     width: 24px;
     height: 24px;
-    border-radius: 50%;
-    font-weight: 700;
-    font-size: 13px;
+    border-radius: var(--radius-pill);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-md);
 }
 .yes {
-    background: color-mix(in srgb, var(--ok) 16%, transparent);
-    color: var(--ok);
+    background: var(--color-success-soft);
+    color: var(--color-success);
 }
 .no {
-    background: var(--soft);
-    color: var(--muted);
+    background: var(--color-surface-soft);
+    color: var(--color-text-muted);
 }
 .warnline {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 table.ptable {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
 }
 .ptable th,
 .ptable td {
-    padding: 8px 10px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border-soft);
     text-align: left;
     vertical-align: top;
 }
 .ptable th {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
     /* stays in view under the page's column headers while the open game's table scrolls */
     position: sticky;
     top: var(--gStickyTop, 0px);
-    z-index: 1;
-    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    z-index: var(--z-raised);
+    background: var(--color-surface-alt);
 }
 .ptable .r {
     text-align: right;
@@ -91,18 +91,18 @@ a.plain:hover {
 .facts {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 6px 18px;
+    gap: var(--space-2) var(--space-4);
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
 }
 .facts dt {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .facts dd {
     margin: 0;
 }
 .facts-head {
-    margin: 14px 0 6px;
-    font-size: 13px;
-    font-weight: 600;
+    margin: var(--space-3) 0 var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
 }

@@ -2,13 +2,13 @@
 .ohead {
     display: grid;
     grid-template-columns: var(--ordersCols);
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 10px 14px;
+    padding: var(--space-2) var(--space-4);
 }
 .tog {
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 .oname {
     min-width: 0;
@@ -28,54 +28,54 @@
 }
 .says {
     display: block;
-    font-size: 11px;
+    font-size: var(--font-size-xs);
 }
 .oacts {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
     justify-content: end;
 }
 .oissues {
-    padding: 8px 14px;
-    background: var(--warn-soft);
-    color: var(--warn);
-    font-size: 12px;
-    border-bottom: 1px solid var(--line);
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid var(--color-border);
 }
 .obody {
-    padding: 14px;
+    padding: var(--space-4);
 }
 .editbar {
-    font-size: 12px;
-    color: var(--accent);
-    background: var(--accent-soft);
-    border-radius: 8px;
-    padding: 6px 10px;
-    margin-bottom: 12px;
+    font-size: var(--font-size-sm);
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+    border-radius: var(--radius-md);
+    padding: var(--space-2) var(--space-3);
+    margin-bottom: var(--space-3);
 }
 .ofoot {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
     flex-wrap: wrap;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px dashed var(--line);
-    font-size: 12px;
-    color: var(--muted);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px dashed var(--color-border);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 .ofoot select {
     width: auto;
     max-width: 280px;
-    font-size: 12px;
-    padding: 3px 6px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-2);
 }
 /* narrow: the header row is hidden, so each figure says what it is */
 @media (max-width: 860px) {
     .ohead {
         grid-template-columns: 16px minmax(0, 1fr) auto;
-        row-gap: 6px;
+        row-gap: var(--space-2);
     }
     .oname {
         grid-column: 2 / 4;

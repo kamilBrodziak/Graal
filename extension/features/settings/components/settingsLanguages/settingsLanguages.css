@@ -4,10 +4,10 @@
 }
 .lrow {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
-    padding: 7px 0;
-    border-bottom: 1px solid var(--line);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
 }
 .lrow:last-child {
     border-bottom: 0;
@@ -23,6 +23,6 @@
     width: 70px;
 }
 .warn {
-    color: var(--warn);
-    margin: 4px 0 0;
+    color: var(--color-warning);
+    margin: var(--space-1) 0 0;
 }

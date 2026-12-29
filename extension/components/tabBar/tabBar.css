@@ -8,39 +8,39 @@
 .vtabs i,
 .seg i {
     font-style: normal;
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-left: 5px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    margin-left: var(--space-1);
     font-variant-numeric: tabular-nums;
 }
 .seg button.on i {
     color: inherit;
 }
 .ftabs button.warn {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .itabs {
     display: flex;
-    gap: 20px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: var(--gTabBarGap, 14px);
+    gap: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--gTabBarGap, var(--space-3));
 }
 .itabs button {
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: 0;
     background: none;
-    padding: 9px 0;
-    color: var(--muted);
+    padding: var(--space-2) 0;
+    color: var(--color-text-muted);
 }
 .itabs button.on {
-    color: var(--text);
-    border-bottom-color: var(--gTabBarLine, var(--accent));
-    font-weight: 600;
+    color: var(--color-text);
+    border-bottom-color: var(--gTabBarLine, var(--color-accent));
+    font-weight: var(--font-weight-semibold);
 }
 .vtabs {
     display: grid;
-    gap: 1px;
+    gap: var(--space-half);
 }
 .vtabs button {
     display: flex;
@@ -50,16 +50,16 @@
     border-left: 2px solid transparent;
     border-radius: 0;
     background: none;
-    padding: 7px 12px;
-    color: var(--muted);
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-text-muted);
 }
 .vtabs button:hover {
-    color: var(--text);
+    color: var(--color-text);
 }
 .vtabs button.on {
-    border-left-color: var(--gTabBarLine, var(--accent));
-    color: var(--text);
-    font-weight: 600;
+    border-left-color: var(--gTabBarLine, var(--color-accent));
+    color: var(--color-text);
+    font-weight: var(--font-weight-semibold);
 }
 /* one row; the tabs that don't fit are in the menu at its end */
 .seg,
@@ -81,51 +81,51 @@
     display: block;
 }
 .seg > button:first-child {
-    border-radius: 7px 0 0 7px;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
 }
 .seg > button:last-child {
-    border-radius: 0 7px 7px 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 .seg > button:only-child {
-    border-radius: 7px;
+    border-radius: var(--radius-md);
 }
 .seg .more {
-    border-left: 1px solid var(--line);
-    border-radius: 0 7px 7px 0;
+    border-left: 1px solid var(--color-border);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
 }
 .more[aria-expanded='true'] {
-    color: var(--text);
+    color: var(--color-text);
 }
 .menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + var(--space-1));
     right: 0;
-    z-index: 15;
+    z-index: var(--z-popover);
     display: grid;
     min-width: 180px;
     max-height: 320px;
     overflow: auto;
-    padding: 4px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    padding: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .menu button,
 .menu button + button {
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: none;
-    padding: 6px 8px;
+    padding: var(--space-2);
     text-align: left;
-    color: var(--text);
+    color: var(--color-text);
 }
 .menu button:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .full {
     height: 0;
 }
 .seg button.warn {
-    color: var(--warn);
+    color: var(--color-warning);
 }

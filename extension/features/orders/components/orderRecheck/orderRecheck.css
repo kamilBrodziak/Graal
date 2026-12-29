@@ -1,27 +1,27 @@
 .rtool {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
     flex-wrap: wrap;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-2);
 }
 .rprog {
     height: 6px;
-    border-radius: 99px;
-    background: var(--soft);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
     overflow: hidden;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3);
 }
 .rprog span {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--color-accent);
     transition: width 0.3s;
 }
 .rlay {
     display: flex;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: var(--space-5);
     align-items: flex-start;
 }
 .rmain {
@@ -31,94 +31,94 @@
 .rside {
     flex: 1 1 260px;
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .rfilter {
-    --gTabBarGap: 10px;
+    --gTabBarGap: var(--space-2);
 }
 .rlist {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 .rrow {
     display: grid;
     grid-template-columns: 22px minmax(120px, 1fr) minmax(0, 2.4fr) auto;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: start;
-    padding: 10px 14px;
+    padding: var(--space-2) var(--space-4);
 }
 .rrow + .rrow {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
 }
 .rwhat {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     display: grid;
-    gap: 3px;
+    gap: var(--space-1);
 }
 .racts {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
 }
 a.btn {
     text-decoration: none;
 }
 .mark {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-align: center;
 }
 .mark.ok::before {
     content: '\2713';
-    color: var(--ok);
+    color: var(--color-success);
 }
 .mark.warn::before {
     content: '!';
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .mark.bad::before {
     content: '\2717';
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .warn {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .bad {
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .rside .card {
     margin: 0;
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .rshop {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 90px auto;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    font-size: 13px;
+    font-size: var(--font-size-md);
 }
 .rbar {
     display: flex;
-    gap: 2px;
+    gap: var(--space-half);
     height: 6px;
 }
 .rbar span {
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
 }
 .warnbox {
     margin: 0;
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
     justify-items: start;
 }
 .warnbox p {
     margin: 0;
 }
 .k2 {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }

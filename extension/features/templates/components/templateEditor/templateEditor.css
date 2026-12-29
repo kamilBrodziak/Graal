@@ -1,27 +1,27 @@
 .te {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .tb {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .tbtn {
     min-width: 28px;
     height: 28px;
-    padding: 0 8px;
-    font-size: 12.5px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
     line-height: 1;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
 }
 .tbtn.own {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .b-b {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
 }
 .b-i {
     font-style: italic;
@@ -35,8 +35,8 @@
 .sep {
     width: 1px;
     height: 18px;
-    margin: 0 6px;
-    background: var(--line);
+    margin: 0 var(--space-2);
+    background: var(--color-border);
 }
 /* a menu opens under its own button */
 .pop {
@@ -45,92 +45,90 @@
 }
 .menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + var(--space-1));
     left: 0;
-    z-index: 20;
+    z-index: var(--z-popover);
     min-width: 220px;
     max-height: 360px;
     overflow: auto;
-    padding: 6px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .menu.ask {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     min-width: 320px;
 }
 .menu.ask input {
     flex: 1;
 }
 .picks .hint {
-    margin: 2px 6px 6px;
-    font-size: 12px;
+    margin: var(--space-half) var(--space-2) var(--space-2);
+    font-size: var(--font-size-sm);
 }
 .picks .grp {
-    margin: 6px 6px 2px;
+    margin: var(--space-2) var(--space-2) var(--space-half);
 }
 .pick {
     display: block;
     width: 100%;
-    padding: 4px 8px;
+    padding: var(--space-1) var(--space-2);
     border: 0;
     background: none;
     text-align: left;
-    font-size: 13px;
-    border-radius: 6px;
+    font-size: var(--font-size-md);
+    border-radius: var(--radius-md);
 }
 .pick:hover {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    background: var(--color-accent-soft);
 }
 
 .surface {
     min-height: 220px;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--panel);
-    color: var(--text);
-    font:
-        14px/1.6 system-ui,
-        sans-serif;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: var(--font-size-md) / var(--line-height-loose) var(--font-family);
     outline: none;
 }
 .surface:focus-within {
-    border-color: var(--accent);
+    border-color: var(--color-accent);
 }
 /* a heading as the listing shows it (not the app's small grey labels) */
 .surface h3 {
-    margin: 8px 0 4px;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--text);
+    margin: var(--space-2) 0 var(--space-1);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
     text-transform: none;
     letter-spacing: 0;
 }
 .surface ul,
 .surface ol {
-    margin: 4px 0;
-    padding-left: 22px;
+    margin: var(--space-1) 0;
+    padding-left: var(--space-6);
 }
 .surface .bbtag.block {
     display: block;
-    margin: 6px 0;
-    padding: 4px 8px;
-    border: 1px dashed var(--line);
-    border-radius: 6px;
+    margin: var(--space-2) 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
 }
 .surface .bbtag.block::before {
     content: '[' attr(data-label) ']';
     display: block;
-    font-size: 11px;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
     cursor: pointer;
 }
 .surface .bbtag.block:hover::before {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .te:not(.ro) .tbox > .thead {
     cursor: pointer;
@@ -147,77 +145,77 @@
 .surface b .tvar,
 .surface strong .tvar,
 .surface h3 .tvar {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
 }
 
 /* a variable: its name in a small box */
 .surface .tvar {
     display: inline-block;
-    padding: 0 7px;
-    margin: 0 1px;
-    border-radius: 10px;
-    font-size: 12.5px;
-    line-height: 1.5;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    color: var(--accent);
+    padding: 0 var(--space-2);
+    margin: 0 var(--space-half);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
     user-select: all;
     white-space: nowrap;
 }
 
 /* a repeat or a condition: a quiet box, its settings in the header */
 .surface .tbox {
-    border-radius: 6px;
-    border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
 }
 .surface .tbox.block {
     display: block;
-    margin: 10px 0;
-    padding: 0 14px 10px;
+    margin: var(--space-2) 0;
+    padding: 0 var(--space-4) var(--space-2);
 }
 /* a box inside a box: a little room around it */
 .surface .tbox.block .tbox.block {
-    margin: 8px 0;
+    margin: var(--space-2) 0;
 }
 /* list lines holding a box: apart, so each box reads on its own */
 .surface li:has(> .tbox.block) {
-    margin: 8px 0;
+    margin: var(--space-2) 0;
 }
 .surface li:has(> .tbox.block)::marker {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .surface .tbox.inline {
     display: inline;
-    padding: 1px 4px;
+    padding: var(--space-half) var(--space-1);
 }
 .surface .tbox.each {
-    border-left: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+    border-left: 3px solid var(--color-accent-border);
 }
 .surface .tbox.if {
-    border-left: 3px solid color-mix(in srgb, var(--warn) 65%, transparent);
+    border-left: 3px solid var(--color-warning-border);
 }
 .surface .thead,
 .surface .tlabel {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin: 0 -14px 8px;
-    padding: 5px 10px;
-    font-size: 12px;
-    color: var(--muted);
-    background: var(--soft);
-    border-radius: 5px 5px 0 0;
+    gap: var(--space-2);
+    margin: 0 calc(-1 * var(--space-4)) var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    background: var(--color-surface-soft);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
     user-select: none;
 }
 .surface .inline > .thead,
 .surface .inline > .tpart > .tlabel {
     display: inline-flex;
-    margin: 0 4px 0 0;
-    padding: 0 4px;
-    border-radius: 4px;
+    margin: 0 var(--space-1) 0 0;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
 }
 .surface .tlabel {
-    margin: 10px -14px 8px;
+    margin: var(--space-2) calc(-1 * var(--space-4)) var(--space-2);
     border-radius: 0;
 }
 .surface .tpart.then,
@@ -228,41 +226,41 @@
     display: inline;
 }
 .surface .inline > .tpart.else {
-    margin-left: 4px;
+    margin-left: var(--space-1);
 }
 .surface .thead select,
 .surface .thead input {
     height: 22px;
-    padding: 0 4px;
-    font-size: 12px;
+    padding: 0 var(--space-1);
+    font-size: var(--font-size-sm);
     width: auto;
     max-width: 220px;
 }
 .surface .tkw {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 .surface .tx,
 .surface .tlink {
     height: 20px;
-    padding: 0 6px;
+    padding: 0 var(--space-2);
     border: 0;
     background: none;
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 .surface .tlink {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .surface .tx {
     margin-left: auto;
 }
 .surface .tx:hover {
-    color: var(--text);
+    color: var(--color-text);
 }
 
 /* shown, not edited: the boxes' settings can't be changed either */
 .te.ro .surface {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .te.ro .thead,
 .te.ro .tlabel {

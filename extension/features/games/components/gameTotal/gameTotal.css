@@ -1,36 +1,36 @@
 .totaltab {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
-    gap: 28px;
+    gap: var(--space-6);
     align-items: start;
 }
 .bigt {
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.15;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 .kpis {
     display: grid;
-    gap: 10px;
-    margin-top: 14px;
-    font-size: 13px;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    font-size: var(--font-size-md);
 }
 .kpis > div {
     display: grid;
 }
 .kpis strong {
-    font-size: 16px;
+    font-size: var(--font-size-lg);
     font-variant-numeric: tabular-nums;
 }
 .stack {
     display: flex;
     height: 14px;
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
     overflow: hidden;
-    background: var(--soft);
-    margin-bottom: 12px;
+    background: var(--color-surface-soft);
+    margin-bottom: var(--space-3);
 }
 .stack span {
     height: 100%;
@@ -39,10 +39,10 @@
     display: inline-block;
     width: 9px;
     height: 9px;
-    border-radius: 2px;
-    margin-right: 7px;
+    border-radius: var(--radius-sm);
+    margin-right: var(--space-2);
 }
 .ptable tr.sub td {
-    color: var(--muted);
-    font-size: 12.5px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }

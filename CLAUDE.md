@@ -3,7 +3,7 @@
 Chrome extension (Manifest V3, plain JS modules, no build step) for the user's board game inserts and collection:
 writing, storing and publishing insert listings on Printables, MakerWorld and the Polish forum gry-planszowe.pl; other
 people's inserts (by link: Printables, MakerWorld, shops); their BGG collection with what they paid (prices, orders, shipping, materials); capturing shop orders. User docs:
-README.md (short, for non-developers: see "Keeping README.md up to date"). Planned work: ROADMAP.md. The component framework (the Games page is built on it): docs/component-framework.md.
+README.md (short, for non-developers: see "Keeping README.md up to date"). Planned work: ROADMAP.md. The component framework (the Games page is built on it): docs/component-framework.md. Colours, font sizes and spaces: docs/design-tokens.md.
 
 ## Start here (a new session)
 
@@ -50,7 +50,7 @@ extension/
               work, `app`), profiles.js (open / create / rename a profile: every tab opens again on it), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
               features.js (Settings › Features: which parts of Graal are on, privacy), page-filters.js (a page's filters and saved sets of them),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
-              menu.js (the sidebar: narrow / wide, the page shown), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch)
+              menu.js (the sidebar: narrow / wide, the page shown), tokens.css (the design tokens: every colour, size and space), app.css (what every page shares), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, filters, async, privacy, messages,
               data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
               tabs, component/: the component framework), vendor/ (@vue/reactivity)

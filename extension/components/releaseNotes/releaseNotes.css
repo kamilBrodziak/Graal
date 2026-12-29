@@ -1,24 +1,24 @@
 .rel + .rel {
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 h4 {
-    margin: 0 0 6px;
+    margin: 0 0 var(--space-2);
 }
 .sect + .sect {
-    margin-top: 6px;
+    margin-top: var(--space-2);
 }
 .kind {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
 }
 .k-action {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 ul {
-    margin: 2px 0 0;
-    padding-left: 18px;
+    margin: var(--space-half) 0 0;
+    padding-left: var(--space-4);
 }
 li {
-    margin: 2px 0;
+    margin: var(--space-half) 0;
 }

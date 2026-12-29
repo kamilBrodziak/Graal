@@ -1,30 +1,30 @@
 /* "Saves as": one field (what it saves as); open, a search grouped by game under it */
 .ip {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     min-width: 0;
 }
 .field {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
     width: 100%;
     min-width: 0;
     text-align: left;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    padding: 5px 9px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-2);
     font: inherit;
-    font-size: 13px;
-    color: var(--text);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
 }
 .field:hover,
 .field.open {
-    border-color: var(--accent);
+    border-color: var(--color-accent);
 }
 .field.none {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .txt {
     flex: 1;
@@ -34,59 +34,59 @@
     text-overflow: ellipsis;
 }
 .arr {
-    font-size: 10px;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
 }
 .pop {
     display: grid;
-    gap: 2px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bg);
-    padding: 6px;
+    gap: var(--space-half);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    padding: var(--space-2);
 }
 .pop input {
     width: 100%;
     box-sizing: border-box;
-    margin-bottom: 2px;
+    margin-bottom: var(--space-half);
 }
 .hint {
-    font-size: 11.5px;
-    color: var(--muted);
-    padding: 2px 4px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    padding: var(--space-half) var(--space-1);
 }
 .grp {
     display: grid;
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--soft);
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-surface-soft);
 }
 .it,
 .gname {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: baseline;
     width: 100%;
     text-align: left;
     background: none;
     border: 0;
-    border-radius: 6px;
-    padding: 5px 8px;
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-2);
     font: inherit;
-    font-size: 13px;
-    color: var(--text);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
 }
 button.it:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .it.sub {
-    padding-left: 22px;
+    padding-left: var(--space-6);
 }
 .it.on {
-    color: var(--accent);
-    font-weight: 600;
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
 }
 .nw {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .nm {
     min-width: 0;
@@ -94,7 +94,7 @@ button.it:hover {
 }
 .ty {
     margin-left: auto;
-    font-size: 11px;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
     white-space: nowrap;
 }

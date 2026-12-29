@@ -2,41 +2,41 @@
 .crow {
     display: grid;
     grid-template-columns: 18px 64px minmax(0, 1fr) auto auto;
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 10px 16px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border-soft);
     cursor: pointer;
 }
 .crow:hover {
-    background: color-mix(in srgb, var(--soft) 60%, transparent);
+    background: var(--color-surface-alt);
 }
 .crow.open {
-    background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+    background: var(--color-surface-selected);
 }
 .tog {
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 .cthumb {
     width: 64px;
     height: 64px;
     object-fit: cover;
-    border-radius: 6px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
 }
 .noimg {
     display: grid;
     place-items: center;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .ccell {
     display: grid;
-    gap: 3px;
+    gap: var(--space-1);
 }
 .cname {
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-lg);
 }
 a.plain {
     color: inherit;
@@ -51,12 +51,12 @@ a.plain:hover {
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
 }
 .why li + li::before {
     content: '·';
-    margin: 0 7px;
-    color: var(--muted);
+    margin: 0 var(--space-2);
+    color: var(--color-text-muted);
 }
 .cscore {
     display: grid;
@@ -64,41 +64,41 @@ a.plain:hover {
     min-width: 90px;
 }
 .cscore strong {
-    font-size: 20px;
+    font-size: var(--font-size-xl);
     font-variant-numeric: tabular-nums;
 }
 .cdo {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
 }
 /* the open row: a line per factor, indented under the game */
 .copen {
     display: grid;
-    gap: 7px;
-    padding: 12px 16px 6px 112px;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
-    font-size: 13.5px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-2) calc(var(--space-4) + 18px + var(--space-3) + 64px + var(--space-3));
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
+    font-size: var(--font-size-md);
 }
 .cpart {
     display: grid;
     grid-template-columns: 170px 110px minmax(0, 1fr) auto;
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
 }
 .bar {
     height: 6px;
-    border-radius: 3px;
-    background: var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--color-border);
     overflow: hidden;
 }
 .fill {
     display: block;
     height: 100%;
-    background: var(--accent);
+    background: var(--color-accent);
 }
 .fill.none {
-    opacity: 0.3;
+    opacity: var(--opacity-off);
 }
 .pts {
     font-variant-numeric: tabular-nums;
@@ -111,7 +111,7 @@ a.plain:hover {
         grid-column: 3 / -1;
     }
     .copen {
-        padding-left: 16px;
+        padding-left: var(--space-4);
     }
     .cpart {
         grid-template-columns: minmax(0, 1fr) 80px auto;

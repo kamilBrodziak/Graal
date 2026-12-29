@@ -71,9 +71,9 @@ export class OrderRecheck extends Component {
             host,
             title: format(this.labels.shopTitle, { fine: e.fine, problems: e.problems, unreadable: e.unreadable }),
             parts: [
-                { key: 'fine', style: `flex: ${e.fine}; background: var(--ok)` },
-                { key: 'problems', style: `flex: ${e.problems}; background: var(--warn)` },
-                { key: 'unreadable', style: `flex: ${e.unreadable}; background: var(--bad)` },
+                { key: 'fine', style: `flex: ${e.fine}; background: var(--color-success)` },
+                { key: 'problems', style: `flex: ${e.problems}; background: var(--color-warning)` },
+                { key: 'unreadable', style: `flex: ${e.unreadable}; background: var(--color-critical)` },
             ].filter(p => !p.style.startsWith('flex: 0;')),
         }));
     }

@@ -1,47 +1,47 @@
 .sec > h3 g-switch-toggle {
-    margin-right: 2px;
+    margin-right: var(--space-half);
 }
 .body {
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
 }
 .inputs {
     display: grid;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .it2 {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: start;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-md);
 }
 .it2 input[type='checkbox'] {
     width: auto;
-    margin: 3px 0 0;
+    margin: var(--space-1) 0 0;
 }
 .acts {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    font-size: 12.5px;
+    font-size: var(--font-size-sm);
 }
 .fld {
     display: grid;
-    gap: 4px;
-    padding: 6px 0;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
 }
 .lines {
     display: grid;
-    gap: 4px;
-    padding: 6px 0;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
 }
 .line {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: start;
 }
 .lines .add {
@@ -49,19 +49,16 @@
 }
 .text {
     display: grid;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .thd {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
 }
 .grow {
     flex: 1;
-}
-.tpl {
-    opacity: 0.85;
 }
 .hint {
     margin: 0;
@@ -69,10 +66,10 @@
 .it {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 0;
-    border-bottom: 1px solid var(--line);
-    font-size: 14px;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-md);
 }
 .it input[type='checkbox'] {
     width: auto;

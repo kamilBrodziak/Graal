@@ -8,10 +8,10 @@
     display: flex;
     align-items: center;
     justify-content: var(--gMenuAlign, flex-start);
-    gap: 10px;
+    gap: var(--space-2);
     width: 100%;
     height: var(--gMenuButton, 34px);
-    padding: 0 var(--gMenuPad, 9px);
+    padding: 0 var(--gMenuPad, calc(var(--space-3) - 1px));
 }
 .fb .txt {
     display: var(--gMenuText, block);
@@ -20,38 +20,38 @@
 }
 .menu {
     position: absolute;
-    bottom: calc(100% + 4px);
+    bottom: calc(100% + var(--space-1));
     left: 0;
-    z-index: 15;
+    z-index: var(--z-popover);
     display: grid;
     min-width: 220px;
     max-height: 60vh;
     overflow: auto;
-    padding: 4px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    padding: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .mhead {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 6px 8px 2px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    padding: var(--space-2) var(--space-2) var(--space-half);
 }
 .menu a,
 .menu button {
     display: block;
-    padding: 6px 8px;
+    padding: var(--space-2);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     background: none;
-    font-size: 13px;
+    font-size: var(--font-size-md);
     text-align: left;
-    color: var(--text);
+    color: var(--color-text);
     text-decoration: none;
 }
 .menu a:hover,
 .menu button:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }

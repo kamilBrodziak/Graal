@@ -1,37 +1,35 @@
 .newcard {
-    background: var(--panel);
-    border: 1px solid var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-    border-radius: var(--radius);
-    margin-bottom: 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-accent);
+    box-shadow: 0 0 0 1px var(--color-accent);
+    border-radius: var(--radius-lg);
+    margin-bottom: var(--space-3);
     overflow: hidden;
 }
 .nhead {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
-    padding: 10px 14px;
-    border-bottom: 1px solid var(--line);
-    background: var(--accent-soft);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-accent-soft);
 }
 .nbody {
-    padding: 14px;
+    padding: var(--space-4);
 }
 .pastebox {
     display: grid;
-    gap: 8px;
-    border: 1px dashed var(--accent);
-    border-radius: 10px;
-    padding: 12px;
-    margin-bottom: 12px;
+    gap: var(--space-2);
+    border: 1px dashed var(--color-accent);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
 }
 .pastebox textarea {
-    font:
-        12.5px/1.5 ui-monospace,
-        monospace;
+    font: var(--font-size-sm) / var(--line-height) var(--font-family-mono);
 }
 .prow {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     justify-content: end;
 }

@@ -1,48 +1,48 @@
 .tiles {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 18px;
+    gap: var(--space-4);
     max-width: 980px;
 }
 .tile {
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     align-content: start;
     min-height: 220px;
-    padding: 26px 28px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: var(--text);
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    color: var(--color-text);
     text-decoration: none;
     transition:
         border-color 0.15s,
         box-shadow 0.15s;
 }
 .tile:hover {
-    border-color: var(--accent);
-    box-shadow: 0 2px 14px rgb(0 0 0 / 8%);
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-sm);
 }
 .ic {
-    font-size: 34px;
+    font-size: var(--font-size-2xl);
     line-height: 1;
 }
 .nm {
-    font-size: 21px;
+    font-size: var(--font-size-xl);
     letter-spacing: -0.01em;
 }
 .tx {
-    color: var(--muted);
-    font-size: 14px;
-    line-height: 1.45;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+    line-height: var(--line-height);
 }
 .facts {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .open {
-    margin-top: 6px;
-    color: var(--accent);
-    font-weight: 500;
+    margin-top: var(--space-2);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-medium);
 }

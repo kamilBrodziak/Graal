@@ -14,7 +14,7 @@ import { publishedAt, siteUpdatedAt, modifiedAt, changedSincePublished } from '.
 import { mp, ui, openModel, setLang, publishTo, dropChanges, template, siteName } from '../../model-data.js';
 
 const SITES = ['printables', 'makerworld', 'forum'];
-const DOT = { printables: 'var(--printables)', makerworld: 'var(--makerworld)', forum: 'var(--info)' };
+const DOT = { printables: 'var(--color-printables)', makerworld: 'var(--color-makerworld)', forum: 'var(--color-info)' };
 
 export class ModelPage extends Component {
     static sheets = ['../page.css'];

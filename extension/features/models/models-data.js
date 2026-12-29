@@ -53,5 +53,5 @@ const numberFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 })
 export const num = n => numberFmt.format(Math.round(n || 0));
 /** 12k, 1.2k, 980 (on the cards) */
 export const short = n => (n >= 10000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(n || 0)));
-/** The site colours (app.css tokens) for bars. */
-export const SITE_COLOR = { printables: 'var(--printables)', makerworld: 'var(--makerworld)' };
+/** The site colours (app/tokens.css) for bars. */
+export const SITE_COLOR = { printables: 'var(--color-printables)', makerworld: 'var(--color-makerworld)' };

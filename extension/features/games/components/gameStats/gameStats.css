@@ -2,7 +2,7 @@
 .gstats {
     display: flex;
     flex-wrap: wrap;
-    gap: 14px 56px;
+    gap: var(--space-3) var(--space-8);
 }
 .gfigures {
     flex: 0 1 auto;
@@ -10,12 +10,12 @@
 .gcharts {
     flex: 1 1 480px;
     min-width: 0;
-    padding-top: 14px;
+    padding-top: var(--space-3);
     --gBarListCols: fit-content(40%) minmax(0, 1fr) auto;
 }
 .gcharts section {
-    margin-top: 18px;
+    margin-top: var(--space-4);
 }
 .gcharts g-bar-list {
-    column-gap: 18px;
+    column-gap: var(--space-4);
 }

@@ -2,5 +2,5 @@
     width: 100%;
 }
 .shint {
-    margin: 0 0 10px;
+    margin: 0 0 var(--space-2);
 }

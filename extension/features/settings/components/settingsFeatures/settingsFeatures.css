@@ -1,23 +1,23 @@
 .forums {
-    margin: 4px 0 0;
-    padding-left: 18px;
+    margin: var(--space-1) 0 0;
+    padding-left: var(--space-4);
 }
 .forums li {
-    margin: 3px 0;
+    margin: var(--space-1) 0;
 }
 .muted {
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
 }
 .sub {
-    margin: 6px 0 10px 24px;
-    padding-left: 12px;
-    border-left: 2px solid var(--line);
+    margin: var(--space-2) 0 var(--space-2) var(--space-6);
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--color-border);
 }
 .quote-over {
     width: 110px;
 }
 .parts g-switch-toggle {
     display: block;
-    margin-top: 10px;
+    margin-top: var(--space-2);
 }

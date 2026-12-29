@@ -6,25 +6,25 @@
     display: inline-block;
 }
 .add {
-    padding: 0 7px;
+    padding: 0 var(--space-2);
     min-width: 24px;
     line-height: 20px;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 .menu {
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + var(--space-1));
     left: 0;
-    z-index: 15;
+    z-index: var(--z-popover);
     display: grid;
     min-width: 220px;
     max-height: 320px;
     overflow: auto;
-    padding: 4px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    padding: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .menu.right {
     left: auto;
@@ -34,12 +34,12 @@
     border: 0;
     background: none;
     text-align: left;
-    padding: 6px 8px;
-    border-radius: 6px;
-    font-size: 13px;
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-md);
 }
 .menu button:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .plain,
 .icon {
@@ -47,27 +47,27 @@
 }
 .menu button {
     display: flex;
-    gap: 9px;
+    gap: var(--space-2);
     align-items: flex-start;
 }
 .menu button.danger {
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .menu .nm small {
     display: block;
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 .menu .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
-    margin-top: 5px;
+    border-radius: var(--radius-pill);
+    margin-top: var(--space-1);
     flex: none;
 }
 .mhead {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 6px 8px 2px;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    padding: var(--space-2) var(--space-2) var(--space-half);
 }

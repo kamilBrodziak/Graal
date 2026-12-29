@@ -1,25 +1,25 @@
 /* the backdrop is app.css's .modal-back (over everything, the sidebar too) */
 .busy {
-    z-index: 60;
+    z-index: var(--z-loading);
     cursor: progress;
 }
 .box {
     display: grid;
     justify-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-width: 260px;
-    padding: 22px 26px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    padding: var(--space-6);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     text-align: center;
 }
 .spin {
     width: 26px;
     height: 26px;
-    border: 3px solid var(--line);
-    border-top-color: var(--accent);
-    border-radius: 50%;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: var(--radius-pill);
     animation: spin 0.8s linear infinite;
 }
 @keyframes spin {

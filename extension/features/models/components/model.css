@@ -1,16 +1,16 @@
 /* What the model page's form parts share (static sheets = ['../model.css']) on top of app.css's sections and fields:
    hints, add / remove buttons, rows, the rails' outline. */
 .hint {
-    font-size: 12.5px;
-    color: var(--muted);
-    margin: 4px 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin: var(--space-1) 0 0;
 }
 .add {
     border: 0;
     background: none;
     padding: 0;
-    color: var(--accent);
-    font-weight: 500;
+    color: var(--color-accent);
+    font-weight: var(--font-weight-medium);
     cursor: pointer;
 }
 .add:hover {
@@ -18,7 +18,7 @@
 }
 .row {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
 }
 .row .grow,
@@ -26,53 +26,53 @@
     flex: 1;
 }
 .rows > * {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--color-border);
 }
 .x {
     border: 0;
     background: none;
-    padding: 0 4px;
-    color: var(--muted);
+    padding: 0 var(--space-1);
+    color: var(--color-text-muted);
     cursor: pointer;
 }
 .x:hover {
-    color: var(--bad);
+    color: var(--color-critical);
 }
 /* the rails' outline of the sections (the template page's Sections, the model page's Description): pick one */
 .outline {
-    margin-top: 6px;
+    margin-top: var(--space-2);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1px;
+    gap: var(--space-half);
 }
 .ogrp {
-    margin: 12px 0 4px 12px;
+    margin: var(--space-3) 0 var(--space-1) var(--space-3);
 }
 .oi {
     min-width: 0;
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
     width: 100%;
     border: 0;
     border-left: 2px solid transparent;
     border-radius: 0;
     background: none;
-    padding: 5px 8px 5px 10px;
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
     text-align: left;
-    font-size: 13px;
-    color: var(--text);
+    font-size: var(--font-size-md);
+    color: var(--color-text);
 }
 .oi:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .oi.on {
-    border-left-color: var(--accent);
-    background: var(--accent-soft);
-    font-weight: 600;
+    border-left-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    font-weight: var(--font-weight-semibold);
 }
 .oi.off .nm {
-    color: var(--muted);
+    color: var(--color-text-muted);
     text-decoration: line-through;
 }
 /* the model's own text for the section (and the template's changed since: a dot) */
@@ -81,8 +81,8 @@
 }
 .oi.changed .nm::after {
     content: ' ●';
-    color: var(--warn);
-    font-size: 10px;
+    color: var(--color-warning);
+    font-size: var(--font-size-xs);
 }
 .oi .nm {
     flex: 1;
@@ -93,5 +93,5 @@
 }
 .oi .dots {
     display: flex;
-    gap: 3px;
+    gap: var(--space-1);
 }

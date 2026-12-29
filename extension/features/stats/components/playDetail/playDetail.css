@@ -2,37 +2,37 @@
 .popen {
     display: grid;
     grid-template-columns: 140px minmax(200px, 300px) minmax(0, 1fr);
-    gap: 24px;
-    padding: 16px 20px 20px;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
 }
 .pcover {
     width: 140px;
     height: 140px;
     object-fit: cover;
-    border-radius: 8px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
 }
 .pcover.noimg {
     display: grid;
     place-items: center;
-    padding: 8px;
+    padding: var(--space-2);
     text-align: center;
-    color: var(--muted);
-    font-weight: 600;
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-semibold);
 }
 .pwho td .badge {
-    margin-left: 6px;
+    margin-left: var(--space-2);
 }
 .plinks {
     display: grid;
     justify-items: start;
-    gap: 4px;
-    margin-top: 12px;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
 }
 .pcomment {
-    font-size: 13px;
+    font-size: var(--font-size-md);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }

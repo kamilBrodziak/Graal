@@ -5,65 +5,65 @@
 }
 .modal-body {
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
 }
 g-fold-card {
     --gFoldCardGap: 0;
 }
 .sh {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
-    padding: 10px 14px;
+    padding: var(--space-2) var(--space-4);
 }
 .ask {
-    margin: 0 14px 12px;
+    margin: 0 var(--space-4) var(--space-3);
     display: grid;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .ask p {
     margin: 0;
 }
 .row {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
 }
 .rows {
     list-style: none;
     margin: 0;
-    padding: 8px 14px 12px;
+    padding: var(--space-2) var(--space-4) var(--space-3);
     display: grid;
-    gap: 4px;
-    font-size: 13px;
+    gap: var(--space-1);
+    font-size: var(--font-size-md);
 }
 .rows li {
     display: grid;
     grid-template-columns: 16px 1fr;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .mark {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
     text-align: center;
 }
 .mark.ok::before {
     content: '\2713';
-    color: var(--ok);
+    color: var(--color-success);
 }
 .mark.warn::before {
     content: '!';
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .mark.err::before {
     content: '\2717';
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .mark.skip::before {
     content: '\2013';
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .mark.busy::before {
     content: '\2026';
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .modal-foot a {
     align-self: center;
@@ -71,9 +71,9 @@ g-fold-card {
 /* a choice is a button with a sentence in it: it wraps (buttons are nowrap in app.css) */
 .mode {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     text-align: left;
-    padding: 12px 14px;
+    padding: var(--space-3) var(--space-4);
     white-space: normal;
     min-width: 0;
 }

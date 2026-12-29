@@ -6,13 +6,13 @@ import { breakdown, approx, showShipping, money } from '../../games-data.js';
 
 // colours of the parts (the bar and the table); their names are the labels part_<kind>
 const PARTS = [
-    ['game', 'var(--accent)'],
-    ['standalone', 'color-mix(in srgb, var(--accent) 75%, var(--panel))'],
-    ['expansion', 'color-mix(in srgb, var(--accent) 50%, var(--panel))'],
-    ['upgrade', 'var(--info)'],
-    ['bundle', 'color-mix(in srgb, var(--info) 50%, var(--panel))'],
-    ['sleeves', '#c08a2a'],
-    ['insert', '#8a5cc2'],
+    ['game', 'var(--color-accent)'],
+    ['standalone', 'color-mix(in srgb, var(--color-accent) 75%, var(--color-surface))'],
+    ['expansion', 'color-mix(in srgb, var(--color-accent) 50%, var(--color-surface))'],
+    ['upgrade', 'var(--color-info)'],
+    ['bundle', 'color-mix(in srgb, var(--color-info) 50%, var(--color-surface))'],
+    ['sleeves', 'var(--color-chart-amber)'],
+    ['insert', 'var(--color-chart-violet)'],
 ];
 
 export class GameTotal extends Component {

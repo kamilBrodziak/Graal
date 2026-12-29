@@ -2,29 +2,29 @@
 .brow {
     display: grid;
     grid-template-columns: 18px 64px minmax(0, 1fr) auto;
-    gap: 14px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 10px 16px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--color-border-soft);
     cursor: pointer;
 }
 .brow:hover {
-    background: color-mix(in srgb, var(--soft) 60%, transparent);
+    background: var(--color-surface-alt);
 }
 .brow.open {
-    background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+    background: var(--color-surface-selected);
 }
 .tog {
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 .bthumb,
 .ethumb {
     width: 64px;
     height: 64px;
     object-fit: cover;
-    border-radius: 6px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
 }
 .ethumb {
     width: 40px;
@@ -33,15 +33,15 @@
 .noimg {
     display: grid;
     place-items: center;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .bcell {
     display: grid;
-    gap: 1px;
+    gap: var(--space-half);
 }
 .bname {
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-lg);
 }
 a.plain {
     color: inherit;
@@ -53,24 +53,24 @@ a.plain:hover {
 /* the open row: its expansions, indented under the game */
 .bopen {
     display: grid;
-    padding: 6px 16px 10px 112px;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-4) + 18px + var(--space-3) + 64px + var(--space-3));
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
 }
 .bexp {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr) auto;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 6px 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border-soft);
 }
 .bexp:last-child {
     border-bottom: 0;
 }
 .bstatus {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     flex-wrap: wrap;
     justify-content: flex-end;
 }

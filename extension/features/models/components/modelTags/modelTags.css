@@ -1,17 +1,17 @@
 .chip.gen {
-    background: var(--soft);
+    background: var(--color-surface-soft);
     border-color: transparent;
 }
 .add-row {
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }
 .tagin {
     width: 240px;
 }
 .over {
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .removed {
-    margin-top: 10px;
+    margin-top: var(--space-2);
     align-items: center;
 }

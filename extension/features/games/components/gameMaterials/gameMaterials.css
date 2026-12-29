@@ -1,44 +1,44 @@
 .materials {
     display: grid;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
 }
 .materials .mhead,
 .materials .mitem {
     display: grid;
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-    gap: 14px;
-    padding: 8px 10px;
-    border-bottom: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--color-border-soft);
     align-items: start;
 }
 .materials .mhead {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
 }
 .materials .mrows {
     display: grid;
-    gap: 4px;
+    gap: var(--space-1);
     justify-items: start;
 }
 .materials .slrow {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .materials select {
     width: auto;
-    font-size: 12.5px;
-    padding: 3px 6px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-2);
 }
 .materials input.cnt {
     width: 80px;
-    font-size: 12.5px;
-    padding: 3px 6px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-2);
 }
 .materials .mcost {
     min-width: 70px;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .materials .readcards {
     justify-self: start;
@@ -46,8 +46,8 @@
 .materials .nosleeves {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px 8px;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-2);
 }
 .materials .nosleeves input {
     width: auto;

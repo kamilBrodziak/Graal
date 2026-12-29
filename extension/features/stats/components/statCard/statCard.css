@@ -11,23 +11,23 @@
 .scard h3 {
     flex: 1 0 auto;
     margin: 0;
-    font-size: 15px;
+    font-size: var(--font-size-lg);
     white-space: nowrap;
 }
 .snote {
-    margin: -4px 0 10px;
+    margin: calc(-1 * var(--space-1)) 0 var(--space-2);
 }
 .sempty {
-    color: var(--muted);
-    font-size: 13px;
-    margin: 4px 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-md);
+    margin: var(--space-1) 0;
 }
 .sinput {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    margin-bottom: 10px;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+    margin-bottom: var(--space-2);
 }
 .sinput input {
     width: 110px;
@@ -37,7 +37,7 @@
     display: flex;
     align-items: stretch;
     justify-content: center;
-    gap: 4px;
+    gap: var(--space-1);
     height: 150px;
 }
 /* a few years don't stretch across the whole card: they stand in its middle */
@@ -48,7 +48,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .sbar {
     flex: 1;
@@ -58,13 +58,13 @@
 }
 .sbar span {
     width: 100%;
-    background: var(--accent);
-    border-radius: 3px 3px 0 0;
+    background: var(--color-accent);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
 }
 .sval,
 .slab {
-    font-size: 11px;
-    color: var(--muted);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -73,11 +73,11 @@
 }
 /* ranked lists (<g-bar-list>) */
 .slist + .slist {
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }
 .shead {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    margin-bottom: 4px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-1);
 }

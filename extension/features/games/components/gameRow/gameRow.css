@@ -2,29 +2,29 @@
     width: 64px;
     height: 64px;
     object-fit: cover;
-    border-radius: 6px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
     display: grid;
     place-items: center;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .gcell {
     display: grid;
-    gap: 1px;
+    gap: var(--space-half);
 }
 .gname {
-    font-weight: 600;
-    font-size: 15px;
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-lg);
 }
 .gstatus {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     flex-wrap: wrap;
 }
 .grate {
     display: grid;
     justify-items: center;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .gbought {
     white-space: nowrap;

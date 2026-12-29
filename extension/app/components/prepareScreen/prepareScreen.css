@@ -2,7 +2,7 @@
     max-width: 320px;
     margin: 18vh auto 0;
     display: grid;
-    gap: 12px;
+    gap: var(--space-3);
     justify-items: center;
     text-align: center;
 }
@@ -10,24 +10,24 @@
     margin: 0;
 }
 .brand {
-    font-weight: 700;
-    font-size: 16px;
-    color: var(--accent);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-lg);
+    color: var(--color-accent);
 }
 /* the bar has no steps to count: it runs back and forth until the job is built */
 .progress {
     width: 100%;
     height: 6px;
-    border-radius: 99px;
-    background: var(--soft);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
     overflow: hidden;
 }
 .progress span {
     display: block;
     width: 40%;
     height: 100%;
-    border-radius: 99px;
-    background: var(--accent);
+    border-radius: var(--radius-pill);
+    background: var(--color-accent);
     animation: run 1.2s ease-in-out infinite alternate;
 }
 @keyframes run {
@@ -39,25 +39,25 @@
     }
 }
 .mark {
-    font-size: 34px;
-    font-weight: 700;
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
     line-height: 1;
 }
 .mark.ok::before {
     content: '\2713';
-    color: var(--ok);
+    color: var(--color-success);
 }
 .mark.warn::before {
     content: '!';
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .mark.bad::before {
     content: '\2717';
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .row {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
 }
 a.btn {
     text-decoration: none;

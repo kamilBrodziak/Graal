@@ -4,10 +4,10 @@
 }
 .cover {
     aspect-ratio: 4 / 3;
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     overflow: hidden;
-    background: var(--soft);
-    margin-bottom: 12px;
+    background: var(--color-surface-soft);
+    margin-bottom: var(--space-3);
 }
 .cover img {
     display: block;
@@ -16,9 +16,9 @@
     object-fit: cover;
 }
 .findbox {
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }
 /* the tabs after Description (its sections listed under it) */
 .after {
-    margin-top: 6px;
+    margin-top: var(--space-2);
 }

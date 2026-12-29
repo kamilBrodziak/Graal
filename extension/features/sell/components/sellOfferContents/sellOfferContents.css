@@ -1,8 +1,8 @@
 .irow {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: var(--space-2);
 }
 .irow select {
     width: auto;
@@ -22,6 +22,6 @@
 }
 .switches {
     display: grid;
-    gap: 8px;
-    margin: 14px 0 4px;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 var(--space-1);
 }

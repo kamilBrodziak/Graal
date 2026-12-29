@@ -2,20 +2,20 @@
     position: sticky;
     top: 12px;
     display: grid;
-    gap: 10px;
+    gap: var(--space-2);
     --gTabBarGap: 0;
-    --gTabBarLine: var(--text);
+    --gTabBarLine: var(--color-text);
 }
 .warnbox {
     margin: 0;
 }
 .warnbox.ok {
-    background: var(--accent-soft);
-    border-color: var(--accent);
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
 }
 .row {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
 }
 .grow {

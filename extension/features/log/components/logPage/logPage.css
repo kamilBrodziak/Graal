@@ -5,30 +5,30 @@
     width: auto;
 }
 .hint.top {
-    margin: -6px 0 14px;
+    margin: calc(-1 * var(--space-2)) 0 var(--space-3);
 }
 /* a part's heading: "Needs a look", "Everything" with the kinds */
 .sech {
     display: flex;
-    gap: 10px;
+    gap: var(--space-2);
     align-items: center;
     flex-wrap: wrap;
-    margin: 18px 0 8px;
+    margin: var(--space-4) 0 var(--space-2);
 }
 .looks {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
 }
 .lday {
     display: flex;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    padding: 12px 2px 6px;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    padding: var(--space-3) var(--space-half) var(--space-2);
 }
 .empty {
-    padding: 28px;
+    padding: var(--space-6);
     text-align: center;
-    border: 1px dashed var(--line);
-    border-radius: var(--radius);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
 }

@@ -38,7 +38,7 @@
             </div>
             <template g:if={showTemplateText}>
                 <span class="k2">{labels.templateNow}</span>
-                <g-template-editor class="tpl" text={templateText} template={tpl} readonly></g-template-editor>
+                <g-template-editor text={templateText} template={tpl} readonly></g-template-editor>
             </template>
             <g-template-editor g:if={textShown} text={editorText} template={tpl} readonly={!own} onchange={textChanged}></g-template-editor>
             <p class="hint" g:if={siteNote}>{siteNote}</p>

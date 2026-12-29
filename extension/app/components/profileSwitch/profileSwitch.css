@@ -1,6 +1,6 @@
 .arr {
     display: var(--gMenuText, block);
     margin-left: auto;
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }

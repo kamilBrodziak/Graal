@@ -104,7 +104,9 @@ export class OrdersPage extends Component {
                 s: top ? format(L.topShopSub, { amount: m(top[1].v), n: top[1].n, shops: byShop.size }) : '–',
                 bar:
                     shops.length > 1
-                        ? shops.slice(0, 5).map(([k, e], i) => ({ w: (e.v / total) * 100, color: `color-mix(in srgb, var(--accent) ${SHADES[i]}%, var(--soft))`, hint: `${k}: ${m(e.v)}` }))
+                        ? shops
+                              .slice(0, 5)
+                              .map(([k, e], i) => ({ w: (e.v / total) * 100, color: `color-mix(in srgb, var(--color-accent) ${SHADES[i]}%, var(--color-surface-soft))`, hint: `${k}: ${m(e.v)}` }))
                         : [],
             },
         ];

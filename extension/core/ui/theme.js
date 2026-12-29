@@ -1,5 +1,5 @@
 // @ts-check
-// Light, dark or as the system (Settings › Look): put on <html data-theme>, which app.css turns into the page's
+// Light, dark or as the system (Settings › Look): put on <html data-theme>, which tokens.css turns into the page's
 // color-scheme (its colours are light-dark()). A classic script in every page's <head>, so the page is never drawn in
 // the other one first: the last choice is copied to localStorage, read at once; chrome.storage `theme` (the app
 // writes it) is the one that counts, and a change there reaches every open page and panel.

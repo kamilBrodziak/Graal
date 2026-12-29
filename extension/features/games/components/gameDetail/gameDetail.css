@@ -2,29 +2,29 @@
 .gopen {
     display: grid;
     grid-template-columns: 200px minmax(0, 1fr);
-    gap: 24px;
-    padding: 16px 20px 20px;
-    border-bottom: 1px solid var(--line);
-    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-alt);
     cursor: default;
 }
 .gcover {
     width: 200px;
     height: 200px;
     object-fit: cover;
-    border-radius: 8px;
-    background: var(--soft);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-soft);
 }
 .gcover.noimg {
     display: grid;
     place-items: center;
-    padding: 12px;
+    padding: var(--space-3);
     text-align: center;
-    color: var(--muted);
-    font-weight: 600;
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-semibold);
 }
 .gfacts {
     display: grid;
-    gap: 3px;
-    margin-top: 10px;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
 }

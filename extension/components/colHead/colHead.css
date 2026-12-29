@@ -3,26 +3,26 @@
     display: block;
     position: sticky;
     top: 0;
-    z-index: 4;
+    z-index: var(--z-sticky);
 }
 /* the header row: its columns come from the page (--gColHeadCols), so it lines up with the page's rows */
 .ghead {
     display: grid;
     grid-template-columns: var(--gColHeadCols, repeat(4, minmax(0, 1fr)));
-    gap: var(--gColHeadGap, 14px);
+    gap: var(--gColHeadGap, var(--space-3));
     align-items: center;
-    padding: var(--gColHeadPad, 6px 16px);
-    background: var(--soft);
+    padding: var(--gColHeadPad, var(--space-1) var(--space-4));
+    background: var(--color-surface-soft);
     border: var(--gColHeadBorder, 0);
-    border-bottom: var(--gColHeadBorder, 1px solid color-mix(in srgb, var(--line) 60%, transparent));
-    border-radius: var(--gColHeadRadius, var(--radius) var(--radius) 0 0);
+    border-bottom: var(--gColHeadBorder, 1px solid var(--color-border-soft));
+    border-radius: var(--gColHeadRadius, var(--radius-lg) var(--radius-lg) 0 0);
     margin: var(--gColHeadMargin, 0);
 }
 .th {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-half);
     min-width: 0;
 }
 .th.c {
@@ -34,27 +34,27 @@
 .th button {
     border: 0;
     background: none;
-    padding: 3px 5px;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1);
 }
 .th button:hover {
-    background: var(--panel);
-    color: var(--text);
+    background: var(--color-surface);
+    color: var(--color-text);
 }
 .th button.on {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .th button.fn.on {
-    background: var(--accent-soft);
+    background: var(--color-accent-soft);
 }
 .th .arr {
-    opacity: 0.5;
+    opacity: var(--opacity-off);
 }
 .th button.on .arr {
     opacity: 1;
@@ -65,43 +65,43 @@
 }
 .colmenu {
     position: absolute;
-    top: calc(100% + 6px);
+    top: calc(100% + var(--space-1));
     left: 0;
-    z-index: 15;
+    z-index: var(--z-popover);
     width: 240px;
     max-height: 60vh;
     overflow-y: auto;
-    padding: 8px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text);
 }
 .th.r .colmenu {
     left: auto;
     right: 0;
 }
 .colmenu > .small {
-    padding: 4px 6px;
+    padding: var(--space-1) var(--space-2);
 }
 .colmenu label {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    padding: 5px 6px;
-    border-radius: 6px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
     cursor: pointer;
 }
 .colmenu label:hover {
-    background: var(--soft);
+    background: var(--color-surface-soft);
 }
 .colmenu input {
     width: auto;
     margin: 0;
-    accent-color: var(--accent);
+    accent-color: var(--color-accent);
 }
 .colmenu .grow {
     flex: 1;
@@ -109,25 +109,25 @@
 .colmenu .range {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: 4px;
+    gap: var(--space-1);
     align-items: center;
-    padding: 4px 6px;
+    padding: var(--space-1) var(--space-2);
 }
 .colmenu .range input {
     width: 100%;
-    padding: 3px 5px;
-    font-size: 12px;
+    padding: var(--space-1);
+    font-size: var(--font-size-sm);
 }
 .colmenu input[aria-invalid='true'] {
-    border-color: var(--bad);
+    border-color: var(--color-critical);
 }
 .colmenu .problem {
-    color: var(--bad);
+    color: var(--color-critical);
 }
 .colmenu .mfoot {
     display: flex;
     justify-content: space-between;
-    border-top: 1px solid var(--line);
-    margin-top: 6px;
-    padding-top: 6px;
+    border-top: 1px solid var(--color-border);
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
 }

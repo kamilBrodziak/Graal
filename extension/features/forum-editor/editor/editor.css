@@ -6,11 +6,10 @@ body {
   margin: 0;
 }
 body {
-  font-size: 14px;
   /* the editor as one panel on the forum's page, with room around its toolbar and boxes */
-  padding: 8px;
-  background: var(--bg);
-  border-radius: 8px;
+  padding: var(--space-2);
+  background: var(--color-bg);
+  border-radius: var(--radius-md);
 }
 g-forum-editor {
   height: 100%;

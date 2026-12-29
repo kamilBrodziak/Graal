@@ -1,53 +1,53 @@
 /* the receipt's totals and the check's stamp */
 .tot {
-    border-top: 1px dashed var(--line);
-    margin-top: 8px;
-    padding-top: 8px;
+    border-top: 1px dashed var(--color-border);
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
     display: grid;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .check {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
+    gap: var(--space-2);
     flex-wrap: wrap;
-    margin-top: 8px;
+    margin-top: var(--space-2);
 }
 .fixes {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 .fix {
     display: inline-flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    font-size: 12.5px;
-    border: 1px dashed var(--warn);
-    border-radius: 8px;
-    padding: 3px 3px 3px 9px;
+    font-size: var(--font-size-sm);
+    border: 1px dashed var(--color-warning);
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
 }
 .fix button {
-    font-size: 12px;
-    padding: 2px 8px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-half) var(--space-2);
 }
 .stamp {
     margin-left: auto;
     border: 2px solid currentColor;
-    border-radius: 6px;
-    padding: 3px 12px;
-    font-weight: 700;
+    border-radius: var(--radius-md);
+    padding: var(--space-1) var(--space-3);
+    font-weight: var(--font-weight-bold);
     transform: rotate(-2deg);
-    font-size: 13px;
+    font-size: var(--font-size-md);
     white-space: nowrap;
 }
 .stamp.ok {
-    color: var(--ok);
+    color: var(--color-success);
 }
 .stamp.bad {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .stamp.none {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }

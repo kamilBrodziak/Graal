@@ -1,16 +1,16 @@
 :host {
     display: grid;
-    gap: 3px;
+    gap: var(--space-1);
     justify-items: start;
 }
 .set {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
+    gap: var(--space-half) var(--space-2);
     align-items: baseline;
 }
 .set.skip .num {
-    color: var(--muted);
+    color: var(--color-text-muted);
     text-decoration: line-through;
 }
 .note {
@@ -18,15 +18,15 @@
 }
 .edit {
     display: grid;
-    gap: 6px;
+    gap: var(--space-2);
 }
 .acts {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: var(--space-1) var(--space-2);
     align-items: center;
 }
 .yes {
-    color: var(--accent);
-    font-weight: 600;
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
 }

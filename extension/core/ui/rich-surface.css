@@ -1,6 +1,6 @@
 /* What a rich text area's blocks look like while selected or with the caret beside them (rich-blocks.js). */
 .surface .picked {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
 /* the caret beside a block: drawn here, the browser's own (in the block) hidden */
@@ -18,7 +18,7 @@
   top: -2px;
   bottom: -2px;
   width: 2px;
-  background: var(--text);
+  background: var(--color-text);
   animation: gap-blink 1.1s steps(1) infinite;
 }
 .surface .gap-before::after {

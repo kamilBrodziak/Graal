@@ -1,13 +1,13 @@
 .acts {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    padding-top: 4px;
+    padding-top: var(--space-1);
 }
 .iwrap {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(340px, 1fr);
-    gap: 30px;
+    gap: var(--space-8);
     align-items: start;
 }
 @media (max-width: 1100px) {
@@ -17,36 +17,36 @@
 }
 .big {
     aspect-ratio: 4 / 3;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: var(--soft) center / contain no-repeat;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-soft) center / contain no-repeat;
 }
 .big.none {
     display: grid;
     place-items: center;
     border-style: dashed;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .thumbs {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin: 8px 0 16px;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 var(--space-4);
 }
 .thumb {
     width: 64px;
     height: 48px;
     padding: 0;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: var(--soft) center / cover no-repeat;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-soft) center / cover no-repeat;
 }
 .thumb.on {
-    border: 2px solid var(--accent);
+    border: 2px solid var(--color-accent);
 }
 .desc {
-    margin-top: 8px;
+    margin-top: var(--space-2);
 }
 .chips {
-    margin-top: 12px;
+    margin-top: var(--space-3);
 }

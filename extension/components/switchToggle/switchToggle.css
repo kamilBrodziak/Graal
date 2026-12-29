@@ -3,5 +3,5 @@
     display: inline-flex;
 }
 label.switch {
-    color: var(--gSwitchToggleColor, var(--text));
+    color: var(--gSwitchToggleColor, var(--color-text));
 }

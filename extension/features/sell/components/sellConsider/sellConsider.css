@@ -1,6 +1,6 @@
 :host {
     display: block;
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 .lists {
     flex: 0 1 auto;
@@ -10,26 +10,26 @@
     position: relative;
 }
 .adjust[aria-expanded='true'] {
-    border-color: var(--accent);
+    border-color: var(--color-accent);
 }
 .ctable {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
     overflow: hidden;
 }
 .cempty {
-    padding: 24px;
+    padding: var(--space-6);
     text-align: center;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .summary {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 .closesth {
-    margin: 22px 0 10px;
-    font-size: 15px;
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: var(--font-size-lg);
 }
 .more {
-    margin-top: 10px;
+    margin-top: var(--space-2);
 }

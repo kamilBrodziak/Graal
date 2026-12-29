@@ -1,5 +1,5 @@
 .row {
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2);
 }
 .row select.grow {
     width: auto;
@@ -7,23 +7,23 @@
 }
 .checks {
     display: flex;
-    gap: 8px 16px;
+    gap: var(--space-2) var(--space-4);
     flex-wrap: wrap;
     align-items: center;
 }
 .check {
     display: inline-flex;
-    gap: 7px;
+    gap: var(--space-2);
     align-items: center;
-    font-size: 13.5px;
+    font-size: var(--font-size-md);
 }
 .check input {
     width: auto;
     margin: 0;
 }
 .set {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 12px 14px;
-    margin-top: 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    margin-top: var(--space-2);
 }

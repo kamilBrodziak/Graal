@@ -119,16 +119,17 @@ In this order (module constants and helper functions above the class):
 
 ## Styles
 
-- **Tokens**: colours, the radius and the panel / line / muted shades are the custom properties on `:root` in
-  app/app.css (`--accent`, `--panel`, `--line`, `--muted`, `--soft`, `--warn`, `--radius`…), which reach every shadow
-  root. Use them; a colour that more than one component needs and that has no token gets one in app.css
-  (`light-dark(light, dark)`: never a `prefers-color-scheme` rule, which misses the choice in Settings › Look), not a literal repeated across files.
+- **Tokens**: every colour, font size, space, corner, shadow and layer is a custom property in app/tokens.css
+  (`--color-text-muted`, `--font-size-sm`, `--space-2`, `--radius-md`…), which reach every shadow root; which one is for
+  what: docs/design-tokens.md. Never a literal colour, a `color-mix`, a px font size or padding in a component's .css
+  (structure.test.js), and no lower opacity to make text quieter. A new token only when nothing fits
+  (`light-dark(light, dark)`: never a `prefers-color-scheme` rule, which misses the choice in Settings › Look).
 - **A component's styles are in its .css** (shadow DOM keeps them in). What several components of a feature share is
   one sheet (`static sheets = ['../games.css']`); what every page uses (buttons, badges, cards, tabs, toolbar; the
   component pages' shell – `.mhd`, `.msub`, `.lay` – and form sections – `.sec`, `.fld`, `.lab`, `.f2`, `.f3`, `.k2`) is
   in app.css.
 - **Restyling a shared component**: give it a styling hook – a custom property it reads with today's look as the
-  default, `var(--gBadgeSize, 12px)`, named `--g` + component + property – and set the hook where needed. Don't copy
+  default, `var(--gBadgeSize, var(--font-size-xs))`, named `--g` + component + property – and set the hook where needed. Don't copy
   its CSS into the page.
 - Class names are short and stay stable: the e2e test and Playwright locators use them.
 

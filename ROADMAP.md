@@ -112,8 +112,8 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
 
 ### Look
 
-- **Redesign**, page by page: about six font sizes and larger text, far fewer colours, less on the screen at once (less
-  important things in menus), easier to read, working on small screens.
+- **Redesign**, page by page: less on the screen at once (less important things in menus), easier to read, working on
+  small screens. The shared colours, font sizes and spaces are done (docs/design-tokens.md).
 
 ## Later
 

@@ -261,6 +261,66 @@ test("every page has the theme, every style follows it", () => {
 });
 
 // every chrome.storage key the code uses is listed in core/messages.js STORAGE ("purchase:<time>" covers a prefix)
+// docs/design-tokens.md: a colour, font size, space, corner or layer that isn't a token is one more shade nobody asked for
+test("styles use the design tokens (app/tokens.css); every token used exists", () => {
+  const css = files.filter((f) => f.endsWith(".css"));
+  const read = (f) => fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "));
+  const tokens = new Set([...read(path.join(EXT, "app/tokens.css")).matchAll(/^\s*(--[\w-]+):/gm)].map((m) => m[1]));
+  // an indent may add up its row's columns: calc(var(--space-4) + 18px + …)
+  const calc = /\bcalc\((?:[^()]|\([^()]*\))*\)/g;
+  const literal = [
+    [/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\blight-dark\(|\bcolor-mix\(/i, () => true],
+    [/\d(px|rem|pt)/, (p) => /^font(-size)?$/.test(p)],
+    [/(^|\s)[1-9]\d*(px|rem)/, (p) => /^(padding|margin|(row-|column-)?gap)/.test(p)],
+    [/\d(px|rem|%)/, (p) => /radius$/.test(p)],
+    [/^\d/, (p) => p === "z-index"],
+  ];
+  const bad = [];
+  for (const f of css) {
+    const s = read(f);
+    const line = (i) => s.slice(0, i).split("\n").length;
+    if (rel(f) !== "app/tokens.css")
+      for (const m of s.matchAll(/(?<=[\s{;])(-{0,2}[a-z][\w-]*)\s*:\s*([^;{}]+);/gi))
+        for (const [pattern, at] of literal)
+          if (at(m[1]) && pattern.test(m[2].replace(calc, "")))
+            bad.push(`${rel(f)}:${line(m.index)} ${m[1]}: ${m[2].trim()}`);
+  }
+  for (const f of [...css, ...files.filter((x) => x.endsWith(".js") && !x.includes("vendor"))])
+    for (const m of fs
+      .readFileSync(f, "utf8")
+      .matchAll(/var\((--(?:color|site|font|line-height|space|control|radius|shadow|z|opacity)[\w-]*)\)/g))
+      if (!tokens.has(m[1])) bad.push(`${rel(f)}: no token ${m[1]}`);
+  assert.deepEqual(bad, []);
+});
+
+// 4.5:1 is what small text needs (WCAG AA)
+test("warnings and the text on filled buttons are readable in both themes", () => {
+  const css = fs.readFileSync(path.join(EXT, "app/tokens.css"), "utf8");
+  const themes = (name) => {
+    const [, value] = css.match(new RegExp(String.raw`--color-${name}: ([^;]+);`));
+    const hex = value.match(/#[0-9a-f]+/g).map((h) => (h.length === 4 ? h.replace(/[0-9a-f]/g, "$&$&") : h));
+    return [hex[0], hex.at(-1)]; // one colour: the same in both
+  };
+  const light = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const lin = (x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  };
+  const low = [];
+  const pairs = [
+    ...["bg", "surface", "surface-alt", "surface-selected", "surface-soft", "warning-soft"].map((b) => ["warning", b]),
+    ["on-fill", "accent-fill"],
+    ["on-fill", "critical-fill"],
+  ];
+  for (const [text, back] of pairs)
+    for (const i of [0, 1]) {
+      const [a, b] = [themes(text)[i], themes(back)[i]].map(light).sort((x, y) => x - y);
+      const ratio = (b + 0.05) / (a + 0.05);
+      if (ratio < 4.5) low.push(`${text} on ${back} (${["light", "dark"][i]}): ${ratio.toFixed(2)}`);
+    }
+  assert.deepEqual(low, []);
+});
+
 test("every chrome.storage key is listed in core/messages.js", async () => {
   const { STORAGE } = await import("../extension/core/messages.js");
   const listed = Object.keys(STORAGE).map((k) => k.replace(/<[^>]+>.*$/, ""));

@@ -12,7 +12,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 14px;
+    gap: var(--space-3);
 }
 .tabs-find {
     position: sticky;
@@ -23,19 +23,19 @@
     bottom: 20px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
+    gap: var(--space-2);
+    padding: var(--space-2);
 }
 .log.on {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--accent);
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 .log .badge {
     margin-left: auto;
 }
 .findbox {
-    margin-top: 14px;
+    margin-top: var(--space-3);
 }
 .form {
     max-width: 820px;

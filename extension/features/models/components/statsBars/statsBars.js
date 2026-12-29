@@ -25,7 +25,7 @@ export class StatsBars extends Component {
             const whole = this.scale === 'share' ? sum(r) || 1 : max;
             const parts = STAT_SITES.filter(s => r.bySite?.[s] > 0).map(s => ({
                 site: s,
-                style: { width: `${(r.bySite[s] / whole) * 100}%`, background: this.accent ? 'var(--accent)' : SITE_COLOR[s] },
+                style: { width: `${(r.bySite[s] / whole) * 100}%`, background: this.accent ? 'var(--color-accent)' : SITE_COLOR[s] },
             }));
             return { ...r, parts, nameCls: [r.bold ? 'me' : '', r.link ? 'link' : ''].filter(Boolean).join(' ') };
         });

@@ -2,5 +2,5 @@
     display: inline;
 }
 .conv {
-    margin-top: 2px;
+    margin-top: var(--space-half);
 }

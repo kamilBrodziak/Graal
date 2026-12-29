@@ -1,32 +1,32 @@
 .lead {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3);
 }
 .sleeves {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: var(--font-size-md);
 }
 .sleeves th {
     text-align: left;
-    font-weight: 500;
-    color: var(--muted);
-    padding: 0 6px 6px 0;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    padding: 0 var(--space-2) var(--space-2) 0;
     white-space: nowrap;
     position: sticky;
     top: 0;
-    z-index: 1;
-    background: var(--panel);
+    z-index: var(--z-raised);
+    background: var(--color-surface);
 }
 .sleeves td {
-    padding: 3px 6px 3px 0;
-    border-top: 1px solid var(--line);
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    border-top: 1px solid var(--color-border);
 }
 .sleeves input {
-    padding: 4px 6px;
+    padding: var(--space-1) var(--space-2);
 }
 .sleeves .num {
     width: 100px;
 }
 .addsleeve {
-    margin-top: 8px;
+    margin-top: var(--space-2);
 }

@@ -1,27 +1,27 @@
 /* an entry: its row and, open, its details; the card is <g-fold-card> */
 :host {
-    --gFoldCardGap: 6px;
+    --gFoldCardGap: var(--space-1);
 }
 .lh {
     display: grid;
     grid-template-columns: 14px 46px 136px minmax(0, 1fr) auto;
-    gap: 12px;
+    gap: var(--space-3);
     align-items: center;
-    padding: 8px 14px;
-    font-size: 13.5px;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-md);
 }
 .tog {
-    color: var(--muted);
-    font-size: 12px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
 }
 .tm {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
 }
 .kind {
     justify-self: start;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 .t {
     overflow: hidden;
@@ -33,43 +33,43 @@
 }
 /* each kind its colour */
 .k-purchase {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
 }
 .k-merge {
-    background: var(--info-soft);
-    color: var(--info);
+    background: var(--color-info-soft);
+    color: var(--color-info);
 }
 .k-migration {
-    background: var(--soft);
-    color: var(--text);
+    background: var(--color-surface-soft);
+    color: var(--color-text);
 }
 .k-recheck {
-    background: var(--warn-soft);
-    color: var(--warn);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
 }
 .k-fix {
-    background: color-mix(in srgb, var(--bad) 13%, transparent);
-    color: var(--bad);
+    background: var(--color-critical-soft);
+    color: var(--color-critical);
 }
 .k-publish {
-    background: color-mix(in srgb, var(--ok) 13%, transparent);
-    color: var(--ok);
+    background: var(--color-success-soft);
+    color: var(--color-success);
 }
 .lb {
     display: grid;
-    gap: 10px;
-    padding: 12px 16px 14px 40px;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--space-4) + 14px + var(--space-3));
 }
 .kv {
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
-    gap: 4px 16px;
+    gap: var(--space-1) var(--space-4);
     margin: 0;
-    font-size: 13px;
+    font-size: var(--font-size-md);
 }
 .kv dt {
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .kv dd {
     margin: 0;
@@ -77,35 +77,35 @@
 }
 .kv ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: var(--space-4);
 }
 .lacts {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: flex-start;
     flex-wrap: wrap;
 }
 a.btn {
     text-decoration: none;
-    font-size: 12px;
-    padding: 3px 10px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-3);
 }
 button.small {
-    font-size: 12px;
-    padding: 3px 10px;
+    font-size: var(--font-size-sm);
+    padding: var(--space-1) var(--space-3);
 }
 .raw summary {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
     cursor: pointer;
 }
 .raw pre {
-    font-size: 11.5px;
-    background: var(--soft);
-    padding: 8px;
-    border-radius: 8px;
+    font-size: var(--font-size-xs);
+    background: var(--color-surface-soft);
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
     overflow-x: auto;
-    margin: 6px 0 0;
+    margin: var(--space-2) 0 0;
     max-width: 640px;
 }
 @media (max-width: 860px) {
@@ -116,10 +116,10 @@ button.small {
         grid-column: 2 / -1;
     }
     .lb {
-        padding-left: 16px;
+        padding-left: var(--space-4);
     }
 }
 .k-update {
-    background: var(--warn-soft);
-    color: var(--warn);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
 }

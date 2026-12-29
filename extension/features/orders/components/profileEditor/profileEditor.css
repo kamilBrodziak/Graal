@@ -1,6 +1,6 @@
 :host {
     display: grid;
-    gap: 8px;
+    gap: var(--space-2);
 }
 h2,
 p {
@@ -8,64 +8,64 @@ p {
 }
 .f {
     display: grid;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--muted);
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 button.b {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--color-accent-fill);
+    border-color: var(--color-accent-fill);
+    color: var(--color-on-fill);
 }
 button.b.ghost {
     background: transparent;
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+    color: var(--color-accent);
+    border-color: var(--color-accent-border);
 }
 button.b.ghost.danger {
-    color: var(--bad);
-    border-color: color-mix(in srgb, var(--bad) 45%, var(--line));
+    color: var(--color-critical);
+    border-color: var(--color-critical-border);
 }
 .ptabs {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1);
     flex-wrap: wrap;
 }
 .ptab {
-    border: 1px solid var(--line);
+    border: 1px solid var(--color-border);
     background: none;
-    color: var(--text);
-    border-radius: 999px;
-    padding: 4px 12px;
+    color: var(--color-text);
+    border-radius: var(--radius-pill);
+    padding: var(--space-1) var(--space-3);
 }
 .ptab.on {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--color-accent-fill);
+    border-color: var(--color-accent-fill);
+    color: var(--color-on-fill);
 }
 .ptab.add {
     border-style: dashed;
-    color: var(--muted);
+    color: var(--color-text-muted);
 }
 .lhead {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
 }
 /* one compact table: a heading row per part, a row per value */
 .ptable {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
     overflow: hidden;
 }
 .sec-h {
-    padding: 5px 10px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-    background: var(--soft);
-    border-top: 1px solid var(--line);
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-muted);
+    background: var(--color-surface-soft);
+    border-top: 1px solid var(--color-border);
 }
 .sec-h:first-child {
     border-top: 0;
@@ -73,11 +73,11 @@ button.b.ghost.danger {
 .prow {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
-    padding: 4px 6px 4px 10px;
-    border-top: 1px solid var(--line);
-    font-size: 13px;
+    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-md);
 }
 .sec-h + .prow {
     border-top: 0;
@@ -87,7 +87,7 @@ button.b.ghost.danger {
     min-width: 0;
 }
 .plbl .muted {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -98,68 +98,68 @@ button.b.ghost.danger {
     white-space: nowrap;
 }
 .pval.need {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 .pval.picking {
-    color: var(--accent);
+    color: var(--color-accent);
     font-style: italic;
 }
 button.pk {
-    border: 1px solid var(--line);
-    background: var(--panel);
-    border-radius: 7px;
-    padding: 2px 8px;
-    color: var(--accent);
-    font-size: 15px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    padding: var(--space-half) var(--space-2);
+    color: var(--color-accent);
+    font-size: var(--font-size-lg);
     line-height: 1;
 }
 button.pk.on {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    background: var(--color-accent-fill);
+    border-color: var(--color-accent-fill);
+    color: var(--color-on-fill);
 }
 .x {
     border: 0;
     background: none;
-    color: var(--muted);
-    font-size: 16px;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-lg);
 }
 .x:disabled {
-    opacity: 0.3;
+    opacity: var(--opacity-off);
     cursor: default;
 }
 .warn {
-    color: var(--warn);
+    color: var(--color-warning);
 }
 /* the layout's test on this page (again after every pick) */
 .ptest {
-    border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line));
-    background: color-mix(in srgb, var(--ok) 6%, var(--panel));
-    border-radius: 10px;
-    padding: 8px 10px;
-    font-size: 13px;
+    border: 1px solid var(--color-success-border);
+    background: var(--color-success-soft);
+    border-radius: var(--radius-lg);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-md);
     display: grid;
-    gap: 3px;
+    gap: var(--space-1);
 }
 .ptest.none {
-    border-color: color-mix(in srgb, var(--warn) 45%, var(--line));
-    background: color-mix(in srgb, var(--warn) 6%, var(--panel));
+    border-color: var(--color-warning-border);
+    background: var(--color-warning-soft);
 }
 .th {
     display: flex;
-    gap: 6px;
+    gap: var(--space-2);
     align-items: center;
 }
 .tfs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 10px;
-    margin-top: 4px;
-    font-size: 12px;
-    color: var(--muted);
+    gap: var(--space-1) var(--space-2);
+    margin-top: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
 }
 .tf.on strong {
-    color: var(--accent);
+    color: var(--color-accent);
 }
 .grow {
     flex: 1;
@@ -167,10 +167,10 @@ button.pk.on {
 .foot {
     position: sticky;
     bottom: 0;
-    background: var(--bg);
-    padding: 10px 0 14px;
+    background: var(--color-bg);
+    padding: var(--space-2) 0 var(--space-3);
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     align-items: center;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
 }

@@ -8,27 +8,27 @@
 nav {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--space-half);
 }
 nav a {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: var(--gMenuAlign, flex-start);
-    gap: 10px;
-    padding: var(--gMenuPad, 7px 10px);
-    border-radius: 8px;
-    color: var(--muted);
+    gap: var(--space-2);
+    padding: var(--gMenuPad, var(--space-2) var(--space-3));
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
     text-decoration: none;
 }
 nav a:hover {
-    background: var(--soft);
-    color: var(--text);
+    background: var(--color-surface-soft);
+    color: var(--color-text);
 }
 nav a.active {
-    background: var(--accent-soft);
-    color: var(--accent);
-    font-weight: 600;
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
+    font-weight: var(--font-weight-semibold);
 }
 .txt {
     display: var(--gMenuText, inline);
@@ -40,6 +40,6 @@ nav a.active {
     position: absolute;
     top: 1px;
     right: 1px;
-    padding: 0 5px;
-    font-size: 10px;
+    padding: 0 var(--space-1);
+    font-size: var(--font-size-xs);
 }

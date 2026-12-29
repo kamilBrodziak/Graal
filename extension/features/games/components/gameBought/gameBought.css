@@ -1,34 +1,34 @@
 .ptable tr.bundle td {
-    background: color-mix(in srgb, var(--accent-soft) 45%, transparent);
+    background: var(--color-surface-selected);
 }
 .bhead {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--space-2);
 }
 /* the grip (⠿) left of a row's name: drag it onto a bundle to add the item, out of one to take it out */
 .ptable td.name {
     position: relative;
-    padding-left: 30px;
+    padding-left: var(--space-8);
 }
 .ptable tr.inb td.name,
 .ptable tr.nest td.name {
-    padding-left: 48px;
+    padding-left: calc(var(--space-8) + var(--space-4));
 }
 /* a standalone game put under this one: its own expansions are indented under it */
 .ptable tr.sa td {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--color-border);
 }
 .grip {
     position: absolute;
     left: 4px;
     top: 50%;
     transform: translateY(-50%);
-    padding: 4px 3px;
-    font-size: 17px;
+    padding: var(--space-1);
+    font-size: var(--font-size-lg);
     line-height: 1;
-    color: var(--muted);
-    opacity: 0.4;
+    color: var(--color-text-muted);
+    opacity: var(--opacity-off);
     cursor: grab;
     user-select: none;
 }
@@ -41,22 +41,22 @@
 }
 /* where the dragged row would go: a bundle's rows, or the table (out of a bundle) */
 .ptable tr.dropon td {
-    background: color-mix(in srgb, var(--accent-soft) 90%, transparent);
+    background: var(--color-accent-soft);
 }
 table.ptable.dropon {
-    outline: 2px dashed color-mix(in srgb, var(--accent) 50%, transparent);
+    outline: 2px dashed var(--color-accent-border);
     outline-offset: 2px;
 }
 .icon.out {
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 }
 /* the variant, typed in the row (⋯ › Set the variant…) */
 input.variant {
     width: 180px;
-    margin-left: 6px;
-    padding: 1px 6px;
-    font-size: 12.5px;
+    margin-left: var(--space-2);
+    padding: var(--space-half) var(--space-2);
+    font-size: var(--font-size-sm);
 }
 .move {
-    margin-top: 4px;
+    margin-top: var(--space-1);
 }

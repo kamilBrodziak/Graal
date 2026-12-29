@@ -2,21 +2,21 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 2px;
+    gap: var(--space-half);
 }
 .tbtn {
     min-width: 28px;
     height: 26px;
-    padding: 0 7px;
-    font-size: 12px;
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
     line-height: 1;
-    border-radius: 6px;
+    border-radius: var(--radius-md);
 }
 .gs {
-    margin-left: 8px;
+    margin-left: var(--space-2);
 }
 .b-b {
-    font-weight: 700;
+    font-weight: var(--font-weight-bold);
 }
 .b-i {
     font-style: italic;
@@ -28,29 +28,29 @@
     text-decoration: line-through;
 }
 .b-tag {
-    font-family: ui-monospace, Consolas, monospace;
-    font-size: 11px;
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
 }
 .size {
     width: auto;
     height: 26px;
-    margin-left: 8px;
-    padding: 0 6px;
-    font-size: 12px;
-    border-radius: 6px;
+    margin-left: var(--space-2);
+    padding: 0 var(--space-2);
+    font-size: var(--font-size-sm);
+    border-radius: var(--radius-md);
 }
 .grow {
     flex: 1;
 }
 .src.on {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--color-accent);
+    color: var(--color-accent);
 }
 .pvtabs {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-left: 10px;
+    gap: var(--space-1);
+    margin-left: var(--space-3);
 }
 /* a menu opens under its own button */
 .pop {
@@ -59,38 +59,38 @@
 }
 .menu {
     position: absolute;
-    z-index: 20;
-    top: calc(100% + 4px);
+    z-index: var(--z-popover);
+    top: calc(100% + var(--space-1));
     left: 0;
-    padding: 8px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .swatches {
     display: grid;
     grid-template-columns: repeat(5, 22px);
-    gap: 4px;
+    gap: var(--space-1);
 }
 .sw {
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 1px solid var(--line);
-    border-radius: 4px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
 }
 .own {
     grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: var(--font-size-sm);
 }
 .smilies {
     display: grid;
     grid-template-columns: repeat(6, 30px);
-    gap: 4px;
+    gap: var(--space-1);
 }
 .sm {
     width: 30px;
@@ -102,22 +102,22 @@
 /* a small box under the caret */
 .ask {
     position: fixed;
-    z-index: 30;
+    z-index: var(--z-popover);
     width: min(420px, calc(100vw - 16px));
     box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    padding: 8px;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-popover);
 }
 .ask input {
     flex: 1;
 }
 .ask input.bad {
-    border-color: var(--warn);
+    border-color: var(--color-warning);
 }

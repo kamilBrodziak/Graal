@@ -1,4 +1,4 @@
 g-confirm-bar {
     display: block;
-    margin-bottom: 14px;
+    margin-bottom: var(--space-3);
 }
