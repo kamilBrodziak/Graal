@@ -1,0 +1,12 @@
+{
+  "en": {
+    "cantOpen": "Couldn't open {file}: {error}",
+    "cantSave": "{file} not saved: {error}",
+    "notAllowed": "Graal needs your OK to save in this folder"
+  },
+  "pl": {
+    "cantOpen": "Nie udało się otworzyć {file}: {error}",
+    "cantSave": "Nie zapisano {file}: {error}",
+    "notAllowed": "Graal potrzebuje Twojej zgody, żeby zapisywać w tym folderze"
+  }
+}

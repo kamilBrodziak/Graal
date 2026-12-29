@@ -197,6 +197,25 @@ test("logic modules and the panels never load app/state.js", () => {
   assert.deepEqual(bad, []);
 });
 
+// Chrome doesn't start a background worker whose modules wait at their top level (labels read as they load): the
+// right-click items and the capture shortcut would be gone
+test("nothing the background worker loads waits at a module's top level", () => {
+  const seen = new Set();
+  const visit = (file) => {
+    if (seen.has(rel(file))) return;
+    seen.add(rel(file));
+    for (const m of fs
+      .readFileSync(file, "utf8")
+      .matchAll(/^(?:import|export)\b[^;]*?["'](\.{1,2}\/[^"']+\.js)["'];/gm))
+      visit(path.join(path.dirname(file), m[1]));
+  };
+  visit(path.join(EXT, "background.js"));
+  assert.ok(seen.has("core/data/backups.js") && seen.has("core/zip.js"), "the imports are followed");
+  const waits = (f) =>
+    /^(?:(?:export\s+)?(?:const|let)\s[^\n]*=\s*)?await\b/m.test(fs.readFileSync(path.join(EXT, f), "utf8"));
+  assert.deepEqual([...seen].filter(waits), []);
+});
+
 // web pages may load only what the page scripts load by URL: the panels' pages (their own scripts and styles load
 // from the extension, not from the page) and the modules main.js imports (with everything those import)
 test("web_accessible_resources are exactly what the page scripts load", () => {
@@ -325,7 +344,7 @@ test("every component has its files, and every tag it uses is found", async () =
     const name = path.basename(f, ".js");
     const js = fs.readFileSync(path.join(EXT, f), "utf8");
     const cls = name[0].toUpperCase() + name.slice(1);
-    if (!new RegExp(String.raw`^export class ${cls} extends Component \{`, "m").test(js))
+    if (!new RegExp(String.raw`^export class ${cls} extends (?:\w+\()?Component\)? \{`, "m").test(js))
       bad.push(`${f}: no "export class ${cls} extends Component"`);
     if (!/static css = false/.test(js) && !exists(path.join(EXT, `${base}.css`))) bad.push(`${base}.css missing`);
     if (!exists(path.join(EXT, `${base}.html`))) {

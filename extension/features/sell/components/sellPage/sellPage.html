@@ -7,6 +7,8 @@
         <option g:for={types} g:item="t" key={t.id} value={t.id}>{t.label}</option>
     </select>
     <button type="button" class="primary" disabled={cantCreate} onclick={create}>{labels.create}</button>
+    <span class="grow"></span>
+    <g-convert-photos kind="sell" items={forSale}></g-convert-photos>
 </div>
 <g-tab-bar look="boxed" tabs={tabs} active={sv.tab} onpick={pickTab}></g-tab-bar>
 <template g:if={onList}>

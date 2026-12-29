@@ -62,7 +62,8 @@ insert-page.js   #/insert/<id>: <g-insert-page> (<g-insert-about>, <g-insert-fil
 
 - The inserts folder: per profile, this browser's IndexedDB `insertsRoot:<profile>` (Settings › Folders), read and
   written (photos, files) – not the models folder. An insert's folder: `<game slug>/<title slug>/`, photos in
-  `photos/` (`NN-name`), model files beside them.
+  `photos/` (`NN-name`; WebP at most 1600 px where that's smaller than the site's file or the one you added: core/image.js; Settings' photo choices don't touch these), model files
+  beside them.
 - Printables' download link (`getDownloadLink`) wants a Turnstile check only its page passes: Files page ↗ opens it,
   you download, **Add files…** copies them in. MakerWorld's `/design-service/instance/<profile>/f3mf?type=download`
   works with your MakerWorld login (credentials included); refused: the same way as Printables.

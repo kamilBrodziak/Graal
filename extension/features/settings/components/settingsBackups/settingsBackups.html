@@ -1,0 +1,17 @@
+<div class="sec">
+    <h3>{labels.backups}</h3>
+    <p class="hint">{labels.what}</p>
+    <p class="hint">{labels.keeps}</p>
+    <div class="top"><button type="button" class="backup-now" disabled={busy} onclick={backUp}>{labels.now}</button><span
+              class="muted">{total}</span></div>
+    <p class="hint" g:if={none}>{labels.none}</p>
+    <ul>
+        <li class="backup" g:for={rows} g:item="b" key={b.key}>
+            <div class="row"><span class="when">{b.when}</span><span g:if={b.kind} class="badge" title={b.kindTitle}>{b.kind}</span><span
+                      class="size muted">{b.size}</span><button type="button" class="restore" disabled={busy} title={b.key}
+                        onclick={askRestore}>{labels.restore}</button></div>
+            <g-confirm-bar g:if={b.asking} text={b.ask} points={points} ok={labels.restore} oncancel={cancelRestore} onconfirm={restoreIt}>
+            </g-confirm-bar>
+        </li>
+    </ul>
+</div>

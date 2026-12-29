@@ -6,12 +6,18 @@
         <button type="button" class="link" g:if={!noFolder} onclick={clearFolder}>{labels.clear}</button>
         <button type="button" class="browse" onclick={browse}>{labels.browse}</button>
     </div>
+    <g-convert-photos kind="sell" items={offers} rev={rev}></g-convert-photos>
     <p class="muted" g:if={error}>{error} <button type="button" g:if={needsOk} onclick={allow}>{labels.allow}</button></p>
     <p class="muted" g:elseif={noFolder}>{labels.hint}</p>
     <div class="photos" g:else>
         <div g:for={tiles} g:item="t" key={t.key} class={t.cls} style={t.style} title={t.key} draggable="true" ondragstart={dragStart}
              ondragover={dragOver} ondragleave={dragLeave} ondrop={drop}>
-            <span class="n" g:if={t.n}>{t.n}</span><button type="button" onclick={toggleOut}>{t.btn}</button>
+            <span class="n" g:if={t.n}>{t.n}</span><button type="button" onclick={toggleOut}>{t.btn}</button><button type="button"
+                    class="edit" g:if={t.canEdit} title={labels.edit} onclick={editPhoto}>✎</button><span class="done"
+                  g:if={t.edited}>{labels.edited}</span><span class="done" g:elseif={t.webp}>{labels.webp}</span>
         </div>
     </div>
 </div>
+<g-photo-editor g:if={editing} file={editing.file} type={editing.type} edit={editing.edit} replaces={editing.replaces}
+                edited={editing.edited} busy={savingPhoto} onsave={savePhotoEdit} onoriginal={useOriginal} onclose={closeEditor}>
+</g-photo-editor>

@@ -1,5 +1,8 @@
 {
     "en": {
+        "edit": "Edit: crop, rotate, brightness…",
+        "edited": "edited",
+        "webp": "WebP",
         "heading": "Photos",
         "count": "{n} to upload",
         "noFolder": "No folder yet",
@@ -11,6 +14,9 @@
         "hint": "Pick the folder with this offer's photos – like a model's photos, inside your models folder or anywhere. Drag them into the order to upload; ✕ leaves one out."
     },
     "pl": {
+        "edit": "Edytuj: kadr, obrót, jasność…",
+        "edited": "edytowane",
+        "webp": "WebP",
         "heading": "Zdjęcia",
         "count": "{n} do wysłania",
         "noFolder": "Jeszcze bez folderu",

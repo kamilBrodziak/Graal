@@ -55,7 +55,7 @@ extension/
               data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
               tabs, component/: the component framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
-              headers, filter chips, filter panel, search field, fold card, confirm bar, popup, icon): knows no feature
+              headers, photo editor, filter chips, filter panel, search field, fold card, confirm bar, popup, icon): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
@@ -64,7 +64,7 @@ extension/
               page), Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
-              stats (the sites' counts), sections/ (the model template: a section template, its move from the old
+              stats (the sites' counts), photo-edits / photo-editing (edited photos: copies in the photos folder's graal-edited/, or replaced), photo-convert (Convert to WebP), sections/ (the model template: a section template, its move from the old
               versioned one), template/ (the old one's parts), imports, plans, files
               (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
               games-json (games.json edits), Plans page (plans-data: Create / Update model; opened from Models); modelsHead: the page's tabs (My models, Other people's: features/inserts, Statistics)
@@ -74,7 +74,7 @@ extension/
     settings/ Settings page (#/settings/<tab>: components/, settings-data); the defaults are app/settings.js
     templates/ Templates page (#/templates) and section templates: engine/ (syntax, fill, outputs, the editor's
               HTML), the section template page (#/templates/model, /sell, /list, /month, /year, /want: template-data, kinds), the template editor
-    update/   Graal's version and updates: releases (versions, notes), github (the newest release), unzip, install
+    update/   Graal's version and updates: releases (versions, notes), github (the newest release), install
               (writing a release into Graal's own folder), update-data (Settings' version box, What's new)
     forum-editor/ the rich editor on phpBB forums (Settings › Features): tree (BBCode <-> a tree), render / from-dom
               (the editor's HTML and the preview's, and back), requests (the preview request, limits.json, Teach these,
@@ -97,7 +97,7 @@ extension/
               there (fill, fill-sync, fill/: the panel filling the taught form), facts (a game's BGG facts
               to a portal's own options)
 tests/        unit tests; component.test.js (templates); tests/orders/ (pages + expected, matching, rules, teach, capture, privacy); data.test.js
-              (backups, validation, log, problems); structure.test.js (paths, exports, components, messages)
+              (validation, log, problems); backups.test.js; structure.test.js (paths, exports, components, messages)
 e2e/          the browser test: smoke.py (setup, --only, the report), common.py (stubs, helpers), stages/ (an area
               each), areas.json (code -> stages, for test:changed)
 scripts/      release.mjs (versions, release notes, install.json), test-changed.mjs
@@ -153,7 +153,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   `features/orders/rules/*.json`. Add a phrase before adding code; the user's own rules (rules/orders.json in the
   config folder) are merged on top, per shop by host.
 - **Every config file goes through `JsonFile`** (core/README.md): merge-safe, locked across the extension's pages,
-  checked (bgg.json: `checkBgg`), backed up to backups/. Use `state.store.file(path)`; never write files another way.
+  checked (bgg.json: `checkBgg`), backed up to backups/ (a ZIP of all of them: core/data/backups.js). Use `state.store.file(path)`; never write files another way.
 - **What Graal does on its own is logged**: `state.store.log(kind, text, details, { attention })` (Settings › Log) –
   purchases, merges, migrations, rechecks, fixes, rules taught, publish lookups. `attention`: the entry wants a look
   (listed first on the Log page and counted on the sidebar's Settings until you mark it seen).
@@ -220,6 +220,8 @@ check whether it needs an edit, and make it in the same change:
   (non-breaking spaces, combining marks) belong in regexes as `\u00a0`-style escapes, not literally – some tools turn
   escapes into the raw characters (the Write and Edit tools and shell heredocs included); structure.test.js fails on
   them. Put such an escape in with a Node one-liner (`String.fromCharCode(92) + "u0300"`).
+- Nothing background.js loads (core/data/store.js and what it imports) may have a top-level `await` (labels read at load):
+  Chrome doesn't start the worker then. structure.test.js checks it.
 - With the regex `u` flag, `\-` outside a character class is an error (the order rules compile with `iu`).
 - Prettier rewraps long lines: an edit script matching a line exactly can miss after `npm run format`.
 - Mock shop pages in tests must be served with `charset=utf-8`.

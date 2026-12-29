@@ -7,7 +7,8 @@ import { fetchTimeout } from "../../core/net.js";
 import { permissionOf, resolvePath, listEntries } from "../../core/data/store.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { analyze, IMAGE_RE, MODEL_RE } from "../models/files.js";
-import { readZip } from "../update/unzip.js";
+import { readZip } from "../../core/zip.js";
+import { smallerPhoto } from "../../core/image.js";
 import { folderFor, fileNameOf } from "./insert.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -41,8 +42,8 @@ async function write(dir, name, blob) {
 }
 
 /**
- * Downloads the photos not saved yet into photos/ (named in their order: 01-…). -> how many were saved; the ones
- * that failed are left for next time. `report(text)` says how far it got.
+ * Downloads the photos not saved yet into photos/ (named in their order: 01-…), kept as smaller WebP files where that
+ * saves space (core/image.js). -> how many were saved; the ones that failed are left for next time. `report(text)` says how far it got.
  * @param {FileSystemDirectoryHandle} dir @param {any} ins @param {(text: string) => void} [report]
  */
 export async function savePhotos(dir, ins, report = () => {}) {
@@ -56,9 +57,11 @@ export async function savePhotos(dir, ins, report = () => {}) {
     try {
       const res = await fetchTimeout(url, { credentials: "omit" });
       if (!res.ok) continue;
-      const blob = await res.blob();
+      const original = await res.blob();
+      const blob = await smallerPhoto(original);
       let name = fileNameOf(url, i + 1, "photo.jpg");
-      if (!IMAGE_RE.test(name)) name += `.${(blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`;
+      if (blob !== original) name = `${name.replace(IMAGE_RE, "")}.webp`;
+      else if (!IMAGE_RE.test(name)) name += `.${(blob.type.split("/")[1] || "jpg").replace("jpeg", "jpg")}`;
       await write(photos, name, blob);
       ins.saved.images.push({ url, file: `photos/${name}` });
       n++;
@@ -121,7 +124,9 @@ export async function addFiles(dir, ins, files) {
       continue;
     }
     if (IMAGE_RE.test(f.name)) {
-      await write(await dir.getDirectoryHandle("photos", { create: true }), f.name, f);
+      const photo = await smallerPhoto(f);
+      const name = photo === f ? f.name : `${f.name.replace(IMAGE_RE, "")}.webp`;
+      await write(await dir.getDirectoryHandle("photos", { create: true }), name, photo);
       continue;
     }
     await write(dir, f.name, f);

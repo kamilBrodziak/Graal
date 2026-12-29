@@ -11,7 +11,7 @@ version is made) is in CLAUDE.md › Versions and releases.
 - `github.js`: the newest release (`api.github.com/repos/<repo>/releases/latest`; the repo is the manifest's
   `homepage_url`), the notes as of a release (`raw.githubusercontent.com/<repo>/<tag>/extension/releases.json`),
   downloading its ZIP. Public: no token.
-- `unzip.js` (pure, unit tested): a ZIP's files (stored or deflated, through the browser's DecompressionStream).
+- The ZIP is read with core/zip.js.
 - `install.js`: is a picked folder the Graal that's running (manifest.json: name Graal, the running
   version)? Writing a release's files into it (manifest.json last), removing the files the running release had
   (its `install.json`) that the new one doesn't.

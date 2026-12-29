@@ -20,6 +20,7 @@
         "kind_cards": "Card counts",
         "kind_publish": "Publishing",
         "kind_update": "Updates",
+        "kind_backup": "Backups restored",
         "kind_inserts": "Inserts"
     },
     "pl": {
@@ -43,6 +44,7 @@
         "kind_cards": "Liczba kart",
         "kind_publish": "Publikowanie",
         "kind_update": "Aktualizacje",
+        "kind_backup": "Przywrócone kopie",
         "kind_inserts": "Inserty"
     }
 }

@@ -1,7 +1,7 @@
 // <g-settings-folders>: Settings › Folders – the Graal folder (one for every profile: a folder each, and the NBP rates
 // they share; change it), the open profile (its name is its folder's: renamed together; deleted to the Graal folder's
 // trash/ after a question; read its data from disk again)
-// and its models folder (the one your model folders live in: only read), with a warning when the models folder was set
+// and its models folder (the one your model folders live in: only photos you edit or convert are written), with a warning when the models folder was set
 // to the config folder. The models folder shows with Models or Selling turned on (Settings › Features): an offer's
 // photos can be in it too. With Models on, the inserts folder: other people's inserts' photos and files are saved in it
 // (a folder each, by game), apart from your own models.

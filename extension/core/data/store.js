@@ -17,17 +17,18 @@
 //   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js), the games you
 //                              keep: { keep: { <game id>: the day they're suggested again } } (consider-data.js)
 //   models/<id>.json
-//   thumbs/<id>.jpg
+//   thumbs/<id>.webp           covers, small (.jpg: saved before Graal used WebP)
 //   trash/<id>.json            deleted models (never hard-deleted)
 //   shops.json                 order-capture site profiles
 //   forums.json                the forums the rich editor works on (features/forum-editor/profiles.js)
 //   rules/orders.json          your additions to the order reader's rules
-//   backups/<file>/<time>.json earlier versions of each file (backups.js)
+//   backups/<time>.zip         the config files as they were then (backups.js)
 //   logs/activity-YYYY-MM.json what Graal did (log())
 //
 // Every JSON file goes through JsonFile (json-file.js): a save never overwrites changes made elsewhere.
 
 import { JsonFile } from "./json-file.js";
+import { backup, listBackups, restoreBackup, convertOldBackups, SHARED_KEEP } from "./backups.js";
 
 /** Files kept in the Graal folder itself, shared by every profile (profiles.js): NBP rates are the same for all. */
 export const SHARED_FILES = ["rates.json"];
@@ -127,8 +128,8 @@ export class ConfigStore {
           onMerged: this.onMerged,
           // bgg.json's check needs the orders too: bgg() / saveBgg() / updateBgg() run it on both files together
           validate: path === "bgg.json" ? undefined : this.validators[path],
-          // earlier versions kept in backups/ (not for the log itself)
-          backups: !path.startsWith("logs/") && !path.startsWith("training/"),
+          // the folder is backed up before a change (not for the log itself)
+          backups: this.backupOptions(path),
           // a model moved to trash (in any tab) isn't brought back by a save still waiting in another
           staysDeleted: path.startsWith("models/"),
           // bgg.json doesn't store the orders: orders.json does
@@ -136,6 +137,33 @@ export class ConfigStore {
         }),
       );
     return this.files.get(path);
+  }
+
+  /** How a file's save backs up: its whole folder; a shared file only itself (the Graal folder holds every profile). */
+  backupOptions(path) {
+    if (path.startsWith("logs/") || path.startsWith("training/")) return false;
+    return this.shared !== this.root && SHARED_FILES.includes(path) ? { only: SHARED_FILES, keep: SHARED_KEEP } : true;
+  }
+
+  /** The profile's backups, newest first (backups.js). */
+  backups() {
+    return listBackups(this.root);
+  }
+  /** A backup now, whenever the last one was. -> its name, or "" with nothing to back up */
+  backupNow() {
+    return backup(this.root, { kind: "manual", every: 0 });
+  }
+  /**
+   * The config files as they were in a backup; what's there now is backed up first. The pages holding the data have to
+   * open again after it. @param {string} name
+   */
+  restoreBackup(name) {
+    return this.bggLock(() => restoreBackup(this.root, name));
+  }
+  /** Backups from before they were ZIPs become ZIPs (once). -> the profile's: what was done, or null */
+  async convertBackups() {
+    if (this.shared !== this.root) await convertOldBackups(this.shared, { only: SHARED_FILES, keep: SHARED_KEEP });
+    return convertOldBackups(this.root);
   }
 
   async settings() {
@@ -477,15 +505,17 @@ export class ConfigStore {
   }
 
   async saveThumb(id, blob) {
-    await writeFile(await dir(this.root, "thumbs"), `${id}.jpg`, blob);
+    const d = await dir(this.root, "thumbs");
+    await writeFile(d, `${id}.webp`, blob);
+    await d.removeEntry(`${id}.jpg`).catch(() => {}); // the one from before WebP, if any
   }
   async thumb(id) {
-    try {
-      const fh = await (await dir(this.root, "thumbs")).getFileHandle(`${id}.jpg`);
-      return await fh.getFile();
-    } catch {
-      return null;
+    const d = await dir(this.root, "thumbs");
+    for (const name of [`${id}.webp`, `${id}.jpg`]) {
+      const fh = await d.getFileHandle(name).catch(() => null);
+      if (fh) return fh.getFile();
     }
+    return null;
   }
 }
 

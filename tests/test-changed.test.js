@@ -17,6 +17,7 @@ test("the map names only real stages, and every stage has its file", () => {
 
 test("changed files -> the stages that cover them", () => {
   assert.deepEqual(stagesFor(["extension/features/sell/offers.js"], map), [
+    "photos",
     "sell_templates",
     "sell",
     "teach",

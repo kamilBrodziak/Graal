@@ -15,7 +15,7 @@ and sell games on sale portals. Everything stays on your computer: no server, no
    (in a git clone: the **`extension`** folder inside it, not the clone itself).
 3. Click the Graal icon in the toolbar. The app opens in a tab.
 4. Pick a **Graal folder** (where Graal keeps your data), create a **profile** (its name), choose what you'll use
-   (orders and prices, selling, models) and your **models folder** (where your model folders are; only read).
+   (orders and prices, selling, models) and your **models folder** (where your model folders are; Graal writes there only when you edit or convert photos).
 5. Optional, in **Settings**:
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
@@ -69,6 +69,11 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - One tile per model, with sorting and **Filters**: where it's published, changed since the last update, dates, downloads,
   likes, makes, game.
 - A form with a live preview of each site: game, title, files, photos, numbers, description, tags.
+- **✎** on a photo edits it: crop, rotate, straighten, brightness, contrast, warmth; the saved photo is smaller too.
+- **Settings › Publishing** says what's kept: the original and a copy (same format or WebP), or WebP only, in place of
+  the original.
+- **Convert to WebP** (a WebP choice in Settings) does all of a model's photos, or all models', at once; sale offers have
+  it too (their choice: **Settings › Portals**).
 - **Tags**: the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them all);
   remove one to let the next in.
 - Reads your model folder: print bed size, parts, plates, filament, print settings.
@@ -229,7 +234,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - Everything is stored as plain files in your Graal folder, a folder per profile: back it up, or move it to another
   computer or a synced folder (change it in **Settings › Folders**).
-- Earlier versions of each file are kept in `backups/`; copy one back to undo.
+- Graal backs up all your data by itself, a ZIP file each time: **Settings › Backups** lists them, **Restore** puts one
+  back (what you have now is backed up first), **Back up now** makes one. Photos and 3D files aren't in them.
 - Changes made elsewhere (another tab, an edit by hand, a sync) are merged, never lost.
 - Your BGG token stays in the browser (one per profile), never in the folder.
 - Updating Graal never touches your Graal folder.

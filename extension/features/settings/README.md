@@ -25,6 +25,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                       |
 | Materials  | `settingsMaterials` | filament per kg, sleeve products                                                                                    |
 | Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                     |
+| Backups    | `settingsBackups`   | the backups there are (core/README.md › Backed up), Restore, Back up now                                            |
 
 ## Parts of Graal (Settings › Features)
 

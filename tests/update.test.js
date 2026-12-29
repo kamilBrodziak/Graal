@@ -11,7 +11,7 @@ import {
   releaseMarkdown,
   changelogMarkdown,
 } from "../extension/features/update/releases.js";
-import { readZip } from "../extension/features/update/unzip.js";
+import { readZip } from "../extension/core/zip.js";
 import { installFiles } from "../extension/features/update/install.js";
 import { repoOf } from "../extension/features/update/github.js";
 

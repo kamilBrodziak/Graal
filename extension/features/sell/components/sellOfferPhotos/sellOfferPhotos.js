@@ -1,19 +1,22 @@
 // <g-sell-offer-photos offer={offer}>: the offer's photos, read from a folder the way a model's are – one inside your
 // models folder (kept as its path) or any folder you pick (Browse…). They show in the order they'll be uploaded: drag
-// one to move it, ✕ leaves it out; the first is the cover.
+// one to move it, ✕ leaves it out, ✎ edits it (models/photo-editing.js); the first is the cover.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { toRaw } from '../../../../core/vendor/reactivity.js';
 import { toast, debounce } from '../../../../core/ui/dom.js';
-import { listEntries } from '../../../../core/data/store.js';
 import { state, modelDir, setModelDir } from '../../../../app/state.js';
-import { IMAGE_RE, orderPhotos, thumbnailOf } from '../../../models/files.js';
+import { orderPhotos, photosIn, thumbnailOf } from '../../../models/files.js';
+import { offerPhotosOf } from '../../../models/photo-edits.js';
+import { PhotoEditing } from '../../../models/photo-editing.js';
+import { conv } from '../../../models/photo-convert.js';
 import { changed, setCover } from '../../sell-data.js';
 
 /** Thumbnails already made: `<folder>/<name>` -> a promise of its object URL. */
 const THUMBS = new Map();
 
-export class SellOfferPhotos extends Component {
+export class SellOfferPhotos extends PhotoEditing(Component) {
     static sheets = ['../../../models/components/model.css'];
+    static uses = { 'g-convert-photos': '../../../models/components/convertPhotos/convertPhotos.js' };
     offer = prop(null);
     list = [];
     urls = {};
@@ -22,9 +25,24 @@ export class SellOfferPhotos extends Component {
     loadedFor = '';
     dragFrom = null;
     over = -1;
+    editKind = 'sell';
+    /** bumped when the photos were read (Convert to WebP counts them again) */
+    rev = 0;
 
     get photos() {
         return this.offer.photos || { folder: '', order: [], excluded: [] };
+    }
+
+    get editOwner() {
+        return this.offer.id;
+    }
+
+    get photosHeld() {
+        return offerPhotosOf(this.photos);
+    }
+
+    get offers() {
+        return [this.offer];
     }
 
     get folder() {
@@ -57,6 +75,7 @@ export class SellOfferPhotos extends Component {
                 cls: ['photo', p.excluded ? 'excluded' : '', this.over === i ? 'drag-over' : ''].filter(Boolean).join(' '),
                 style: this.urls[p.name] ? { backgroundImage: `url("${this.urls[p.name]}")` } : null,
                 btn: p.excluded ? '+' : '✕',
+                ...this.editTile(p),
             };
         });
     }
@@ -71,6 +90,14 @@ export class SellOfferPhotos extends Component {
             },
             { now: true }
         );
+        // photos were converted: other files, and other names when they were replaced
+        this.watch(
+            () => conv.rev,
+            () => {
+                THUMBS.clear();
+                this.read(this.loadedFor);
+            }
+        );
     }
 
     async browse() {
@@ -79,7 +106,7 @@ export class SellOfferPhotos extends Component {
             const photos = { order: [], excluded: [], ...toRaw(this.photos) };
             delete photos.folderRef;
             await setModelDir(photos, d);
-            this.offer.photos = { ...photos, order: [], excluded: [] };
+            this.offer.photos = { ...photos, order: [], excluded: [], edits: {} };
             changed(this.offer);
         } catch (err) {
             if (err.name !== 'AbortError') toast(err.message, 'error');
@@ -136,6 +163,17 @@ export class SellOfferPhotos extends Component {
         this.cover();
     }
 
+    photosDir() {
+        return modelDir(toRaw(this.photos), true);
+    }
+
+    async photosSaved(...names) {
+        for (const n of names) THUMBS.delete(`${this.loadedFor}/${n}`);
+        changed(this.offer);
+        await this.read(this.loadedFor);
+        this.cover();
+    }
+
     /** The folder's photos, in your order, with small thumbnails. */
     async read(where) {
         this.list = [];
@@ -145,8 +183,7 @@ export class SellOfferPhotos extends Component {
         const ph = toRaw(this.photos);
         let files;
         try {
-            const dir = await modelDir(ph);
-            files = (await listEntries(dir)).files.filter(f => IMAGE_RE.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+            files = await photosIn(await modelDir(ph), ph.edits);
         } catch (err) {
             this.error = err.message;
             this.needsOk = err.name === 'NeedsPermission';
@@ -154,6 +191,7 @@ export class SellOfferPhotos extends Component {
         }
         if (where !== this.loadedFor) return;
         this.list = orderPhotos(files, ph.order, ph.excluded);
+        this.rev++;
         for (const p of this.list) this.thumb(p, where).then(u => (this.urls = { ...this.urls, [p.name]: u }));
         const first = this.list.find(p => !p.excluded);
         if (first && first.name !== ph.cover) this.cover();

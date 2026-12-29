@@ -3,12 +3,15 @@
 import { listEntries, resolvePath } from "../../core/data/store.js";
 import { read3mf, stlGeometry, estimateGrams } from "./threemf.js";
 import { minBed, diagonalSquare, partCount, parsePart } from "../../core/text.js";
+import { toWebp } from "../../core/image.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 
 const labels = await moduleLabels(import.meta.url);
 
 export const IMAGE_RE = /\.(jpe?g|png|webp|gif)$/i;
 export const MODEL_RE = /\.(stl|step|stp|obj)$/i;
+/** Inside a photos folder: the edited copies of its photos (photo-edits.js). */
+export const EDITED_DIR = "graal-edited";
 export const SELL_RE = /(^|[^a-z])sell([^a-z]|$)/i;
 
 /** Classify subfolders and root files of a model folder. */
@@ -16,6 +19,7 @@ export async function scanFolder(folder) {
   const { dirs, files } = await listEntries(folder);
   const out = { dirs: [], threeMf: [], other: [] };
   for (const d of dirs) {
+    if (d.name === EDITED_DIR) continue;
     const { files: inner } = await listEntries(d.handle);
     const images = inner.filter((f) => IMAGE_RE.test(f.name)).length;
     const models = inner.filter((f) => MODEL_RE.test(f.name)).length;
@@ -56,8 +60,36 @@ async function filesIn(dir, path, re) {
   }
 }
 
-export async function photoFiles(dir, photosDir) {
-  return photosDir ? filesIn(dir, photosDir, IMAGE_RE) : [];
+/** The folder's photos; one with an edited copy (`edits`: photo-edits.js) comes as that copy, under its own name. */
+export async function photoFiles(dir, photosDir, edits = {}) {
+  if (!photosDir) return [];
+  const files = await filesIn(dir, photosDir, IMAGE_RE);
+  return files.length ? withEdits(await resolvePath(dir, photosDir), files, edits) : files;
+}
+
+/** The photos in a folder itself, in their names' order, the edited ones as their copies (an offer's folder: photos only). */
+export async function photosIn(dir, edits = {}) {
+  const files = (await listEntries(dir)).files
+    .filter((f) => IMAGE_RE.test(f.name))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return withEdits(dir, files, edits);
+}
+
+/**
+ * The photos of `dir` ({ name, handle }) with their edited copies in place: { name (the photo's own), handle (the
+ * copy's), original (its own handle), edit }. A copy that's gone: the photo as it is.
+ */
+export async function withEdits(dir, files, edits = {}) {
+  if (!files.some((f) => edits?.[f.name])) return files;
+  const copies = await dir.getDirectoryHandle(EDITED_DIR).catch(() => null);
+  if (!copies) return files;
+  const out = [];
+  for (const f of files) {
+    const rec = edits[f.name];
+    const handle = rec && (await copies.getFileHandle(rec.file).catch(() => null));
+    out.push(handle ? { ...f, handle, original: f.handle, edit: rec.edit } : f);
+  }
+  return out;
 }
 
 export async function stlFiles(dir, stlDir) {
@@ -219,12 +251,5 @@ export async function analyze(dir, files, onProgress = () => {}) {
   return res;
 }
 
-/** Downscaled JPEG for tiles / thumbnails. */
-export async function thumbnailOf(blob, width = 480) {
-  const bmp = await createImageBitmap(blob);
-  const scale = Math.min(1, width / bmp.width);
-  const c = new OffscreenCanvas(Math.round(bmp.width * scale), Math.round(bmp.height * scale));
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  bmp.close();
-  return c.convertToBlob({ type: "image/jpeg", quality: 0.82 });
-}
+/** A small WebP for tiles / thumbnails (480 px: twice a tile's width, for sharp screens). */
+export const thumbnailOf = (blob, width = 480) => toWebp(blob, { width, quality: 0.75 });

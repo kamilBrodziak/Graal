@@ -120,6 +120,12 @@ export function dropChanges() {
     mp.dirty = false;
 }
 
+/** What was just changed on the model is bookkeeping (its photos' format): saved, "last modified" stays. */
+export function savedQuietly() {
+    if (!pendingTouch) lastSig = editSig(raw());
+    persist.quiet();
+}
+
 /** Something changed on the raw model (nothing saw it): save it and redraw what depends on it. */
 export function changed() {
     mp.rev++;

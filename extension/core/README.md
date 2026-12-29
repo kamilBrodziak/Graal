@@ -10,6 +10,11 @@ net.js          fetchTimeout: every network request (Sync, BGG, NBP, imports) fa
 filters.js      a list page's filters: their kinds, choices and presets, which rows pass, saved sets read back (Filters below)
 id.js           newId(prefix): ids for new records (time + random: two pages never collide)
 storage.js      entriesWithPrefix: chrome.storage entries by key prefix (the queues) without reading everything
+zip.js          ZIP files read (releases, model files, backups) and made (backups); no labels at load: the worker loads it
+image.js        pictures made smaller: toWebp (covers), smallerPhoto (photos fetched from a site: WebP, at most 1600 px),
+                 renderEdit / encodeEdit (a photo with its edit done: at most 2400 px, WebP 85 % / JPG 88 %, lower when it
+                 would be no smaller than the file it's from)
+photo-edit.js    a photo's edit as numbers: turn, straightening, crop, colours (<g-photo-editor>)
 privacy.js      personal details in page text (PERSONAL, redactLines): practice pages, the fixtures test
 messages.js     every channel between the extension's parts (runtime messages, panel commands, storage keys)
 data/
@@ -18,7 +23,7 @@ data/
   profiles.js   profiles: a folder each in the Graal folder's profiles/ (names, create, rename, the one open)
   json-file.js  JsonFile: one JSON file – read, merge-safe save, update, lock, check, backup
   merge.js      merge3: three-way merge (each side's changes kept; where both changed a value this tab wins)
-  backups.js    earlier versions in backups/<file>/<time>.json (every 10 min per file, newest 30)
+  backups.js    backups/<time>.zip: all the config files as they were (made, which stay, restored, the older kind converted)
   autosave.js   autosave: a page's data saved a moment after it changes; saveStatus (the status line); watchBurst
 page/           classic scripts injected into a site's page before a panel's own page script (no imports):
   panel-frame.js  a panel there: its iframe, dragging, resizing, the remembered place, the panel <-> page messages
@@ -73,8 +78,20 @@ Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
   `mg-file:<path>`).
 - **Checked**: a `validate` function (bgg.json + orders.json: features/games/validate.js `checkBgg`) runs first; errors stop the
   save (`InvalidData`), warnings are returned.
-- **Backed up**: before overwriting, what's on disk goes to `backups/` (not for logs/ and training/). A failed backup
-  never blocks the save.
+- **Backed up** (`backups.js`): before a save changes something, at most every 10 minutes, every JSON file of the
+  folder goes into one ZIP, `backups/<time>.zip` (not logs/, training/, thumbs/, trash/). So a day's first backup is
+  what was there before that day's changes. A failed backup never blocks the save.
+  - **Which stay** (`kept`): the newest 5, and the first of each of the last 10 days, 10 weeks and 12 months _that have
+    one_ (a busy day or a long break costs no older ones); also the newest 5 made with Back up now (`-manual`) and the
+    newest 5 made before a restore (`-before-restore`).
+  - **Restore** (`ConfigStore.restoreBackup`, Settings › Backups): the ZIP's checksums first, then a backup of what's
+    there now, then every file written under its lock; a file added since goes. chrome.storage `restoredAt` then
+    opens every Graal tab again.
+  - **The older kind** (`backups/<file>/<time>.json`) is converted when a profile opens (`convertOldBackups`): a ZIP
+    for each time that would stay, each file as its first copy at or after that time (a copy was made just before a
+    change), else as it is now. The old copies go once every ZIP was read back; `backups/converted.json` is there while they're
+    being removed. Other folders in backups/ (`before-section-templates/`…) aren't touched.
+  - rates.json is shared by the profiles: backed up alone, in the Graal folder's backups/, only a few kept.
 - `update(fn)` changes the file as it is on disk (read, fn, write, under the lock): for appends and for applying a
   change from a page without its in-memory copy (the capture panel, captured purchases). The object this tab holds
   gets the change too, so its next save doesn't revert it.
@@ -97,4 +114,4 @@ Every config file goes through `JsonFile` (via `ConfigStore.file(path)`):
   never lose each other's); `activity(months)` reads it with their ids, `seeLog(entry)` marks one that wanted a look
   as seen (features/log: Settings › Log).
 
-Tests: tests/data.test.js (an in-memory folder), tests/merge.test.js.
+Tests: tests/data.test.js, tests/backups.test.js (an in-memory folder), tests/merge.test.js.

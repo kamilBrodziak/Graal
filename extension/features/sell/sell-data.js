@@ -16,9 +16,8 @@ import {
   thumbUrl,
   modelDir,
 } from "../../app/state.js";
-import { listEntries } from "../../core/data/store.js";
 import { currentLanguage } from "../../core/ui/component/labels.js";
-import { IMAGE_RE, orderPhotos } from "../models/files.js";
+import { orderPhotos, photosIn } from "../models/files.js";
 import { renderSell } from "./sections/render.js";
 import { fillJob } from "./fill.js";
 import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
@@ -328,17 +327,15 @@ export const listPost = () => ({ offers: shownOffers("open"), sections: {} });
 
 /* ---------- putting an offer (or the list post) up on a portal: the fill (fill.js, fill-sync.js) ---------- */
 
-/** The offer's photos to upload, in your order (the ones left out skipped). Throws "NeedsPermission" when the folder
+/** The offer's photos to upload, in your order (the ones left out skipped; an edited one's copy). Throws "NeedsPermission" when the folder
  * needs a click (the Photos tab's Allow). */
 export async function photoFilesOf(offer) {
   const ph = toRaw(offer.photos || {});
   if (!ph.folder) return [];
   const dir = await modelDir(ph);
-  const files = (await listEntries(dir)).files
-    .filter((f) => IMAGE_RE.test(f.name))
-    .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
   const out = [];
-  for (const p of orderPhotos(files, ph.order, ph.excluded)) if (!p.excluded) out.push(await p.handle.getFile());
+  for (const p of orderPhotos(await photosIn(dir, ph.edits), ph.order, ph.excluded))
+    if (!p.excluded) out.push(await p.handle.getFile());
   return out;
 }
 

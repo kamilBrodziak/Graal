@@ -27,10 +27,10 @@ export class JsonFile {
    * @param {{
    *   onMerged?: (path: string, info: SaveInfo) => void,
    *   validate?: (value: any) => { errors: string[], warnings: string[] },
-   *   backups?: boolean,
+   *   backups?: boolean | import("./backups.js").BackupOptions,
    *   staysDeleted?: boolean,
    *   omit?: string[],
-   * }} [opts] validate: errors stop the save; backups: keep earlier versions in backups/ (backups.js);
+   * }} [opts] validate: errors stop the save; backups: back up the folder before a change (backups.js; its options);
    *   staysDeleted: a file deleted elsewhere after this tab read it isn't written again (a model moved to trash);
    *   omit: top-level keys the held object carries but this file doesn't store (bgg.json's `orders`: orders.json)
    */
@@ -135,8 +135,8 @@ export class JsonFile {
     });
   }
 
-  /** Checks, backs up what's on disk, writes (without the `omit` keys). */
-  async write(value, disk) {
+  /** Checks, backs up the folder as it is on disk, writes (without the `omit` keys). */
+  async write(value) {
     value = this.stored(value);
     const check = this.validate?.(value);
     if (check?.errors?.length) {
@@ -147,8 +147,10 @@ export class JsonFile {
       throw e;
     }
     // a backup that fails (a full disk, no permission) never blocks the save itself
-    if (this.backups && disk !== null)
-      await backup(this.root, this.path, disk).catch((e) => console.warn(`Graal: no backup of ${this.path}`, e));
+    if (this.backups)
+      await backup(this.root, this.backups === true ? {} : this.backups).catch((e) =>
+        console.warn(`Graal: no backup before saving ${this.path}`, e),
+      );
     const d = await dirOf(this.root, this.dirs, true);
     const w = await (await d.getFileHandle(this.name, { create: true })).createWritable();
     await w.write(JSON.stringify(value, null, 2));
@@ -187,7 +189,7 @@ export class JsonFile {
       }
       // a copy as it is now: a change made while it's written isn't in the file, so the next save has to see it as one
       const written = clone(this.stored(value));
-      const warnings = await this.write(written, disk);
+      const warnings = await this.write(written);
       this.base = written;
       this.live = value;
       return { ...info, warnings };
@@ -204,7 +206,7 @@ export class JsonFile {
       const disk = await this.readRaw();
       const value = disk ?? initial();
       const out = (await fn(value)) ?? value;
-      await this.write(out, disk);
+      await this.write(out);
       if (isObj(this.live)) this.absorb(clone(this.stored(out)));
       else {
         this.base = clone(this.stored(out));

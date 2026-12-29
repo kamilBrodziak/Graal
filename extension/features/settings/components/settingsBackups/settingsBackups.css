@@ -1,0 +1,32 @@
+.top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 12px 0;
+}
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+}
+ul:empty {
+    display: none;
+}
+li + li {
+    border-top: 1px solid var(--line);
+}
+.row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+}
+.when {
+    font-variant-numeric: tabular-nums;
+}
+.size {
+    margin-left: auto;
+}

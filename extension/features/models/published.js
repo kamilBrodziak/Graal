@@ -143,6 +143,12 @@ export async function fileEntry(file) {
   return { name: file.name, size: file.size, hash: await hashBytes(await file.arrayBuffer()) };
 }
 
+const IMAGE = /\.(jpe?g|png|webp)$/i;
+const stem = (n) =>
+  String(n || "")
+    .toLowerCase()
+    .replace(IMAGE, "");
+
 /**
  * Compare the folder's files with what the site has (one group, e.g. stl). Names alone can't tell a
  * changed file (it usually keeps its name), so the content hash decides.
@@ -156,6 +162,7 @@ export function diffFiles(local, published) {
   const byName = new Map(published.map((p) => [p.name, p]));
   const out = { unchanged: [], changed: [], added: [], removed: [], known: true };
   const used = new Set();
+  const rest = [];
   for (const f of local) {
     const same = byHash.get(f.hash);
     if (same && !used.has(same)) {
@@ -164,10 +171,26 @@ export function diffFiles(local, published) {
     } else if (byName.has(f.name) && !used.has(byName.get(f.name))) {
       out.changed.push(f.name);
       used.add(byName.get(f.name));
-    } else out.added.push(f.name);
+    } else rest.push(f);
+  }
+  // a photo saved in another format since (a.jpg, now a.webp): the same photo, changed
+  for (const f of rest) {
+    const p =
+      IMAGE.test(f.name) && published.find((x) => !used.has(x) && IMAGE.test(x.name) && stem(x.name) === stem(f.name));
+    if (p) used.add(p);
+    (p ? out.changed : out.added).push(f.name);
   }
   for (const p of published) if (!used.has(p)) out.removed.push(p.name);
   return out;
+}
+
+/** A photo was only saved in another format: where the sites' record has it as it was (`from`), it's `to` now. */
+export function carryPhoto(model, from, to) {
+  for (const site of Object.values(model.published || {})) {
+    const photos = site?.files?.photos;
+    const i = Array.isArray(photos) ? photos.findIndex((p) => p.hash === from.hash) : -1;
+    if (i >= 0) photos[i] = to;
+  }
 }
 
 /* ---------- sync: pair the sites' listings with the models ---------- */
@@ -261,7 +284,7 @@ const photoKey = (n) => nameKey(n).replace(/[^a-z0-9.]/g, "");
  * Size only proves a change (an edit that keeps the triangle count keeps a binary STL's size, so the
  * same size proves nothing); a newer file of the same size is "changed, same size" so you can skip a
  * mere re-export.
- * local / site: [{ name, size, time, folder }]. opts.photos: names only. opts.dateOnly: MakerWorld's 3MF.
+ * local / site: [{ name, size, time, folder }]. opts.photos: names only (and, of the photos Graal edited – opts.edited –, those saved after opts.since: changed). opts.dateOnly: MakerWorld's 3MF.
  * -> { known, source: "site", unchanged, changed, sameSize, added, removed, moved: [{ name, from, to }] }
  *    (lists hold "folder/name" paths; upload = changed + added)
  */
@@ -298,9 +321,21 @@ export function siteDiff(local, site, opts = {}) {
     left.splice(left.indexOf(pick), 1);
     pairs.push([pick, s]);
   }
+  // a photo saved in another format since (a.jpg, now a.webp): the same photo
+  if (opts.photos) {
+    const has = new Set(pairs.map((p) => p[1]));
+    for (const s of site.filter((x) => !has.has(x) && IMAGE.test(x.name))) {
+      const pick = left.find((f) => IMAGE.test(f.name) && photoKey(stem(f.name)) === photoKey(stem(s.name)));
+      if (!pick) continue;
+      left.splice(left.indexOf(pick), 1);
+      pairs.push([pick, s]);
+    }
+  }
   const paired = new Set(pairs.map((p) => p[1]));
   for (const [f, s] of pairs) {
-    if (opts.photos) out.unchanged.push(pathOf(f));
+    // a photo's name says nothing about an edit made since the site got it: its copy's date does
+    if (opts.photos)
+      (opts.edited?.includes(f.name) && msOf(f.time) > msOf(opts.since) ? out.changed : out.unchanged).push(pathOf(f));
     else if ((f.folder || "") !== (s.folder || ""))
       out.moved.push({ name: f.name, from: s.folder || "", to: f.folder || "" });
     else {

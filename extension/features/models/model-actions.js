@@ -62,6 +62,8 @@ export async function publishModel(data, site, model, lang) {
 
 /* thumbnails of photos for the grid (cached per session) */
 export const photoCache = new Map();
+/** A photo's file changed: its thumbnail is made again. */
+export const forgetPhotoThumb = (name, dir) => photoCache.delete(`${dir}/${name}`);
 export async function photoThumb(p, dir) {
   const key = `${dir}/${p.name}`;
   if (!photoCache.has(key)) {

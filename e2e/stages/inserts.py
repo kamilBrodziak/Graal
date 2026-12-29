@@ -4,6 +4,8 @@ in the inserts folder, a shop's product read from its tab (what the right-click 
 off keeps the Inserts page, Models off hides it."""
 import base64
 import json
+import struct
+import zlib
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
 
@@ -11,6 +13,14 @@ NEEDS = []
 
 # a 1×1 PNG (a photo the stub site serves)
 PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
+
+def photo(size=200):
+    """A PNG big enough to be worth making a WebP of (a made-up pattern)."""
+    rows = b"".join(b"\0" + bytes(c for x in range(size) for c in ((x * y) % 256, (x * 7) % 256, (y * 5) % 256)) for y in range(size))
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+
 
 # a shop's product page: JSON-LD Product with photos and a price
 STUB_SHOP = """<html><head><title>Sample Tray – Example Shop</title>
@@ -50,7 +60,7 @@ def run(T, v):
         r.fulfill(status=200, content_type="application/json", body=json.dumps({"data": {"print": print_}}))
 
     page.route("https://api.printables.com/**", printables)
-    page.route("https://media.printables.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
+    page.route("https://media.printables.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=photo() if "/a.png" in r.request.url else PNG))
     # (the stub shop's photos are on www.printables.com/shop-test: shown in the app too)
     page.route("https://www.printables.com/**", lambda r: r.fulfill(status=200, content_type="image/png", body=PNG))
 
@@ -109,6 +119,8 @@ def run(T, v):
         return names.sort();
     }""", game)
     assert len([p for p in rep["photos"] if "/photos/" in p]) == 2, rep["photos"]
+    # the first as WebP; the second (one pixel) wouldn't get smaller: kept as it is
+    assert [p.split("/photos/")[1] for p in rep["photos"] if "/photos/" in p] == ["01-a.webp", "02-b.png"], rep["photos"]
 
     # ---- saved in inserts.json ----
     saved = page.evaluate("""async () => {

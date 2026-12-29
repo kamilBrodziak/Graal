@@ -11,6 +11,7 @@ ORDER = [
     'cards',
     'orders',
     'library',
+    'photos',
     'model_template',
     'sell_templates',
     'sell',
@@ -30,4 +31,5 @@ ORDER = [
     'app_language',
     'updates',
     'profiles',
+    'backups',
 ]

@@ -16,6 +16,7 @@
   "areas": {
     "extension/features/models/": [
       "models",
+      "photos",
       "publish",
       "forum",
       "printables_edit",
@@ -40,17 +41,19 @@
       "features"
     ],
     "extension/features/orders/": ["games", "orders", "stats", "games_after", "log_and_games", "features"],
-    "extension/features/sell/": ["sell_templates", "sell", "teach", "fill", "features", "posts"],
+    "extension/features/sell/": ["photos", "sell_templates", "sell", "teach", "fill", "features", "posts"],
     "extension/features/templates/": ["model_template", "sell_templates", "features", "posts"],
     "extension/features/settings/": [
       "settings",
+      "photos",
       "menu",
       "app_language",
       "sell_templates",
       "teach",
       "forum_editor",
       "features",
-      "profiles"
+      "profiles",
+      "backups"
     ],
     "extension/features/forum-editor/": ["forum_editor", "model_template"],
     "extension/features/log/": ["log_and_games", "menu", "features"],

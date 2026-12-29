@@ -21,6 +21,10 @@ export class ModelsPage extends Component {
         return at ? format(this.labels.numbersFrom, { date: fmtDate(at) }) : this.labels.noNumbers;
     }
 
+    get all() {
+        return models();
+    }
+
     get sorts() {
         return SORTS.map(id => ({ id, label: this.labels[`sort_${id}`] }));
     }

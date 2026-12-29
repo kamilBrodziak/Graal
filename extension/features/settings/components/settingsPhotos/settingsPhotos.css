@@ -1,0 +1,15 @@
+label {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 5px 0;
+    cursor: pointer;
+}
+label > span {
+    display: grid;
+}
+input {
+    flex: none;
+    width: auto;
+    margin: 0;
+}

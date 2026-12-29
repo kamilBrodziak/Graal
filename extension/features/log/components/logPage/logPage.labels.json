@@ -27,6 +27,7 @@
         "kind_cards": "Card counts",
         "kind_publish": "Publishing",
         "kind_update": "Updates",
+        "kind_backup": "Backups restored",
         "cantRead": "Couldn't read the log: {error}",
         "kind_inserts": "Inserts"
     },
@@ -58,6 +59,7 @@
         "kind_cards": "Liczba kart",
         "kind_publish": "Publikowanie",
         "kind_update": "Aktualizacje",
+        "kind_backup": "Przywrócone kopie",
         "cantRead": "Nie udało się odczytać dziennika: {error}",
         "kind_inserts": "Inserty"
     }

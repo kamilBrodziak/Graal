@@ -1,0 +1,28 @@
+{
+    "en": {
+        "heading_models": "Edited photos: your models",
+        "heading_sell": "Edited photos: sale offers",
+        "about": "What's kept when you edit a photo and save it. A photo you don't edit stays as it is.",
+        "portals": "OLX and eBay take WebP photos. Other portals may not: try one offer first. With a WebP choice, Convert to WebP on Sell and on an offer's Photos does all the photos at once.",
+        "convert": "With a WebP choice, Convert to WebP on Models and on a model's Files & photos does all the photos at once.",
+        "mode_copy": "The original and an edited copy, in the same format",
+        "hint_copy": "A JPG stays a JPG. The copy is what's uploaded; you can change the edit or go back to the original.",
+        "mode_webp": "The original and an edited copy as WebP",
+        "hint_webp": "The same, with a smaller copy: a WebP is often about half the size of a JPG.",
+        "mode_replace": "WebP only: it replaces the original",
+        "hint_replace": "Takes the least space. The original is deleted, so an edit can't be undone, and backups don't have photos."
+    },
+    "pl": {
+        "heading_models": "Edytowane zdjęcia: Twoje modele",
+        "heading_sell": "Edytowane zdjęcia: oferty sprzedaży",
+        "about": "Co zostaje, gdy zmienisz zdjęcie i je zapiszesz. Zdjęcie, którego nie edytujesz, zostaje bez zmian.",
+        "portals": "OLX i eBay przyjmują zdjęcia WebP. Inne portale mogą nie przyjmować: najpierw sprawdź na jednej ofercie. Przy wyborze z WebP przycisk Zamień na WebP (na stronie Sprzedaż i w zakładce Zdjęcia oferty) zmienia wszystkie zdjęcia naraz.",
+        "convert": "Przy wyborze z WebP przycisk Zamień na WebP (na stronie Modele i w zakładce plików modelu) zmienia wszystkie zdjęcia naraz.",
+        "mode_copy": "Oryginał i edytowana kopia w tym samym formacie",
+        "hint_copy": "JPG zostaje JPG-iem. Wysyłana jest kopia; możesz zmienić edycję albo wrócić do oryginału.",
+        "mode_webp": "Oryginał i edytowana kopia jako WebP",
+        "hint_webp": "Tak samo, ale kopia jest mniejsza: WebP zajmuje często około połowy tego co JPG.",
+        "mode_replace": "Tylko WebP: zastępuje oryginał",
+        "hint_replace": "Zajmuje najmniej miejsca. Oryginał jest usuwany, więc edycji nie da się cofnąć, a kopie zapasowe nie mają zdjęć."
+    }
+}

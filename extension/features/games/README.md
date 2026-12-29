@@ -70,7 +70,7 @@ when what they read changes: a handler changes the data (through the proxies) an
 
 - **⚠ Problems** shows only when `dataProblems(db)` finds something: an upgrade whose game is gone, a bundle or order
   pointing at an item that doesn't exist, an item in two orders, a price whose order was deleted. Each has a fix
-  (saved at once, logged; the file before it is in backups/).
+  (saved at once, logged; a backup from before it is in backups/).
 - The Insert column's filter **No insert yet** lists games with no insert for them: no model of yours, no one else's (`insertsFor`).
 
 ## BGG

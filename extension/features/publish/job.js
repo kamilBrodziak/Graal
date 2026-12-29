@@ -10,6 +10,7 @@ import { nextHtml, nextBBCode } from "../models/sections/render.js";
 import { modelDir } from "../models/folders.js";
 import { titleFor } from "../models/template.js";
 import { buildTags } from "../../core/text.js";
+import { isEdited } from "../../core/photo-edit.js";
 import { photoFiles, orderPhotos, stlFiles, threeMfFiles } from "../models/files.js";
 import { saveJob, kvGet, kvSet } from "../../core/data/store.js";
 import { SITES } from "./sites.js";
@@ -29,12 +30,13 @@ export function htmlToText(html) {
 /** "new" when the model isn't on the site yet, else "update". */
 export const modeFor = (site, model) => (site !== "forum" && editUrl(site, model) ? "update" : "new");
 
-/** The model's files as File objects with their manifest entries: { stl, threeMf, photos, extra } */
+/** The model's files as File objects with their manifest entries: { stl, threeMf, photos, extra }, and which photos are
+ * edited copies (editedPhotos: names) */
 async function collectFiles(data, site, model, report) {
   const f = model.files;
   // first await in a click, so Chrome can still show its "allow access" prompt (the forum takes no files)
   const root = site === "forum" ? null : await modelDir(data.modelsRoot, f, true);
-  const out = { stl: [], threeMf: [], photos: [], extra: [] };
+  const out = { stl: [], threeMf: [], photos: [], extra: [], editedPhotos: [] };
   if (!root) return out;
   // the file on disk (not a copy in memory: a model's 3MF / STL set can be hundreds of MB); saveJob stores each
   // one in IndexedDB on its own
@@ -50,9 +52,11 @@ async function collectFiles(data, site, model, report) {
     return out;
   };
   report(labels.collecting);
-  const ph = orderPhotos(await photoFiles(root, f.photosDir), f.photoOrder, f.photoExcluded).filter((p) => !p.excluded);
+  const all = orderPhotos(await photoFiles(root, f.photosDir, f.photoEdits), f.photoOrder, f.photoExcluded);
+  const ph = all.filter((p) => !p.excluded);
   const max = SITES[site].photoMax || ph.length;
   out.photos = await toFiles(ph.slice(0, max));
+  out.editedPhotos = out.photos.filter((_, i) => ph[i].edit && isEdited(ph[i].edit)).map((x) => x.name);
   out.stl = await toFiles(await stlFiles(root, f.stlDir));
   out.threeMf = await toFiles(await threeMfFiles(root, f.threeMf));
   for (const s of f.extraSets || []) {
@@ -65,7 +69,7 @@ async function collectFiles(data, site, model, report) {
         kind: "files",
         files: await toFiles(files),
       });
-    const ph2 = await photoFiles(root, s.photosDir);
+    const ph2 = await photoFiles(root, s.photosDir, s.photoEdits);
     if (ph2.length)
       out.extra.push({
         name: `${s.name || "Extra"} photos`,
@@ -149,7 +153,11 @@ export async function planUpdate(site, model, files, manifest, report = () => {}
     groups: {
       stl: siteDiff(local.stl, list.stl),
       threeMf: siteDiff(local.threeMf, list.threeMf, { dateOnly: site === "makerworld" }),
-      photos: siteDiff(local.photos, list.photos, { photos: true }),
+      photos: siteDiff(local.photos, list.photos, {
+        photos: true,
+        edited: files.editedPhotos,
+        since: model.published?.[site]?.updated || model.published?.[site]?.date,
+      }),
     },
   };
 }

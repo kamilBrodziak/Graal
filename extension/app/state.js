@@ -193,6 +193,7 @@ async function load() {
     // checked before every save: bad data never reaches the file (features/games/validate.js)
     validators: VALIDATORS,
   });
+  await convertBackups();
   const moved = await state.store.moveOldTemplates();
   if (moved.length) await state.store.log("migration", "Model templates moved to templates/model/", { files: moved });
   const fresh = !(await state.store.templates()).length;
@@ -230,6 +231,27 @@ async function load() {
     });
   writeModelIndex();
   writeGamesIndex();
+}
+
+/**
+ * Backups from before they were ZIPs become ZIPs (core/data/backups.js), before anything here changes a file. One that
+ * fails leaves the old ones as they are: tried again the next time Graal opens.
+ */
+async function convertBackups() {
+  try {
+    const done = await state.store.convertBackups();
+    if (done) await state.store.log("migration", labels.backupsConverted, done);
+  } catch (e) {
+    console.error("Graal: backups", e);
+    state.loadErrors.push(format(labels.backupsNotConverted, { error: e.message }));
+  }
+}
+
+/** The config files as they were in a backup; every Graal tab opens again on them (app.js). */
+export async function restoreBackup(name) {
+  const done = await state.store.restoreBackup(name);
+  await state.store.log("backup", format(labels.restored, { name }), done);
+  await chrome.storage.local.set({ restoredAt: new Date().toISOString() });
 }
 
 /**

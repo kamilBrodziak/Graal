@@ -85,12 +85,6 @@ Small, so no page of its own: a **Campaign** tab in an open preordered game on t
 - New expansions of your games: details are read again only after 180 days, so owned games need it more often. Promos can
   be hidden, as on Buy.
 
-### Photo editing
-
-- Before publishing and in offers: crop (to a site's ratio, one crop for several photos), rotate, straighten, resize,
-  brightness, contrast, white balance. In the browser, no paid API. The original is never changed: the edit is saved as
-  settings and applied when the photo is used. One shared component for models, offers and inserts.
-
 ### Filaments (SpoolmanDB)
 
 - Pick the filaments you use from SpoolmanDB (free, no key: brand, name, colour, material, density, spool weight; no
@@ -173,6 +167,9 @@ and done a few games at a time, like the sleeve reader.
   issue for those with an account.
 - **Forum posts from the Sell page**: the forum's form filled without teaching (the publish panel's `#subject` and
   `#message`, BBCode); a changed list edits the old post.
+- **A photo a site refuses**: when an upload fails or a photo is over a site's limit (format, file size, dimensions), a
+  suggestion with a button: send it as WebP, smaller or in lower quality, for this upload only. Your files stay as they
+  are. The sites' limits have to be found out first.
 - **Print queue**: planned prints with their filament and time added up. No spool stock.
 - **More insert sites**: Thingiverse, then Thangs and Cults3D; publishing through the panel, never their APIs.
 - **Phone app**: a new front end and its own way to share data; Graal's features plus logging plays (BGG documents no way

@@ -8,7 +8,7 @@ import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { state, saveSettings } from "../../app/state.js";
 import { compareVersions, releasesBetween, actionsBetween, notesView } from "./releases.js";
 import { repoOf, latestRelease, notesAt, download } from "./github.js";
-import { readZip } from "./unzip.js";
+import { readZip } from "../../core/zip.js";
 import { installInfo, checkFolder, installFiles } from "./install.js";
 
 const labels = await moduleLabels(import.meta.url);

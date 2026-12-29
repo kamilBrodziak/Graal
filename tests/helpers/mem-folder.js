@@ -21,10 +21,19 @@ export function memFolder() {
         return {
           kind: "file",
           // (written into another file as is: a copy)
-          getFile: async () => ({ text: async () => files.get(name), toString: () => files.get(name) }),
+          getFile: async () => ({
+            size: files.get(name).length,
+            text: async () => files.get(name),
+            arrayBuffer: async () => Uint8Array.from(Buffer.from(files.get(name))).buffer,
+            toString: () => files.get(name),
+          }),
           createWritable: async () => {
             let buf = "";
-            return { write: async (d) => void (buf += d), close: async () => void files.set(name, buf) };
+            return {
+              // (bytes are kept as bytes, text as text)
+              write: async (d) => void (buf = d instanceof Uint8Array ? d : buf + d),
+              close: async () => void files.set(name, buf),
+            };
           },
         };
       },

@@ -12,6 +12,7 @@ export const SHARED = [
     'langSwitch',
     'findBox',
     'previewBox',
+    'photoEditor',
     'checkList',
     'colHead',
     'filterChips',

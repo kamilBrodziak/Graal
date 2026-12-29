@@ -1,0 +1,20 @@
+{
+    "en": {
+        "convert": "Convert to WebP ({n})",
+        "progress": "Converting {done} of {all}…",
+        "stop": "Click to stop",
+        "stopping": "Stopping…",
+        "hint_copy": "",
+        "hint_webp": "Makes a smaller WebP copy of every photo that isn't WebP yet; very large ones are scaled down. The originals stay.",
+        "hint_replace": "Replaces every photo that isn't WebP yet with a smaller WebP; very large ones are scaled down. The originals are deleted."
+    },
+    "pl": {
+        "convert": "Zamień na WebP ({n})",
+        "progress": "Zamieniam {done} z {all}…",
+        "stop": "Kliknij, żeby zatrzymać",
+        "stopping": "Zatrzymuję…",
+        "hint_copy": "",
+        "hint_webp": "Tworzy mniejszą kopię WebP każdego zdjęcia, które nie jest jeszcze w tym formacie; bardzo duże są zmniejszane. Oryginały zostają.",
+        "hint_replace": "Zastępuje każde zdjęcie, które nie jest jeszcze w WebP, mniejszym plikiem WebP; bardzo duże są zmniejszane. Oryginały są usuwane."
+    }
+}

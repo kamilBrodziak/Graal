@@ -128,6 +128,7 @@ export class ModelFiles extends Component {
     pickPhotos(e) {
         this.files.photosDir = e.currentTarget.value;
         this.files.photoOrder = [];
+        this.files.photoEdits = {}; // (the other folder's photos; the copies stay there)
     }
 
     pickStl(e) {
@@ -204,7 +205,7 @@ export class ModelFiles extends Component {
     }
 
     resetFiles() {
-        Object.assign(this.files, { photosDir: '', stlDir: '', threeMf: [], extraSets: [], photoOrder: [], photoExcluded: [] });
+        Object.assign(this.files, { photosDir: '', stlDir: '', threeMf: [], extraSets: [], photoOrder: [], photoExcluded: [], photoEdits: {} });
     }
 
     async fillScan(autoPick) {

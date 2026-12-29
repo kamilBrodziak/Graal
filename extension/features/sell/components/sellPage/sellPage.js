@@ -33,6 +33,7 @@ import { rs, features, priv } from '../../../../app/reactive-state.js';
 
 export class SellPage extends Component {
     static sheets = ['../../../models/components/page.css'];
+    static uses = { 'g-convert-photos': '../../../models/components/convertPhotos/convertPhotos.js' };
     sv = sv;
     picked = null;
     type = 'game';
@@ -47,6 +48,11 @@ export class SellPage extends Component {
             { id: 'consider', label: this.labels.tab_consider },
             { id: 'trash', label: this.labels.tab_trash, count: trashed().length || '' },
         ];
+    }
+
+    /** Whose photos Convert to WebP does. */
+    get forSale() {
+        return shownOffers('open');
     }
 
     /** The search for New offer: games, or expansions for an expansion offer. */

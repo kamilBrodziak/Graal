@@ -1,0 +1,51 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{labels.heading}</h2>
+            <span class="small muted">{file.name}</span>
+            <button type="button" class="icon" title={labels.close} disabled={busy} onclick={closeIt}>×</button>
+        </div>
+        <div class="modal-body">
+            <p g:if={error} class="warnbox">{error}</p>
+            <p g:if={loading} class="muted">{labels.loading}</p>
+            <div class="cols" hidden={!ready}>
+                <div class="view">
+                    <div class="stage" g:ref="stage" style={stageStyle}>
+                        <canvas g:ref="canvas"></canvas>
+                        <div class="crop" style={cropStyle} onpointerdown={dragStart} onpointermove={dragOn} onpointerup={dragEnd}
+                             onpointercancel={dragEnd}>
+                            <i g:for={handles} g:item="h" key={h.id} class={h.cls} onpointerdown={dragStart} onpointermove={dragOn}
+                               onpointerup={dragEnd} onpointercancel={dragEnd}></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="tools">
+                    <div class="fld"><span class="lab"><span>{labels.crop}</span></span>
+                        <div class="ratios"><button g:for={ratios} g:item="r" key={r.id} type="button" class={r.cls} data-ratio={r.id}
+                                    onclick={pickRatio}>{r.label}</button></div>
+                    </div>
+                    <div class="fld"><span class="lab"><span>{labels.turn}</span></span>
+                        <div class="ratios"><button type="button" class="left" onclick={turnLeft}>{labels.left}</button><button
+                                    type="button" class="right" onclick={turnRight}>{labels.right}</button></div>
+                    </div>
+                    <label class="fld" g:for={sliders} g:item="s" key={s.id}><span class="lab"><span>{s.label}</span><span
+                                  class="r">{s.shown}</span></span><input type="range" min={s.min} max={s.max} step={s.step} value={s.value}
+                               title={labels.zero} data-of={s.id} oninput={slide} ondblclick={zero} /></label>
+                    <div class="ratios"><button type="button" class="last" disabled={noLast} title={labels.lastHint}
+                                onclick={likeLast}>{labels.last}</button><button type="button" class="reset" disabled={untouched}
+                                onclick={reset}>{labels.reset}</button></div>
+                    <p class="sizes"><span class="muted">{labels.was} {sizeNow}</span><strong g:if={sizeEdited}
+                                class="after">{labels.willBe}
+                            {sizeEdited}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <span class="small muted grow">{note}</span>
+            <button type="button" g:if={edited} class="original" disabled={busy} onclick={toOriginal}>{labels.original}</button>
+            <button type="button" disabled={busy} onclick={closeIt}>{labels.cancel}</button>
+            <button type="button" class="primary save" disabled={cantSave} onclick={saveIt}>{saveText}</button>
+        </div>
+    </div>
+</div>

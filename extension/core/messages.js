@@ -151,6 +151,7 @@ export const STORAGE = {
   "bggToken:<profile>": "a profile's BGG API token (never in the config folder)",
   profile:
     "the profile open in this browser (its folder's name in the Graal folder's profiles/): every Graal tab, the panels and Graal's next start use it (core/data/profiles.js)",
+  restoredAt: "when a backup was last put back (Settings › Backups): every Graal tab opens again on it (app/state.js)",
   updateCheck:
     "the newest Graal release GitHub named, once a day: { at, latest, notes, told } (features/update/update-data.js)",
   reopenAfterUpdate: "the app page to open again after an update started Graal again (background.js)",

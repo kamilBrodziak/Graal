@@ -181,6 +181,8 @@ chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== "local") return;
   // another profile opened (here or in another tab): this tab opens again on it (app/profiles.js)
   if (ch.profile) return location.reload();
+  // a backup was put back (Settings › Backups): this tab reads the files again
+  if (ch.restoredAt) return location.reload();
   if (!ready) return;
   // one at a time (a burst of changes doesn't apply the same queue twice); a failure is shown, the queue stays
   panelWork = panelWork

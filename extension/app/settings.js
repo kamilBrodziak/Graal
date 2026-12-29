@@ -26,6 +26,8 @@ export const DEFAULT_SETTINGS = {
   // Sell › Consider selling: how much each factor counts, the games never suggested (features/sell/consider.js
   // formulaOf completes it; null: as Graal comes)
   sellFormula: null,
+  // an edited photo's file (features/models/photo-edits.js MODES): your models' photos, sale offers' photos
+  photoEdits: { models: "copy", sell: "copy" },
   autoRates: true,
   rates: { ...DEFAULT_RATES },
   // Settings › Materials (in the default currency): sleeve products, filament per kg
@@ -60,6 +62,7 @@ export function withDefaults(saved) {
   const s = { ...DEFAULT_SETTINGS, ...(saved || {}) };
   s.publishUrls = { ...DEFAULT_SETTINGS.publishUrls, ...(s.publishUrls || {}) };
   s.langs = { ...DEFAULT_SETTINGS.langs, ...(s.langs || {}) };
+  s.photoEdits = { ...DEFAULT_SETTINGS.photoEdits, ...(s.photoEdits || {}) };
   s.postParts = { ...DEFAULT_SETTINGS.postParts, ...(s.postParts || {}) };
   s.postLangs = { ...(s.postLangs || {}) };
   s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };

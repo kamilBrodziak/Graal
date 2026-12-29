@@ -20,6 +20,14 @@ importer.js        a published listing's HTML -> a model; import-page.js (#/impo
 plans-page.js      #/plans: mounts <g-plans-page> (plans.json); plans-data.js: the plans (reactive, saved by
                    themselves), the view (tab, language, open plans, the question asked), moving, the forum lines,
                    Create model / Update model
+photo-edits.js     edited photos on disk: a copy in the photos folder's `graal-edited/` with `files.photoEdits[name] = { file,
+                   edit }` (an extra set: its own `photoEdits`), or the original replaced by a WebP – settings.json
+                   `photoEdits.models` / `.sell`: copy | webp | replace. The new file is written and checked before the
+                   original goes; its new name follows in every model and offer on that folder
+photo-editing.js   the mixin of the photo lists (modelPhotos, sell's sellOfferPhotos) around <g-photo-editor>
+photo-convert.js   Convert to WebP (<g-convert-photos>): a model's or a sale offer's (`kind`) photos whose used file isn't WebP;
+                   an offer on a model's photos doesn't replace them unless your models' setting does (keepMode); "last modified" stays and the
+                   sites' recorded fingerprints follow (published.js carryPhoto), so an update doesn't upload them again
 files.js           folder scans (analyze): STL / 3MF / photos, sizes, filament; threemf.js + zip.js read 3MF and STL
 published.js       dates, site files manifests, diffs against what a site has
 ```

@@ -1,0 +1,18 @@
+{
+  "en": {
+    "notAllowed": "Graal needs your OK to save in this folder",
+    "replaceTitle": "Replace the photos with WebP?",
+    "replaceSure": "{n} photos will be saved as WebP and their original files deleted. This can't be undone, and backups don't have photos.",
+    "replaceOk": "Replace the originals",
+    "converted": "Photos converted to WebP: {n} ({before} MB → {after} MB)",
+    "failed": "Not converted: {n} ({names})"
+  },
+  "pl": {
+    "notAllowed": "Graal potrzebuje Twojej zgody, żeby zapisywać w tym folderze",
+    "replaceTitle": "Zastąpić zdjęcia plikami WebP?",
+    "replaceSure": "Zdjęcia do zapisania jako WebP: {n}. Ich oryginalne pliki zostaną usunięte. Tego nie da się cofnąć, a kopie zapasowe nie mają zdjęć.",
+    "replaceOk": "Zastąp oryginały",
+    "converted": "Zdjęcia zamienione na WebP: {n} ({before} MB → {after} MB)",
+    "failed": "Nie zamieniono: {n} ({names})"
+  }
+}

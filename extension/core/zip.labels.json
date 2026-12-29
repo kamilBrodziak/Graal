@@ -1,13 +1,13 @@
 {
   "en": {
-    "notZip": "The download isn't a ZIP file",
-    "damaged": "The downloaded ZIP file is damaged",
+    "notZip": "The file isn't a ZIP file",
+    "damaged": "The ZIP file is damaged",
     "outside": "The ZIP file has a file outside its folder: {name}",
     "packing": "The ZIP file has a file packed in a way Graal can't read: {name}"
   },
   "pl": {
-    "notZip": "Pobrany plik nie jest plikiem ZIP",
-    "damaged": "Pobrany plik ZIP jest uszkodzony",
+    "notZip": "Plik nie jest plikiem ZIP",
+    "damaged": "Plik ZIP jest uszkodzony",
     "outside": "Plik ZIP ma plik poza swoim folderem: {name}",
     "packing": "Plik ZIP ma plik spakowany w sposób, którego Graal nie umie odczytać: {name}"
   }

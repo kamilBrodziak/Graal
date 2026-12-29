@@ -1,30 +1,12 @@
-// The config folder's safety net: backups before a file is overwritten, bgg.json checked before it's saved, the
+// The config folder's safety net (its backups: backups.test.js): bgg.json checked before it's saved, the
 // activity log, and the bundle clean-up (core/data, features/games/validate.js, features/orders/purchases.js).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { JsonFile } from "../extension/core/data/json-file.js";
-import { backup } from "../extension/core/data/backups.js";
 import { ConfigStore } from "../extension/core/data/store.js";
 import { checkBgg } from "../extension/features/games/validate.js";
 import { resolveBundleNewItems } from "../extension/features/orders/purchases.js";
 import { memFolder } from "./helpers/mem-folder.js";
-
-test("a save backs up what was on disk – at most every 10 minutes per file, the newest 30 kept", async () => {
-  const root = memFolder();
-  const t0 = Date.parse("2026-11-30T10:00:00Z");
-  assert.equal(await backup(root, "bgg.json", { v: 1 }, { now: t0 }), true);
-  assert.equal(await backup(root, "bgg.json", { v: 2 }, { now: t0 + 60_000 }), false, "too soon");
-  assert.equal(await backup(root, "bgg.json", { v: 3 }, { now: t0 + 11 * 60_000 }), true);
-  const folder = root.dirs.get("backups").dirs.get("bgg.json");
-  assert.deepEqual([...folder.files.keys()].sort(), ["2026-11-30T10-00-00.json", "2026-11-30T10-11-00.json"]);
-  for (let i = 0; i < 40; i++) await backup(root, "models/a.json", { i }, { now: t0 + i * 3_600_000, every: 0 });
-  assert.equal(root.dirs.get("backups").dirs.get("models__a.json").files.size, 30);
-  assert.equal(
-    await backup(root, "logs/activity-2026-11.json", {}, { now: t0, every: 0 }),
-    false,
-    "the log isn't backed up",
-  );
-});
 
 test("bgg.json: broken data isn't saved (the file stays as it was); warnings are reported", async () => {
   const root = memFolder();
