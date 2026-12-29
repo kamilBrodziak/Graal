@@ -1,4 +1,4 @@
-"""the Sell page: an offer from the collection, its price and listing, the list post, sold; an expansion offer, its
+"""the Sell page: Consider selling (why, the formula, Keep, Make an offer), an offer from the collection, its price and listing, the list post, sold; an expansion offer, its
 copies and sales."""
 import json
 
@@ -13,6 +13,80 @@ def run(T, v):
     # ---- the Sell page: a new offer from the collection, its price and a listing, the list post, sold ----
     page.goto(base + "#/sell")
     page.wait_for_selector("g-sell-page .newoffer", timeout=10000)
+    # ---- Consider selling: the one owned game has no strong case, so it shows as the closest; why; the formula, a rule protecting it ----
+    tabs = page.locator("g-sell-page g-tab-bar button")
+    tabs.filter(has_text="Consider selling").click()
+    # marked For trade on BGG it's decided already: not listed, until it isn't marked (put back below)
+    page.wait_for_selector("g-sell-consider .cempty", timeout=10000)
+    assert "For trade" in deep_text(page.locator("g-sell-consider")), "why a game For trade isn't listed"
+    for_trade = """async on => {
+        const { rs, bumpData } = await import(chrome.runtime.getURL('app/reactive-state.js'));
+        rs.bgg.items['1'].status.fortrade = on;
+        bumpData();
+    }"""
+    page.evaluate(for_trade, False)
+    crow = page.locator("g-sell-consider .closest g-sell-consider-row")
+    crow.first.wait_for(timeout=10000)
+    idea = {"row": deep_text(crow.first)}
+    assert crow.count() == 1 and "Puerto" in idea["row"], f"the closest game: {idea['row']!r}"
+    crow.locator(".tog").click()
+    page.wait_for_timeout(300)
+    idea["why"] = deep_text(crow.locator(".copen"))
+    assert "Last played" in idea["why"] and "You rated it 8" in idea["why"], f"why it's there: {idea['why']!r}"
+    page.locator("g-sell-consider .adjust").click()
+    most = page.locator("g-sell-formula .factor[data-factor=dust] .share")
+    idea["most"] = deep_text(most)
+    assert "% of the score" in idea["most"], f"how much a level counts: {idea['most']!r}"
+    page.locator("g-sell-formula .factor[data-factor=dust] button", has_text="Off").click()
+    page.wait_for_timeout(200)
+    assert deep_text(most) == "not counted", f"a factor turned off: {deep_text(most)!r}"
+    # only what's in the middle for a single game is left: 50 of 100
+    for factor in ("players", "weight"):
+        page.locator(f"g-sell-formula .factor[data-factor={factor}] button", has_text="Off").click()
+    anything = page.locator("g-sell-formula .reach button", has_text="Anything")
+    anything.click()
+    assert page.locator("g-sell-formula .reach").evaluate("e => getComputedStyle(e).position") == "static", "the choice isn't in the popover"
+    page.wait_for_timeout(200)
+    assert "1" in deep_text(anything), f"how many games it suggests: {deep_text(anything)!r}"
+    rated = page.locator("g-sell-formula input[name=rated]")
+    rated.fill("8")
+    rated.press("Tab")
+    page.wait_for_timeout(300)
+    assert "protected: rated 8" in deep_text(crow.first), f"a rule protects it: {deep_text(crow.first)!r}"
+    rated.fill("")
+    rated.press("Tab")
+    page.wait_for_timeout(700)
+    page.screenshot(path=str(out / "08h-sell-consider.png"), full_page=True)
+    assert page.locator("g-sell-consider .suggested g-sell-consider-row").count() == 1, "no longer protected: it's suggested"
+    assert page.locator("g-sell-consider-row .cpart[data-factor=dust]").count() == 0, "a factor turned off still counts"
+    idea["saved"] = page.evaluate("""async () => {
+        const c = await (await (await (await navigator.storage.getDirectory()).getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester');
+        return JSON.parse(await (await (await c.getFileHandle('settings.json')).getFile()).text()).sellFormula;
+    }""")
+    assert idea["saved"]["levels"]["dust"] == "off" and idea["saved"]["suggest"] == "any" and idea["saved"]["rules"]["rated"] is None, f"the formula saved: {idea['saved']}"
+    page.locator("g-sell-formula .reset").click()
+    page.locator("g-sell-formula .done").click()
+    assert not page.locator("g-sell-formula").is_visible(), "Done leaves What counts open"
+    page.locator("g-sell-consider-row .keep").click()
+    page.wait_for_timeout(300)
+    assert page.locator("g-sell-consider-row").count() == 0, "a kept game is still suggested"
+    page.locator("g-sell-consider .lists button", has_text="Kept").click()
+    page.locator("g-sell-consider-row .again").click()
+    page.locator("g-sell-consider .lists button", has_text="Played").first.click()
+    # Make an offer opens it; the game with an offer isn't listed any more; the offer deleted, it's back
+    page.locator("g-sell-consider-row button.offer").click()
+    page.wait_for_selector("g-sell-offer-contents .irow", timeout=10000)
+    offer_url = page.url
+    page.goto(base + "#/sell")
+    page.wait_for_selector("g-sell-consider .cempty", timeout=10000)
+    page.goto(offer_url)
+    page.wait_for_selector("g-sell-offer-contents .irow", timeout=10000)
+    page.locator("g-sell-offer-page .acts button.danger").click()
+    page.locator("g-sell-offer-page g-confirm-bar button.danger").click()
+    page.wait_for_selector("g-sell-consider-row", timeout=10000)
+    page.evaluate(for_trade, True)
+    print("CONSIDER", json.dumps(idea)[:900], flush=True)
+    tabs.nth(0).click()
     # only games you own: one you used to own isn't offered
     page.locator("g-sell-page g-suggest-field input").type("Ricochet")
     page.wait_for_timeout(300)

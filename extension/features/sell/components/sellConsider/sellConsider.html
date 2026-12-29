@@ -1,0 +1,24 @@
+<p class="hint">{labels.intro}</p>
+<div class="toolbar">
+    <g-tab-bar class="lists" look="pills" tabs={tabs} active={cv.list} onpick={pickList}></g-tab-bar>
+    <span class="grow"></span>
+    <g-popup>
+        <button slot="trigger" type="button" class="adjust" aria-haspopup="dialog">{labels.adjust}</button>
+        <g-sell-formula></g-sell-formula>
+    </g-popup>
+</div>
+<p class="hint">{listHint}</p>
+<div class="ctable cempty" g:if={empty}>{emptyText}</div>
+<template g:else>
+    <p class="summary" g:if={summary}>{summary}</p>
+    <div class="ctable suggested" g:if={suggested.length}>
+        <g-sell-consider-row g:for={suggested} g:item="x" key={x.key} idea={x.idea}></g-sell-consider-row>
+    </div>
+    <button type="button" class="more" g:if={more} onclick={showMore}>{labels.showMore}</button>
+    <template g:if={nearest.length}>
+        <h3 class="closesth">{closestHeading}</h3>
+        <div class="ctable closest">
+            <g-sell-consider-row g:for={nearest} g:item="x" key={x.key} idea={x.idea}></g-sell-consider-row>
+        </div>
+    </template>
+</template>

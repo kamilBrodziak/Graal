@@ -1,0 +1,32 @@
+<div class={rowCls} data-game={game.id} onclick={toggle}>
+    <span class="tog" g:if={open}>▾</span>
+    <span class="tog" g:else>▸</span>
+    <img g:if={img} class="cthumb" src={img} alt="" loading="lazy" />
+    <span g:else class="cthumb noimg">?</span>
+    <div class="ccell">
+        <div>
+            <a class="cname plain" href={bgg} target="_blank" rel="noopener" title={labels.openOnBgg}>{game.name}</a>
+            <span g:for={guards} g:item="p" key={p.id} class="badge guard">{p.label}</span>
+        </div>
+        <ul class="why" g:if={reasons.length}>
+            <li g:for={reasons} g:item="r" key={r.id}>{r.text}</li>
+        </ul>
+        <div class="small muted against" g:if={against}>{against}</div>
+        <div class="small muted" g:if={kept}>{kept}</div>
+    </div>
+    <div class="cscore" title={scoreTitle}><strong>{idea.score}</strong><span class="small muted" g:if={bring}>{bring}</span></div>
+    <div class="cdo">
+        <button type="button" class="offer" onclick={makeOffer}>{labels.makeOffer}</button>
+        <button type="button" class="again" g:if={kept} onclick={suggestAgain}>{labels.suggestAgain}</button>
+        <button type="button" class="keep" g:else title={labels.keepTitle} onclick={keepIt}>{labels.keep}</button>
+    </div>
+</div>
+<div class="copen" g:if={open}>
+    <div class="cpart" g:for={parts} g:item="p" key={p.id} data-factor={p.id}>
+        <span>{p.name}</span>
+        <span class="bar"><span class={p.cls} style={p.style}></span></span>
+        <span class="muted">{p.text}</span>
+        <span class="pts">{p.points}</span>
+    </div>
+    <p class="hint">{labels.partsHint}</p>
+</div>

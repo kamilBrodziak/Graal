@@ -25,13 +25,6 @@ it's done; add notes under it as decisions are made. Only things to build belong
 - Then a filter on the Games page: games without sleeves (none / partly / fully sleeved, no cards). What to buy is in
   Market: stock.
 
-### Market: games to consider selling
-
-- Games played little or long ago, ranked by a score, not only filtered (a plain "not played for a year" lists most of a
-  collection): time since the last play, your rating, money tied up, whether it suits the player counts you play.
-- Games with no logged plays are listed apart (maybe just not logged). Games bought recently are left out. **Keep** hides
-  a game for a year. One click makes an offer.
-
 ### Market: more automation in sales
 
 - **Parcel size** worked out from the box (`boxOf`) plus room for packing, chosen in the offer's form: a new fact in
@@ -64,6 +57,18 @@ it's done; add notes under it as decisions are made. Only things to build belong
   a link back. Opt-in, since it tells another site which games you follow.
 - Graal keeps its own history from the first check, a target price per game and an alert in the app.
 - Not used: Allegro's API (closed for searching offers), Planszopedia (its terms protect the database).
+
+### What your collection is worth: an estimate
+
+After Price tracking, which it takes its prices from. The quick one of two (the other: Later, by real offers).
+
+- Each owned game's lowest new price today × **a share you set** in Settings. It depends on how you treat your games: about
+  80–90% when you take care of them, 40–60% when you don't; 70% to start with. A game can have its own share.
+- Games without a tracked price: what you paid instead, marked as such, or left out. The total says how many games it's
+  made of and how old the prices are.
+- Shown as a total and per game, beside what you paid (gained / lost). Hidden by privacy, gone with Orders & prices off.
+- Not the same as Settings › Prices' `sellShare` (60% of what you **paid**, a sell offer's suggested price); once this is
+  there, that suggestion and Consider selling's money factor (features/sell/consider.js) should use today's value.
 
 ### Games: preorders (Gamefound)
 
@@ -151,6 +156,24 @@ Small, so no page of its own: a **Campaign** tab in an open preordered game on t
   important things in menus), easier to read, working on small screens.
 
 ## Later
+
+### What your collection is worth: by real offers
+
+The precise version of the estimate (Next), from what second-hand copies really go for. Long to run, so it's semi-automatic
+and done a few games at a time, like the sleeve reader.
+
+- **Portals to look in**, yours to add and order: a search address or a search field, and what Graal reads on the results.
+  Per run: **stop at the first portal that has the game**, or look in all of them and compare.
+- **Teaching a portal**: where the game's name goes, and on the results an offer, its title, its price, its link. As in
+  selling's teaching (features/sell/teaching.js, core/page/picker.js); first check how far reading the whole page without
+  teaching gets (JSON-LD, repeated blocks with a price in them), so only the odd portal needs it.
+- **Started by you**: the first game on the first portal opens in a normal tab; Graal preselects the likeliest offer (the
+  title against the game's names in your languages, not an expansion or an insert, a price that isn't far off the others).
+  You accept it, pick another, or **Skip** to the next portal; then the next game. It carries on later where it stopped.
+- No second-hand offer on any portal: the lowest **new** price × your share, as in the estimate.
+- Kept per game: the price, the portal, the date, new or used. A run can take only games without a value or with an old one.
+- One tab, a person's pace, never in the background, stopping at a bot check; only the page shown is read.
+- Asking prices, not what games sold for: the page says so.
 
 ### Game suggestions
 

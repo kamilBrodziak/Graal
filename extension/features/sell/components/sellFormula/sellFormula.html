@@ -1,0 +1,40 @@
+<div class="top">
+    <span class="muted">{labels.startFrom}</span>
+    <g-tab-bar class="presets" look="pills" tabs={presets} active={preset} onpick={pickPreset}></g-tab-bar>
+</div>
+<div class="body">
+    <p class="hint">{labels.howShares}</p>
+    <div class="factors">
+        <div g:for={factors} g:item="f" key={f.id} class="factor" data-factor={f.id}>
+            <div>
+                <strong>{f.name}</strong>
+                <div class="small muted">{f.hint}</div>
+                <label class="break small" g:if={f.isDust}>{labels.longBreak}
+                    <input type="number" name="turnMonths" min="1" step="1" value={formula.turnMonths} placeholder={usualBreak}
+                           title={labels.longBreakTitle} onchange={setTurn} />{labels.months}</label>
+            </div>
+            <div class="level">
+                <g-tab-bar look="pills" tabs={levels} active={f.level} onpick={pickLevel}></g-tab-bar>
+                <span class="small muted share">{f.share}</span>
+            </div>
+        </div>
+    </div>
+    <p class="hint warn" g:if={allOff}>{labels.allOff}</p>
+    <h3>{labels.never}</h3>
+    <div class="f2">
+        <label class="fld"><span class="lab">{labels.rated}</span><input type="number" name="rated" min="1" max="10" step="0.5"
+                   value={rules.rated} placeholder={labels.ruleOff} onchange={setRule} /></label>
+        <label class="fld" g:if={prices}><span class="lab">{labels.boughtMonths}</span><input type="number" name="boughtMonths" min="1"
+                   step="1" value={rules.boughtMonths} placeholder={labels.ruleOff} onchange={setRule} /></label>
+        <label class="fld" g:if={prices}><span class="lab">{minCostLabel}</span><input type="number" name="minCost" min="1" step="any"
+                   value={rules.minCost} placeholder={labels.ruleOff} onchange={setRule} /></label>
+    </div>
+    <h3>{labels.suggest}</h3>
+    <g-tab-bar class="reach" look="pills" tabs={suggest} active={formula.suggest} onpick={pickSuggest}></g-tab-bar>
+    <p class="hint">{labels.suggestHint}</p>
+</div>
+<div class="foot">
+    <button type="button" class="link small reset" onclick={reset}>{labels.reset}</button>
+    <span class="grow"></span>
+    <button type="button" class="link small done" data-close>{labels.done}</button>
+</div>

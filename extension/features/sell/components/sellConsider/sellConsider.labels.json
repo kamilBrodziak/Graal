@@ -1,0 +1,40 @@
+{
+    "en": {
+        "intro": "Your owned games by how much speaks for selling them, next to your own plays, ratings and prices. 0: everything says keep it, 50: as much for as against, 100: everything says sell it. It's only a suggestion: click a game to see why.",
+        "adjust": "⚙ What counts",
+        "list_played": "Played",
+        "list_unplayed": "No plays logged",
+        "list_kept": "Kept",
+        "hint_played": "Games you have logged a play of.",
+        "hint_unplayed": "Never played, or played and not logged: only you know. They count from the day you bought them.",
+        "hint_kept": "Games you chose to keep: they're suggested again after a year.",
+        "decided": "Games with an offer or marked For trade on BGG aren't listed ({n}).",
+        "empty_played": "No games here: the games you own and their plays come from BGG (↻ Sync in the sidebar).",
+        "empty_unplayed": "Every game you own has a play logged.",
+        "empty_kept": "You haven't kept any game yet: Keep on a game hides it for a year.",
+        "reach": "Games to think about: {n}.",
+        "reachMoney": "They could bring about {money}.",
+        "closestOnly": "No game has a strong enough case for selling. The closest ones:",
+        "closestMore": "The closest of the rest",
+        "showMore": "Show more"
+    },
+    "pl": {
+        "intro": "Twoje gry według tego, ile przemawia za ich sprzedażą, na tle Twoich partii, ocen i cen. 0: wszystko mówi, żeby zostawić, 50: tyle samo za, co przeciw, 100: wszystko mówi, żeby sprzedać. To tylko podpowiedź: kliknij grę, żeby zobaczyć dlaczego.",
+        "adjust": "⚙ Co się liczy",
+        "list_played": "Grane",
+        "list_unplayed": "Bez zapisanych partii",
+        "list_kept": "Zostają",
+        "hint_played": "Gry, które mają zapisaną partię.",
+        "hint_unplayed": "Nigdy niegrane albo grane i niezapisane: to wiesz tylko Ty. Liczą się od dnia zakupu.",
+        "hint_kept": "Gry, które mają zostać: podpowiedzi wrócą do nich po roku.",
+        "decided": "Gier z ofertą albo oznaczonych na BGG „For trade” tu nie ma ({n}).",
+        "empty_played": "Nie ma tu gier: posiadane gry i ich partie przychodzą z BGG (↻ Sync w pasku bocznym).",
+        "empty_unplayed": "Każda posiadana gra ma zapisaną partię.",
+        "empty_kept": "Nie ma tu jeszcze żadnej gry: Zostaje przy grze ukrywa ją na rok.",
+        "reach": "Gry do przemyślenia: {n}.",
+        "reachMoney": "Mogą przynieść około {money}.",
+        "closestOnly": "Za sprzedażą żadnej gry nie przemawia wystarczająco dużo. Najbliższe:",
+        "closestMore": "Najbliższe z pozostałych",
+        "showMore": "Pokaż więcej"
+    }
+}

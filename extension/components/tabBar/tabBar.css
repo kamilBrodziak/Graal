@@ -5,12 +5,16 @@
 }
 .ftabs i,
 .itabs i,
-.vtabs i {
+.vtabs i,
+.seg i {
     font-style: normal;
     font-size: 11.5px;
     color: var(--muted);
     margin-left: 5px;
     font-variant-numeric: tabular-nums;
+}
+.seg button.on i {
+    color: inherit;
 }
 .ftabs button.warn {
     color: var(--warn);

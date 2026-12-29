@@ -133,6 +133,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
+- **Consider selling**: your games scored by how much speaks for selling them – how long since you played (at your own
+  pace), your rating, the money in them, the player counts you play – and why. **⚙ What counts** sets how much each one
+  matters and which games are never suggested; **Keep** hides a game for a year.
 
 ### Templates
 

@@ -44,12 +44,15 @@ sections/            the sell offer and list post templates as section templates
                      offerTitle), convert.js (an old versioned template -> sections), migrate.js (offers' ticks,
                      prices and variables -> inputs; their own texts -> own section text)
 offer-sections.js    an offer's Description sections: the ones for its type, the inputs each shows, picking one
+consider.js          Consider selling (pure): the score of an owned game, its factors, rules, the list (below)
+consider-data.js     its games worked out from bgg.json, the formula (settings.json), the games kept (sell.json `keep`)
 components/          sellPage (the offers, New offer – games you own, Want to sell first –, the List post tab), sellOfferPage (an
                      offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
                      – amount, currency, exchange, notes –, sellOfferDetails – facts, a sellOfferSection card per
                      template section (on / off, its ticks and prices, Edit for this offer) –,
                      sellOfferPhotos, sellOfferListings – listings and sales), sellPreview (an offer or the list post
-                     per portal, with Copy)
+                     per portal, with Copy); sellConsider (the lists), sellConsiderRow (a game: reasons, score, open: its
+                     factors), sellFormula (⚙ What counts: a popover)
 ```
 
 ## Offers (sell.json)
@@ -79,6 +82,35 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
   a section switched off (or on, one the template has off), or the offer's own text (**Edit for this offer**; `base`:
   the template's text it was copied from – the page says when the template changed since).
 - The list post (Sell › List post) is every offer not sold out, rendered with the list post template.
+
+## Consider selling (Sell › Consider selling)
+
+- **A score, not a filter**: a game's 0–100 is the weighted average of its factors (`FACTORS`, `MEASURES`), each 0 (keep) to
+  1 (sell). The weights are the levels Off / A little / Normal / A lot (`LEVELS` 0 / 1 / 2 / 4). A factor that isn't known
+  (no rating, no price) counts as 0.5, so a game Graal knows little about lands in the middle, not on top.
+- ⚙ What counts says what a level means: the percent of the score a factor decides (`shares`, for the open list) and what
+  says keep, is neutral or says sell, in your own numbers (`yardsticks`; general words where they aren't known).
+- A game's reasons and its breakdown list what counts most first (then the order of `FACTORS`), the same for every game.
+- **Relative to you** (`profileOf`):
+  - `dust`: time since the last play against how often a game's turn comes at your pace: owned games ÷ turns a year (a game
+    and day each, the last two years), 3–36 months; half the points after one turn. So two years weigh about 35 of 100 for
+    10 plays a year and 90 for 100. Never played: since it was bought.
+  - `rating`: your average is the middle, 10 is 0, 2.5 under the average is 1.
+  - `money`, `plays`, `perPlay`, `box`: the game's place among your games (the share below it).
+  - `players`: the share of your plays (three years) at counts BGG's voters recommend it for (0.4 when only the box allows it).
+  - `weight`: how far BGG's weight is from the average of what you play.
+- `plays` and `perPlay` are left out for games never played, `money` and `perPlay` (and the rules on price and purchase date)
+  while Orders & prices is off. The cost is without sleeves, insert and shipping: they don't come back in a sale.
+- **Rules** protect a game whatever its score: rated 10, bought in the last 12 months, a cost under an
+  amount (off at first). Each can be changed or turned off.
+- **Never empty**: under 5 games reaching the score of your choice (Which games to suggest: `SUGGEST_FROM`, words and not a
+  number, 55 at first), the closest fill the list up; the ones only a rule keeps
+  out come last and say which rule.
+- Lists: Played, No plays logged (maybe just not logged), Kept (`keep`: a year from the day). A game with an offer (type
+  game, for sale or sold) or marked For trade on BGG is decided already: it isn't listed.
+- The formula is `settings.json` `sellFormula` (`{ levels, rules, turnMonths, suggest }`), beside the saved filters;
+  `formulaOf` completes it, so a new factor gets its default level. A new factor: `FACTORS`, `PRESETS`, `MEASURES`, its words
+  (`name_`, `say_` in sellConsiderRow, `name_`, `hint_`, `yours_` in sellFormula).
 
 ## The templates
 

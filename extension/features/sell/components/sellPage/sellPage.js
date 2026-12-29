@@ -1,7 +1,8 @@
 // <g-sell-page>: the Market's Sell page (#/sell) – your offers still for sale and the sold-out ones, each with its price, the
 // portals it's listed on and the copies sold; a new offer starts from a game in your collection (an expansion offer from
 // an expansion, BGG's or your own; or a name you type); the List post tab
-// is the list template's post of the offers still for sale, as each portal gets it. Insert offers show with Models
+// is the list template's post of the offers still for sale, as each portal gets it; Consider selling (<g-sell-consider>)
+// your games worth thinking about. Insert offers show with Models
 // turned on, what you paid with Orders & prices (hidden while privacy is on): Settings › Features.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
@@ -43,6 +44,7 @@ export class SellPage extends Component {
             { id: 'open', label: this.labels.tab_open, count: all.length - sold },
             { id: 'sold', label: this.labels.tab_sold, count: sold },
             { id: 'list', label: this.labels.tab_list },
+            { id: 'consider', label: this.labels.tab_consider },
             { id: 'trash', label: this.labels.tab_trash, count: trashed().length || '' },
         ];
     }
@@ -102,6 +104,10 @@ export class SellPage extends Component {
 
     restore(e, { r }) {
         restoreOffer(r.id);
+    }
+
+    get onConsider() {
+        return sv.tab === 'consider';
     }
 
     get onList() {

@@ -1,0 +1,35 @@
+:host {
+    display: block;
+    margin-top: 14px;
+}
+.lists {
+    flex: 0 1 auto;
+}
+/* what the formula's popover is placed by */
+.toolbar {
+    position: relative;
+}
+.adjust[aria-expanded='true'] {
+    border-color: var(--accent);
+}
+.ctable {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.cempty {
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}
+.summary {
+    font-weight: 600;
+}
+.closesth {
+    margin: 22px 0 10px;
+    font-size: 15px;
+}
+.more {
+    margin-top: 10px;
+}

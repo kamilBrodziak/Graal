@@ -23,6 +23,9 @@ export const DEFAULT_SETTINGS = {
   shippingTax: 23,
   // a sell offer's suggested price: this share (%) of what you paid for what it sells (Sell › an offer › Price)
   sellShare: 60,
+  // Sell › Consider selling: how much each factor counts, the games never suggested (features/sell/consider.js
+  // formulaOf completes it; null: as Graal comes)
+  sellFormula: null,
   autoRates: true,
   rates: { ...DEFAULT_RATES },
   // Settings › Materials (in the default currency): sleeve products, filament per kg

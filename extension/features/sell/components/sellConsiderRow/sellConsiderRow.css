@@ -1,0 +1,123 @@
+/* a row like the Buy page's (buyRow.css): toggle, cover, game and reasons, score, buttons */
+.crow {
+    display: grid;
+    grid-template-columns: 18px 64px minmax(0, 1fr) auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    cursor: pointer;
+}
+.crow:hover {
+    background: color-mix(in srgb, var(--soft) 60%, transparent);
+}
+.crow.open {
+    background: color-mix(in srgb, var(--accent-soft) 40%, transparent);
+}
+.tog {
+    color: var(--muted);
+    font-size: 12px;
+}
+.cthumb {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--soft);
+}
+.noimg {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+}
+.ccell {
+    display: grid;
+    gap: 3px;
+}
+.cname {
+    font-weight: 600;
+    font-size: 15px;
+}
+a.plain {
+    color: inherit;
+    text-decoration: none;
+}
+a.plain:hover {
+    text-decoration: underline;
+}
+.why {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13.5px;
+}
+.why li + li::before {
+    content: '·';
+    margin: 0 7px;
+    color: var(--muted);
+}
+.cscore {
+    display: grid;
+    justify-items: end;
+    min-width: 90px;
+}
+.cscore strong {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+.cdo {
+    display: flex;
+    gap: 6px;
+}
+/* the open row: a line per factor, indented under the game */
+.copen {
+    display: grid;
+    gap: 7px;
+    padding: 12px 16px 6px 112px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--soft) 40%, var(--panel));
+    font-size: 13.5px;
+}
+.cpart {
+    display: grid;
+    grid-template-columns: 170px 110px minmax(0, 1fr) auto;
+    gap: 14px;
+    align-items: center;
+}
+.bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+}
+.fill {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+}
+.fill.none {
+    opacity: 0.3;
+}
+.pts {
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+    .crow {
+        grid-template-columns: 18px 64px minmax(0, 1fr) auto;
+    }
+    .cdo {
+        grid-column: 3 / -1;
+    }
+    .copen {
+        padding-left: 16px;
+    }
+    .cpart {
+        grid-template-columns: minmax(0, 1fr) 80px auto;
+    }
+    .cpart .muted {
+        grid-row: 2;
+        grid-column: 1 / -1;
+    }
+}

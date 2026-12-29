@@ -18,6 +18,7 @@
     <p class="muted" g:if={noOpen}>{labels.none}</p>
     <g-sell-preview g:else class="listpv" offer={post} template={listTemplate}></g-sell-preview>
 </template>
+<g-sell-consider g:elseif={onConsider}></g-sell-consider>
 <template g:elseif={onTrash}>
     <p class="hint">{labels.trashHint}</p>
     <p class="muted" g:if={noTrash}>{labels.trashEmpty}</p>

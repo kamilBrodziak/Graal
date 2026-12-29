@@ -89,7 +89,7 @@ extension/
               posts-data, components/
     buy/      the Market's Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
-    sell/     selling: the Market's Sell page (marketHead: the switch to Buy; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder), the sell offer and list post templates (section
+    sell/     selling: the Market's Sell page (marketHead: the switch to Buy; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder; Consider selling: consider.js, consider-data.js), the sell offer and list post templates (section
               templates: sections/ – scope, render, the move from the old template/; offer-sections: an offer's cards), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
