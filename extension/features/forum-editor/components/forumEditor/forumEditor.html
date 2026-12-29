@@ -14,6 +14,7 @@
             <div class="surface" contenteditable="true" g:ref="surface" oninput={edit} onscroll={follow} onkeydown={keys} onfocusout={leave}
                  onpaste={pasteIn} oncopy={copyOut} oncut={copyOut}></div>
             <ul class="names" g:if={hasNames} style={namesAt}>
+                <li class="wait" g:if={fe.mention.loading}>{labels.loading}</li>
                 <li g:for={names} g:item="n" key={n.key} class={n.cls} onmousedown={pickName}>{n.text}</li>
             </ul>
         </div>

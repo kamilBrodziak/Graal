@@ -58,9 +58,30 @@
 }
 .surface blockquote[data-who]::before {
     content: attr(data-who) ':';
+}
+.surface blockquote:not([data-who])::before {
+    content: '[quote]';
+}
+.surface pre::before {
+    content: '[code]';
+    font-family: system-ui, sans-serif;
+}
+.surface blockquote::before,
+.surface pre::before {
     display: block;
     font-size: 12px;
     color: var(--muted);
+}
+/* a heading selects its whole block (core/ui/rich-surface.js) */
+.surface blockquote::before,
+.surface pre::before,
+.surface .bbtag::before {
+    cursor: pointer;
+}
+.surface blockquote:hover::before,
+.surface pre:hover::before,
+.surface .bbtag:hover::before {
+    color: var(--accent);
 }
 .surface pre {
     margin: 6px 0;
@@ -117,7 +138,7 @@
     padding: 4px 0;
     list-style: none;
     min-width: 180px;
-    max-height: 240px;
+    box-sizing: border-box;
     overflow: auto;
     background: var(--panel);
     border: 1px solid var(--line);
@@ -128,7 +149,11 @@
     padding: 4px 10px;
     cursor: pointer;
 }
+.names li.wait {
+    color: var(--muted);
+    cursor: default;
+}
 .names li.on,
-.names li:hover {
+.names li:not(.wait):hover {
     background: color-mix(in srgb, var(--accent) 18%, transparent);
 }

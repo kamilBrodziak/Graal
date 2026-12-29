@@ -2,11 +2,12 @@
 // does to it: the selection kept while a toolbar field has the focus, the browser's own commands (bold, lists…),
 // HTML put in at the caret, an element put around what you selected, and the word processor's habits (Ctrl+B with
 // only a caret makes the word bold, "- " at a line's start makes a list, Backspace at a block's start takes the block
-// away), and undo / redo (Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z, the right-click menu: edit-history.js – the browser's own
-// misses what an editor does itself). The forum's rich editor and the template editor each hold one; what an element
+// away), whole blocks (rich-blocks.js: a quote selected by its heading, the caret beside it), and undo / redo (Ctrl+Z,
+// Ctrl+Y / Ctrl+Shift+Z, the right-click menu: edit-history.js – the browser's own misses what an editor does itself). The forum's rich editor and the template editor each hold one; what an element
 // means is theirs, and so is their text: useHistory says how to read it and how to show one again.
 
 import { EditHistory, inputKind } from "./edit-history.js";
+import { RichBlocks } from "./rich-blocks.js";
 
 /** The browser's commands that style text (and so, with only a caret, style the word it's in). */
 const STYLING = new Set(["bold", "italic", "underline", "strikeThrough"]);
@@ -17,6 +18,8 @@ export class RichSurface {
   /** @type {Range | null} the last selection inside the area (a toolbar's field takes the focus) */
   saved = null;
   history = new EditHistory();
+  /** the blocks in it (a quote, a spoiler): selected whole by their heading, the caret beside them */
+  blocks = new RichBlocks(this);
   /** @type {{ read: () => string, show: (text: string) => void } | null} the editor's text: read, and shown again */
   io = null;
 
@@ -26,11 +29,26 @@ export class RichSurface {
     const first = !this.el;
     this.el = el;
     this.listenHistory(el);
+    this.blocks.listen(el);
     if (!first) return;
     document.addEventListener("selectionchange", () => {
       const r = this.range();
       if (r) this.saved = r.cloneRange();
+      this.blocks.show();
     });
+  }
+
+  /**
+   * Which elements are blocks to select whole and to stand beside (rich-blocks.js). Their heading: a ::before, or the
+   * editor's own header (data-ui). @param {string} selector
+   */
+  useBlocks(selector) {
+    this.blocks.selector = selector;
+  }
+
+  /** The block selected by its heading, or null. */
+  pickedBlock() {
+    return this.blocks.pickedBlock();
   }
 
   /** The selection of the document the area is in (a shadow root's own selection). */
@@ -74,7 +92,10 @@ export class RichSurface {
       r.collapse(false);
       this.select(r);
     }
-    return r;
+    // beside a block: what comes next goes on a line there
+    if (!this.blocks.gapNow()) return r;
+    this.blocks.openLine();
+    return this.range();
   }
 
   /** Where the caret was last (a box opening there). @returns {{ left: number, bottom: number }} */
@@ -99,6 +120,8 @@ export class RichSurface {
 
   /** The element the caret is in (or the area). @returns {Element | null} */
   caretElement() {
+    const beside = this.blocks.gapNow();
+    if (beside) return beside.block.parentElement;
     const r = this.range() || this.saved;
     if (!r || !this.el?.contains(r.startContainer)) return null;
     const n = r.startContainer;
@@ -115,6 +138,9 @@ export class RichSurface {
   /** A browser command (bold, insertUnorderedList…) on the selection. @param {string} cmd @param {string} [value] */
   command(cmd, value) {
     this.restore();
+    // a whole block selected: deleting it, or putting something else in its place, takes all of it
+    if (/^(delete|insert(?!.*List))/.test(cmd) && this.blocks.removeWhole() && cmd === "delete") return;
+    this.blocks.openLine();
     if (!STYLING.has(cmd)) {
       document.execCommand(cmd, false, value);
       return;
@@ -162,15 +188,21 @@ export class RichSurface {
   /** HTML at the caret (replacing the selection). @param {string} html */
   insert(html) {
     this.restore();
+    this.blocks.removeWhole();
+    this.blocks.openLine();
     document.execCommand("insertHTML", false, html);
   }
 
   /**
-   * An element at the caret (replacing the selection), the caret after it – put in through the DOM: the browser's
-   * insertHTML may turn a locked piece (contenteditable=false) into its text. @param {HTMLElement} el
+   * An element, or several nodes, at the caret (replacing the selection), the caret after them – put in through the
+   * DOM: the browser's insertHTML may turn a locked piece (contenteditable=false) into its text, and takes a lone
+   * block (a quote, a spoiler) out of its tag. @param {HTMLElement | DocumentFragment} el
    */
   insertElement(el) {
-    const r = this.restore();
+    this.restore();
+    this.blocks.removeWhole();
+    this.blocks.openLine();
+    const r = this.range();
     if (!r) return;
     r.deleteContents();
     // a character after it gives the caret a place (the editor reading it back leaves it out)
@@ -193,11 +225,12 @@ export class RichSurface {
   wrapIn(box, { into = null, word = false, plain = false } = {}) {
     if (!this.restore()) return;
     if (word) this.wordAtCaret();
-    const r = this.range();
+    const r = this.blocks.widened() || this.range();
     if (!r) return;
     const target = into || box;
     target.replaceChildren();
     const picked = r.extractContents();
+    for (const b of picked.querySelectorAll(".picked")) b.classList.remove("picked");
     if (plain) target.textContent = picked.textContent || "";
     else target.append(picked);
     if (!target.textContent) target.append(document.createTextNode("\u200b"));
@@ -409,7 +442,14 @@ export class RichSurface {
   /** What's selected in the area, as a detached copy (copying it). @returns {DocumentFragment | null} */
   selectedFragment() {
     const r = this.range();
-    return r && !r.collapsed ? r.cloneContents() : null;
+    if (!r || r.collapsed) return null;
+    const block = this.pickedBlock();
+    if (!block) return r.cloneContents();
+    const frag = document.createDocumentFragment();
+    const copy = /** @type {HTMLElement} */ (block.cloneNode(true));
+    copy.classList.remove("picked"); // (the outline isn't part of it)
+    frag.append(copy);
+    return frag;
   }
 
   /** Replace a range (a typed @name) with HTML. @param {Range} over @param {string} html */

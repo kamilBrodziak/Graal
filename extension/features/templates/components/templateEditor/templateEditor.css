@@ -127,6 +127,13 @@
     display: block;
     font-size: 11px;
     color: var(--muted);
+    cursor: pointer;
+}
+.surface .bbtag.block:hover::before {
+    color: var(--accent);
+}
+.te:not(.ro) .tbox > .thead {
+    cursor: pointer;
 }
 
 /* a styled variable shows its style (underline and strikethrough don't reach into a box by themselves) */

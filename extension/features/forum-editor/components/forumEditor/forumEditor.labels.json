@@ -11,6 +11,7 @@
         "teachFailed_failed": "The forum didn't answer: try again later.",
         "teachFailed_none": "The forum's preview didn't show them (a message may be too short, or the page needs a subject).",
         "group": "{name} (group, {n})",
+        "loading": "Loading…",
         "outdated": "This page runs an older part of Graal (smilies, the forum's look, @mentions and Forum editor may not work): reload Graal in chrome://extensions (↻), then this page."
     },
     "pl": {
@@ -25,6 +26,7 @@
         "teachFailed_failed": "Forum nie odpowiedziało: spróbuj później.",
         "teachFailed_none": "Podgląd forum ich nie pokazał (wiadomość może być za krótka albo strona potrzebuje tytułu).",
         "group": "{name} (grupa, {n})",
+        "loading": "Ładowanie…",
         "outdated": "Ta strona używa starszej części Graala (emotki, wygląd forum, @wzmianki i Edytor forum mogą nie działać): przeładuj Graala w chrome://extensions (↻), potem tę stronę."
     }
 }

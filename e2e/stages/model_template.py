@@ -69,6 +69,46 @@ def run(T, v):
     page.keyboard.press("Control+y")
     page.wait_for_timeout(1500)
     assert "Made for {{game}}" in read_sec("What's included")["text"], "after Ctrl+Y"
+    # a click on a box's header (not on its settings) selects the whole box: cut, pasted at the end, taken back
+    before = read_sec("What's included")["text"]
+    boxes = surface.locator(".tbox").count()
+    head = surface.locator(".tbox > .thead .tkw").first
+    head.click()
+    assert surface.locator(".tbox.picked").count() == 1, "the box isn't selected"
+    page.screenshot(path=str(out / "50b-template-box-selected.png"))
+    page.keyboard.press("Control+x")
+    page.wait_for_timeout(1500)
+    cut = read_sec("What's included")["text"]
+    assert surface.locator(".tbox").count() < boxes and len(cut) < len(before), cut
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Control+v")
+    page.wait_for_timeout(1500)
+    assert surface.locator(".tbox").count() == boxes, read_sec("What's included")["text"]
+    page.keyboard.press("Control+z")
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(1500)
+    assert read_sec("What's included")["text"] == before, repr(read_sec("What's included")["text"])
+    # beside the box: Enter and Backspace, an empty line added and taken away
+    head.click()
+    page.keyboard.press("ArrowRight")
+    assert surface.locator(".tbox.gap-after").count() == 1 and read_sec("What's included")["text"] == before
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    assert surface.locator(".gap-after").count() == 0
+    page.keyboard.press("Backspace")
+    page.wait_for_timeout(1500)
+    assert surface.locator(".tbox.gap-after").count() == 1 and read_sec("What's included")["text"] == before
+    # the box is last here: selected, ↓ goes to a line after it
+    head.click()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.type("After the box")
+    page.wait_for_timeout(1500)
+    assert read_sec("What's included")["text"].rstrip().endswith("[/each]\nAfter the box"), repr(read_sec("What's included")["text"][-80:])
+    page.keyboard.press("Control+z")
+    page.keyboard.press("Control+z")
+    page.keyboard.press("Control+z")
+    page.wait_for_timeout(1500)
+    assert read_sec("What's included")["text"] == before, repr(read_sec("What's included")["text"])
     # a site's own version: a copy of every site's text, its own tab
     page.locator("g-section-template-page .vrow g-menu-button button").first.click()
     page.locator("g-section-template-page .vrow g-menu-button .menu button", has_text="MakerWorld").first.click()

@@ -203,6 +203,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Word-processor keys: Ctrl+B / I / U (on the word the caret is in), Ctrl+K for a link, Tab / Shift+Tab in a list;
   `1. ` or `- ` at a line's start makes a list, and a typed `:D` becomes the forum's smiley.
 - Pasting keeps bold, italic, links and lists; copying gives other editors the formatting and plain boxes the BBCode.
+- A click on a quote's, spoiler's or code's heading selects all of it, to copy, cut or delete it whole; the arrows put
+  the caret beside one that's first or last: type there, Enter adds an empty line, Backspace / Delete take one away.
 - The preview scrolls along with the editor.
 - **Forum editor** brings back the forum's own BBCode box and buttons; **← Graal's editor** above them returns.
 - Typing inside a tag that names a member (such as `[user]`) offers the forum's names, as **@** does.

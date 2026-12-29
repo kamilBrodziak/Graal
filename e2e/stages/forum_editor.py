@@ -313,6 +313,233 @@ def run(T, v):
         const before = shows('.mg-show'); d.querySelector('summary').click(); const content = d.querySelector('.quotecontent');
         return { closed, opened: d.open, shown: getComputedStyle(content).display !== 'none', button: before && shows('.mg-hide') && !shows('.mg-show') }; }""")
     assert fe["spoiler"] and fe["spoiler"]["closed"] and fe["spoiler"]["opened"] and fe["spoiler"]["shown"] and fe["spoiler"]["button"], fe["spoiler"]
+    # a click on a block's heading selects all of it: copied with its tag, deleted, cut and pasted, typed over
+    def set_text(text):
+        fp.evaluate("""(v) => { const ta = document.querySelector('#message');
+            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(ta, v);
+            ta.dispatchEvent(new Event('input', { bubbles: true })); }""", text)
+        fp.wait_for_timeout(500)
+
+    def head_click(sel, button="left"):
+        b = ed.locator(".surface " + sel).first.bounding_box()
+        fp.mouse.click(b["x"] + 24, b["y"] + 12, button=button)
+        fp.wait_for_timeout(150)
+
+    def copied_text():
+        return frame.evaluate("""() => { const s = document""" + surf + """; const dt = new DataTransfer();
+            s.dispatchEvent(new ClipboardEvent('copy', { clipboardData: dt, bubbles: true, cancelable: true }));
+            return [dt.getData('text/plain'), dt.getData('text/html')]; }""")
+
+    QUOTE = '[quote="seller123"]quoted [b]words[/b]\nsecond line[/quote]'
+    set_text(f"one\n{QUOTE}\ntwo\n[spoiler]hidden[/spoiler]\nthree\n[code]x = 1[/code]\nfour\n[quote]nobody's[/quote]\nfive")
+    start = box()
+    for sel, bb in (("blockquote[data-who]", QUOTE), ("[data-bb=spoiler]", "[spoiler]hidden[/spoiler]"), ("pre", "[code]x = 1[/code]"), ("blockquote:not([data-who])", "[quote]nobody's[/quote]")):
+        head_click(sel)
+        text, html = copied_text()
+        assert text == bb and "picked" not in html, (sel, text, html)
+        assert ed.locator(".surface .picked").count() == 1, sel
+    head_click("blockquote[data-who]")
+    fp.screenshot(path=str(out / "66-forum-quote-selected.png"))
+    fp.keyboard.press("Delete")
+    fp.wait_for_timeout(300)
+    assert box().startswith("one\ntwo\n[spoiler]"), repr(box())
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    assert box() == start, repr(box())
+    # cut (the real clipboard), then pasted at the end
+    head_click("[data-bb=spoiler]")
+    fp.keyboard.press("Control+x")
+    fp.wait_for_timeout(300)
+    assert "spoiler" not in box() and "two\nthree" in box(), repr(box())
+    fp.keyboard.press("Control+End")
+    fp.keyboard.press("Control+v")
+    fp.wait_for_timeout(300)
+    assert box().rstrip().endswith("five\n[spoiler]hidden[/spoiler]"), repr(box())
+    # typed over; the right button selects it too; a click in the text still only puts the caret there
+    head_click("pre")
+    fp.keyboard.type("typed")
+    fp.wait_for_timeout(300)
+    assert "[code]" not in box() and "three\ntyped" in box(), repr(box())
+    # a quote put in a spoiler whole
+    head_click("blockquote[data-who]")
+    ed.locator("g-forum-editor-toolbar .b-spoiler").click()
+    fp.wait_for_timeout(300)
+    assert f"[spoiler]{QUOTE}[/spoiler]" in box(), repr(box())
+    inner = ed.locator(".surface blockquote[data-who] b").first.bounding_box()
+    fp.mouse.click(inner["x"] + 5, inner["y"] + 5)
+    fp.wait_for_timeout(150)
+    assert ed.locator(".surface .picked").count() == 0
+    head_click("blockquote[data-who]", button="right")
+    assert copied_text()[0] == QUOTE, copied_text()
+    fp.keyboard.press("Escape")
+
+    # the last thing in the box is a block: → at its end (or ↓ on its last line) leaves it for a line after it
+    def caret_in(sel, at="End"):
+        b = ed.locator(".surface " + sel).last.bounding_box()
+        fp.mouse.click(b["x"] + 30, b["y"] + b["height"] - 12)
+        fp.keyboard.press(at)
+
+    for name in ("quote", "spoiler", "code"):
+        for key in ("ArrowRight", "ArrowDown"):
+            sel = {"quote": "blockquote", "spoiler": "[data-bb=spoiler]", "code": "pre"}[name]
+            text = f"start\n[{name}]first\nlast line[/{name}]"
+            set_text(text)
+            caret_in(sel, "End" if key == "ArrowRight" else "Home")
+            fp.keyboard.press(key)
+            assert box() == text, f"{name} {key}: an empty line isn't text yet: {box()!r}"
+            fp.keyboard.type("after")
+            fp.wait_for_timeout(200)
+            assert box() == text + "\nafter", f"{name} {key}: {box()!r}"
+    # and the first thing: ← at its start (or ↑ on its first line) for a line before it
+    for name in ("quote", "spoiler", "code"):
+        for key in ("ArrowLeft", "ArrowUp"):
+            sel = {"quote": "blockquote", "spoiler": "[data-bb=spoiler]", "code": "pre"}[name]
+            text = f"[{name}]first line\nlast[/{name}]\nend"
+            set_text(text)
+            b = ed.locator(".surface " + sel).last.bounding_box()
+            fp.mouse.click(b["x"] + 30, b["y"] + 32)
+            fp.keyboard.press("Home" if key == "ArrowLeft" else "End")
+            fp.keyboard.press(key)
+            assert box() == text, f"{name} {key}: an empty line isn't text yet: {box()!r}"
+            fp.keyboard.type("before")
+            fp.wait_for_timeout(200)
+            assert box() == "before\n" + text, f"{name} {key}: {box()!r}"
+    # beside a block (nothing added): Enter puts empty lines above it, Backspace takes them away one by one
+    gaps = lambda: [ed.locator(".surface .gap-before").count(), ed.locator(".surface .gap-after").count()]
+
+    def press(*keys):
+        for k in keys:
+            fp.keyboard.press(k)
+            fp.wait_for_timeout(120)
+
+    Q = "[quote]ab[/quote]"
+    height = lambda: ed.locator(".surface blockquote").first.bounding_box()["y"]
+    set_text(Q)
+    top = height()
+    caret_in("blockquote", "Home")
+    press("ArrowUp")
+    assert gaps() == [1, 0] and height() == top and box() == Q, (gaps(), box())
+    fp.screenshot(path=str(out / "67-forum-caret-beside.png"))
+    press("Enter", "Enter")
+    assert box() == "\n\n" + Q and gaps() == [1, 0] and height() > top + 20, repr(box())
+    press("Backspace", "Backspace", "Backspace")
+    assert box() == Q and gaps() == [1, 0] and height() == top, repr(box())
+    # an empty line reached with the arrows goes too, with either key
+    for key in ("Delete", "Backspace"):
+        press("Enter", "ArrowUp")
+        assert gaps() == [0, 0], "the caret isn't on the empty line"
+        press(key)
+        assert box() == Q and gaps() == [1, 0] and height() == top, (key, box())
+    # towards the block: selected, then gone; taken back
+    press("Delete")
+    assert box() == Q and ed.locator(".surface .picked").count() == 1, repr(box())
+    press("Delete")
+    assert box() == "", repr(box())
+    press("Control+z")
+    assert box() == Q, repr(box())
+    # after it: Enter opens an empty line, Backspace takes it away, another selects the block
+    caret_in("blockquote")
+    press("ArrowDown")
+    assert gaps() == [0, 1] and box() == Q, (gaps(), box())
+    press("Enter")
+    assert gaps() == [0, 0]
+    fp.keyboard.type("x")
+    press("Backspace", "Backspace")
+    assert box() == Q and gaps() == [0, 1], (repr(box()), gaps())
+    press("Backspace")
+    assert ed.locator(".surface .picked").count() == 1
+    # back in with the arrow, and typing goes in the block
+    press("ArrowRight", "ArrowLeft")
+    fp.keyboard.type("c")
+    fp.wait_for_timeout(200)
+    assert box() == "[quote]abc[/quote]", repr(box())
+    # between two blocks; an empty line between text and a block
+    set_text(Q + "\n[spoiler]s[/spoiler]")
+    caret_in("blockquote")
+    press("ArrowRight")
+    assert gaps() == [0, 1]
+    fp.keyboard.type("mid")
+    fp.wait_for_timeout(200)
+    assert box() == Q + "\nmid\n[spoiler]s[/spoiler]", repr(box())
+    set_text("one\n\n" + Q)
+    surface.click(position={"x": 30, "y": 20})
+    press("End", "ArrowDown", "Delete")
+    assert box() == "one\n" + Q and gaps() == [1, 0], (repr(box()), gaps())
+    fp.keyboard.type("two")
+    fp.wait_for_timeout(200)
+    assert box() == "one\ntwo\n" + Q, repr(box())
+    # a click in the empty space under the last block; the toolbar puts its block there; pasted there
+    set_text(Q)
+    b = surface.bounding_box()
+    fp.mouse.click(b["x"] + 60, b["y"] + b["height"] - 30)
+    fp.wait_for_timeout(150)
+    assert gaps() == [0, 1], gaps()
+    ed.locator("g-forum-editor-toolbar .b-spoiler").click()
+    fp.keyboard.type("in")
+    fp.wait_for_timeout(200)
+    assert box() == Q + "\n[spoiler]in[/spoiler]", repr(box())
+    # everything selected (Ctrl+A) and replaced: typed over, pasted over, deleted – no quote's frame left behind
+    REPLY = '[quote="seller123"]old\nwords[/quote]\nmine'
+    paste_text = """v => { const dt = new DataTransfer(); dt.setData('text/plain', v);
+        document""" + surf + """.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); }"""
+    for start in (REPLY, Q, Q + "\n[spoiler]s[/spoiler]", "one\n" + Q, Q + "\n[list][*]a\n[/list]", REPLY + "\n"):
+        for how, want in (("type", "new"), ("paste", "pasted"), ("quote", REPLY), ("Delete", ""), ("Backspace", ""), ("Control+x", "")):
+            set_text(start)
+            surface.click(position={"x": 40, "y": 40})
+            press("Control+a")
+            if how == "type":
+                fp.keyboard.type("new")
+            elif how in ("paste", "quote"):
+                frame.evaluate(paste_text, want)
+            else:
+                press(how)
+            fp.wait_for_timeout(200)
+            assert box() == want, (start, how, box())
+            assert how == "quote" or ed.locator(".surface").locator("blockquote, ul, .bbtag").count() == 0, (start, how)
+    # part of the text, from a quote's start to the middle of the line after it: the line before stays a line
+    set_text("one\n" + Q + "\ntwo")
+    frame.evaluate("""() => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
+        const r = document.createRange(); r.setStart(s.querySelector('blockquote').firstChild, 0); r.setEnd(s.lastChild, 2); s.focus();
+        const sel = s.getRootNode().getSelection(); sel.removeAllRanges(); sel.addRange(r); }""")
+    press("Delete")
+    assert box() == "one\no", repr(box())
+    # on a later line ↑ stays in the block
+    set_text("[quote]ab\ncd[/quote]")
+    caret_in("blockquote", "Home")
+    fp.keyboard.press("ArrowUp")
+    fp.keyboard.type("X")
+    fp.wait_for_timeout(200)
+    assert box() == "[quote]Xab\ncd[/quote]", repr(box())
+    # not at the end: the arrow only moves the caret
+    set_text("[quote]ab[/quote]")
+    caret_in("blockquote", "Home")
+    fp.keyboard.press("ArrowRight")
+    fp.keyboard.type("X")
+    fp.wait_for_timeout(200)
+    assert box() == "[quote]aXb[/quote]", repr(box())
+    # a spoiler in a quote: out of the spoiler, then out of the quote; an empty new spoiler too
+    set_text("[quote]q [spoiler]s[/spoiler][/quote]")
+    caret_in("[data-bb=spoiler]")
+    fp.keyboard.press("ArrowRight")
+    fp.keyboard.press("ArrowRight")
+    fp.keyboard.type("out")
+    fp.wait_for_timeout(200)
+    assert box().replace("\n", "") == "[quote]q [spoiler]s[/spoiler][/quote]out", repr(box())
+    set_text("")
+    surface.click()
+    ed.locator("g-forum-editor-toolbar .b-spoiler").click()
+    fp.keyboard.press("ArrowRight")
+    fp.keyboard.type("free")
+    fp.wait_for_timeout(200)
+    assert box() == "[spoiler][/spoiler]\nfree", repr(box())
+    # selected by its heading: → goes after it as well
+    set_text("[quote]ab[/quote]")
+    head_click("blockquote")
+    fp.keyboard.press("ArrowRight")
+    fp.keyboard.type("next")
+    fp.wait_for_timeout(200)
+    assert box() == "[quote]ab[/quote]\nnext", repr(box())
+
     assert ed.locator(".banner", has_text="older part of Graal").count() == 0, "the page script's version doesn't match the editor's"
     fp.evaluate("""() => { const ta = document.querySelector('#message');
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(ta, 'Hello [b]forum[/b] and [foo]a custom tag[/foo] more [b]bold[/b]');
@@ -350,10 +577,65 @@ def run(T, v):
     assert not fp.evaluate("window.__sent === true"), "the forum's Send was pressed"
 
     # @mentions: the forum's own lookup, the name put in as its mention tag
+    # at the end of a long post: "Loading…" at once, then the names, all of it inside the editor's frame
+    kept = box()
+    set_text("\n".join(f"Line {i}" for i in range(60)))
+    surface.click()
+    fp.keyboard.press("Control+End")
+    fp.keyboard.type(" @bar")
+    wait = ed.locator(".names li.wait")
+    wait.wait_for(timeout=1000)
+    fe["loading"] = wait.inner_text()
+    names_in = """() => { const r = document.querySelector('g-forum-editor').shadowRoot.querySelector('.names').getBoundingClientRect();
+        const line = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface').getBoundingClientRect();
+        return { top: r.top, bottom: r.bottom, height: r.height, room: innerHeight, line: line.bottom }; }"""
+    fe["loadingAt"] = frame.evaluate(names_in)
+    fp.screenshot(path=str(out / "68-forum-names-loading.png"))
+    ed.locator(".names li:not(.wait)").first.wait_for(timeout=10000)
+    fe["namesAt"] = frame.evaluate(names_in)
+    for at in (fe["loadingAt"], fe["namesAt"]):
+        assert at["top"] >= 0 and at["bottom"] <= at["room"] and at["height"] > 20, at
+    assert wait.count() == 0, "still says Loading"
+    fp.screenshot(path=str(out / "69-forum-names-end.png"))
+    # the caret elsewhere (a click on another line, an arrow to the line above): the list closes – offered or still loading
+    line = surface.bounding_box()
+    fp.mouse.click(line["x"] + 30, line["y"] + 60)
+    fp.wait_for_timeout(200)
+    assert ed.locator(".names").count() == 0, "the names stay after a click on another line"
+    fp.keyboard.press("Control+End")
+    fp.keyboard.type("a")
+    ed.locator(".names").wait_for(timeout=1000)
+    fp.keyboard.press("ArrowLeft")
+    fp.wait_for_timeout(150)
+    assert ed.locator(".names").count() == 1, "an arrow within the name closes the list"
+    fp.keyboard.press("Home")
+    fp.wait_for_timeout(1500)
+    assert ed.locator(".names").count() == 0, "the names came after the caret left"
+    # it follows its line as the text scrolls, and hides while the line is out of sight
+    scroll = """async (by) => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
+        s.scrollTop += by; await new Promise(r => setTimeout(r, 250));
+        const n = document.querySelector('g-forum-editor').shadowRoot.querySelector('.names'); return n && n.getBoundingClientRect().bottom; }"""
+    fp.keyboard.press("Escape")
+    set_text("\n".join(f"Line {i}" for i in range(30)) + "\n@bar\n" + "\n".join(f"Line {i}" for i in range(60)))
+    frame.evaluate("""() => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
+        const t = [...s.childNodes].find(n => n.nodeValue === '@bar'); s.focus(); const r = document.createRange(); r.setStart(t, 4); r.collapse(true);
+        const sel = s.getRootNode().getSelection(); sel.removeAllRanges(); sel.addRange(r); s.scrollTop = 500; }""")
+    fp.keyboard.type("b")
+    ed.locator(".names li:not(.wait)").first.wait_for(timeout=10000)
+    at = frame.evaluate(scroll, 0)
+    moved = frame.evaluate(scroll, 40)
+    assert abs((at - moved) - 40) < 2, ("the names don't follow", at, moved)
+    assert frame.evaluate(scroll, 900) is None, "the names show with their line out of sight"
+    assert abs(frame.evaluate(scroll, -940) - at) < 2, "the names don't come back"
+    fp.keyboard.press("Escape")
+    fp.wait_for_timeout(150)
+    assert ed.locator(".names").count() == 0, "Escape leaves the names open"
+    set_text(kept)
+
     surface.click()
     fp.keyboard.press("Control+End")
     fp.keyboard.type(" @sel")
-    ed.locator(".names li").first.wait_for(timeout=10000)
+    ed.locator(".names li:not(.wait)").first.wait_for(timeout=10000)
     fe["names"] = ed.locator(".names li").all_inner_texts()
     fp.keyboard.press("Enter")
     fp.wait_for_timeout(300)
@@ -368,7 +650,7 @@ def run(T, v):
         const t = s.querySelector('[data-bb="foo"]').firstChild; s.focus(); const r = document.createRange(); r.setStart(t, t.length); r.collapse(true);
         const sel = s.getRootNode().getSelection(); sel.removeAllRanges(); sel.addRange(r); }""")
     fp.keyboard.type("l")
-    ed.locator(".names li").first.wait_for(timeout=10000)
+    ed.locator(".names li:not(.wait)").first.wait_for(timeout=10000)
     fp.keyboard.press("Enter")
     fp.wait_for_timeout(300)
     fe["memberTag"] = box()

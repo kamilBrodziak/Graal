@@ -39,7 +39,9 @@ the forum's preview and its @mention lookup.
    followed by a space or punctuation (phpBB's rule) becomes its picture (`smileyBeforeCaret`). editor/clipboard.js:
    copying gives HTML and the BBCode as plain text; pasting reads the HTML (DOMParser, never shown: page styles
    turned into b / i / u / s, the rest dropped) into BBCode. The preview follows the editor's scrolling (`fe.scroll`,
-   a share of the height; its frame is `allow-same-origin` without scripts so the editor can scroll it). Backspace right
+   a share of the height; its frame is `allow-same-origin` without scripts so the editor can scroll it). A click on a block's heading
+   (a quote's author or [quote], [spoiler], [code]) selects all of it (core/ui/rich-blocks.js): copying,
+   Delete and typing over it take the tag too. Backspace right
    after "1. " made a list undoes it (the browser's undo, twice). In both previews a spoiler (the forum's title with
    a button needing its script) becomes a `<details>`, closed as on the forum. The page script loads the forum's
    smilies and stylesheets in parallel (8 s a file; a smiley it can't fetch is drawn from the page's own picture),
@@ -89,7 +91,8 @@ the forum's preview and its @mention lookup.
   it (`tagTestMessage`); drawn -> the forum knows it (`tagTestResult`). Saved in the forum's profile (`taught`):
   known ones become editable, the others stay locked without the banner.
 - **@mentions**: the forum's own lookup (`get`, its address from the page) a moment after you type `@name`
-  (`lookupDelayMs`), cached per name; a name picked becomes `[smention u=<id>]name[/smention]` (what the forum's own
+  (`lookupDelayMs`), cached per name; the list says Loading… until they come, and opens over the line when
+  there's no room under it, follows its line as you scroll and closes when the caret leaves the name; a name picked becomes `[smention u=<id>]name[/smention]` (what the forum's own
   editor puts in), shown as a pill.
 
 ## Data

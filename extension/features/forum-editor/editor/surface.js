@@ -5,6 +5,8 @@ import { editorHtml } from "../render.js";
 import { RichSurface, element } from "../../../core/ui/rich-surface.js";
 
 const s = new RichSurface();
+// a click on their heading selects them whole: a quote, code, a spoiler, a tag of the forum's own
+s.useBlocks("blockquote, pre, .bbtag");
 
 /** The area, once drawn. @param {HTMLElement} el */
 export const useSurface = (el) => s.attach(el);
@@ -18,6 +20,13 @@ export const command = (cmd, value) => s.command(cmd, value);
 export const wordAtCaret = () => s.wordAtCaret();
 /** HTML at the caret (replacing the selection). @param {string} html */
 export const insert = (html) => s.insert(html);
+/** The same for what you paste: blocks (a quote, code, a spoiler) keep their tag. @param {string} html */
+export function insertPasted(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html;
+  if (t.content.querySelector("blockquote, pre, .bbtag.block")) s.insertElement(t.content);
+  else s.insert(html);
+}
 export const listMarkBeforeCaret = () => s.listMarkBeforeCaret();
 export const selectedFragment = () => s.selectedFragment();
 export const caretOffset = () => s.caretOffset();

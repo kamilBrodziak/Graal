@@ -54,5 +54,5 @@
         </span>
     </div>
     <div class="surface" contenteditable={editable} spellcheck="true" g:ref="surface" oninput={edit} onchange={headChanged}
-         onclick={headClick} onkeydown={keys}></div>
+         onclick={headClick} onkeydown={keys} oncopy={copyOut} oncut={copyOut} onpaste={pasteIn}></div>
 </div>

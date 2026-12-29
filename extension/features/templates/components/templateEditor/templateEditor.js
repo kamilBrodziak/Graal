@@ -33,10 +33,13 @@ const SHORTCUTS = { KeyB: 'bold', KeyI: 'italic', KeyU: 'underline', 'Shift+KeyX
 
 /** The catalog of a template's inputs, made again only when they or the language change (a new one draws the editors again). */
 const cache = { key: '', value: null };
+/** The clipboard's own type for a block copied here (its template text). */
+const COPIED = 'application/x-graal-template';
 
 const WORDS = ['repeat', 'between', 'betweenNone', 'onlyIf', 'otherwise', 'addOtherwise', 'removeOtherwise', 'remove', 'op_has', 'op_not', 'op_gt', 'op_is'];
 
 export class TemplateEditor extends Component {
+    static sheets = ['../../../../core/ui/rich-surface.css'];
     static api = ['text', 'template', 'readonly'];
     _text = '';
     _template = null;
@@ -102,6 +105,7 @@ export class TemplateEditor extends Component {
         const el = this.refs.surface;
         if (!el || this.rich.el === el) return;
         this.rich.attach(el);
+        this.rich.useBlocks('.bbtag.block, .tbox');
         this.rich.useHistory({
             read: () => this.currentText(),
             show: text => {
@@ -233,6 +237,32 @@ export class TemplateEditor extends Component {
         const h = this.rich.caretElement()?.closest('h3');
         if (h) return this.afterHeading(h);
         this.rich.command('insertLineBreak');
+    }
+
+    /** A block selected by its heading, copied or cut: its template text, and for pasting it here whole. */
+    copyOut(e) {
+        const block = this.rich.pickedBlock();
+        if (!block || !e.clipboardData) return;
+        e.preventDefault();
+        const box = document.createElement('div');
+        box.append(this.rich.selectedFragment());
+        const text = readBack(fromDom(box));
+        e.clipboardData.setData('text/plain', text);
+        e.clipboardData.setData(COPIED, text);
+        if (e.type === 'cut' && !this._readonly) this.rich.command('delete');
+    }
+
+    /** A block copied here, as a block again; anything else the browser pastes. */
+    pasteIn(e) {
+        const text = e.clipboardData?.getData(COPIED);
+        if (!text || this._readonly || e.target?.closest?.('[data-ui]')) return;
+        e.preventDefault();
+        const block = element(templateHtml(text, this.cat()));
+        if (block) this.rich.insertElement(block);
+        // drawn again: its settings' lists and names are this place's
+        const at = this.rich.caretOffset();
+        this.draw();
+        this.rich.placeCaret(at);
     }
 
     shortcut(e) {

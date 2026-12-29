@@ -3,7 +3,22 @@
 // BBCode – with the names offered for an @mention, and the previews beside it. What it shows and does is
 // ../../editor/editor-data.js.
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { fe, surfaceReady, edited, teach, forumPreview, pickMention, moveMention, closeMention, paste, copied, typedSmiley, typedListMark, undoListMark } from '../../editor/editor-data.js';
+import {
+    fe,
+    surfaceReady,
+    edited,
+    teach,
+    forumPreview,
+    pickMention,
+    moveMention,
+    placeMention,
+    closeMention,
+    paste,
+    copied,
+    typedSmiley,
+    typedListMark,
+    undoListMark,
+} from '../../editor/editor-data.js';
 import { inList, command, unwrapBlockAtStart } from '../../editor/surface.js';
 
 /** Keys with Ctrl (⌘ on a Mac) -> what they do; by the key's place, so they work with any keyboard layout. */
@@ -17,7 +32,12 @@ const SHORTCUTS = {
     'Shift+Digit8': () => command('insertUnorderedList'),
 };
 
+/** The list of names at its tallest, and the room it needs to the right (px). */
+const NAMES_HEIGHT = 240;
+const NAMES_WIDTH = 200;
+
 export class ForumEditor extends Component {
+    static sheets = ['../../../../core/ui/rich-surface.css'];
     fe = fe;
     drawn = false;
 
@@ -45,7 +65,7 @@ export class ForumEditor extends Component {
     }
 
     get hasNames() {
-        return fe.mention.items.length > 0;
+        return !fe.mention.away && (fe.mention.loading || fe.mention.items.length > 0);
     }
 
     get names() {
@@ -57,12 +77,22 @@ export class ForumEditor extends Component {
     }
 
     get namesAt() {
-        return { left: `${Math.round(fe.mention.x)}px`, top: `${Math.round(fe.mention.y + 4)}px` };
+        // the editor is a frame of its own, which cuts what goes past its edge: over the line when there's no room under it
+        const { x, top, bottom } = fe.mention;
+        const under = innerHeight - bottom - 8;
+        const up = under < NAMES_HEIGHT && top - 8 > under;
+        return {
+            left: `${Math.round(Math.max(4, Math.min(x, innerWidth - NAMES_WIDTH)))}px`,
+            top: up ? 'auto' : `${Math.round(bottom + 4)}px`,
+            bottom: up ? `${Math.round(innerHeight - top + 4)}px` : 'auto',
+            maxHeight: `${Math.round(Math.min(NAMES_HEIGHT, up ? top - 8 : under))}px`,
+        };
     }
 
     connectedCallback() {
         // leaving the editor for the forum's page (the frame loses focus) counts as leaving the box too
         this.listen(window, 'blur', () => this.leave());
+        this.listen(window, 'resize', placeMention);
     }
 
     renderedCallback() {
@@ -80,16 +110,17 @@ export class ForumEditor extends Component {
         edited();
     }
 
-    /** The preview follows the editor's scrolling (by how far down it is). */
+    /** The preview follows the editor's scrolling (by how far down it is), the names their line. */
     follow(e) {
         const el = e.currentTarget;
         const room = el.scrollHeight - el.clientHeight;
         fe.scroll = room > 0 ? el.scrollTop / room : 0;
+        placeMention();
     }
 
     keys(e) {
         if (undoListMark(e)) return;
-        if (fe.mention.items.length) {
+        if (fe.mention.items.length && !fe.mention.away) {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                 e.preventDefault();
                 return moveMention(e.key === 'ArrowDown' ? 1 : -1);
@@ -98,8 +129,8 @@ export class ForumEditor extends Component {
                 e.preventDefault();
                 return pickMention(fe.mention.items[fe.mention.at]);
             }
-            if (e.key === 'Escape') return closeMention();
         }
+        if (e.key === 'Escape') closeMention();
         if (this.shortcut(e)) return;
         if (e.key === 'Backspace' && !e.ctrlKey && !e.altKey && !e.metaKey && unwrapBlockAtStart()) {
             e.preventDefault();

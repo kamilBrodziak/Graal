@@ -26,7 +26,7 @@ import {
   memberTagAtCaret,
   replaceRange,
   useSurface,
-  insert,
+  insertPasted,
   smileyBeforeCaret,
   selectedFragment,
   listMarkBeforeCaret,
@@ -45,7 +45,7 @@ import { bbcodeOfHtml, copyOf } from "./clipboard.js";
  * Teach these found last ({ works, not, failed }); tab: the preview shown (local | forum); localVersion: bumped when
  * the As you type preview should draw again; forum: the forum's own preview ({ html, errors, text: the text it
  * shows, failed: refused | failed | none }); waiting: a request waiting for the forum's limits ({ until, why });
- * mention: the names offered for the @name being typed.
+ * mention: the names offered for the @name being typed (loading: asked, none to show yet), its line's place.
  */
 /** The page script this editor works with (page/editor.js VERSION). */
 export const PAGE_SCRIPT = 6;
@@ -67,7 +67,7 @@ export const fe = reactive({
   forum: { html: null, errors: [], text: null, failed: "" },
   loading: false,
   waiting: null,
-  mention: { items: [], at: 0, x: 0, y: 0 },
+  mention: noMention(),
 });
 
 /** The tags the forum knows (its page's and phpBB's own, plus what was taught), and the ones it doesn't. */
@@ -155,6 +155,7 @@ export function surfaceReady(el) {
   });
   draw();
   resetHistory(fe.text);
+  document.addEventListener("selectionchange", caretMoved);
 }
 
 /** The text drawn in the rich view. */
@@ -198,7 +199,7 @@ export function edited() {
 export function paste({ html, text }) {
   const bb = html ? bbcodeOfHtml(html) : text || "";
   if (!bb) return;
-  insert(editorHtml(parse(bb, { known }), { smilies: fe.page?.smilies || [] }));
+  insertPasted(editorHtml(parse(bb, { known }), { smilies: fe.page?.smilies || [] }));
 }
 
 /** Copied (or cut): the formatting for other editors, the BBCode for plain boxes. @returns {{ html: string, text: string } | null} */
@@ -348,6 +349,11 @@ export async function teach() {
 
 /* ---------- @mentions: the forum's own lookup ---------- */
 
+/** No list of names. */
+function noMention() {
+  return { items: /** @type {any[]} */ ([]), at: 0, loading: false, away: false, x: 0, top: 0, bottom: 0 };
+}
+
 let lookTimer = null;
 let typed = null;
 const lookups = new Map();
@@ -359,14 +365,50 @@ const CORE_NAMES = new Set([...CORE_TAGS, "flash", "attachment"]);
 const memberTags = () =>
   Object.keys(fe.looks || {}).filter((t) => /memberlist\.php[^"'>]*\{content\}/.test(fe.looks[t]));
 
+/** The name the caret is in: an @name, or a member's tag. */
+const nameAtCaret = () => (fe.page?.mention ? mentionAtCaret() || memberTagAtCaret(memberTags()) : null);
+
+/** The caret somewhere else than in the name being typed (a click, an arrow): no names offered. */
+function caretMoved() {
+  if (!typed) return;
+  const now = nameAtCaret()?.range;
+  const same = now?.startContainer === typed.range.startContainer && now?.startOffset === typed.range.startOffset;
+  if (!same) closeMention();
+}
+
 /** After a keystroke: an @name being typed asks the forum for names (a moment after you stop). */
 function lookFor() {
   const m = fe.page?.mention;
-  const at = m ? mentionAtCaret() || memberTagAtCaret(memberTags()) : null;
+  const at = nameAtCaret();
   if (!at || at.query.length < m.min) return closeMention();
   typed = at;
   clearTimeout(lookTimer);
-  lookTimer = setTimeout(() => lookUp(at), LIMITS.lookupDelayMs);
+  // the names already offered stay while they still fit what you've typed; without any: it says it's loading
+  const q = at.query.toLowerCase();
+  if (!lookups.has(q))
+    offer(
+      at,
+      fe.mention.items.filter((x) => x.name.toLowerCase().includes(q)),
+      true,
+    );
+  lookTimer = setTimeout(() => lookUp(at), lookups.has(q) ? 0 : LIMITS.lookupDelayMs);
+}
+
+/** The list by the name being typed. @param {{ rect: DOMRect }} at @param {any[]} items @param {boolean} [loading] */
+function offer(at, items, loading = false) {
+  const { left, top, bottom } = at.rect;
+  fe.mention = { items, at: 0, loading: loading && !items.length, away: false, x: left, top, bottom };
+  placeMention();
+}
+
+/** The list stays by the name being typed as the text scrolls; not shown while that line is out of sight. */
+export function placeMention() {
+  if (!typed || !(fe.mention.items.length || fe.mention.loading)) return;
+  const line = typed.range.getBoundingClientRect();
+  const area = surface()?.getBoundingClientRect();
+  if (!area || !line.height) return;
+  const away = line.bottom < area.top + 4 || line.top > area.bottom - 4;
+  Object.assign(fe.mention, { x: line.left, top: line.top, bottom: line.bottom, away });
 }
 
 async function lookUp(at) {
@@ -376,7 +418,10 @@ async function lookUp(at) {
     const url = new URL(fe.page.mention.url);
     url.searchParams.set("q", at.query);
     const r = await ask(fe.page.host, "lookup", () => getLookup(url.href));
-    if (!r || r.outcome !== "ok") return;
+    if (!r || r.outcome !== "ok") {
+      if (typed === at) closeMention();
+      return;
+    }
     try {
       items = mentionChoices(JSON.parse(r.text), at.query.replace(/\s+/g, " "));
     } catch {
@@ -388,13 +433,13 @@ async function lookUp(at) {
   if (typed !== at) return;
   // a member's tag takes a member, not a group
   if (at.member) items = items.filter((x) => !x.group);
-  fe.mention = { items, at: 0, x: at.rect.left, y: at.rect.bottom };
+  offer(at, items);
 }
 
 export function closeMention() {
   typed = null;
   clearTimeout(lookTimer);
-  if (fe.mention.items.length) fe.mention = { items: [], at: 0, x: 0, y: 0 };
+  if (fe.mention.items.length || fe.mention.loading) fe.mention = noMention();
 }
 
 /** A name picked: the @name typed becomes the forum's mention. @param {{ bb: string }} choice */

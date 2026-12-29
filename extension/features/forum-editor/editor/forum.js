@@ -19,23 +19,25 @@ import { send } from "./bridge.js";
  */
 export async function ask(host, kind, run, onWait = () => {}) {
   const key = `forumRequests:${host}`;
-  return navigator.locks.request(`mg-forum:${host}`, async () => {
-    for (;;) {
+  // the wait for its turn is outside the lock: a name lookup goes ahead of a preview that has to wait longer
+  for (;;) {
+    const got = await navigator.locks.request(`mg-forum:${host}`, async () => {
       const log = (await chrome.storage.local.get(key))[key];
       const { wait, why } = waitFor(log, kind, Date.now());
-      if (!wait) break;
-      if (kind === "lookup" && wait > 3000) return null;
-      onWait({ until: Date.now() + wait, why });
-      await new Promise((r) => setTimeout(r, Math.min(wait, 1000)));
-    }
-    onWait(null);
-    const r = (await run()) || { status: 0, text: "" };
-    if (r.__error) return { status: 0, text: r.__error, outcome: "failed" };
-    const outcome = answerKind(r.status, r.text);
-    const log = (await chrome.storage.local.get(key))[key];
-    await chrome.storage.local.set({ [key]: noteRequest(log, Date.now(), outcome) });
-    return { status: r.status, text: r.text, outcome };
-  });
+      if (wait) return { wait, why };
+      onWait(null);
+      const r = (await run()) || { status: 0, text: "" };
+      if (r.__error) return { answer: { status: 0, text: r.__error, outcome: "failed" } };
+      const outcome = answerKind(r.status, r.text);
+      const now = (await chrome.storage.local.get(key))[key];
+      await chrome.storage.local.set({ [key]: noteRequest(now, Date.now(), outcome) });
+      return { answer: { status: r.status, text: r.text, outcome } };
+    });
+    if (got.answer) return got.answer;
+    if (kind === "lookup" && got.wait > 3000) return null;
+    onWait({ until: Date.now() + got.wait, why: got.why });
+    await new Promise((r) => setTimeout(r, Math.min(got.wait, 1000)));
+  }
 }
 
 /** The forum's preview of a text: the request through the page (its form's fields, the preview action). */
