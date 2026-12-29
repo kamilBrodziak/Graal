@@ -42,6 +42,10 @@ export const rs = {
     get sell() {
         return reactive(state.sell);
     },
+    /** earnings.json: sales without an offer, tips (features/earnings/book.js) */
+    get earnings() {
+        return reactive(state.earnings);
+    },
     /** inserts.json: other people's inserts (features/inserts/insert.js) */
     get inserts() {
         return reactive(state.inserts);

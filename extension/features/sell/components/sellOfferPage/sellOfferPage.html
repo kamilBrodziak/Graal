@@ -10,9 +10,11 @@
         <div class="acts">
             <g-menu-button class="putup" look="primary" label={labels.putUp} heading={labels.putUpHeading} items={putItems} align="right"
                            onpick={putUp}></g-menu-button>
+            <button g:if={canSell} type="button" class="recordsale" onclick={openSale}>{labels.recordSale}</button>
             <button type="button" class="danger" onclick={askRemove}>{labels.remove}</button>
         </div>
     </div>
+    <g-sell-sale-dialog g:if={selling} offer={offer} onclose={closeSale}></g-sell-sale-dialog>
     <div class="msub">
         <a href="#/sell">{labels.back}</a>
         <span g:for={facts} g:item="f" key={f}>{f}</span>

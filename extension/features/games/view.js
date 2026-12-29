@@ -6,6 +6,7 @@ import { features } from "../../app/reactive-state.js";
 import { reactive } from "../../core/vendor/reactivity.js";
 import { norm } from "./bgg.js";
 import { homeOf, parentOf } from "./family.js";
+import { piecesIn } from "./pieces.js";
 import { emptyFilters } from "../../core/filters.js";
 import { FILTERS } from "./filters.js";
 
@@ -136,7 +137,8 @@ export const niceDate = (d) => {
 
 /**
  * Where an item is on this page ("#/games?show=kind:id": the Orders page's links): the tab and the row holding it – a
- * game's own row, an expansion's or your entry's under its game, a universal upgrade's on its tab. -> { tab, key } or null
+ * game's own row, an expansion's or your entry's under its game (an entry partly sold: the pieces you still have), a
+ * universal upgrade's on its tab. -> { tab, key } or null
  */
 export function rowOfItem(db, choice) {
   const at = choice.indexOf(":");
@@ -156,8 +158,10 @@ export function rowOfItem(db, choice) {
   } else if (kind === "extra") {
     const x = db.extras?.[id];
     if (!x) return null;
-    if (!x.baseId) return { tab: "universal", key: `u:${x.id}` };
+    const tab = TABS.find((t) => !t.universal && piecesIn(db, x, t.test).n)?.id;
+    if (!x.baseId) return tab ? { tab, key: `l:${x.id}` } : { tab: "universal", key: `u:${x.id}` };
     game = db.items[x.baseId] || null;
+    if (tab && (!game || tab !== tabFor(game))) return { tab, key: `l:${x.id}` };
   } else if (kind === "bundle") game = db.items[db.bundles?.[id]?.baseId] || null;
   if (!game) return null;
   // a game put under another one in the same tab is in that game's row

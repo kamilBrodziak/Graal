@@ -3,6 +3,7 @@
 // (app/app.js › route): { tag, open?(at), refresh?() } – structure.test.js checks every one.
 export const ROUTES = {
   "": () => import("../features/models/models-page.js"),
+  tips: () => import("../features/earnings/tips-page.js"),
   "model/:id": () => import("../features/models/model-page.js"),
   templates: () => import("../features/templates/templates-page.js"),
   "templates/model": () => import("../features/templates/model-template-page.js"),
@@ -19,6 +20,7 @@ export const ROUTES = {
   buy: () => import("../features/buy/buy-page.js"),
   sell: () => import("../features/sell/sell-page.js"),
   "sell/:id": () => import("../features/sell/offer-page.js"),
+  sales: () => import("../features/earnings/sales-page.js"),
   import: () => import("../features/models/import-page.js"),
   plans: () => import("../features/models/plans-page.js"),
   games: () => import("../features/games/games-page.js"),

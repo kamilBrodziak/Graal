@@ -1,0 +1,7 @@
+/* a sale that brought more, or less, than the thing cost you */
+.gain {
+    color: var(--color-success);
+}
+.loss {
+    color: var(--color-critical);
+}

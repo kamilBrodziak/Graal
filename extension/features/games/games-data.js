@@ -5,8 +5,9 @@ import { state, saveBgg, saveSettings, priceConverter, ensureRates } from '../..
 import { rs, dataVersion, bumpData, toRaw, live, features, priv } from '../../app/reactive-state.js';
 import { autosave } from '../../core/data/autosave.js';
 import { extrasOf } from './bgg.js';
+import { boughtOf, boughtTimes, leftOf, piecesIn } from './pieces.js';
 import { countedExpansions, standalonesOf, isUnder, homeOf, parentOf, needsNoSleeves } from './family.js';
-import { gameCost, costStats, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
+import { gameCost, costStats, countedCost, priced, effectivePrice, bundlesOf, bundleOfItem, formatMoney } from './costs.js';
 import { shippingShare } from '../orders/data.js';
 import { peopleOf } from './play-results.js';
 import { dataProblems } from './problems.js';
@@ -50,6 +51,11 @@ export const kindOf = it => (toRaw(raw().extras?.[it.id]) === toRaw(it) ? 'extra
 export const orderKind = it => (toRaw(raw().bundles?.[it.id]) === toRaw(it) ? 'bundle' : kindOf(it));
 export const isExtra = it => kindOf(it) === 'extra';
 export const isBundle = it => orderKind(it) === 'bundle';
+/** Its picture (`small`: the thumbnail first); your own entry has its game's. */
+export const pictureOf = (it, small = false) => {
+    const x = isExtra(it) ? rs.bgg.items[it.baseId] : it;
+    return (small ? x?.thumbnail || x?.image : x?.image || x?.thumbnail) || '';
+};
 /** What dates / prices an item: its bundle's paid when it's in one. */
 export const paidOf = it => bundleOfItem(raw(), kindOf(it), it.id)?.paid || it.paid;
 export const lacksHere = (it, what) => lacks({ paid: paidOf(it) }, what);
@@ -84,13 +90,36 @@ export const tabGames = () => tabAllGames().filter(g => !isUnder(raw(), toRaw(g)
 
 /* ---------- which tab an item counts in ---------- */
 // every item counts in exactly one tab, its own status's: an expansion with its game when both are in the
-// tab, else on its own ("expansions whose game is in another tab"); your own upgrades go with their game
+// tab, else on its own ("expansions whose game is in another tab"); your own upgrades go with their game, but the
+// pieces of them you sold (pieces.js)
 export const expInTab = e => tabOf().test(e);
-/** The tab's expansions whose game isn't in it: the one they count under (family.js homeOf) is none of the tab's games
+/** The pieces of your own entry that count in this tab, { left, gone, n }: of a universal upgrade, on its own tab, the ones you still have. */
+export const piecesHere = x => {
+    const db = raw();
+    const it = toRaw(x);
+    if (!tabOf().universal) return piecesIn(db, it, y => tabOf().test(y));
+    const left = x.baseId ? 0 : leftOf(db, it.id);
+    return { left, gone: 0, n: left };
+};
+/** How many you got in all, sold ones too. */
+export const piecesOf = x => boughtOf(raw(), toRaw(x));
+/** The times it was bought before the purchase its price is of: [{ at, n, paid, order }]. */
+export const boughtBefore = x => (isBundle(x) ? [] : boughtTimes(raw(), toRaw(x)).slice(0, -1));
+/** Your own entries for a game (null: for any game) with pieces in this tab. */
+const extrasHere = baseId => extrasOf(raw(), baseId).filter(x => piecesHere(x).n > 0);
+/** An item's pieces here when it's your own entry (BGG's are where BGG says). */
+const ownPieces = it => (isExtra(it) ? piecesHere(it) : undefined);
+/** Your universal upgrades you still have, reactive (the tab of theirs). */
+export const universalsHere = () => extrasHere(null).map(live);
+/** How many of them you still have some of, whatever tab is open (its tab's count). */
+export const universalCount = () => extrasOf(raw(), null).filter(x => leftOf(raw(), x.id)).length;
+/** The tab's expansions and entries of yours whose game isn't in it. An expansion's game: the one they count under (family.js homeOf) is none of the tab's games
  * – those put under another game too, whose expansions show in that game's row. */
 export const looseHere = () => {
     const ids = new Set(tabAllGames().map(g => g.id));
-    return allItems().filter(it => it.type === 'expansion' && it.inCollection && expInTab(it) && !ids.has(homeOf(raw(), toRaw(it), gameHere)));
+    const exps = allItems().filter(it => it.type === 'expansion' && it.inCollection && expInTab(it) && !ids.has(homeOf(raw(), toRaw(it), gameHere)));
+    const own = tabOf().universal ? [] : Object.values(rs.bgg.extras || {}).filter(x => !ids.has(x.baseId) && piecesHere(x).n > 0);
+    return [...exps, ...own];
 };
 /** A game's expansions in this tab (oldest first): the ones counting under it. */
 export const expsOf = g =>
@@ -99,7 +128,7 @@ export const expsOf = g =>
         .sort((a, b) => (a.year || 0) - (b.year || 0) || a.name.localeCompare(b.name))
         .map(live);
 /** A game's expansions in this tab and your own entries for it. */
-export const ownKidsOf = g => [...expsOf(g), ...extrasOf(raw(), g.id).map(live)];
+export const ownKidsOf = g => [...expsOf(g), ...extrasHere(g.id).map(live)];
 /** The standalone games put under a game that count in this tab, reactive. */
 export const standalonesHere = g => standalonesOf(raw(), g.id).filter(gameHere).map(live);
 /** Everything a game's row holds: its expansions and entries, and each game put under it with its own. */
@@ -166,7 +195,7 @@ export function gramsOf(u) {
 export const sleeveless = it => needsNoSleeves(raw(), toRaw(it), gameHere);
 
 /** The lists Card counts… can read, any of them together: tabs of the page (view.js TABS). */
-export const CARD_LISTS = ['own', 'preordered', 'wishlist'];
+export const CARD_LISTS = ['own', 'preordered', 'prevowned', 'wishlist'];
 const saveLists = autosave(saveSettings);
 /** The lists picked (settings.json cardsFrom). */
 export const cardLists = () => CARD_LISTS.filter(id => rs.settings.cardsFrom.includes(id));
@@ -202,17 +231,14 @@ export const approx = exact => (exact ? '' : '≈ ');
 export const money = (amount, currency, prefix = '') => priv(`${prefix}${formatMoney(amount, currency)}`);
 
 /** A game with its expansions, upgrades, bundles, sleeves and insert in the page currency. */
-export const costOf = g => cached(`g:${g.id}`, () => gameCost(raw(), toRaw(g), view.currency, priceConverter(), materials(), expInTab, { shipping: showShipping(), here: gameHere }));
+export const costOf = g =>
+    cached(`g:${g.id}`, () => gameCost(raw(), toRaw(g), view.currency, priceConverter(), materials(), expInTab, { shipping: showShipping(), here: gameHere, pieces: piecesHere }));
 
-/** One item on its own (an expansion whose game is in another tab, a universal upgrade): its price + shipping. */
-export function itemCost(it, kind) {
+/** One item on its own (its game is in another tab, a universal upgrade): its price + shipping, of the pieces here. */
+export function itemCost(it) {
     dataVersion.value;
-    const conv = priceConverter();
-    if (!priced(it.paid)) return null;
-    const r = conv(effectivePrice(it.paid).total, it.paid.currency, view.currency, it.paid.date);
-    const sh = showShipping() && shippingShare(raw(), kind, it.id);
-    const s = sh ? conv(sh.amount, sh.currency, view.currency, sh.date) : { value: 0, exact: true };
-    return { total: r.value + s.value, exact: r.exact && s.exact };
+    const r = countedCost(raw(), kindOf(it), toRaw(it), view.currency, priceConverter(), { shipping: showShipping(), pieces: ownPieces(it) });
+    return r && { total: r.value, exact: r.exact };
 }
 
 /** The tab's cost figures (the tiles, the Total filter's average, the open game's rank). */
@@ -221,9 +247,10 @@ export const tabStats = () =>
         const games = tabGames().map(toRaw);
         const st = costStats(raw(), games, view.currency, priceConverter(), materials(), {
             expansionFilter: expInTab,
-            loose: looseHere().map(toRaw),
+            loose: looseHere().map(it => ({ it: toRaw(it), pieces: ownPieces(it) })),
             shipping: showShipping(),
             here: gameHere,
+            pieces: piecesHere,
         });
         return { ...st, games: games.length };
     });
@@ -255,9 +282,9 @@ export function breakdown(g) {
         const c = costOf(g);
         const conv = priceConverter();
         const db = raw();
-        const of = x => [[toRaw(x), 'bgg'], ...expsOf(x).map(e => [toRaw(e), 'bgg']), ...extrasOf(db, x.id).map(e => [e, 'extra']), ...bundlesOf(db, x.id).map(b => [b, 'bundle'])];
+        const of = x => [[toRaw(x), 'bgg'], ...expsOf(x).map(e => [toRaw(e), 'bgg']), ...extrasHere(x.id).map(e => [e, 'extra']), ...bundlesOf(db, x.id).map(b => [b, 'bundle'])];
         const bought = [g, ...standalonesHere(g)].flatMap(of).filter(([it]) => priced(it.paid));
-        const sum = f => bought.reduce((a, x) => a + f(...x), 0);
+        const sum = f => bought.reduce((a, [it, kind]) => a + f(it, kind) * (kind === 'extra' ? piecesHere(it).n / piecesOf(it) : 1), 0);
         const inCur = (amount, it) => conv(amount, it.paid.currency, view.currency, it.paid.date).value;
         const discount = sum(it => inCur(effectivePrice(it.paid).discount, it));
         const shipping = showShipping()

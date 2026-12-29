@@ -86,7 +86,7 @@ def run(T, v):
     page.wait_for_selector("g-sell-consider-row", timeout=10000)
     page.evaluate(for_trade, True)
     print("CONSIDER", json.dumps(idea)[:900], flush=True)
-    tabs.nth(0).click()
+    tabs.filter(has_text="For sale").click()
     # only games you own: one you used to own isn't offered
     page.locator("g-sell-page g-suggest-field input").type("Ricochet")
     page.wait_for_timeout(300)
@@ -146,25 +146,42 @@ def run(T, v):
     page.wait_for_selector("g-sell-page .offer", timeout=10000)
     offer["row"] = deep_text(page.locator("g-sell-page .offer").first)
     assert "250" in offer["row"], f"the offers list: {offer['row']!r}"
-    page.locator("g-sell-page g-tab-bar button").nth(2).click()
+    page.locator("g-sell-page g-tab-bar button", has_text="List post").click()
     page.wait_for_selector("g-sell-page g-sell-preview g-preview-box", timeout=10000)
     offer["list"] = deep_text(page.locator("g-sell-page g-sell-preview .pv")).replace(" ", " ")[:900]
     assert "250 zł" in offer["list"], f"the list post: {offer['list']!r}"
     page.screenshot(path=str(out / "08j-sell-list.png"), full_page=True)
-    page.locator("g-sell-page g-tab-bar button").nth(0).click()
+    page.locator("g-sell-page g-tab-bar button", has_text="For sale").click()
     page.locator("g-sell-page .offer").first.click()
     page.wait_for_selector("g-sell-offer-rail", timeout=10000)
+    # ---- Record a sale… at the top of the offer: a popup; one copy, so it's sold; removed on Listings, it's for sale again ----
+    page.locator("g-sell-offer-page .recordsale").click()
+    popup = page.locator("g-sell-sale-dialog")
+    assert not popup.locator("input.count").count() and not popup.locator(".closesw").count(), "one copy: nothing to count or end"
+    assert popup.locator("input.price").input_value() == "250" and "each" not in deep_text(popup)
+    page.screenshot(path=str(out / "08j-record-sale.png"))
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    assert not popup.count() and page.locator("g-sell-offer-page .recordsale").count() == 1, "Esc records nothing"
+    page.locator("g-sell-offer-page .recordsale").click()
+    popup.locator(".save").click()
+    page.wait_for_timeout(500)
+    assert not popup.count() and not page.locator("g-sell-offer-page .recordsale").count(), "sold: nothing left to record"
     page.locator("g-sell-offer-rail g-tab-bar button").nth(4).click()
-    page.wait_for_selector("g-sell-offer-listings .soldsw", timeout=10000)
-    page.locator("g-sell-offer-listings .soldsw .track").click()
-    page.wait_for_timeout(600)
+    page.locator("g-sell-offer-listings .removesale").click()
+    page.wait_for_timeout(300)
+    assert page.locator("g-sell-offer-page .recordsale").count() == 1, "the sale removed: for sale again"
+    # ---- the same from the offers list ----
     page.goto(base + "#/sell")
+    page.locator("g-sell-page .offer .recordsale").first.click()
+    popup.locator(".save").click()
+    page.wait_for_timeout(600)
     page.wait_for_selector("g-sell-page g-tab-bar", timeout=10000)
-    page.locator("g-sell-page g-tab-bar button").nth(2).click()
+    page.locator("g-sell-page g-tab-bar button", has_text="List post").click()
     page.wait_for_timeout(400)
     assert page.locator("g-sell-page g-sell-preview").count() == 0, "a sold offer is still in the list post"
-    page.locator("g-sell-page g-tab-bar button").nth(1).click()
-    page.wait_for_selector("g-sell-page .offer", timeout=10000)
+    page.goto(base + "#/sales")
+    page.wait_for_selector("g-earnings-sales .salerow a", timeout=10000)
     offer["preview"] = offer["preview"][:400]
     print("OFFER", json.dumps(offer)[:900], flush=True)
     # ---- an expansion offer: from an expansion in the collection, its base game the game; three copies, one sold ----
@@ -206,16 +223,17 @@ def run(T, v):
     page.wait_for_selector("g-sell-offer-price input.copies", timeout=10000)
     page.locator("g-sell-offer-price input.copies").fill("3")
     page.wait_for_timeout(300)
-    rail.nth(4).click()
-    page.wait_for_selector("g-sell-offer-listings .addsale", timeout=10000)
-    page.locator("g-sell-offer-listings .addsale").click()
+    page.locator("g-sell-offer-page .recordsale").click()
+    page.locator("g-sell-sale-dialog .save").click()
     page.wait_for_timeout(600)
+    rail.nth(4).click()
     exp["sales"] = page.locator("g-sell-offer-listings .sale").count()
     assert exp["sales"] == 1, f"a copy sold: {exp['sales']}"
     page.goto(base + "#/sell")
     page.wait_for_selector("g-sell-page g-tab-bar", timeout=10000)
-    page.locator("g-sell-page g-tab-bar button").nth(0).click()
+    page.locator("g-sell-page g-tab-bar button", has_text="For sale").click()
     page.wait_for_selector("g-sell-page .offer", timeout=10000)
+    page.screenshot(path=str(out / "08k-sell-list-row.png"))
     exp["row"] = deep_text(page.locator("g-sell-page .offer").first)
     assert page.locator("g-sell-page .offer .copies").count() == 1, f"an offer with a copy sold is still for sale: {exp['row']!r}"
     page.screenshot(path=str(out / "08k-sell-expansion.png"), full_page=True)

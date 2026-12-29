@@ -9,7 +9,7 @@ import { indexed } from '../games/lookup.js';
 import { gameCost, formatMoney, bundleOfItem } from '../games/costs.js';
 import { isUnder, standalonesOf } from '../games/family.js';
 import { materials, showShipping, insertsFor } from '../games/games-data.js';
-import { soldFigures } from '../sell/sell-data.js';
+import { saleFigures } from '../earnings/earnings-data.js';
 import { purchases } from './spending.js';
 import { playList, countsByGame, minutesByGame } from './play-figures.js';
 import { ownedGames } from './collection.js';
@@ -137,8 +137,8 @@ function materialsSpent(db, cur, conv) {
 /** When a kept game or expansion came to you: its price's date (its bundle's when it's in one). */
 export const boughtOn = (db, it) => (bundleOfItem(db, 'bgg', it.id)?.paid || it.paid)?.date || '';
 
-/** Your sales' figures (Sell › Sold), while Selling is on. */
-export const sales = () => (features().sell ? soldFigures() : null);
+/** Your sales' figures (Market › Sales), while Selling is on. */
+export const sales = () => (features().sell ? saleFigures() : null);
 
 /** A game's address on the Games page (its row open). */
 export const gameLink = it => `#/games?show=bgg:${it.id}`;

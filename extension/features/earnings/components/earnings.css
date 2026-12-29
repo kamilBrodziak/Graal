@@ -1,0 +1,62 @@
+/* what the Sales and Tips pages share: the figures, the lists beside each other, the table */
+.toolrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+.figures {
+    display: block;
+    margin-bottom: var(--space-4);
+}
+.lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+.lists .card {
+    margin: 0;
+}
+.lists h2 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-lg);
+}
+.num {
+    text-align: right !important;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.date {
+    white-space: nowrap;
+}
+.formrow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0 var(--space-4);
+    align-items: end;
+}
+.wide {
+    grid-column: 1 / -1;
+}
+.btns {
+    display: flex;
+    gap: var(--space-2);
+}
+.acts {
+    text-align: right !important;
+    white-space: nowrap;
+}
+.acts .icon + .icon {
+    margin-left: var(--space-1);
+}
+/* a row with something open under it: one with it */
+tr.open > td {
+    background: var(--color-surface-alt);
+    border-bottom: 0 !important;
+}
+tr.under > td {
+    padding: 0 !important;
+    background: var(--color-surface-alt);
+}

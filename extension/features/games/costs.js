@@ -6,6 +6,7 @@ import { extrasOf } from "./bgg.js";
 import { countedExpansions, standalonesOf } from "./family.js";
 import { shippingShare } from "../orders/data.js";
 import { lookup } from "./lookup.js";
+import { boughtTimes, costsOf, kindIn, leftOf, soldOf } from "./pieces.js";
 
 export const CURRENCIES = ["PLN", "EUR", "USD"]; // the default set; Settings › Currencies picks yours
 // rates on 2026-11-26 (rounded); editable in Settings
@@ -31,12 +32,60 @@ export function formatMoney(amount, currency) {
 const asConv = (conv) =>
   typeof conv === "function" ? conv : (a, f, t) => ({ value: convert(a, f, t, conv), exact: false });
 
+/** What a purchase cost in a currency, with its share of its order's shipping when asked: { value, exact }. */
+function valueOf(db, kind, id, paid, order, currency, c, shipping) {
+  const r = c(effectivePrice(paid).total, paid.currency, currency, paid.date);
+  const sh = shipping && shippingShare(db, kind, id, order || undefined);
+  if (!sh) return r;
+  const s = c(sh.amount, sh.currency, currency, sh.date);
+  return { value: r.value + s.value, exact: r.exact && s.exact };
+}
+
+/**
+ * What an item (or a bundle) cost each time it was bought: { total, left (what the pieces you still have cost), of (what
+ * each recorded sale took), exact }, or null with no price. `sale`: one to work out as well, `without`: one not to count;
+ * `more`: what else is part of its price ([{ at, value }]).
+ */
+export function spentOn(db, kind, it, currency, conv, { shipping = false, sale = null, without = "", more = [] } = {}) {
+  const c = asConv(conv);
+  let exact = true;
+  const times = kind === "bundle" ? [{ at: "", n: 1, paid: it.paid, order: null }] : boughtTimes(db, it);
+  if (!more.length && !times.some((t) => priced(t.paid))) return null;
+  const buys = times.map(({ at, n, paid, order }) => {
+    if (!priced(paid)) return { at, n, value: 0 };
+    const v = valueOf(db, kind, it.id, paid, order, currency, c, shipping);
+    exact = exact && v.exact;
+    return { at, n, value: v.value };
+  });
+  const sales = Object.entries(it.sold || {})
+    .filter(([id]) => id !== without)
+    .map(([id, s]) => ({ id, at: String(s.at || ""), n: Number(s.n) || 1 }));
+  const all = [...buys, ...more.map((x) => ({ n: 0, ...x }))];
+  const { left, of } = costsOf(all, sale ? [...sales, sale] : sales);
+  return { total: all.reduce((a, b) => a + b.value, 0), left, of, exact };
+}
+
+/**
+ * What an item adds to a tab's total: all it cost, or – once some of it was sold – what the pieces counting there did
+ * (`pieces`: { left, gone }; an item of BGG's is where BGG says: what you have of it while you own it).
+ */
+export function countedCost(db, kind, it, currency, c, { shipping = false, pieces = undefined } = {}) {
+  const s = spentOn(db, kind, it, currency, c, { shipping });
+  if (!s) return null;
+  const { total, left, exact } = s;
+  if (pieces) return { value: (pieces.left ? left : 0) + (pieces.gone ? total - left : 0), exact };
+  // sold, and not bought again: BGG hasn't heard of the sale yet
+  const some = !!it.sold && !!it.status?.own && left > 0.005;
+  return { value: some ? left : total, exact };
+}
+
 /**
  * What a game cost with everything bought for it: the game, its expansions in your collection (any kept
  * status; an expansion of several games counts under one: family.js homeOf), your own expansions / upgrades, and the
  * games put under it with all of theirs, each converted with the rate of its purchase date. `opts.only`: just
  * these items (ids: what a sell offer has of it) – a bundle then counts only with the game itself. `opts.here`: which
- * games count (default: in your collection and passing `expansionFilter`).
+ * games count (default: in your collection and passing `expansionFilter`). `opts.pieces`: how many of an entry of yours
+ * count, { left, gone, n } (the others are in another tab: pieces.js piecesIn); default all.
  * { total, parts: [{ name, kind, amount, exact }], count, exact }
  */
 export function gameCost(db, game, currency, conv, materials = null, expansionFilter = null, opts = {}) {
@@ -50,26 +99,12 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
     const r = c(amount, materials.currency, currency, "");
     parts.push({ name, kind, amount: r.value, exact: r.exact });
   };
-  const add = (it, kind) => {
-    if (!priced(it?.paid)) return;
-    // what it really cost (discount, VAT), converted with the rate of its purchase date
-    const r = c(effectivePrice(it.paid).total, it.paid.currency, currency, it.paid.date);
-    let amount = r.value;
-    let exact = r.exact;
-    // with the Shipping switch on: its share of its order's shipping
-    if (opts.shipping) {
-      const sh = shippingShare(
-        db,
-        kind === "game" || kind === "expansion" ? "bgg" : kind === "bundle" ? "bundle" : "extra",
-        it.id,
-      );
-      if (sh) {
-        const s = c(sh.amount, sh.currency, currency, sh.date);
-        amount += s.value;
-        exact = exact && s.exact;
-      }
-    }
-    parts.push({ name: it.name, kind, amount, exact });
+  // what it really cost (discount, VAT), converted with the rate of its purchase date; `opts.shipping`: with its share
+  // of its order's
+  const add = (it, kind, pieces) => {
+    const as = kind === "game" || kind === "expansion" ? kindIn(db, it) : kind === "bundle" ? "bundle" : "extra";
+    const r = countedCost(db, as, it, currency, c, { shipping: opts.shipping, pieces });
+    if (r) parts.push({ name: it.name, kind, amount: r.value, exact: r.exact });
   };
   const want = (it) => !opts.only || opts.only.has(it.id);
   const here = opts.here || ((g) => !!g.inCollection && (!expansionFilter || expansionFilter(g)));
@@ -77,7 +112,10 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
   // expansionFilter: only those in the same Games tab (each item counts in its own status's tab)
   const exps = countedExpansions(db, game.id, here).filter((e) => (!expansionFilter || expansionFilter(e)) && want(e));
   for (const e of exps) add(e, "expansion");
-  for (const x of extrasOf(db, game.id).filter(want)) add(x, x.kind);
+  for (const x of extrasOf(db, game.id).filter(want)) {
+    const pieces = opts.pieces?.(x);
+    if (!pieces || pieces.n) add(x, x.kind, pieces);
+  }
   // bundles bought for this game (one price for the game and / or expansions and upgrades)
   if (want(game)) for (const b of bundlesOf(db, game.id)) add(b, "bundle");
   if (materials) {
@@ -107,9 +145,36 @@ export function gameCost(db, game, currency, conv, materials = null, expansionFi
 }
 
 /**
+ * What a sale's things cost ({ ref: a bgg.json item's or your own entry's id, qty: how many, default all you still have }),
+ * sold on `at` (default: today): of the purchases before it, less what the other sales took (pieces.js costsOf); a
+ * bundle counts with the game it's listed under. `sale`: its id when it's recorded. In `currency`, at each purchase's
+ * date; 0 with nothing priced.
+ */
+export function itemsCost(db, things, currency, conv, { sale = "", at = "9999" } = {}) {
+  const c = asConv(conv);
+  let sum = 0;
+  for (const { ref, qty } of things) {
+    const it = db.items[ref] || db.extras?.[ref];
+    if (!it) continue;
+    const more = bundlesOf(db, ref)
+      .filter((b) => priced(b.paid))
+      .map((b) => ({
+        at: String(b.paid.date || ""),
+        value: valueOf(db, "bundle", b.id, b.paid, null, currency, c).value,
+      }));
+    const n = qty ?? Math.max(1, leftOf(db, ref) || soldOf(it));
+    const id = sale || "new";
+    const s = spentOn(db, kindIn(db, it), it, currency, c, { more, without: sale, sale: { id, at: at || "9999", n } });
+    sum += s?.of[id] || 0;
+  }
+  return sum;
+}
+
+/**
  * Tiles for a list of games: the most expensive (with everything), the average and the total. Unpriced games
  * are left out of the average. opts.expansionFilter: which expansions count with their game; opts.loose:
- * expansions counted on their own (their game is in another tab) – in the total, not in the average / top.
+ * things counted on their own (their game is in another tab) – in the total, not in the average / top: { it, pieces:
+ * of your own entry } each.
  */
 export function costStats(db, games, currency, conv, materials = null, opts = {}) {
   const costs = games
@@ -117,13 +182,10 @@ export function costStats(db, games, currency, conv, materials = null, opts = {}
     .map((g) => ({ g, ...gameCost(db, g, currency, conv, materials, opts.expansionFilter, opts) }))
     .filter((c) => c.count);
   const c = asConv(conv);
-  const shipOf = (e) => {
-    const sh = opts.shipping && shippingShare(db, "bgg", e.id);
-    return sh ? c(sh.amount, sh.currency, currency, sh.date).value : 0;
-  };
   const loose = (opts.loose || [])
-    .filter((e) => priced(e?.paid))
-    .map((e) => c(effectivePrice(e.paid).total, e.paid.currency, currency, e.paid.date).value + shipOf(e));
+    .map(({ it, pieces }) => countedCost(db, kindIn(db, it), it, currency, c, { shipping: opts.shipping, pieces }))
+    .filter(Boolean)
+    .map((r) => r.value);
   const gamesTotal = costs.reduce((s, x) => s + x.total, 0);
   const top = costs.reduce((best, x) => (!best || x.total > best.total ? x : best), null);
   return {

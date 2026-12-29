@@ -10,8 +10,14 @@ const INDEX = Symbol("mg-lookup");
 function build(db) {
   /** @type {Map<string, any>} */
   const orderByItem = new Map();
+  /** @type {Map<string, any[]>} the times it was bought before: orders/data.js earlierOf */
+  const earlierByItem = new Map();
   for (const o of Object.values(db.orders || {}))
-    for (const m of o.items || []) if (!orderByItem.has(`${m.kind}:${m.id}`)) orderByItem.set(`${m.kind}:${m.id}`, o);
+    for (const m of o.items || []) {
+      const key = `${m.kind}:${m.id}`;
+      if (m.paid) (earlierByItem.get(key) || earlierByItem.set(key, []).get(key)).push({ order: o, m });
+      else if (!orderByItem.has(key)) orderByItem.set(key, o);
+    }
   /** @type {Map<string, any>} */
   const bundleByItem = new Map();
   for (const b of Object.values(db.bundles || {}))
@@ -27,7 +33,7 @@ function build(db) {
     for (const b of it.myBaseId ? [it.myBaseId] : it.baseIds || [])
       (expansionsByBase.get(b) || expansionsByBase.set(b, []).get(b)).push(it);
   }
-  return { orderByItem, bundleByItem, expansionsByBase, standalonesByGame };
+  return { orderByItem, earlierByItem, bundleByItem, expansionsByBase, standalonesByGame };
 }
 
 /** Runs `fn` (a synchronous draw) with the index; nested calls reuse it. -> what `fn` returns */

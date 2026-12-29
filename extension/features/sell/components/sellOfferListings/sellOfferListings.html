@@ -5,24 +5,27 @@
         <span class="lab"><span>{r.name}</span><span class="r small">{r.since}</span></span>
         <input type="url" class="listing" value={r.url} placeholder={labels.urlPlaceholder} onchange={setUrl} />
     </div>
-    <template g:if={single}>
-        <g-switch-toggle class="soldsw" checked={sold} label={labels.sold} hint={labels.soldHint} onchange={setSold}></g-switch-toggle>
-    </template>
-    <template g:else>
+    <template g:if={hasSales}>
         <span class="k2">{labels.salesHeading}</span>
         <p class="hint">{salesHint}</p>
     </template>
-    <div class="f2 sale" g:for={sales} g:item="s" key={s.id}>
-        <div class="fld">
-            <span class="lab"><span>{labels.soldAt}</span></span>
-            <input type="date" name="at" value={s.at} onchange={setSaleAt} />
+    <div class="sale" g:for={sales} g:item="r" key={r.s.id}>
+        <div class="f3">
+            <div class="fld">
+                <span class="lab"><span>{labels.soldAt}</span></span>
+                <input type="date" name="at" value={r.s.at} onchange={setSaleAt} />
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.soldPrice}</span></span>
+                <div class="money"><input type="number" min="0" step="any" value={r.s.amount} oninput={setSaleAmount} /><span
+                          class="muted">{currency}</span></div>
+            </div>
+            <div class="fld" g:if={r.cost}>
+                <span class="lab"><span>{labels.salePaid}</span></span>
+                <span class="paid">{r.cost}</span>
+            </div>
         </div>
-        <div class="fld">
-            <span class="lab"><span>{labels.soldPrice}</span><button g:if={!single} type="button" class="icon danger r"
-                        title={labels.removeSale} onclick={removeSale}>×</button></span>
-            <div class="money"><input type="number" min="0" step="any" value={s.amount} oninput={setSaleAmount} /><span
-                      class="muted">{currency}</span></div>
-        </div>
+        <g-sell-sale-parts g:if={r.hasLines} lines={r.lines} onqty={setWent}></g-sell-sale-parts>
+        <button type="button" class="link danger removesale" onclick={removeSale}>{labels.removeSale}</button>
     </div>
-    <button g:if={!single} type="button" class="link addsale" disabled={soldOut} onclick={addSale}>{labels.addSale}</button>
 </div>

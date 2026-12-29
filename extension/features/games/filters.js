@@ -5,6 +5,9 @@ import { AVERAGE_PRESETS, DATE_PRESETS, LONG_AGO_PRESETS, inRange } from "../../
 import { STATUS_KEYS } from "./bgg-xml.js";
 import { SLEEVED } from "./cards.js";
 
+/** How something you had was sold (earnings/book.js saleOf): the Sale filter's values. */
+export const SALE_HOW = ["gained", "lost", "unknown", "with", "none"];
+
 /**
  * prices: only on tabs with prices. own: also for things that aren't a game with a row of its own (an expansion whose
  * game is in another tab, a universal upgrade).
@@ -33,6 +36,8 @@ export const FILTERS = {
     picks: ["without", "with"],
     presets: AVERAGE_PRESETS,
   },
+  sale: { kind: "list", values: SALE_HOW, prices: true, own: true },
+  soldOn: { kind: "range", type: "date", prices: true, own: true, presets: DATE_PRESETS },
   costPerPlay: { kind: "range", type: "money", min: 0, step: "any", prices: true },
   rating: { kind: "range", type: "number", min: 1, max: 10, step: 0.1, picks: ["none"] },
   bggRating: { kind: "range", type: "number", min: 1, max: 10, step: 0.1 },
@@ -58,6 +63,7 @@ export const FILTERS = {
 /** The Filters panel's categories: one is shown at a time. */
 export const GROUPS = [
   { id: "buying", filters: ["bought", "total", "costPerPlay"] },
+  { id: "selling", filters: ["sale", "soldOn"] },
   { id: "plays", filters: ["plays", "lastPlayed"] },
   { id: "players", filters: ["players", "playTime", "weight"] },
   { id: "ratings", filters: ["rating", "bggRating"] },
@@ -91,7 +97,7 @@ export function valuesOf(id, it) {
 /**
  * What the filters look at in a row; games-filters.js works each out only when a filter asks.
  * @typedef {{ item: any, statuses: string[], insert: boolean, sleeved: string, expansions: boolean, date: string, lacksDate: boolean,
- *   lacksPrice: boolean, total: number | null, plays: number, lastPlayed: string }} Row
+ *   sale: { how: string, at: string } | null, lacksPrice: boolean, total: number | null, plays: number, lastPlayed: string }} Row
  */
 
 /** @type {Record<string, (v: any, row: Row) => boolean>} (a list without one: valuesOf) */
@@ -102,6 +108,8 @@ export const TESTS = {
   expansions: (v, row) => row.expansions === (v.pick === "yes"),
   bought: (v, row) => (v.pick ? row.lacksDate === (v.pick === "without") : inRange(row.date, v)),
   total: (v, row) => (v.pick ? row.lacksPrice === (v.pick === "without") : inRange(row.total, v)),
+  sale: (v, row) => !!row.sale && v.includes(row.sale.how),
+  soldOn: (v, row) => inRange(row.sale?.at || null, v),
   // a game never played has cost all of it so far
   costPerPlay: (v, row) => row.total !== null && inRange(row.total / Math.max(1, row.plays), v),
   rating: (v, row) => (v.pick ? !row.item.rating : inRange(row.item.rating || null, v)),

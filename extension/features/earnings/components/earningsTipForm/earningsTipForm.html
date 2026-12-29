@@ -1,0 +1,31 @@
+<div class="card tipform">
+    <h2>{labels.heading}</h2>
+    <p class="hint">{labels.hint}</p>
+    <div class="formrow">
+        <div class="fld">
+            <span class="lab"><span>{labels.at}</span></span>
+            <input type="date" name="at" value={draft.at} onchange={setText} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.amount}</span></span>
+            <input type="number" class="amount" min="0" step="any" value={draft.amount} oninput={setAmount} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.currency}</span></span>
+            <select name="currency" value={draft.currency} onchange={setText}>
+                <option g:for={currencyList} g:item="c" key={c.id} value={c.id}>{c.id}</option>
+            </select>
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.by}</span></span>
+            <input type="text" name="by" value={draft.by} placeholder={labels.byPlaceholder} oninput={setText} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{labels.model}</span></span>
+            <g-suggest-field find={findModel} placeholder={labels.modelPlaceholder} onpick={pickModel} ontext={typeModel}>
+            </g-suggest-field>
+        </div>
+    </div>
+    <div class="btns"><button type="button" class="primary save" disabled={cantSave} onclick={save}>{labels.save}</button><button
+                type="button" onclick={done}>{labels.cancel}</button></div>
+</div>

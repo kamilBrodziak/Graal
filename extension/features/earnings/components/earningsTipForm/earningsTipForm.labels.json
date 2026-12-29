@@ -1,0 +1,28 @@
+{
+    "en": {
+        "heading": "Add a tip",
+        "hint": "For tips that came another way than PayPal: those come with its report.",
+        "at": "When",
+        "amount": "How much",
+        "currency": "Currency",
+        "by": "Through",
+        "byPlaceholder": "Revolut, buycoffee.to…",
+        "model": "Model",
+        "modelPlaceholder": "optional",
+        "save": "Save",
+        "cancel": "Cancel"
+    },
+    "pl": {
+        "heading": "Dodaj napiwek",
+        "hint": "Dla napiwków, które przyszły inaczej niż przez PayPala: tamte są w jego raporcie.",
+        "at": "Kiedy",
+        "amount": "Ile",
+        "currency": "Waluta",
+        "by": "Przez",
+        "byPlaceholder": "Revolut, buycoffee.to…",
+        "model": "Model",
+        "modelPlaceholder": "opcjonalnie",
+        "save": "Zapisz",
+        "cancel": "Anuluj"
+    }
+}

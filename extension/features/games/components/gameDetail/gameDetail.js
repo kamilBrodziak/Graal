@@ -5,7 +5,7 @@
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { LANGS, BASE } from '../../../../core/lang.js';
 import { tabOf, view, INNER, innerOn, pricesOn } from '../../view.js';
-import { isExtra, kidsOf, localName, showSleeves, insertsFor } from '../../games-data.js';
+import { isExtra, pictureOf, kidsOf, localName, showSleeves, insertsFor } from '../../games-data.js';
 
 export class GameDetail extends Component {
     static sheets = ['../games.css'];
@@ -21,7 +21,7 @@ export class GameDetail extends Component {
     /** Every inner tab the row could have. */
     get allCounts() {
         const g = this.item;
-        if (this.kind === 'universal') return { bought: null, names: null };
+        if (this.kind === 'universal' || isExtra(this.item)) return { bought: null, names: null };
         if (this.kind === 'loose') return { bought: null, about: null, materials: null, names: null, stats: null };
         return {
             bought: 1 + kidsOf(g).length,
@@ -53,7 +53,7 @@ export class GameDetail extends Component {
     }
 
     get img() {
-        return this.item.image || this.item.thumbnail;
+        return pictureOf(this.item);
     }
 
     get names() {

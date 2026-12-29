@@ -155,6 +155,11 @@ export class LineEditor extends Component {
         return format(p.date ? this.labels.replace : this.labels.replaceNoDate, { price: formatMoney(p.price, p.currency), date: p.date || '' });
     }
 
+    /** Bought once more in this order (not an order seen before: the item's price may be from it). */
+    get canAgain() {
+        return !!this.had && !this.l.known;
+    }
+
     get mixed() {
         return this.s.mixed;
     }
@@ -269,6 +274,12 @@ export class LineEditor extends Component {
 
     setReplace(e) {
         this.l.replace = e.currentTarget.checked;
+        if (this.l.replace) this.l.again = false;
+    }
+
+    setAgain(e) {
+        this.l.again = e.currentTarget.checked;
+        if (this.l.again) this.l.replace = false;
     }
 
     setCur(e) {

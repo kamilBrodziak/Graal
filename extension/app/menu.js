@@ -37,6 +37,8 @@ export function showInMenu(pattern) {
   menu.page = pattern;
   if (pattern === "" || pattern === "model/:id") menu.last.library = "";
   if (pattern === "inserts" || pattern === "insert/:id") menu.last.library = "inserts";
+  if (pattern === "tips") menu.last.library = "tips";
   if (pattern === "buy") menu.last.market = "buy";
   if (pattern === "sell" || pattern === "sell/:id") menu.last.market = "sell";
+  if (pattern === "sales") menu.last.market = "sales";
 }

@@ -18,6 +18,18 @@ READ_MODELS = """async () => {
     return out;
 }""" % CONFIG
 
+OLD_MODELS = """async () => {
+    const d = await (await %s).getDirectoryHandle('models');
+    for (const id of ['old-1', 'old-2']) {
+        const w = await (await d.getFileHandle(`${id}.json`, { create: true })).createWritable();
+        await w.write(JSON.stringify({ id, title: id, game: '', updatedLocal: '2026-01-02T03:04:05.000Z', features: [], tags: [], stats: {}, sections: {}, inputs: {}, published: {}, files: {} }));
+        await w.close();
+    }
+}""" % CONFIG
+OLD_MODELS_GONE = """async () => {
+    const d = await (await %s).getDirectoryHandle('models');
+    for (const id of ['old-1', 'old-2']) await d.removeEntry(`${id}.json`);
+}""" % CONFIG
 
 def run(T, v):
     """T: the run (its browser, app page, folders); v: what earlier stages left for later ones."""
@@ -204,5 +216,63 @@ def run(T, v):
     st = next(m for m in page.evaluate(READ_MODELS) if m["id"] == model["id"])["sections"].get("closing") or {}
     assert "text" not in st and "base" not in st, f"after Use the template's text: {st!r}"
     assert "Thanks!" in page.inner_text(".pv"), "the preview shows the template's text again"
+    # Tip link: yours in Settings, a code on every model, the default template's fixed link pointed at it, each site named
+    page.goto(base + "#/settings/publish")
+    tip = page.locator("g-settings-publish input.tipurl")
+    tip.wait_for(state="attached", timeout=10000)
+    page.locator("g-settings-page .vtabs button", has_text="Publishing").click()
+    tip.fill("https://www.paypal.com/donate/?hosted_button_id=EXAMPLE")
+    tip.press("Tab")
+    page.wait_for_timeout(1000)
+    code = next(m for m in page.evaluate(READ_MODELS) if m["id"] == model["id"]).get("tipCode") or ""
+    assert len(code) == 6, f"the model's tip code: {code!r}"
+    page.goto(base + "#/templates/model")
+    page.wait_for_selector("g-section-template-page .rail .oi", timeout=10000)
+    page.locator("g-section-template-page .rail .oi", has_text="Enjoy!").first.click()
+    page.wait_for_timeout(400)
+    surface.click()
+    page.keyboard.press("Control+End")
+    page.keyboard.press("Enter")
+    page.keyboard.type("Donate")
+    page.keyboard.press("Control+Shift+ArrowLeft")
+    link_btn = page.locator("g-template-editor .tbtn", has_text="Link").first
+    link_btn.click()
+    page.locator("g-template-editor .menu .ask input").fill("https://old.example.com/tip")
+    page.locator("g-template-editor .menu .ask button").click()
+    page.wait_for_timeout(1500)
+    assert "[url=https://old.example.com/tip]Donate[/url]" in read_sec("Enjoy!")["text"], read_sec("Enjoy!")["text"][-160:]
+    # opened again, the caret in the link: it goes somewhere else now
+    page.reload()
+    page.wait_for_selector("g-section-template-page .rail .oi", timeout=10000)
+    page.locator("g-section-template-page .rail .oi", has_text="Enjoy!").first.click()
+    page.wait_for_timeout(400)
+    surface.locator("a", has_text="Donate").click()
+    link_btn.click()
+    page.screenshot(path=str(out / "08e-tip-link.png"))
+    page.locator("g-template-editor .menu .pick", has_text="Tip link").first.click()
+    page.wait_for_timeout(1500)
+    tpl["tip"] = read_sec("Enjoy!")["text"][-60:]
+    assert "[url={{tipLink}}]Donate[/url]" in tpl["tip"], tpl["tip"]
+    page.goto(base + f"#/model/{model['id']}")
+    page.wait_for_selector("g-model-page", timeout=10000)
+    page.wait_for_timeout(500)
+    href = page.locator(".pv a", has_text="Donate").first.get_attribute("href") or ""
+    assert "hosted_button_id=EXAMPLE&item_name=" in href and f"%2C%20{code}%29" in href, f"the model's tip link: {href}"
+    # models from before tip codes get one each when the app starts, once; "last modified" stays
+    page.evaluate(OLD_MODELS)
+    codes = []
+    for _ in range(2):
+        page.reload()
+        page.wait_for_selector("g-model-page", timeout=10000)
+        page.wait_for_timeout(1500)
+        now = {m["id"]: m for m in page.evaluate(READ_MODELS)}
+        codes.append([now[i].get("tipCode") or "" for i in ("old-1", "old-2")])
+        assert all(now[i]["updatedLocal"] == "2026-01-02T03:04:05.000Z" for i in ("old-1", "old-2")), "last modified moved"
+        assert now[model["id"]]["tipCode"] == code, "a model's code changed"
+    assert all(len(c) == 6 for c in codes[0]) and len({*codes[0], code}) == 3, f"the old models' codes: {codes}"
+    assert codes[0] == codes[1], f"the codes changed on the next start: {codes}"
+    page.evaluate(OLD_MODELS_GONE)
+    page.reload()
+    page.wait_for_selector("g-model-page", timeout=10000)
     print("TEMPLATE", json.dumps(tpl)[:700], flush=True)
     v.update({"tpl_forum": tpl})

@@ -2,7 +2,7 @@
 // Stats page · what you spent: every price in bgg.json (games, expansions, your upgrades and expansions, bundles) as a
 // purchase in one currency – each converted with the rate of its purchase date – with its discount, its shipping (its
 // own and its share of the order's) and the order's shop. The page sums them per year, month, shop, currency and kind.
-import { pricedKinds, orderOfItem, shippingShare } from "../orders/data.js";
+import { pricedKinds, orderOfItem, shippingShare, purchasesOf } from "../orders/data.js";
 import { priced, effectivePrice } from "../games/costs.js";
 import { tally } from "./tally.js";
 
@@ -10,6 +10,7 @@ import { tally } from "./tally.js";
  * @typedef {{ key: string, kind: string, what: string, id: string, name: string, date: string, shop: string,
  *   currency: string, original: number, price: number, discount: number, shipping: number, amount: number,
  *   exact: boolean }} Purchase
+ * key: the item's; of one bought before (and again since) also its order's.
  * kind: bgg / extra / bundle (the order's word); what: game / expansion / upgrade / yourExpansion / universal /
  * bundle; original: what you paid in its own currency (discount off, its own shipping on); price: that converted;
  * shipping: its own shipping and its share of the order's, converted; amount: price + the order's share.
@@ -23,7 +24,7 @@ export function whatOf(kind, it) {
 }
 
 /**
- * Every priced item as a purchase in `currency`.
+ * Every priced item as a purchase – each time it was bought – in `currency`.
  * @param {any} db @param {string} currency
  * @param {(amount: number, from: string, to: string, date: string) => { value: number, exact: boolean }} conv
  * @returns {Purchase[]}
@@ -31,25 +32,27 @@ export function whatOf(kind, it) {
 export function purchases(db, currency, conv) {
   /** @type {Purchase[]} */
   const out = [];
-  for (const [kind, it] of pricedKinds(db)) {
-    if (!priced(it.paid)) continue;
-    const p = it.paid;
+  for (const [kind, it, p, order] of pricedKinds(db).flatMap(([kind, it]) =>
+    purchasesOf(db, kind, it).map((x) => /** @type {[string, any, any, any]} */ ([kind, it, x.paid, x.order])),
+  )) {
+    if (!priced(p)) continue;
     const from = (p.currency || "PLN").toUpperCase();
     const date = p.date || "";
     const ep = effectivePrice(p);
     const price = conv(ep.total, from, currency, date);
     const discount = ep.discount ? conv(ep.discount, from, currency, date).value : 0;
     const own = ep.shipping ? conv(ep.shipping, from, currency, date).value : 0;
-    const sh = shippingShare(db, kind, it.id);
+    const of = order || orderOfItem(db, kind, it.id);
+    const sh = shippingShare(db, kind, it.id, of);
     const share = sh ? conv(sh.amount, sh.currency, currency, sh.date) : { value: 0, exact: true };
     out.push({
-      key: `${kind}:${it.id}`,
+      key: `${kind}:${it.id}${order ? `@${order.id}` : ""}`,
       kind,
       what: whatOf(kind, it),
       id: it.id,
       name: it.name || "",
       date,
-      shop: orderOfItem(db, kind, it.id)?.shop || "",
+      shop: of?.shop || "",
       currency: from,
       original: ep.total,
       price: price.value,

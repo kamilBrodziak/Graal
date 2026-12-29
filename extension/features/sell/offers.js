@@ -5,6 +5,7 @@
 // expansions you own (not preordered ones) and your own upgrades, the sleeves you put on them, your inserts for it and its BGG facts.
 // An expansion offer starts from the expansion (from BGG or your own), its game being the base game.
 import { basesOf, expansionsOf, extrasOf, findGame, shortExpansionName } from "../games/bgg.js";
+import { leftOf } from "../games/pieces.js";
 import { gameFacts } from "./facts.js";
 import { OFFER_TYPES } from "./template/defaults.js";
 import { copiesLeft, lastSale, salesOf, soldOut } from "./stock.js";
@@ -150,7 +151,7 @@ export function newOffer(
   /** @type {{ id?: string, kind: string, name: string, ref?: string, lang?: string, note?: string, price?: number | null }[]} */
   const items = [];
   const exps = game && !picked ? expansionsOf(db, game.id).filter((e) => e.inCollection && e.status?.own) : [];
-  const extras = game && !picked ? extrasOf(db, game.id) : [];
+  const extras = game && !picked ? extrasOf(db, game.id).filter((x) => leftOf(db, x.id)) : [];
   if (picked)
     items.push({
       kind: "expansion",
@@ -321,34 +322,6 @@ export function suggestPrice(paid, share) {
   const v = (paid * share) / 100;
   const step = v < 100 ? 5 : 10;
   return Math.max(step, Math.round(v / step) * step);
-}
-
-/**
- * What your sales brought: { count, sold, paid, diff } in `currency` (each converted at its sale's date) – every copy
- * sold, of sold-out offers and of ones still for sale; `paid` counting only the sales with a price paid recorded (and
- * `diff` only those).
- * @param {any[]} offers @param {string} currency @param {(amount: number, from: string, to: string, date: string) => number} convert
- */
-export function soldStats(offers, currency, convert) {
-  let sold = 0;
-  let paid = 0;
-  let soldWithPaid = 0;
-  let count = 0;
-  for (const o of offers)
-    for (const sale of salesOf(o)) {
-      count++;
-      const from = o.price?.currency || currency;
-      const at = sale.at || "";
-      const amount = parseAmount(sale.amount);
-      const v = amount === null ? 0 : convert(amount, from, currency, at);
-      sold += v;
-      const p = parseAmount(sale.paid);
-      if (p !== null) {
-        paid += convert(p, from, currency, at);
-        soldWithPaid += v;
-      }
-    }
-  return { count, sold, paid, diff: soldWithPaid - paid };
 }
 
 /**

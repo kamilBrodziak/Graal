@@ -1,0 +1,11 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{labels.heading}</h2>
+            <button type="button" class="icon" title={labels.cancel} onclick={shut}>×</button>
+        </div>
+        <div class="modal-body">
+            <g-sell-sale-form offer={offer} ondone={recorded} oncancel={shut}></g-sell-sale-form>
+        </div>
+    </div>
+</div>

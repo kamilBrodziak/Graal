@@ -41,7 +41,7 @@
       "features"
     ],
     "extension/features/orders/": ["games", "orders", "stats", "games_after", "log_and_games", "features"],
-    "extension/features/sell/": ["photos", "sell_templates", "sell", "teach", "fill", "features", "posts"],
+    "extension/features/sell/": ["photos", "sell_templates", "sell", "teach", "fill", "features", "posts", "earnings"],
     "extension/features/templates/": ["model_template", "sell_templates", "features", "posts"],
     "extension/features/settings/": [
       "settings",
@@ -57,6 +57,7 @@
     ],
     "extension/features/forum-editor/": ["forum_editor", "model_template"],
     "extension/features/log/": ["log_and_games", "menu", "features"],
+    "extension/features/earnings/": ["earnings"],
     "extension/features/buy/": ["buy", "menu"],
     "extension/features/stats/": ["stats", "posts"],
     "extension/features/posts/": ["posts", "buy"],

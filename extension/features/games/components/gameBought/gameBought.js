@@ -6,14 +6,15 @@
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { confirmModal } from '../../../../core/ui/dom.js';
 import { state } from '../../../../app/state.js';
-import { rs, live, plain, toRaw, bumpData } from '../../../../app/reactive-state.js';
+import { rs, live, plain, toRaw, bumpData, features } from '../../../../app/reactive-state.js';
 import { shortExpansionName, expansionsOf, extrasOf, yearText } from '../../bgg.js';
-import { bundleOfItem } from '../../costs.js';
+import { bundleOfItem, priced, effectivePrice } from '../../costs.js';
+import { soldOf } from '../../pieces.js';
 import { canPutUnder, homeOf, otherBases } from '../../family.js';
 import { statusBadgeList } from '../../badges.js';
 import { forgetItem } from '../../../orders/data.js';
-import { tabOf, bggUrl, pricesOn } from '../../view.js';
-import { raw, kindOf, kindKey, isExtra, kidsOf, ownKidsOf, standalonesHere, familyBundles, gameHere, persist } from '../../games-data.js';
+import { tabOf, bggUrl, pricesOn, niceDate } from '../../view.js';
+import { raw, kindOf, kindKey, isExtra, piecesHere, piecesOf, boughtBefore, money, kidsOf, ownKidsOf, standalonesHere, familyBundles, gameHere, persist } from '../../games-data.js';
 
 const statusText = it =>
     statusBadgeList(it, true)
@@ -29,6 +30,8 @@ export class GameBought extends Component {
     /** the row whose expansion (or game) is being moved to another game / whose variant is being typed */
     movingKey = '';
     variantKey = '';
+    /** the row whose number of pieces is being typed */
+    piecesKey = '';
 
     get game() {
         return this.kind === 'game';
@@ -81,7 +84,8 @@ export class GameBought extends Component {
             persist();
         } else if (e.detail === 'variant') {
             this.variantKey = r.key;
-        } else if (e.detail === 'delete') this.removeExtra(r);
+        } else if (e.detail === 'pieces') this.piecesKey = r.key;
+        else if (e.detail === 'delete') this.removeExtra(r);
         else if (e.detail === 'deleteBundle') this.removeBundle(r);
     }
 
@@ -111,6 +115,25 @@ export class GameBought extends Component {
             delete it.paid.variant;
             if (!Object.keys(it.paid).length) delete it.paid;
         }
+        persist();
+    }
+
+    piecesKeydown(e, { r }) {
+        if (e.key === 'Enter') e.currentTarget.blur();
+        else if (e.key === 'Escape') {
+            e.currentTarget.value = r.left;
+            e.currentTarget.blur();
+        }
+    }
+
+    /** How many of your own entry you have (the ones sold come on top): over what its order says. */
+    piecesDone(e, { r }) {
+        if (this.piecesKey !== r.key) return;
+        const n = Math.floor(Number(e.currentTarget.value));
+        this.piecesKey = '';
+        if (!(n > 0) || n === r.left) return;
+        const before = boughtBefore(r.it).reduce((a, b) => a + b.n, 0);
+        r.it.qty = Math.max(1, n + soldOf(toRaw(r.it)) - before);
         persist();
     }
 
@@ -212,6 +235,8 @@ export class GameBought extends Component {
         const exp = !extra && it.type === 'expansion';
         const bundle = inBundle ? null : bundleOfItem(db, kindOf(it), it.id);
         const key = `${inBundle ? `b:${inBundle.id}:` : ''}${kindOf(it)}:${it.id}`;
+        const here = extra ? piecesHere(it) : { left: 0, n: 1 };
+        const all = extra ? piecesOf(it) : 1;
         const also = exp ? otherBases(db, toRaw(it), homeOf(db, toRaw(it), gameHere)) : [];
         return {
             key,
@@ -229,9 +254,15 @@ export class GameBought extends Component {
             link: !extra && it.type === 'expansion' && tabOf().edit && !base,
             yourLink: !!(base && exp && it.myBaseId),
             moving: this.movingKey === key,
+            pieces: here.n > 1 && this.piecesKey !== key ? here.n : 0,
+            left: here.left,
+            editPieces: this.piecesKey === key,
+            // some of them are in another tab
+            paidForAll: extra && pricesOn() && here.n < all && priced(it.paid) ? format(this.labels.paidForAll, { n: all }) : '',
+            before: pricesOn() ? this.beforeRows(it) : [],
             showVariant: !!it.paid?.variant && this.variantKey !== key,
             editVariant: this.variantKey === key,
-            actions: this.actionsOf(it, extra, base, standalone),
+            actions: this.actionsOf(it, extra, base, standalone, here.left),
             inBundle: inBundle && live(inBundle),
             inOther: bundle ? format(this.labels.inTheBundle, { name: bundle.name }) : '',
             own: !inBundle && !bundle,
@@ -243,8 +274,20 @@ export class GameBought extends Component {
         };
     }
 
+    /** The times it was bought before the purchase in its price's columns, each a link to its order. */
+    beforeRows(it) {
+        return boughtBefore(it).map(({ at, paid, order }) => {
+            const price = priced(paid) ? money(effectivePrice(paid).total, paid.currency) : '–';
+            return {
+                key: order.id,
+                href: features().privacy ? '' : `#/orders?open=${encodeURIComponent(order.id)}`,
+                text: format(at ? this.labels.before : this.labels.beforeNoDate, { date: niceDate(at), price }),
+            };
+        });
+    }
+
     /** What a row's ⋯ menu offers. */
-    actionsOf(it, extra, base, standalone) {
+    actionsOf(it, extra, base, standalone, left) {
         if (!tabOf().edit) return [];
         const l = this.labels;
         const out = [];
@@ -258,6 +301,7 @@ export class GameBought extends Component {
             else if (canPutUnder(raw(), toRaw(it))) out.push({ key: 'putUnder', name: l.putUnder });
         }
         out.push({ key: 'variant', name: it.paid?.variant ? l.changeVariant : l.setVariant });
+        if (extra && left) out.push({ key: 'pieces', name: l.setPieces });
         if (extra) out.push({ key: 'delete', name: l.delete });
         return out;
     }

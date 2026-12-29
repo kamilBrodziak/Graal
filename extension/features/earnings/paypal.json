@@ -1,0 +1,32 @@
+{
+  "about": "PayPal's activity report (CSV) as paypal.js reads it: each column by the names it may have, and the words that say what a row is. English is PayPal's own documentation; the Polish names are expected ones, not checked on a real report. A report in another language: add its names here.",
+  "columns": {
+    "date": ["Date", "Data"],
+    "type": ["Type", "Typ"],
+    "status": ["Status", "Stan"],
+    "currency": ["Currency", "Waluta"],
+    "gross": ["Gross", "Brutto"],
+    "fee": ["Fee", "Opłata", "Prowizja"],
+    "net": ["Net", "Netto"],
+    "id": ["Transaction ID", "Identyfikator transakcji", "Numer transakcji"],
+    "title": ["Item Title", "Tytuł przedmiotu", "Nazwa przedmiotu"],
+    "reference": ["Reference Txn ID", "Identyfikator transakcji referencyjnej"],
+    "event": ["Transaction Event Code", "Kod zdarzenia transakcji"]
+  },
+  "required": ["date", "type", "currency", "gross", "id", "title"],
+  "donationEvent": "T0013",
+  "donation": ["donation", "darowizn"],
+  "refund": ["refund", "reversal", "chargeback", "zwrot"],
+  "notDone": [
+    "pending",
+    "denied",
+    "expired",
+    "voided",
+    "cancel",
+    "processing",
+    "created",
+    "oczekuj",
+    "odrzuc",
+    "anulowan"
+  ]
+}

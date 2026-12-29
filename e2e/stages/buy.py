@@ -19,7 +19,7 @@ def run(T, v):
     # ---- off by default: no switch on the Market, the page says it's turned off ----
     page.goto(base + "#/sell")
     page.wait_for_timeout(600)
-    assert not page.locator("g-market-head .sides").count()
+    assert not page.locator("g-market-head .sides button", has_text="Buy").count()
     page.goto(base + "#/buy")
     page.wait_for_timeout(600)
     rep["off"] = deep_text(page.locator("g-page-error"))
@@ -99,5 +99,5 @@ def run(T, v):
     flip()
     page.goto(base + "#/sell")
     page.wait_for_timeout(600)
-    assert not page.locator("g-market-head .sides").count()
+    assert not page.locator("g-market-head .sides button", has_text="Buy").count()
     v["buy_report"] = rep

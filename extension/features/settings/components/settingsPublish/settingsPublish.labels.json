@@ -11,7 +11,12 @@
         "forum": "Forum",
         "forumUser": "Your forum user name",
         "forumUserPlaceholder": "optional",
-        "forumUserHint": "Find my posts then only takes your posts."
+        "forumUserHint": "Find my posts then only takes your posts.",
+        "tips": "Tips",
+        "tipUrl": "Your tip link",
+        "tipUrlPlaceholder": "https://www.paypal.com/donate/?hosted_button_id=…",
+        "tipUrlHint": "Put it in the model template with Link › Tip link. A PayPal donation link then says which model and site a tip came from.",
+        "tipUrlPlain": "Only a PayPal donation link (paypal.com/donate) can say which model a tip came from; this one goes in as it is."
     },
     "pl": {
         "pages": "Strony publikowania",
@@ -25,6 +30,11 @@
         "forum": "Forum",
         "forumUser": "Twoja nazwa na forum",
         "forumUserPlaceholder": "opcjonalnie",
-        "forumUserHint": "Znajdź moje posty bierze wtedy tylko Twoje posty."
+        "forumUserHint": "Znajdź moje posty bierze wtedy tylko Twoje posty.",
+        "tips": "Napiwki",
+        "tipUrl": "Twój link do napiwków",
+        "tipUrlPlaceholder": "https://www.paypal.com/donate/?hosted_button_id=…",
+        "tipUrlHint": "Wstaw go w szablonie modelu przez Link › Link do napiwku. Link do darowizn PayPal mówi wtedy, z którego modelu i strony jest napiwek.",
+        "tipUrlPlain": "Tylko link do darowizn PayPal (paypal.com/donate) może powiedzieć, z którego modelu jest napiwek; ten trafi do opisu bez zmian."
     }
 }

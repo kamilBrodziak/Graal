@@ -11,6 +11,7 @@ play-results.js    who won: who's who across plays (username, else name), versus
 collection.js      Sync's BGG step (normal / complete) and CSV import, BGG names for models / plans / games.json
 sync-report.js     what a sync or CSV import changed, game by game: the rows of Sync's BGG step (pure)
 costs.js           prices: gameCost / costStats (tiles), discounts, sleeves and filament, bundles
+pieces.js          how many of a thing you bought, sold and have, which tab they count in, what the ones sold cost (pure)
 family.js          a game's family: standalone games put under another (myBaseId on a game), each expansion's one
                    home game (pure)
 rates.js           NBP exchange rates per purchase date (rates.json)
@@ -18,6 +19,8 @@ badges.js          status badges
 validate.js        checkBgg: bgg.json's shape, checked before every save (errors stop it)
 problems.js        dataProblems (the ⚠ Problems tab: entries the other tabs can't show, each with a fix) and
                    orderProblems (the Orders page)
+sold.js            Previously owned: how each thing was sold (Market › Sales; earnings/book.js `saleOf`), for the row's total and
+                   the Sale and Sold on filters
 games-page.js      #/games: mounts <g-games-page> (the page is built from components: components/, below)
 filters.js         the filters: their kinds, choices and presets, which rows pass (pure)
 games-filters.js   the filters on your games: a row's facts, the open tab's choices (app/page-filters.js)
@@ -51,12 +54,22 @@ when what they read changes: a handler changes the data (through the proxies) an
   its component in gameDetail.html. Open rows and their tabs are kept in `view` while the app is open.
 - The View menu holds the Sleeves / Inserts / Shipping switches (what the totals count).
 
+## Pieces
+
+- How many you have of your own entry: typed (⋯ › Set how many you have…, `extra.qty`), else its order's `paid.qty` or its
+  bundle's. Of a game: BGG's copies, or what your orders say.
+- A recorded sale is on what it took: `sold: { <sale>: { at, n } }`; an entry kept when its game was sold has `kept`. `piecesIn`:
+  sold pieces are on Previously owned; the others go with their game, or are Owned on their own once a sale left them with you.
+  Neither sold nor kept (no sale recorded): the entry goes with its game whatever its status. In a tab without its game it's a loose row.
+- A thing bought more than once has every purchase (features/orders/README.md). `costsOf` goes through purchases and sales by
+  day: a sale takes the average of what was held then. Bought again after a sale: only the new purchase's price.
+
 ## Filters
 
 - `view.filters` holds every filter's value: a list, a range with its choices, a player count (core/filters.js; how the
   pages' filters work: core/README.md › Filters). `filters` (games-filters.js) is this page's: the **Filters** panel
   (`<g-filter-panel>`: by category, `GROUPS`; chips; saved filters) and the column menus of Status, Rating, Bought, Insert
-  and Total change the same ones (the Rating column's: the rating it sorts by).
+  and Total (on Previously owned with Sale under it) change the same ones (the Rating column's: the rating it sorts by).
 - A new filter: an entry in `FILTERS` and `GROUPS`, its test in `TESTS` (a list: `valuesOf`), the fact it needs in
   `gameFacts` (games-filters.js), and its words in games-filters.labels.json (`name_…`, `opt_<filter>_<choice>`).
 - Bought's range is the game's own purchase date; Total's and Cost per play's are in the page's currency, of the total the
@@ -126,7 +139,7 @@ note? }`. `sets: []`: no cards; no `cards`: not counted. `skip`: a size you don'
 - BGG's API has no card counts: they're on a game's Card Sets page (`…/boardgame/<id>/<anything>/sleeves`, checked
   2026-12-29), which covers its expansions and promos. So the reader always opens the **game's** page, also for one new
   expansion, or for expansions whose game isn't on the lists read (`cardGroups`); an expansion without a game: its own.
-- **Card counts…** (`gamesCards`: owned, preordered, wishlist / want to buy, any
+- **Card counts…** (`gamesCards`: owned, preordered, previously owned, wishlist / want to buy, any
   together – `cardsFrom` in settings.json; the games with something not counted) or, with **Check the
   counted ones again**, all of them (the longest unchecked first: `item.cards.checked`, else `at`); or a game's Materials tab -> `startReading` -> background.js opens one tab and puts the panel in on each game's page.
   `page/cards.js` ticks the add-ons, presses Update, opens Detailed Overview and reads it (BGG lists the add-ons about half

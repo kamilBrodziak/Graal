@@ -1,0 +1,19 @@
+<div class="saleform">
+    <g-sell-sale-parts lines={lines} onqty={setQty}></g-sell-sale-parts>
+    <div class="row">
+        <div class="fld">
+            <span class="lab"><span>{labels.at}</span></span>
+            <input type="date" name="at" value={at} onchange={setAt} />
+        </div>
+        <div class="fld">
+            <span class="lab"><span>{priceLabel}</span></span>
+            <div class="money"><input type="number" class="price" min="0" step="any" value={price} oninput={setPrice} /><span
+                      class="muted">{currency}</span></div>
+        </div>
+    </div>
+    <p class="cost" g:if={cost}>{cost}</p>
+    <g-switch-toggle g:if={canClose} class="closesw" checked={close} label={labels.close} hint={labels.closeHint} onchange={setClose}>
+    </g-switch-toggle>
+    <div class="btns"><button type="button" class="primary save" disabled={cantSave} onclick={save}>{labels.save}</button><button
+                type="button" onclick={cancel}>{labels.cancel}</button></div>
+</div>

@@ -1,0 +1,35 @@
+<div class="card importer">
+    <div class="top">
+        <h2>{labels.heading}</h2><span class="grow"></span><button type="button" class="link small" onclick={done}>{labels.close}</button>
+    </div>
+    <ol>
+        <li><a class="reports" href={url} target="_blank" rel="noopener">{labels.open}</a> {labels.openHint}
+            <div class="ranges">
+                <strong g:for={next} g:item="r" key={r.key} class="range">{r.text}</strong>
+                <span class="small muted">{datesHint}</span>
+            </div>
+            <details>
+                <summary>{labels.earlier}</summary>
+                <p class="hint">{labels.earlierHint}</p>
+                <ul>
+                    <li g:for={earlier} g:item="r" key={r.key}>{r.text}</li>
+                </ul>
+            </details>
+        </li>
+        <li>{labels.wait}</li>
+        <li>{labels.bring}
+            <div class={dropCls} ondragover={dragOver} ondragleave={dragLeave} ondrop={drop}>
+                <input type="file" accept=".csv,.txt,.tab,text/csv" multiple hidden g:ref="file" onchange={chosen} />
+                <span>{labels.dropHere}</span> <button type="button" class="choose" disabled={reading}
+                        onclick={choose}>{labels.choose}</button>
+            </div>
+        </li>
+    </ol>
+    <div class="asking" g:if={ask}>
+        <span>{askText}</span>
+        <button type="button" class="dmy" onclick={isDayFirst}>{dayFirst}</button><button type="button" class="mdy"
+                onclick={isMonthFirst}>{monthFirst}</button>
+    </div>
+    <p g:for={said} g:item="m" key={m.key} class={m.cls}>{m.text}</p>
+    <p class="hint">{labels.privacy}</p>
+</div>

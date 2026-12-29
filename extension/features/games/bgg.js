@@ -5,7 +5,8 @@
 // bgg.json in the config folder:
 //   { items: { "<id>": Item }, extras: { "<id>": Extra }, plays: Plays (plays.js), lastApi, lastFull, lastCsv,
 //     collectionVersion }
-// Extra (your own entries, not on BGG): { id, baseId, name, kind: "expansion" | "upgrade", paid }
+// Extra (your own entries, not on BGG): { id, baseId, name, kind: "expansion" | "upgrade", paid, qty, sold, kept } (how
+//   many you got and what sales took: pieces.js; an item has `sold` too)
 // Item:
 //   { id, name, type: "game" | "expansion", year (your edition's, from the collection; the first release's when
 //     only details know it), yearFirst (the first release's, from /thing details; null when BGG has none),
@@ -61,7 +62,8 @@ export const nameIn = (it, lang) => (lang && it?.names?.[lang]) || it?.name || "
 
 /* ---------- CSV export ---------- */
 
-export function parseCsv(text) {
+/** A CSV's rows; `sep`: what's between its cells. @param {string} text @param {string} [sep] @returns {string[][]} */
+export function parseCsv(text, sep = ",") {
   const rows = [];
   let row = [];
   let cell = "";
@@ -74,7 +76,7 @@ export function parseCsv(text) {
       else if (c === '"') q = false;
       else cell += c;
     } else if (c === '"') q = true;
-    else if (c === ",") row.push(cell), (cell = "");
+    else if (c === sep) row.push(cell), (cell = "");
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && s[i + 1] === "\n") i++;
       row.push(cell);

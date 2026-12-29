@@ -3,12 +3,14 @@
         "models": "Models",
         "mine": "My models",
         "others": "Other people's",
-        "stats": "Statistics"
+        "stats": "Statistics",
+        "tips": "Tips"
     },
     "pl": {
         "models": "Modele",
         "mine": "Moje modele",
         "others": "Cudze",
-        "stats": "Statystyki"
+        "stats": "Statystyki",
+        "tips": "Napiwki"
     }
 }

@@ -20,7 +20,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Look       | `settingsLook`      | light, dark or as the system (`theme`; shown by core/ui/theme.js, in every page and panel through chrome.storage)   |
 | Folders    | `settingsFolders`   | Graal folder (change), the profile (rename: its folder too; delete: to trash/; reload from disk), its models folder |
 | Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                    |
-| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user                                                         |
+| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user, tip link                                               |
 | Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                     |
 | Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields                                                     |
 | Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                       |
@@ -31,7 +31,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 ## Parts of Graal (Settings › Features)
 
 `settings.features` turns parts of Graal on or off: `orders` (Orders & prices), `sell` (Selling), `buy` (Buying: off
-until turned on, as it came after the switches), `models` (Other people's inserts: the Inserts page, the shops'
+until turned on, as it came after the switches), `tips` (Models › Tips: off until turned on too, only with My models), `models` (Other people's inserts: the Inserts page, the shops'
 right-click item) and `myModels` (My models: your own models, publishing, plans) – separate, either works without the
 other; the Games page's Insert column and tab, and the filament price, show while either is on (`inserts`), `privacy`.
 `app/features.js` reads them (`featuresOf(settings)`; components: `features()` and `priv(text)` from

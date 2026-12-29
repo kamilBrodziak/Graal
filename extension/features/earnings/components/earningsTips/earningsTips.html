@@ -1,0 +1,64 @@
+<g-models-head active="tips"></g-models-head>
+<div class="toolrow"><button type="button" class="primary import" disabled={importing} onclick={openImport}>{labels.import}</button><button
+            type="button" class="addtip" disabled={adding} onclick={openAdd}>{labels.add}</button>
+    <g-earnings-years years={years} year={year}></g-earnings-years>
+</div>
+<g-earnings-import g:if={importing} onclose={closePanel}></g-earnings-import>
+<g-earnings-tip-form g:elseif={adding} onclose={closePanel}></g-earnings-tip-form>
+<p class="muted" g:if={none}>{labels.none}</p>
+<template g:else>
+    <g-stat-tiles class="figures" tiles={tiles} cols="4"></g-stat-tiles>
+    <div class="lists">
+        <div class="card">
+            <h2>{labels.byModel}</h2>
+            <g-bar-list class="bymodel" rows={models}></g-bar-list>
+        </div>
+        <div class="card">
+            <h2>{labels.bySite}</h2>
+            <g-bar-list class="bysite" rows={sites}></g-bar-list>
+        </div>
+        <div class="card">
+            <h2>{labels.overTime}</h2>
+            <g-bar-list rows={time}></g-bar-list>
+        </div>
+    </div>
+    <div class="card">
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{labels.col_date}</th>
+                    <th>{labels.col_model}</th>
+                    <th>{labels.col_where}</th>
+                    <th class="num">{labels.col_gross}</th>
+                    <th class="num">{labels.col_fee}</th>
+                    <th class="num">{labels.col_net}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template g:for={rows} g:item="r" key={r.key}>
+                    <tr class={r.cls}>
+                        <td class="date">{r.date}</td>
+                        <td><a g:if={r.href} href={r.href}>{r.name}</a><span g:else class={r.nameCls}>{r.name}</span> <span
+                                  class="badge warn" g:if={r.test} title={labels.testHint}>{labels.test}</span> <span class="badge warn"
+                                  g:if={r.refunded}>{labels.refunded}</span>
+                            <div class="small muted" g:if={r.text}>{r.text}</div>
+                        </td>
+                        <td class="muted">{r.where}</td>
+                        <td class="num">{r.gross}</td>
+                        <td class="num muted">{r.fee}</td>
+                        <td class="num">{r.net}</td>
+                        <td class="acts"><button g:if={r.own} type="button" class="icon danger" title={labels.removeTip}
+                                    onclick={askRemove}>×</button></td>
+                    </tr>
+                    <tr class="under" g:if={r.asking}>
+                        <td colspan="7">
+                            <g-confirm-bar text={r.ask} ok={labels.removeOk} danger oncancel={cancelAsk} onconfirm={takeOut}>
+                            </g-confirm-bar>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

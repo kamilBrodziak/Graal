@@ -13,6 +13,8 @@ export const DEFAULT_SETTINGS = {
   printablesUserId: "",
   makerworldHandle: "",
   publishUrls: { printables: SITES.printables.newUrl, makerworld: SITES.makerworld.newUrl, forum: SITES.forum.newUrl },
+  // Settings › Publishing › Tips: your tip link, the template's Tip link variable (features/models/tips.js)
+  tipUrl: "",
   // the language of the app itself (Settings › App language): the components' labels (core/ui/component/labels.js)
   uiLanguage: "en",
   // Settings › Look: light, dark or as the system (THEMES)
@@ -38,7 +40,7 @@ export const DEFAULT_SETTINGS = {
   // Settings › Materials (in the default currency): sleeve products, filament per kg
   sleeves: null,
   filamentPerKg: null,
-  // Games › Card counts…: the lists read (own, preordered, wishlist; features/games/games-data.js CARD_LISTS)
+  // Games › Card counts…: the lists read (own, preordered, prevowned, wishlist; features/games/games-data.js CARD_LISTS)
   cardsFrom: ["own"],
   // the Stats page: the statistics you turned off (⚙ Customize; their ids) and what a play may cost you (Plays to
   // your target; null: not set)

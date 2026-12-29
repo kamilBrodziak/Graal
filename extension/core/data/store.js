@@ -16,6 +16,7 @@
 //   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
 //   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js), the games you
 //                              keep: { keep: { <game id>: the day they're suggested again } } (consider-data.js)
+//   earnings.json              what you earned: sales without an offer, tips (features/earnings/book.js)
 //   models/<id>.json
 //   thumbs/<id>.webp           covers, small (.jpg: saved before Graal used WebP)
 //   trash/<id>.json            deleted models (never hard-deleted)
@@ -493,6 +494,20 @@ export class ConfigStore {
   saveModel(m) {
     if (this.trashed.has(m.id)) return Promise.reject(new Error(`"${m.title || m.id}" was moved to trash: not saved.`));
     return this.file(`models/${m.id}.json`).save(m);
+  }
+  /** The tip codes of the models in trash/ (their links may still be out there). @returns {Promise<string[]>} */
+  async trashedTipCodes() {
+    const out = [];
+    for await (const [name, h] of (await dir(this.root, "trash")).entries()) {
+      if (h.kind !== "file" || !name.endsWith(".json")) continue;
+      try {
+        const { tipCode } = JSON.parse(await (await /** @type {FileSystemFileHandle} */ (h).getFile()).text());
+        if (tipCode) out.push(tipCode);
+      } catch {
+        // a broken file in the trash has no code to keep
+      }
+    }
+    return out;
   }
   /** Moves the model JSON to trash/ (recoverable by moving it back). */
   async trashModel(id) {

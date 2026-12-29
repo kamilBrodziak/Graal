@@ -90,4 +90,5 @@ export const ctxFor = (data, model, lang) => ({
   gameNames: gameNames(data, lang),
   plans: data.plans.items,
   titlePattern: data.settings.titlePattern,
+  tipUrl: data.settings.tipUrl,
 });

@@ -24,6 +24,13 @@
                                title={labels.to} aria-invalid={c.toBad} onchange={setTo} />
                     </div>
                     <div class="small problem" role="alert" g:if={c.rangeProblem}>{c.rangeProblem}</div>
+                    <div class="also" g:if={c.also}>
+                        <div class="small muted">{c.also.title}</div>
+                        <label g:for={c.also.opts} g:item="o" key={o.value}>
+                            <input type="checkbox" checked={o.on} onchange={pickAlso} />
+                            <span class="grow">{o.label}</span>
+                        </label>
+                    </div>
                     <div class="small muted note" g:if={c.menuNote}>{c.menuNote}</div>
                     <div class="mfoot" g:if={c.foot}>
                         <button class="link small" onclick={clear}>{labels.clear}</button>

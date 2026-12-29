@@ -3,6 +3,7 @@
 // point at is gone, and orders that don't add up. The Games page's "⚠ Problems" tab and the Orders page use it.
 import { priced, effectivePrice } from "./costs.js";
 import { gameOfBundle } from "./family.js";
+import { paidIn } from "../orders/data.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -72,6 +73,8 @@ export function dataProblems(db) {
             apply: (d) => (d.orders[o.id].items = d.orders[o.id].items.filter((i) => `${i.kind}:${i.id}` !== key)),
           },
         });
+      // bought before and again since: both orders have it
+      else if (m.paid) continue;
       else if (seen.has(key)) {
         const first = seen.get(key);
         out.push({
@@ -115,16 +118,19 @@ export function dataProblems(db) {
  */
 export function orderProblems(db, o) {
   const out = [];
-  const items = (o.items || []).map((m) => refOf(db, m)).filter(Boolean);
+  // each with what it cost in this order (it may have been bought again since)
+  const items = (o.items || [])
+    .map((m) => ({ m, name: refOf(db, m)?.name, paid: paidIn(o, m, refOf(db, m)) }))
+    .filter((x) => refOf(db, x.m));
   if (!o.date) out.push(labels.noDate);
   if (o.shippingUnset) out.push(labels.shippingUnset);
   const unpriced = items.filter((it) => !priced(it.paid));
   if (unpriced.length) out.push(format(labels.noPrice, { names: unpriced.map((it) => it.name).join(", ") }));
   const cur = (o.currency || "").toUpperCase();
   // an item the order says was paid in its own currency (mixed currencies) isn't one
-  const own = new Set((o.items || []).filter((m) => m.currency).map((m) => refOf(db, m)));
+  const own = new Set((o.items || []).filter((m) => m.currency));
   const other = items.filter(
-    (it) => it.paid?.currency && cur && it.paid.currency.toUpperCase() !== cur && !own.has(it),
+    (it) => it.paid?.currency && cur && it.paid.currency.toUpperCase() !== cur && !own.has(it.m),
   );
   if (other.length) out.push(format(labels.otherCurrency, { cur, names: other.map((it) => it.name).join(", ") }));
   // (mixed currencies: the sum would need converting – the order editor checks it)

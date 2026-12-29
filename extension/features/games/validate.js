@@ -79,6 +79,11 @@ export function checkBgg(db) {
     for (const m of o.items) {
       const key = `${m.kind}:${m.id}`;
       if (!exists(m)) warnings.push(`orders.${id}: ${key} doesn't exist`);
+      // bought before and again since: its line keeps what it cost then
+      if (m.paid !== undefined) {
+        paid(`orders.${id}: ${key}`, m.paid);
+        continue;
+      }
       if (inOrders.has(key)) warnings.push(`${key} is in two orders (${inOrders.get(key)}, ${id})`);
       inOrders.set(key, id);
     }

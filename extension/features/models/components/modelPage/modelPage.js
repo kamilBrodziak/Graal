@@ -127,6 +127,7 @@ export class ModelPage extends Component {
         c.published = { printables: null, makerworld: null };
         c.createdAt = c.updatedAt = new Date().toISOString();
         delete c.updatedLocal;
+        delete c.tipCode; // its tips are counted apart
         c.updates = [];
         history.replaceState(null, '', '#/model/new');
         openModel(c, true);

@@ -8,6 +8,7 @@ import { defaultSellTemplate, upgradeSellTemplate } from "../features/sell/templ
 import { defaultListTemplate, upgradeListTemplate } from "../features/sell/template/list.js";
 import { POST_KINDS, defaultPostTemplate } from "../features/posts/defaults.js";
 import { upgradeOffer } from "../features/sell/offers.js";
+import { emptyBook } from "../features/earnings/book.js";
 import { emptyDb } from "../features/games/bgg.js";
 import { emptyRates } from "../features/games/rates.js";
 import { checkBgg } from "../features/games/validate.js";
@@ -58,6 +59,7 @@ export async function loadData(store, { modelId } = {}) {
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
     sell: sellOffers((await store.file("sell.json").read()) || {}, settings.currency),
     inserts: { inserts: {}, ...((await store.file("inserts.json").read()) || {}) },
+    earnings: { ...emptyBook(), ...((await store.file("earnings.json").read()) || {}) },
     games: await store.games(),
     plans,
     rates: (await store.rates()) || emptyRates(),

@@ -4,7 +4,21 @@
 // Pure functions over the data; panel-sync.js and direct-save.js read and write around them.
 import { basesOf } from "../games/bgg.js";
 import { homeOf, gameOfBundle } from "../games/family.js";
-import { ordersOf, orderFor, newOrder, setOrderFields, addToOrder, fillPaid, syncPaid, itemOf } from "./data.js";
+import {
+  ordersOf,
+  orderFor,
+  newOrder,
+  setOrderFields,
+  addToOrder,
+  fillPaid,
+  syncPaid,
+  itemOf,
+  pricedKinds,
+  purchasesOf,
+  buyAgain,
+  dropLine,
+  together,
+} from "./data.js";
 import { newId } from "../../core/id.js";
 
 const paidOf = (p) => (p ? { price: p.price, currency: p.currency, date: p.date } : undefined);
@@ -55,22 +69,20 @@ export function gamesIndex(db, settings, langs) {
     items: (b.items || []).map((m) => ({ kind: m.kind, id: m.id })),
   }));
   const bought = [];
-  const add = (kind, it) =>
-    it.paid?.url &&
-    bought.push({
-      kind,
-      id: it.id,
-      name: it.name,
-      names: { ...(it.names || {}), ...(it.myNames || {}) },
-      url: it.paid.url,
-      price: it.paid.price,
-      currency: it.paid.currency,
-      date: it.paid.date || "",
-      variant: it.paid.variant || "",
-    });
-  for (const it of Object.values(db.items)) add("bgg", it);
-  for (const x of Object.values(db.extras || {})) add("extra", x);
-  for (const b of Object.values(db.bundles || {})) add("bundle", b);
+  for (const [kind, it] of pricedKinds(db))
+    for (const { paid } of purchasesOf(db, kind, it))
+      if (paid?.url)
+        bought.push({
+          kind,
+          id: it.id,
+          name: it.name,
+          names: { ...(it.names || {}), ...(it.myNames || {}) },
+          url: paid.url,
+          price: paid.price,
+          currency: paid.currency,
+          date: paid.date || "",
+          variant: paid.variant || "",
+        });
   return {
     at: new Date().toISOString(),
     items,
@@ -152,10 +164,25 @@ function targetOf(db, t) {
   return { it: db.extras[id], kind: "extra" };
 }
 
+/** Lines of the same item (two copies at different prices): one line of both. */
+function joined(lines) {
+  const out = [];
+  for (const l of lines) {
+    const t = l.target || {};
+    const twin =
+      t.kind !== "new" &&
+      out.find((x) => x.target.kind === t.kind && x.target.id === t.id && x.paid?.currency === l.paid?.currency);
+    if (twin) Object.assign(twin, { paid: together(twin.paid, l.paid) });
+    else out.push({ ...l, target: t });
+  }
+  return out;
+}
+
 /**
  * One purchase from the panel: its order (link, date, shipping, total) and lines, each with a target and `paid`.
  * A price that's already there is only replaced when the line says so ("replace"); otherwise the item keeps its
- * price but gets what it lacks (date, link, variant) and joins the order. -> how many lines changed something.
+ * price but gets what it lacks (date, link, variant) and joins the order. "again": bought once more, both purchases
+ * are kept (data.js buyAgain). -> how many lines changed something.
  */
 export function applyPurchase(db, p, n0 = 0) {
   let n = n0;
@@ -182,13 +209,26 @@ export function applyPurchase(db, p, n0 = 0) {
     else if (editing) delete order.total; // cleared in the editor
     if (p.order.currency) order.currency = p.order.currency;
   }
-  for (const line of p.lines || []) {
+  for (const line of joined(p.lines || [])) {
     const target = targetOf(db, line.target || {});
     if (!target) continue;
     const { it, kind } = target;
     saved.add(`${kind}:${it.id}`);
-    if (it.paid?.price != null && !line.replace && !editing) {
-      if (fillPaid(db, kind, it, line.paid, order)) n++;
+    const mine = order?.items.find((m) => m.kind === kind && m.id === it.id);
+    // bought again since this order: its line has what it cost then
+    if (mine?.paid) {
+      if (line.replace || editing) {
+        const { currency, date: _date, url: _url, ...own } = line.paid;
+        mine.paid = own;
+        if (currency && currency !== order.currency) mine.currency = currency;
+        else delete mine.currency;
+        n++;
+      }
+      continue;
+    }
+    if (it.paid?.price != null && !line.replace && (!editing || line.again)) {
+      if (line.again && order && !mine) buyAgain(db, order, kind, it, line.paid), n++;
+      else if (fillPaid(db, kind, it, line.paid, order)) n++;
       continue;
     }
     const variant = it.paid?.variant; // typed on the Games page: kept unless the line has its own
@@ -206,12 +246,7 @@ export function applyPurchase(db, p, n0 = 0) {
   // an edited order's lines you removed: out of the order, and their price goes with it (the variant stays)
   for (const m of before) {
     if (saved.has(`${m.kind}:${m.id}`)) continue;
-    order.items = order.items.filter((x) => !(x.kind === m.kind && x.id === m.id));
-    const it = itemOf(db, m.kind, m.id);
-    if (it?.paid) {
-      if (it.paid.variant) it.paid = { variant: it.paid.variant };
-      else delete it.paid;
-    }
+    dropLine(db, order, m);
     n++;
   }
   syncPaid(db);

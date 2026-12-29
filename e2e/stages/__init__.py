@@ -21,6 +21,7 @@ ORDER = [
     'settings',
     'features',
     'buy',
+    'earnings',
     'stats',
     'posts',
     'inserts',

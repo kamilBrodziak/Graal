@@ -1,0 +1,4 @@
+{
+    "en": { "what": "What went", "howMany": "How many", "kept": "kept", "of": "of {n}", "qtyTitle": "How many went: {name}" },
+    "pl": { "what": "Co poszło", "howMany": "Ile", "kept": "zostaje", "of": "z {n}", "qtyTitle": "Ile poszło: {name}" }
+}

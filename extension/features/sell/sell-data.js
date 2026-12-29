@@ -24,7 +24,8 @@ import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
 import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
 import { search as searchItems, expansionsOf } from "../games/bgg.js";
-import { gameCost, filamentCost } from "../games/costs.js";
+import { itemsCost, filamentCost } from "../games/costs.js";
+import { leftOf } from "../games/pieces.js";
 import { allItems } from "../games/games-data.js";
 import {
   newOffer,
@@ -34,7 +35,6 @@ import {
   localNames,
   aboutGame,
   suggestPrice,
-  soldStats,
   factsOf,
   insertGrams,
 } from "./offers.js";
@@ -61,8 +61,8 @@ export const offers = () => rs.sell.offers;
 export const offerShown = (o) => !!o && (o.type !== "insert" || features().myModels);
 /** An offer as the parts turned on have it: without its inserts while Models is turned off. */
 const inParts = (o) => (features().myModels ? o : { ...o, inserts: [] });
-/** The offers the list shows on its tab. */
-export const shownOffers = (which = sv.tab) => offersList(offers(), which).filter(offerShown);
+/** Your offers of the parts turned on: still for sale, sold out or all. */
+export const shownOffers = (which = "open") => offersList(offers(), which).filter(offerShown);
 /** The offer open on its page, or null. */
 export const current = () => (offerShown(offers()[sv.id]) ? offers()[sv.id] : null);
 
@@ -78,13 +78,14 @@ const gameNamesOf = (game) =>
   game ? Object.fromEntries([game.name, ...Object.values(game.names || {})].map((n, i) => [`game${i}`, n])) : {};
 
 /** What "New offer" searches for an offer type: games you own (the ones you want to sell – BGG
- * "fortrade" – first), expansions you own (BGG's) and your own ones, your upgrades or your insert models. */
+ * "fortrade" – first), expansions you own (BGG's) and your own ones, your upgrades (not
+ * the ones you sold) or your insert models. */
 export const findGames = (q, type = "game") => {
   // an upgrade or an insert model is found by its game's name too (in any language it has): "SETI" finds SETI's
   if (type === "accessories")
     return searchItems(
       Object.values(rs.bgg.extras || {})
-        .filter((x) => x.kind === "upgrade")
+        .filter((x) => x.kind === "upgrade" && leftOf(rs.bgg, x.id))
         .map((x) => ({ ...x, names: { ...x.names, ...gameNamesOf(rs.bgg.items[x.baseId]) } })),
       q,
       { limit: 10 },
@@ -102,7 +103,9 @@ export const findGames = (q, type = "game") => {
       { limit: 10 },
     );
   const exp = type === "expansion";
-  const own = exp ? Object.values(rs.bgg.extras || {}).filter((x) => x.kind === "expansion") : [];
+  const own = exp
+    ? Object.values(rs.bgg.extras || {}).filter((x) => x.kind === "expansion" && leftOf(rs.bgg, x.id))
+    : [];
   // only what you own: a wishlist or preordered game isn't yours to sell
   return searchItems([...allItems().filter((x) => (x.type === "expansion") === exp && x.status?.own), ...own], q, {
     limit: 200,
@@ -249,25 +252,20 @@ export const moneyText = (amount, currency, lang) =>
 export function paidAmount(offer) {
   dataVersion.value;
   if (!offer) return null;
-  const db = toRaw(state.bgg);
   const cur = offer.price?.currency || mainCurrency();
   const conv = priceConverter();
-  const game = offer.bggId && db.items[offer.bggId];
-  const refs = new Set((offer.items || []).map((x) => x.ref).filter(Boolean));
-  let total = game && refs.size ? gameCost(db, game, cur, conv, null, null, { only: refs }).total : 0;
-  const grams = features().myModels ? insertGrams(toRaw(offer), state.models) : 0;
-  const filament = filamentCost(grams, state.settings.filamentPerKg);
-  if (filament) total += conv(filament, mainCurrency(), cur).value;
+  const things = (offer.items || []).filter((x) => x.ref).map(({ ref }) => ({ ref }));
+  const total = itemsCost(toRaw(state.bgg), things, cur, conv) + filamentOf(offer, cur);
   if (!total) return null;
   return total < 100 ? Math.round(total * 100) / 100 : Math.round(total);
 }
 
-/**
- * What a copy sold cost you, kept with the sale (the statistics stay as they were when you sold it), or null: an
- * insert's is its print's filament, sold as many times as it is; another offer's only with one copy (several copies'
- * cost isn't split).
- */
-export const salePaid = (offer, single) => (single || offer?.type === "insert" ? paidAmount(offer) : null);
+/** The filament of an offer's inserts, in a currency (0 while Models is turned off). */
+export function filamentOf(offer, currency) {
+  const grams = features().myModels ? insertGrams(toRaw(offer), state.models) : 0;
+  const filament = filamentCost(grams, state.settings.filamentPerKg);
+  return filament ? priceConverter()(filament, mainCurrency(), currency).value : 0;
+}
 
 /** What you paid, in words ("2 344 zł": a hint beside the price), or "". */
 export const paidHint = (offer, lang) =>
@@ -280,12 +278,6 @@ export const suggestedPrice = (offer) => {
   if (!f.orders || f.privacy || offer?.type === "insert") return null;
   return suggestPrice(paidAmount(offer), Number(state.settings.sellShare) || 60);
 };
-
-/** Your sold offers' figures in your main currency (Sell › Sold): count, sold for, paid, the difference. */
-export function soldFigures() {
-  const conv = priceConverter();
-  return soldStats(Object.values(offers()).filter(offerShown), mainCurrency(), (a, f, t, d) => conv(a, f, t, d).value);
-}
 
 /**
  * An offer, or the list post (a list template), as a portal gets it: its prices worded in the portal's currency and

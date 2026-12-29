@@ -4,7 +4,8 @@ import { pageFilters } from "../../app/page-filters.js";
 import { moduleLabels } from "../../core/ui/component/labels.js";
 import { statusList } from "./bgg.js";
 import { SLEEVED, sleevedState } from "./cards.js";
-import { FILTERS, GROUPS, TESTS, valuesOf } from "./filters.js";
+import { FILTERS, GROUPS, SALE_HOW, TESTS, valuesOf } from "./filters.js";
+import { soldHere, soldOf } from "./sold.js";
 import { view, tabOf, lacks } from "./view.js";
 import {
   tabGames,
@@ -31,6 +32,7 @@ function here(id) {
   const f = FILTERS[id];
   if (f.prices && !tabOf().tiles) return false;
   if (id === "sleeves" && !showSleeves()) return false;
+  if (["sale", "soldOn"].includes(id) && !soldHere()) return false;
   return !tabOf().universal || !!f.own;
 }
 
@@ -38,6 +40,7 @@ function here(id) {
 function values(id) {
   if (id === "status")
     return [...new Set(tabGames().flatMap((g) => statusList(g).map((s) => s.key)))].map((value) => ({ value }));
+  if (id === "sale") return SALE_HOW.map((value) => ({ value }));
   if (id === "sleeves") return SLEEVED.map((value) => ({ value }));
   /** @type {Map<string, number>} */
   const by = new Map();
@@ -57,7 +60,7 @@ export const filters = pageFilters({
   values,
   valueName: (id, value) => {
     if (id === "status") return statusList({ status: { [value]: true } })[0]?.label || value;
-    return id === "sleeves" ? labels[`sleeves_${value}`] : value;
+    return ["sale", "sleeves"].includes(id) ? labels[`${id}_${value}`] : value;
   },
   average: () => tabStats().average,
   currency: {
@@ -104,6 +107,9 @@ export function gameFacts(g) {
       const c = costOf(g);
       return c.count ? c.total : null;
     },
+    get sale() {
+      return soldOf(g, true);
+    },
     get plays() {
       return family().reduce((a, x) => a + (Number(x.numplays) || 0), 0);
     },
@@ -113,8 +119,8 @@ export function gameFacts(g) {
   };
 }
 
-/** Something on its own (kind: "bgg", an expansion whose game is in another tab; "extra", a universal upgrade). */
-export const itemFacts = (it, kind) => ({
+/** Something on its own (its game is in another tab; a universal upgrade). */
+export const itemFacts = (it) => ({
   item: it,
   get date() {
     return paidOf(it)?.date || "";
@@ -126,6 +132,9 @@ export const itemFacts = (it, kind) => ({
     return lacksHere(it, "price");
   },
   get total() {
-    return itemCost(it, kind)?.total ?? null;
+    return itemCost(it)?.total ?? null;
+  },
+  get sale() {
+    return soldOf(it);
   },
 });

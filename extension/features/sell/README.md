@@ -15,12 +15,14 @@ offers.js            sell offers (pure): newOffer (from the collection, per offe
                      what it holds, its sleeves –),
                      offerSleeves, insertsFor, aboutGame, offersList (for sale newest first, then sold out),
                      offerState, offerName
+sale-materials.js    the insert and sleeves that went with a sale, and their cost
+sale-data.js         a sale as the forms record it: its lines, its cost, the collection following it (games/pieces.js)
 stock.js             (pure) copies and sales: copiesOf / copiesLeft (null: unlimited), soldOut, lastSale
 sell-data.js         what the Sell pages' components share: the tab, the offer open, the preview's portal; sell.json
                      saved by itself (`persist`, what: "sell"); createOffer / restartOffer (the contents again for a
                      changed type) / removeOffer, findGames (per type: games, expansions, upgrades, insert models), paidAmount / paidHint
                      (what it cost you: its items – games/costs.js gameCost `only` – and its inserts' filament,
-                     offers.js insertGrams × Settings › Materials), salePaid, renderCtx, listPost (the offers still for sale)
+                     offers.js insertGrams × Settings › Materials), renderCtx, listPost (the offers still for sale)
 sell-page.js         #/sell: mounts <g-sell-page> (marketHead: the Market's title, the switch to Buy); offer-page.js #/sell/<id>: <g-sell-offer-page>
 portals.json         the built-in portals (gry-planszowe.pl's Giełda, OLX, Allegro Lokalnie, Vinted, Facebook groups,
                      eBay, BGG Marketplace): format, languages, what their own form asks for, delivery
@@ -50,7 +52,8 @@ components/          sellPage (the offers, New offer – games you own, Want to 
                      offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
                      – amount, currency, exchange, notes –, sellOfferDetails – facts, a sellOfferSection card per
                      template section (on / off, its ticks and prices, Edit for this offer) –,
-                     sellOfferPhotos, sellOfferListings – listings and sales), sellPreview (an offer or the list post
+                     sellOfferPhotos, sellOfferListings – listings, and the sales to correct or remove),
+                     sellSaleDialog (Record a sale…, on the offer's page and in the list: sellSaleForm as a popup), sellPreview (an offer or the list post
                      per portal, with Copy); sellConsider (the lists), sellConsiderRow (a game: reasons, score, open: its
                      factors), sellFormula (⚙ What counts: a popover)
 ```
@@ -65,10 +68,10 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
 - Types (`type`): game, expansion (sold without its base game), accessories, insert. Changing it on the offer's page
   asks whether to start the contents again (`restartOffer`).
 - Copies and sales (stock.js): `copies` (a number; null: unlimited – you can get or make more; offers from before:
-  1), `toOrder` + `days` (made to order, ready in so many days), `sales: [{ id, at, amount, paid }]` (a copy sold
-  each; `paid`: an insert's filament for every copy, another offer's cost only for a single copy). An insert offer
-  shows its filament instead of "You paid" and gets no suggested price. Sold out (every copy sold): off the list post, on the Sold tab; Sell › Sold's
-  figures count every sale. Offers saved with `sold` get it as their one sale (`upgradeOffer`).
+  1), `toOrder` + `days` (made to order, ready in so many days), `sales: [{ id, at, amount, paid, went }]` (a copy sold
+  each, `went`: what of the offer went with it and how many, recorded by `recordSales`: several at once, and ending the offer – features/earnings/README.md; `paid`: an insert's filament for every copy, another offer's cost only when you bought as many as it sells). An insert offer
+  shows its filament instead of "You paid" and gets no suggested price. Sold out (every copy sold): off the list post, listed on Market › Sales with
+  every sale (features/earnings/README.md). Offers saved with `sold` get it as their one sale (`upgradeOffer`).
 - An insert (`inserts[]`): `{ name, material, url, model, fits: [expansion names], allIn, sleeves, i18n }` – what it
   holds and its sleeves from the insert model (`model.expansions`, `allIn`, `vars.sleeves` and its translations).
 - Prices are numbers in the offer's currency: `price: { amount, sum, currency, negotiable }`, `items[].price`,

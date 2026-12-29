@@ -1,0 +1,67 @@
+<g-market-head active="sales"></g-market-head>
+<div class="toolrow"><button type="button" class="primary record" disabled={adding} onclick={add}>{labels.record}</button>
+    <g-earnings-years years={years} year={year}></g-earnings-years>
+</div>
+<g-earnings-sale-form g:if={adding} onclose={closeForm}></g-earnings-sale-form>
+<div class="card" g:if={none}>
+    <h2>{labels.none}</h2>
+    <p class="hint">{labels.noneHint}</p>
+</div>
+<template g:else>
+    <g-stat-tiles class="figures" tiles={tiles} cols={tileCols}></g-stat-tiles>
+    <div class="lists">
+        <div class="card">
+            <h2>{labels.overTime}</h2>
+            <g-bar-list rows={time}></g-bar-list>
+        </div>
+        <div class="card">
+            <h2>{labels.byKind}</h2>
+            <g-bar-list rows={kinds}></g-bar-list>
+        </div>
+    </div>
+    <div class="card">
+        <table class="list">
+            <thead>
+                <tr>
+                    <th>{labels.col_date}</th>
+                    <th>{labels.col_name}</th>
+                    <th>{labels.col_what}</th>
+                    <th class="num">{labels.col_sold}</th>
+                    <th class="num" g:if={cost}>{labels.col_paid}</th>
+                    <th class="num" g:if={cost}>{labels.col_gain}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <template g:for={rows} g:item="r" key={r.key}>
+                    <tr class={r.cls}>
+                        <td class="date">{r.date}</td>
+                        <td><a g:if={r.href} href={r.href}>{r.name}</a><template g:else>{r.name}</template>
+                            <div class="small muted parts" g:if={r.parts}>{r.parts}</div>
+                            <div class="small muted" g:if={r.note}>{r.note}</div>
+                        </td>
+                        <td class="muted">{r.what}</td>
+                        <td class="num">{r.amount}</td>
+                        <td class="num" g:if={cost}>{r.paid}</td>
+                        <td class={r.gainCls} g:if={cost}>{r.gain}</td>
+                        <td class="acts"><span class="badge accent" g:if={r.editing}>{labels.editingBadge}</span><template
+                                      g:elseif={r.own}><button type="button" class="icon edit" title={labels.editTitle}
+                                        onclick={change}>✎</button><button type="button" class="icon danger" title={labels.removeSale}
+                                        onclick={askRemove}>×</button></template></td>
+                    </tr>
+                    <tr class="under" g:if={r.asking}>
+                        <td colspan={cols}>
+                            <g-confirm-bar text={r.ask} ok={labels.removeOk} danger oncancel={cancelAsk} onconfirm={takeOut}>
+                            </g-confirm-bar>
+                        </td>
+                    </tr>
+                    <tr class="under" g:if={r.editing}>
+                        <td colspan={cols}>
+                            <g-earnings-sale-form sale-id={r.id} onclose={closeForm}></g-earnings-sale-form>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </div>
+</template>

@@ -24,6 +24,7 @@ test("changed files -> the stages that cover them", () => {
     "fill",
     "features",
     "posts",
+    "earnings",
   ]);
   assert.deepEqual(stagesFor(["e2e/stages/sync.py", "README.md"], map), ["sync"]);
   assert.deepEqual(stagesFor(["docs/component-framework.md", "tests/update.test.js"], map), []);

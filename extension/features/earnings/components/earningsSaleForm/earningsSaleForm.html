@@ -1,0 +1,51 @@
+<div class={formCls}>
+    <h2 g:if={!changing}>{labels.heading}</h2>
+    <div class="fld" g:if={canPickOffer}>
+        <span class="lab"><span>{labels.from}</span></span>
+        <select class="from" value={from} onchange={setFrom}>
+            <option value="">{labels.noOffer}</option>
+            <option g:for={offerList} g:item="o" key={o.id} value={o.id}>{o.name}</option>
+        </select>
+    </div>
+    <g-sell-sale-form g:if={offer} offer={offer} ondone={done} oncancel={done}></g-sell-sale-form>
+    <template g:else>
+        <div class="thing">
+            <div class="fld">
+                <span class="lab"><span>{labels.what}</span></span>
+                <select class="what" value={draft.what} onchange={setWhat}>
+                    <option g:for={kinds} g:item="k" key={k.id} value={k.id}>{k.label}</option>
+                </select>
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.name}</span></span>
+                <g-suggest-field find={findThing} meta={thingMeta} value={draft.name} placeholder={labels.namePlaceholder}
+                                 onpick={pickThing} ontext={typeThing}></g-suggest-field>
+            </div>
+        </div>
+        <g-sell-sale-parts g:if={hasLines} lines={lines} onqty={setQty}></g-sell-sale-parts>
+        <div class="sum">
+            <div class="fld">
+                <span class="lab"><span>{labels.at}</span></span>
+                <input type="date" name="at" value={draft.at} onchange={setDate} />
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.amount}</span></span>
+                <input type="number" class="amount" min="0" step="any" value={draft.amount} title={labels.together} oninput={setAmount} />
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.currency}</span></span>
+                <select class="cur" value={draft.currency} onchange={setCurrency}>
+                    <option g:for={currencyList} g:item="c" key={c.id} value={c.id}>{c.id}</option>
+                </select>
+            </div>
+        </div>
+        <p class="cost" g:if={cost}>{cost}</p>
+        <div class="fld">
+            <span class="lab"><span>{labels.note}</span></span>
+            <textarea class={noteCls} name="note" rows={noteRows} value={draft.note} placeholder={labels.optional} title={labels.noteTitle}
+                      onfocus={openNote} oninput={setNote}></textarea>
+        </div>
+        <div class="btns"><button type="button" class="primary save" disabled={cantSave} onclick={save}>{labels.save}</button><button
+                    type="button" class="cancel" onclick={done}>{labels.cancel}</button></div>
+    </template>
+</div>

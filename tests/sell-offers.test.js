@@ -284,7 +284,8 @@ test("an offer's names in each language the portal gets: the game's and the item
 });
 
 test("a suggested price: a share of what you paid, rounded; what sold offers brought", async () => {
-  const { suggestPrice, soldStats } = await import("../extension/features/sell/offers.js");
+  const { suggestPrice } = await import("../extension/features/sell/offers.js");
+  const { saleRows, saleTotals } = await import("../extension/features/earnings/book.js");
   assert.deepEqual(
     [suggestPrice(200, 60), suggestPrice(2344, 60), suggestPrice(0, 60), suggestPrice(null, 60), suggestPrice(3, 60)],
     [120, 1410, null, null, 5],
@@ -297,7 +298,13 @@ test("a suggested price: a share of what you paid, rounded; what sold offers bro
     { price: { currency: "PLN" }, copies: null, sales: [{ amount: 60 }, { amount: 60 }] },
   ];
   const conv = (a, f) => (f === "EUR" ? a * 4 : a);
-  assert.deepEqual(soldStats(offers, "PLN", conv), { count: 4, sold: 410, paid: 300, diff: -50 });
+  assert.deepEqual(saleTotals(saleRows(offers, {}, "PLN"), "PLN", conv), {
+    count: 4,
+    sold: 410,
+    paid: 300,
+    gain: -50,
+    unknown: 3,
+  });
 });
 
 test("an offer's inserts' filament: their models' grams", async () => {

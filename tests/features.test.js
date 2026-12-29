@@ -10,6 +10,7 @@ test("settings saved before the switches have every part on, privacy and Buying 
     orders: true,
     sell: true,
     buy: false,
+    tips: false,
     models: true,
     myModels: true,
     inserts: true,

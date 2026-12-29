@@ -102,7 +102,8 @@ function nodeOf(el) {
     const href = get(el, "href") || "";
     const kids = kidsOf(el);
     if (bb === "url") return [{ t: "tag", name: "url", arg, kids }];
-    if (!/^https?:\/\//i.test(href)) return kids;
+    // (a template's link can go to a variable: {{tipLink}})
+    if (!/^(https?:\/\/|\{\{[\w$.]+\}\}$)/i.test(href)) return kids;
     const same = kids.length === 1 && kids[0].t === "text" && kids[0].v === href;
     return [{ t: "tag", name: "url", arg: same ? "" : `=${href}`, kids }];
   }

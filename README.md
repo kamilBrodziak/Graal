@@ -54,7 +54,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   **Put under another game…** in its **Bought** tab. It then shows in that game's row with its own expansions under
   it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
 - **Card counts…** reads how many cards your games, expansions and promos have, and their sizes, from BGG, one game's page
-  at a time, for the games you own, preordered or want to buy (any of them together): you check them, fill in what BGG
+  at a time, for the games you own, preordered, had or want to buy (any of them together): you check them, fill in what BGG
   doesn't have, and click to save and open the next. New expansions are picked up next time.
 - It also shows what you saved before and where BGG differs now, to keep yours or take BGG's; **Check the counted ones
   again** goes through all your games that way.
@@ -79,6 +79,9 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Reads your model folder: print bed size, parts, plates, filament, print settings.
 - **Duplicate** starts a new model from an existing one.
 - Changes save by themselves.
+- **Tips** (turn it on in **Settings › Features**, under My models): which model and site your tips came from. **Import from
+  PayPal…** links to PayPal's reports, says which dates to pick and reads the downloaded file; **Add a tip…** is for the
+  ones from elsewhere.
 
 ### Plans
 
@@ -100,6 +103,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - **Publish to…** checks that nothing is missing, opens the site's upload page, and a panel fills in the text,
   tags and files step by step.
+- **Tip link** (yours goes in **Settings › Publishing**; put it in the model template with **Link**): a PayPal donation
+  link says which model and site a tip came from.
 - **Update on…** uploads only the files that changed and lists what to remove from the site.
 - Graal never presses the site's final Publish button: you check and publish yourself.
 - While you just browse a site, Graal shows only a small round button in the corner; the panel opens by itself only
@@ -126,6 +131,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
   A panel reads the products and prices and matches them to your collection; check them and save.
 - Bundles, discounts, shipping, tax on top and mixed currencies are handled.
 - **Teach the reader** when a shop isn't read right, or teach a whole site's layout.
+- Bought the same thing again? Tick **bought once more** on its line and both purchases are kept.
 - The **Orders** page lists your orders: edit, merge, move items, paste an invoice's text, recheck all orders.
 
 ### Market: Buy
@@ -141,13 +147,28 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
   own, one of your upgrades, or one of your insert models (what it holds and its sleeves come from the model).
 - **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
-  order** with the days it takes; **Listings** records each copy sold.
+  order** with the days it takes; **Record a sale…** (on the offer and in the list) notes how
+  many sold and for how much, and can end the offer; the **Listings** tab is where you correct or remove a sale.
 - A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
 - **Consider selling**: your games scored by how much speaks for selling them – how long since you played (at your own
   pace), your rating, the money in them, the player counts you play – and why. **⚙ What counts** sets how much each one
   matters and which games are never suggested; **Keep** hides a game for a year.
+
+### Market: Sales
+
+- What your sales brought and what you gained or lost against what you paid, per year. Copies your offers sold are there by
+  themselves; **Record a sale…** adds one without an offer, also of a game you previously owned
+  (the ones without a sale yet are suggested first).
+- Say what went with it and how many: untick what you kept (the insert or the sleeves too), sell one of
+  your three sets of coins.
+- Your own upgrades and expansions move to **Previously owned** on the Games page when they're sold (BGG does it for its
+  games).
+- **Games › Previously owned** shows under a game's total what it sold for and what you gained or lost; **Filters › Sale**
+  finds the ones sold at a gain, at a loss or without a sale recorded.
+- What it cost you comes from your orders: copies you had at once at their average price, a game bought again after its
+  sale at its new one. The insert and sleeves add theirs (**Settings › Materials**).
 
 ### Templates
 
@@ -192,7 +213,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - **Settings › Features** (the first tab) turns off what you don't use: **Orders & prices**, **Selling**, **My
   models** (inserts you design: publishing, plans) and **Other people's inserts** (ones you print or buy) – each on its
-  own –, and turns on **Buying** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
+  own –, and turns on **Buying** and **Tips** (off at first). Its pages, settings and columns go away; nothing is deleted, and turning it on again
   brings everything back.
 - **Privacy** (there, or the button with an eye in the sidebar) hides what you paid, the totals and your orders, e.g.
   when you share your screen. Your data doesn't change.

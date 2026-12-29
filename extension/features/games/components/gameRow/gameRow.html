@@ -7,7 +7,7 @@
         <div>
             <a g:if={bgg} class="gname plain" href={bgg} target="_blank" rel="noopener" title={labels.openOnBgg}>{item.name}</a><span g:else
                   class="gname">{item.name}</span><span class="muted" g:if={year}> ({year})</span><span class="muted"
-                  g:if={item.paid.variant}> · {item.paid.variant}</span>
+                  g:if={item.paid.variant}> · {item.paid.variant}</span><strong class="pieces" g:if={pieces}> × {pieces}</strong>
         </div>
         <div class="small muted" g:if={subline}>{subline}</div>
         <div class="small muted" g:if={people}>{people}</div>
@@ -33,6 +33,10 @@
     <div class="gtotal" g:if={cols.total}>
         <strong class="num" g:if={total} title={totalTitle}>{total}</strong>
         <span class="small muted" g:elseif={noTotal}>{labels.noPrices}</span>
+        <template g:if={sale}>
+            <div class="small muted sold" title={labels.soldTitle}>{sale.text}</div>
+            <div class={sale.cls} g:if={sale.gain} title={labels.gainTitle}>{sale.gain}</div>
+        </template>
     </div>
 </div>
 <g-game-detail g:if={open} item={item} row-key={rowKey} kind={kind}></g-game-detail>

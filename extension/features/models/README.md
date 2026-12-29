@@ -29,6 +29,8 @@ photo-convert.js   Convert to WebP (<g-convert-photos>): a model's or a sale off
                    an offer on a model's photos doesn't replace them unless your models' setting does (keepMode); "last modified" stays and the
                    sites' recorded fingerprints follow (published.js carryPhoto), so an update doesn't upload them again
 files.js           folder scans (analyze): STL / 3MF / photos, sizes, filament; threemf.js + zip.js read 3MF and STL
+tips.js            (pure) a model's tip link: yours (settings.json `tipUrl`) with, on PayPal, the model, the site and the
+                   model's `tipCode` (6 characters, made once: app/state.js giveTipCode) as what the tip is for
 published.js       dates, site files manifests, diffs against what a site has
 ```
 

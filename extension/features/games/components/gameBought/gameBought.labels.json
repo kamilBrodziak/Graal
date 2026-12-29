@@ -36,7 +36,12 @@
         "kind_standalone": "Standalone game, under this one",
         "alsoFor": "⇄ also for {names}",
         "putUnder": "Put under another game…",
-        "ownRow": "Back to its own row"
+        "ownRow": "Back to its own row",
+        "setPieces": "Set how many you have…",
+        "piecesTitle": "How many you have: Enter saves, Esc cancels",
+        "paidForAll": "the price is for {n}",
+        "before": "also bought {date} for {price}",
+        "beforeNoDate": "also bought for {price}"
     },
     "pl": {
         "item": "Pozycja",
@@ -75,6 +80,11 @@
         "kind_standalone": "Samodzielna gra, pod tą grą",
         "alsoFor": "⇄ także do: {names}",
         "putUnder": "Umieść pod inną grą…",
-        "ownRow": "Wróć do osobnego wiersza"
+        "ownRow": "Wróć do osobnego wiersza",
+        "setPieces": "Ustaw, ile masz sztuk…",
+        "piecesTitle": "Ile masz sztuk: Enter zapisuje, Esc anuluje",
+        "paidForAll": "cena za {n}",
+        "before": "kupione też {date} za {price}",
+        "beforeNoDate": "kupione też za {price}"
     }
 }

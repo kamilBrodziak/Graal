@@ -1,11 +1,13 @@
 // <g-sell-offer-listings offer={offer}>: where the offer is up – the address of its listing on each portal you sell on
-// (the list post links them) – and its sales: a copy sold each, when and for how much. Once every copy has sold the
-// offer drops out of the list post (one copy: "Sold" is its one sale; unlimited: it never sells out).
+// (the list post links them) – and the sales recorded (Record a sale… is at the top of the page): each to correct – when,
+// for how much, what it cost you, what went with it – or to remove, which puts the copy back for sale.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
-import { newId } from '../../../../core/id.js';
-import { changed, portals, salePaid } from '../../sell-data.js';
-import { copiesOf, copiesLeft, salesOf } from '../../stock.js';
+import { priv } from '../../../../app/reactive-state.js';
+import { formatMoney } from '../../../games/costs.js';
+import { changed, portals } from '../../sell-data.js';
+import { saleLines, countsOf, saleCost, correctSale, removeSale, costShown } from '../../sale-data.js';
+import { copiesLeft, salesOf } from '../../stock.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -22,21 +24,17 @@ export class SellOfferListings extends Component {
         return this.offer.price?.currency || '';
     }
 
-    /** One copy: the "Sold" switch, as before copies. */
-    get single() {
-        return copiesOf(this.offer) === 1;
-    }
-
-    get sold() {
-        return salesOf(this.offer).length > 0;
-    }
-
     get sales() {
-        return salesOf(this.offer);
+        return salesOf(this.offer).map(s => {
+            // the one thing the offer sells: a line only when there's a number to correct
+            const lines = saleLines(this.offer, countsOf(this.offer, s), { sale: s }).filter(l => !l.main || l.max > 1);
+            const cost = costShown() ? saleCost(this.offer, s) : null;
+            return { s, lines, hasLines: lines.length > 0, cost: cost === null ? '' : priv(formatMoney(cost, this.currency)) };
+        });
     }
 
-    get soldOut() {
-        return copiesLeft(this.offer) === 0;
+    get hasSales() {
+        return salesOf(this.offer).length > 0;
     }
 
     get salesHint() {
@@ -52,33 +50,19 @@ export class SellOfferListings extends Component {
         changed(this.offer);
     }
 
-    setSold(e) {
-        this.offer.sales = e.detail ? [this.newSale()] : [];
-        changed(this.offer);
+    setSaleAmount(e, { r }) {
+        correctSale(this.offer, r.s, { amount: e.target.value === '' ? null : Number(e.target.value) });
     }
 
-    addSale() {
-        (this.offer.sales ||= []).push(this.newSale());
-        changed(this.offer);
+    setWent(e, { r }) {
+        correctSale(this.offer, r.s, { item: e.detail.id, qty: e.detail.qty });
     }
 
-    setSaleAmount(e, { s }) {
-        s.amount = e.target.value === '' ? null : Number(e.target.value);
-        changed(this.offer);
+    setSaleAt(e, { r }) {
+        correctSale(this.offer, r.s, { at: e.target.value });
     }
 
-    setSaleAt(e, { s }) {
-        s.at = e.target.value;
-        changed(this.offer);
-    }
-
-    removeSale(e, { s }) {
-        this.offer.sales = this.sales.filter(x => x !== s);
-        changed(this.offer);
-    }
-
-    /** A copy sold today at the offer's price, with what it cost you (sell-data.js salePaid). */
-    newSale() {
-        return { id: newId('s'), at: today(), amount: this.offer.price?.amount ?? null, paid: salePaid(this.offer, this.single) };
+    removeSale(e, { r }) {
+        removeSale(this.offer, r.s);
     }
 }

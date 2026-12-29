@@ -17,6 +17,16 @@ it's done; add notes under it as decisions are made. Only things to build belong
   - DPD Pickup lockers: up to 50 × 44 × 59 cm, 20 kg (DPD gives only the largest).
 - Next: a price suggested from today's new price (Price tracking), a reminder to lower an old offer.
 
+### Market: selling a bundle
+
+- One sale (and one offer) of several games, each with any of its expansions, upgrades, insert and sleeves, with **one price for
+  all**. Today a sale is of one game and what goes with it.
+- **The price is split in proportion to what each game cost you** with the things that went with it: one that cost 800 PLN and
+  one that cost 200 PLN, sold together for 800 PLN, sold for 800 / 1000 × 800 = 640 PLN and 200 / 1000 × 800 = 160 PLN. The
+  shares add up to the price (the rounding goes to the largest).
+- So each game has its own sale price and gain or loss on Market › Sales and on Games › Previously owned.
+- To decide: a game whose cost isn't known (no share to work out: type its part of the price, or leave its gain unknown).
+
 ### Market: stock
 
 - Copies bought to resell, first: a mark and a number of copies on an order's line; an offer made from it carries the
@@ -92,23 +102,18 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
   MakerWorld, the forum) isn't taught – its steps are in code – so it gets its own check; choices behind menus show "not
   checked".
 
+### Stats: earnings
+
+- What you earned in one place, on the Stats page: sales (Market › Sales) and tips (Models › Tips) together, over time and against
+  what you spent.
+- Posts' **Sold** part has only your offers' sales: the ones recorded without an offer too.
+
 ### Translation
 
 - Texts: Chrome's built-in translator (free, on the computer, Polish included, Chrome 138+), as a suggestion you
   accept; never over your own words. Chrome allows it in extensions; the button hides where it's missing.
 - Titles: never by themselves, only by a button, because published titles aren't translations (Wingspan is "Na
   skrzydłach"). The button offers known titles first (your edition's, BoardGamePrices'), then a machine translation.
-
-### Models: which insert a tip came from
-
-- A PayPal donation link can name what it's for: `…/donate/?hosted_button_id=<id>&item_name=<text>` (checked: the donation page
-  shows that text as the purpose; `custom` and `item_number` showed nowhere on it). Graal makes the link by itself: you give
-  yours once in Settings, and a variable in the model template (**Tip link**) adds the model's title, a short id and the
-  site, like `Wingspan insert [k3f9-p]`. The donor sees it, so it reads as a normal title.
-- Reading it back: PayPal's activity report (CSV) has an Item Title column; importing the file matches each tip by the id
-  in brackets, the rest are "unknown". Only the amount, currency, date and that text are kept, never who paid.
-- Models already published need an update to get their link. Revolut links can carry a note (undocumented); for
-  buycoffee.to nothing was found: tips from both are typed in.
 
 ### Look
 

@@ -51,6 +51,12 @@ table.ptable.dropon {
     font-size: var(--font-size-sm);
 }
 /* the variant, typed in the row (⋯ › Set the variant…) */
+input.howmany {
+    width: 72px;
+    margin-left: var(--space-2);
+    padding: var(--space-half) var(--space-2);
+    font-size: var(--font-size-sm);
+}
 input.variant {
     width: 180px;
     margin-left: var(--space-2);

@@ -16,15 +16,21 @@
                 <div>
                     <a g:if={r.url} class="plain" href={r.url} target="_blank" rel="noopener" title={labels.openOnBgg}>{r.name}</a><template
                               g:else>{r.name}</template><span class="muted" g:if={r.year}> ({r.year})</span><span class="muted"
-                          g:if={r.showVariant} title={labels.variant}> · {r.variant}</span>
+                          g:if={r.showVariant} title={labels.variant}> · {r.variant}</span><strong class="pieces" g:if={r.pieces}> ×
+                        {r.pieces}</strong>
+                    <input g:if={r.editPieces} g:select type="number" class="howmany" min="1" step="1" value={r.left}
+                           title={labels.piecesTitle} onkeydown={piecesKeydown} onblur={piecesDone} />
                     <input g:if={r.editVariant} g:select class="variant" value={r.variant} placeholder={labels.variantPlaceholder}
                            title={labels.variantTitle} onkeydown={variantKeydown} onblur={variantDone} />
                     <span g:for={r.badges} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
                 </div>
-                <div class="small muted">{r.sub}<template g:if={r.also}> · {r.also}</template><template g:if={r.yourLink}> ·
+                <div class="small muted">{r.sub}<template g:if={r.also}> · {r.also}</template><template g:if={r.paidForAll}> ·
+                        {r.paidForAll}</template><template g:if={r.yourLink}> ·
                         {labels.yourLink}</template><template g:if={r.link}> ·
                         <g-expansion-link item={r.it}></g-expansion-link>
                     </template></div>
+                <div g:for={r.before} g:item="b" key={b.key} class="small muted before"><a g:if={b.href} href={b.href}>{b.text}</a><template
+                              g:else>{b.text}</template></div>
                 <div g:if={r.moving} class="small move">
                     <g-expansion-link item={r.it} start="1" ondone={moveDone}></g-expansion-link>
                 </div>

@@ -5,10 +5,14 @@
         <span class="pop">
             <g-popup g:ref="link">
                 <button slot="trigger" type="button" class="tbtn" title={labels.hint_link} onmousedown={keep}>{labels.btn_link}</button>
-                <div class="menu ask">
-                    <input type="url" autofocus value={address} placeholder={labels.linkHint} oninput={typeAddress}
-                           onkeydown={addressKey} />
-                    <button type="button" class="small primary" data-close onclick={putLink}>{labels.put}</button>
+                <div class="menu">
+                    <div class="ask">
+                        <input type="url" autofocus value={address} placeholder={labels.linkHint} oninput={typeAddress}
+                               onkeydown={addressKey} />
+                        <button type="button" class="small primary" data-close onclick={putLink}>{labels.put}</button>
+                    </div>
+                    <button g:for={linkVars} g:item="c" key={c.path} type="button" class="pick" data-close onmousedown={keep}
+                            onclick={putLinkVar}>{c.label}</button>
                 </div>
             </g-popup>
         </span>

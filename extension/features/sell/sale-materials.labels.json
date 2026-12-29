@@ -1,0 +1,16 @@
+{
+  "en": {
+    "sleeves": "Sleeves",
+    "insertCost": "with the insert: {amount}",
+    "sleevesCost": "with the sleeves: {amount}",
+    "insertUnknown": "without the insert: its filament or price isn't known",
+    "sleevesUnknown": "without the sleeves: their price isn't known"
+  },
+  "pl": {
+    "sleeves": "Koszulki",
+    "insertCost": "z insertem: {amount}",
+    "sleevesCost": "z koszulkami: {amount}",
+    "insertUnknown": "bez insertu: brak jego filamentu albo ceny",
+    "sleevesUnknown": "bez koszulek: brak ich ceny"
+  }
+}

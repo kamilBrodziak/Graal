@@ -2,6 +2,7 @@
 // Stats page · your collection as a whole: what you have (and had, and want), how it grew, what it's made of (BGG's
 // categories, mechanics, designers, years, weight, playing time, ranks), how it fits the player counts you play at,
 // your ratings against BGG's, and which games have an insert.
+import { leftOf } from "../games/pieces.js";
 import { tally } from "./tally.js";
 import { bggMinutes } from "./play-figures.js";
 import { isUnder } from "../games/family.js";
@@ -13,7 +14,7 @@ const isGame = (/** @type {any} */ it) => it.type !== "expansion";
 export const ownedGames = (db) => Object.values(db?.items || {}).filter((it) => isGame(it) && st(it, "own"));
 
 /**
- * How many of each: { games, expansions, extras (your upgrades and expansions), preordered, prevowned, wishlist,
+ * How many of each: { games, expansions, extras (your upgrades and expansions you still have), preordered, prevowned, wishlist,
  * played (owned games with a play) }. A standalone game you put under another owned one (Games page) counts as an
  * expansion of it.
  * @param {any} db
@@ -26,7 +27,7 @@ export function collectionCounts(db) {
   return {
     games: games.length,
     expansions: owned.length - games.length,
-    extras: Object.keys(db?.extras || {}).length,
+    extras: Object.keys(db?.extras || {}).filter((id) => leftOf(db, id)).length,
     preordered: items.filter((it) => !st(it, "own") && st(it, "preordered")).length,
     prevowned: items.filter((it) => !st(it, "own") && !st(it, "preordered") && st(it, "prevowned")).length,
     wishlist: items.filter((it) => !had(it) && (st(it, "wishlist") || st(it, "wanttobuy"))).length,

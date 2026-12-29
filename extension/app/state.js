@@ -14,6 +14,7 @@ import { loadData, VALIDATORS } from "./workspace.js";
 import { applyLanguages as applyLanguagesTo } from "./settings.js";
 import * as context from "../features/models/context.js";
 import * as gamesJson from "../features/models/games-json.js";
+import { newTipCode } from "../features/models/tips.js";
 import { modelDir as modelDirIn } from "../features/models/folders.js";
 import {
   gamesIndexWriter,
@@ -55,6 +56,7 @@ export const state = {
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
   inserts: { inserts: {} }, // inserts.json: other people's inserts (features/inserts/insert.js)
+  earnings: { sales: {}, tips: {} }, // earnings.json: sales without an offer, tips (features/earnings/book.js)
   games: {},
   models: [],
   thumbUrls: new Map(),
@@ -210,6 +212,7 @@ async function load() {
   }
   await moveToSectionTemplates(fresh);
   await moveSellToSections(freshSell);
+  await giveTipCodes();
   revokeThumbs();
   // what the panels left for the app: one that fails (stays queued for next time) doesn't stop the app opening
   setLanguage(state.settings.uiLanguage); // (the texts below, and the components' labels)
@@ -282,6 +285,23 @@ async function moveToSectionTemplates(fresh) {
     ownText: models.filter((m) => Object.values(m.sections || {}).some((s) => typeof s.text === "string")).length,
     backup: copied ? "backups/before-section-templates/" : undefined,
   });
+}
+
+/** A model's own code in its tip links (features/models/tips.js): one no other model has, in the trash included. */
+async function giveTipCode(m) {
+  if (m.tipCode) return;
+  const inTrash = await state.store.trashedTipCodes();
+  m.tipCode = newTipCode(new Set([...state.models.map((x) => x.tipCode), ...inTrash].filter(Boolean)));
+}
+
+/** The models from before tip codes get theirs ("last modified" stays). */
+async function giveTipCodes() {
+  const left = state.models.filter((m) => !m.tipCode);
+  for (const m of left) {
+    await giveTipCode(m);
+    await state.store.saveModel(m);
+  }
+  if (left.length) await state.store.log("migration", labels.tipCodes, { models: left.length });
 }
 
 /**
@@ -418,6 +438,7 @@ export async function newModelId(title) {
 /** Save a model. touch=false for bookkeeping (publish dates, sync links) that isn't an edit: "last modified" stays. */
 export async function saveModel(m, { touch = true } = {}) {
   if (touch) m.updatedLocal = new Date().toISOString();
+  await giveTipCode(m);
   await state.store.saveModel(m);
   const i = state.models.findIndex((x) => x.id === m.id);
   if (i >= 0) state.models[i] = m;
@@ -500,6 +521,9 @@ export const saveInserts = () => state.store.file("inserts.json").save(state.ins
 
 /** Save sell.json (your sell offers). */
 export const saveSell = () => state.store.file("sell.json").save(state.sell);
+
+/** Save earnings.json (sales without an offer, tips). */
+export const saveEarnings = () => state.store.file("earnings.json").save(state.earnings);
 
 /** Save portals.json (your sale portals). */
 export const savePortals = () => state.store.file("portals.json").save(state.portals);
@@ -589,7 +613,8 @@ export async function ensureRates(dates) {
   if (n) await state.store.saveRates(state.rates);
   return n;
 }
-const isoToday = () => {
+/** Today where you are ("2026-12-29"). */
+export const isoToday = () => {
   const d = new Date();
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };

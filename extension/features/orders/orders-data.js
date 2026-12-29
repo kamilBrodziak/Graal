@@ -9,7 +9,18 @@ import { BASE, setLanguages } from "../../core/lang.js";
 import { priced, effectivePrice } from "../games/costs.js";
 import { orderProblems } from "../games/problems.js";
 import { gamesIndex, applyPurchase } from "./purchases.js";
-import { ordersOf, orderKey, addToOrder, newOrder, itemOf, syncPaid } from "./data.js";
+import {
+  ordersOf,
+  orderKey,
+  dropLine,
+  moveLine,
+  newOrder,
+  itemOf,
+  paidIn,
+  pricedKinds,
+  earlierOf,
+  syncPaid,
+} from "./data.js";
 import { Catalog } from "./capture/catalog.js";
 import { readOrder, rulesFor, textSnapshot } from "./reader/index.js";
 import { appSession, readingOfOrder, readingWithItem } from "./review.js";
@@ -44,8 +55,12 @@ export const view = reactive({
 
 /* ---------- reading the orders ---------- */
 
-/** The order's items: [{ m (kind, id), it (the item; undefined when it's gone) }]. */
-export const itemsOf = (o) => (o.items || []).map((m) => ({ m, it: itemOf(raw(), m.kind, m.id) }));
+/** The order's items: [{ m (kind, id), it (the item; undefined when it's gone), paid (what it cost in this order) }]. */
+export const itemsOf = (o) =>
+  (o.items || []).map((m) => {
+    const it = itemOf(raw(), m.kind, m.id);
+    return { m, it, paid: paidIn(o, m, it) };
+  });
 /** An amount paid in `from` in the order's currency (an item or the shipping paid in another: mixed currencies). */
 const inOrderCur = (amount, from, o) =>
   from && from !== (o.currency || "PLN")
@@ -55,7 +70,7 @@ const inOrderCur = (amount, from, o) =>
 export const productsOf = (o) =>
   Math.round(
     itemsOf(o).reduce(
-      (a, x) => a + (priced(x.it?.paid) ? inOrderCur(effectivePrice(x.it.paid).total, x.it.paid.currency, o) : 0),
+      (a, x) => a + (priced(x.paid) ? inOrderCur(effectivePrice(x.paid).total, x.paid.currency, o) : 0),
       0,
     ) * 100,
   ) / 100;
@@ -87,24 +102,26 @@ export function inCurrency(amount, o) {
 export function savedByLink() {
   const db = state.bgg;
   const out = new Map();
-  const add = (kind, it) => {
-    if (!it.paid?.url) return;
-    const k = orderKey(it.paid.url);
-    if (!out.has(k)) out.set(k, { url: it.paid.url, saved: [] });
+  // item: what holds its price (`paid`) – itself, or its line in an order from before it was bought again
+  const add = (kind, it, paid = it.paid, item = it) => {
+    if (!paid?.url) return;
+    const k = orderKey(paid.url);
+    if (!out.has(k)) out.set(k, { url: paid.url, saved: [] });
     out.get(k).saved.push({
       kind,
       id: it.id,
       name: it.name,
       names: { ...(it.names || {}), ...(it.myNames || {}) },
-      price: it.paid.price,
-      currency: it.paid.currency,
-      date: it.paid.date || "",
-      item: it,
+      price: paid.price,
+      currency: paid.currency,
+      date: paid.date || "",
+      item,
     });
   };
-  for (const it of Object.values(db.items)) add("bgg", it);
-  for (const x of Object.values(db.extras || {})) add("extra", x);
-  for (const b of Object.values(db.bundles || {})) add("bundle", b);
+  for (const [kind, it] of pricedKinds(db)) {
+    add(kind, it);
+    for (const { order, m } of earlierOf(db, kind, it.id)) add(kind, it, paidIn(order, m, it), m);
+  }
   return [...out.values()];
 }
 
@@ -250,8 +267,9 @@ export async function saveEditor(ed) {
         to === "new"
           ? newOrder(db, { url: from.url, date: from.date, currency: from.currency, name: from.name || "" })
           : db.orders[to];
-      if (dest) {
-        addToOrder(db, dest, t.kind, t.id);
+      const m = from.items.find((x) => x.kind === t.kind && x.id === t.id);
+      if (dest && m) {
+        moveLine(db, from, dest, m);
         view.open.add(dest.id);
       }
     }
@@ -273,15 +291,11 @@ export async function saveEditor(ed) {
 
 /* ---------- regrouping, deleting ---------- */
 
-/** An order deleted: its items' prices go with it (the order is where they were bought); a variant stays. */
+/** An order deleted: its items' prices go with it (the order is where they were bought): data.js dropLine. */
 export async function deleteOrder(o) {
   const db = state.bgg;
-  for (const m of o.items || []) {
-    const it = itemOf(db, m.kind, m.id);
-    if (!it?.paid) continue;
-    if (it.paid.variant) it.paid = { variant: it.paid.variant };
-    else delete it.paid;
-  }
+  const order = db.orders[o.id];
+  for (const m of [...(order.items || [])]) dropLine(db, order, m);
   delete db.orders[o.id];
   view.open.delete(o.id);
   await saveBgg();
@@ -294,7 +308,7 @@ export async function mergeOrders(o, toId) {
   const from = db.orders[o.id];
   const to = db.orders[toId];
   if (!from || !to) return;
-  for (const m of [...(from.items || [])]) addToOrder(db, to, m.kind, m.id);
+  for (const m of [...(from.items || [])]) moveLine(db, from, to, m);
   to.shipping = Math.round(((Number(to.shipping) || 0) + (Number(from.shipping) || 0)) * 100) / 100;
   if (from.total != null) to.total = Math.round(((Number(to.total) || 0) + Number(from.total)) * 100) / 100;
   delete db.orders[from.id];

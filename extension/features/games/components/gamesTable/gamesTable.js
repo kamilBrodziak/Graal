@@ -2,12 +2,11 @@
 // columns), the expansions whose game is in another tab; on Universal upgrades the upgrades and the form for a new one.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { computed } from '../../../../core/vendor/reactivity.js';
-import { live } from '../../../../app/reactive-state.js';
-import { norm, extrasOf, mainStatus } from '../../bgg.js';
+import { norm, mainStatus } from '../../bgg.js';
 import { tabOf, view, columns, gridColumns } from '../../view.js';
 import { FILTERS } from '../../filters.js';
 import { filters, gameFacts, itemFacts } from '../../games-filters.js';
-import { raw, tabGames, kidsOf, paidOf, looseHere, costOf, insertsFor } from '../../games-data.js';
+import { raw, universalsHere, tabGames, kidsOf, paidOf, looseHere, costOf, insertsFor } from '../../games-data.js';
 
 /** The tab's rows: { games, rows, orphans, info, empty }; labels: the component's. */
 function tableOf(labels) {
@@ -20,9 +19,7 @@ function tableOf(labels) {
 
     if (tabOf().universal) {
         // your own upgrades for no game in particular; every model can pick them as upgrades
-        let ups = extrasOf(db, null)
-            .map(live)
-            .filter(x => match(x) && passes(itemFacts(x, 'extra')));
+        const ups = universalsHere().filter(x => match(x) && passes(itemFacts(x)));
         ups.sort((a, b) => (view.desc ? -1 : 1) * a.name.localeCompare(b.name));
         return {
             games: [],
@@ -59,9 +56,9 @@ function tableOf(labels) {
     }[columns().some(c => c.id === view.sort) ? view.sort : 'name'];
     shown = [...shown].sort((a, b) => (view.desc ? -1 : 1) * (key(a, b) || byName(a, b)));
 
-    // expansions in this status whose base game isn't in this tab (counted in the tab's total); a filter about games
+    // expansions and your own entries in this status whose base game isn't in this tab (counted in the tab's total); a filter about games
     // (players, plays, an insert…) leaves them out
-    const orphans = on.every(id => FILTERS[id].own) ? looseHere().filter(e => (!words.length || match(e)) && passes(itemFacts(e, 'bgg'))) : [];
+    const orphans = on.every(id => FILTERS[id].own) ? looseHere().filter(e => (!words.length || match(e)) && passes(itemFacts(e))) : [];
     return {
         games,
         rows: shown.map(g => ({ key: `g:${g.id}`, item: g, kind: 'game' })),

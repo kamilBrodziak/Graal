@@ -10,7 +10,7 @@
         "total": "Total",
         "universalCount": "{n} universal upgrades",
         "gamesInTab": "{n} games in this tab",
-        "gamesAndLoose": "{n} games + {loose} expansions of games in other tabs"
+        "gamesAndLoose": "{n} games + {loose} expansions & upgrades of games in other tabs"
     },
     "pl": {
         "mostExpensive": "Najdroższe",
@@ -23,6 +23,6 @@
         "total": "Suma",
         "universalCount": "uniwersalne ulepszenia: {n}",
         "gamesInTab": "gry w tej zakładce: {n}",
-        "gamesAndLoose": "gry: {n} + dodatki do gier z innych zakładek: {loose}"
+        "gamesAndLoose": "gry: {n} + dodatki i ulepszenia do gier z innych zakładek: {loose}"
     }
 }

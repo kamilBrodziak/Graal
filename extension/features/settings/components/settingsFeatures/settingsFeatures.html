@@ -9,6 +9,10 @@
     <p class="hint">{labels.buyHint}</p>
     <g-switch-toggle class="sw-mymodels" checked={on.myModels} label={labels.myModels} onchange={setMyModels}></g-switch-toggle>
     <p class="hint">{labels.myModelsHint}</p>
+    <div class="sub" g:if={on.myModels}>
+        <g-switch-toggle class="sw-tips" checked={on.tips} label={labels.tips} onchange={setTips}></g-switch-toggle>
+        <p class="hint">{labels.tipsHint}</p>
+    </div>
     <g-switch-toggle class="sw-models" checked={on.models} label={labels.models} onchange={setModels}></g-switch-toggle>
     <p class="hint">{labels.modelsHint}</p>
 </div>

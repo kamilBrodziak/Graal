@@ -7,8 +7,10 @@ import { view, columns, SORT_MENUS } from '../../view.js';
 import { FILTERS } from '../../filters.js';
 import { filters } from '../../games-filters.js';
 
+/** The filter under a column's own one: how it was sold (on Previously owned), under the total, as in the rows. */
+const ALSO = { total: 'sale' };
 /** The filters a column's menu can hold: the Rating column's is the rating it sorts by. */
-const filtersOfColumn = id => (id === 'rating' ? ['rating', 'bggRating'] : [id]);
+const filtersOfColumn = id => (id === 'rating' ? ['rating', 'bggRating'] : [id, ALSO[id]].filter(Boolean));
 const filterOf = id => (id === 'rating' && view.ratingSort === 'bgg' ? 'bggRating' : id);
 
 /** A column menu's from – to, or nothing for a filter without one. */
@@ -16,6 +18,12 @@ function rangeOf(id) {
     if (!FILTERS[id]?.type || !filters.editable(id)) return undefined;
     const unit = filters.unit(id);
     return { ...filters.range(id), label: unit ? `${filters.name(id)} (${unit})` : filters.name(id) };
+}
+
+/** A column menu's second filter, or nothing where it doesn't count. */
+function alsoOf(id) {
+    const also = ALSO[id];
+    return also && filters.usable(also) ? { id: also, title: filters.name(also), opts: filters.choices(also) } : undefined;
 }
 
 export class GamesHead extends Component {
@@ -49,6 +57,7 @@ export class GamesHead extends Component {
                     opts,
                     multi: !sorts && FILTERS[c.id]?.kind === 'list',
                     range: view.menu === c.id ? rangeOf(filterOf(c.id)) : undefined,
+                    also: view.menu === c.id ? alsoOf(c.id) : undefined,
                     foot: filters.usable(c.id),
                 };
             }),
@@ -80,6 +89,7 @@ export class GamesHead extends Component {
 
     clear(e) {
         filters.clear(filterOf(e.detail));
+        if (ALSO[e.detail]) filters.clear(ALSO[e.detail]);
         view.menu = null;
     }
 

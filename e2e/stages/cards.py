@@ -58,7 +58,7 @@ def run(T, v):
     menu = page.locator("g-games-cards .menu")
     pages = lambda: int(re.search(r"Pages to go through: (\d+)", deep_text(menu)).group(1))
     lists = menu.locator(".list input:not(.again)")
-    assert lists.evaluate_all("els => els.map(e => [e.value, e.checked])") == [["own", True], ["preordered", False], ["wishlist", False]]
+    assert lists.evaluate_all("els => els.map(e => [e.value, e.checked])") == [["own", True], ["preordered", False], ["prevowned", False], ["wishlist", False]]
     owned = pages()
     # the wishlist too, kept after a reload; none picked: nothing to start
     menu.locator("input[value=wishlist]").check()

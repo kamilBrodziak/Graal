@@ -6,11 +6,11 @@ import { state, app, saveSettings } from '../../../../app/state.js';
 import { rs, bumpData, features } from '../../../../app/reactive-state.js';
 import { toast } from '../../../../core/ui/dom.js';
 import { importBggCsv } from '../../collection.js';
-import { extrasOf } from '../../bgg.js';
 import { indexed } from '../../lookup.js';
 import { TABS, view, tabOf } from '../../view.js';
 import { filters } from '../../games-filters.js';
-import { raw, allItems, currencies, showSleeves, showInserts, showShipping, problems, notes, loadRates } from '../../games-data.js';
+import { allItems, universalCount, currencies, showSleeves, showInserts, showShipping, problems, notes, loadRates } from '../../games-data.js';
+import { ratesFor, sales } from '../../../earnings/earnings-data.js';
 
 // one draw, one lookup index (lookup.js): every batch of renders answers its orders / bundles / expansions from it
 renderAround(run => (state.bgg ? indexed(state.bgg, run) : run()));
@@ -28,7 +28,7 @@ export class GamesPage extends Component {
         const label = (id, n) => format(this.labels.tabWithCount, { label: this.labels[`tab_${id}`], n });
         const tabs = TABS.map(({ id, test, universal }) => ({
             id,
-            label: label(id, universal ? extrasOf(raw(), null).length : all.filter(it => it.type !== 'expansion' && test(it)).length),
+            label: label(id, universal ? universalCount() : all.filter(it => it.type !== 'expansion' && test(it)).length),
         }));
         // only when something needs fixing: data the other tabs can't show (problems.js)
         const n = problems().length;
@@ -85,6 +85,7 @@ export class GamesPage extends Component {
         if (!db.bundles) db.bundles = {};
         view.currency = view.currency || state.settings.currency || 'PLN';
         loadRates();
+        if (features().sell) ratesFor(sales());
     }
 
     pickTab(e) {

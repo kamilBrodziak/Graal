@@ -46,6 +46,10 @@ currency? }] }` (orders.json; the two currencies only for what was paid in anoth
   item's `paid` keeps its price, discount, variant, and copies of its order's url / date / currency / orderId:
   `syncPaid(db)` rewrites them from the orders before every save (state.saveBgg, applyPurchase). Two orders may
   share a link (a pledge paid on two dates); `orderFor` then takes the one of that date.
+- **Bought more than once**: the item's `paid` is its newest purchase; the ones before are on their orders' lines
+  (`items[].paid`: price, discount, qty, variant). `purchasesOf` lists them all, `paidIn` says what a line cost in its order, `buyAgain`
+  adds one ("bought once more" on a line), `dropLine` / `moveLine` take one out or to another order (the purchase before
+  becomes the item's price). Two lines of one item in an order are saved as one, at their average a piece (`together`).
 - Every priced item is in an order (migration `2026-11-30-own-orders`: `ownOrders`). An order removed takes its
   items' prices; an item removed in the app leaves its order (`forgetItem`).
 - The Orders page edits an order in place (✎: the same receipt as the capture panel, `where: 'app'`: no ⌖ picking,

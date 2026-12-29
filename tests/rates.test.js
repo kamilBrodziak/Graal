@@ -211,7 +211,7 @@ test("tab totals: each item counts once, in its own status's tab (a preordered e
   const pre = (it) => !it.status?.own && !!it.status?.preordered;
   const owned = costStats(db, [db.items.g], "PLN", {}, null, { expansionFilter: own, loose: [] });
   assert.equal(owned.total, 130, "the owned game with its owned expansion only");
-  const preordered = costStats(db, [], "PLN", {}, null, { expansionFilter: pre, loose: [db.items.e2] });
+  const preordered = costStats(db, [], "PLN", {}, null, { expansionFilter: pre, loose: [{ it: db.items.e2 }] });
   assert.equal(preordered.total, 50, "the preordered expansion counts in Preordered");
   assert.equal(preordered.loose, 1);
   assert.equal(preordered.average, 0, "loose expansions aren't games: not in the average");

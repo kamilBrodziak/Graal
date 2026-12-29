@@ -24,6 +24,7 @@
             <div class="rv" g:else>{saved.text} <span class="muted small">{saved.kind}</span></div>
             <div class="dup" g:if={twin}>{twin}</div>
             <label class="chk warn replace" g:if={had}><input type="checkbox" checked={l.replace} onchange={setReplace} /> {had}</label>
+            <label class="chk again" g:if={canAgain}><input type="checkbox" checked={l.again} onchange={setAgain} /> {labels.again}</label>
         </div>
         <div class="rv" g:else>
             <button g:if={saved.link} class="link golink" title={labels.showItemTitle} onclick={showItem}>{saved.text}</button>

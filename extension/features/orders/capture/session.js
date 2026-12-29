@@ -257,6 +257,7 @@ export class Session {
       out.push({
         target: t,
         replace: l.replace,
+        ...(l.again ? { again: true } : {}),
         paid: {
           price: a.price,
           currency: this.curOf(l),

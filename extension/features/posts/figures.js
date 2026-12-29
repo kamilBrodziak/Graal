@@ -1,7 +1,9 @@
 // @ts-check
 // Posts · what a post is about, read from bgg.json and sell.json: what you bought and sold in a period, what you
 // played, what you're waiting for, and what you want to buy. Plain records; scope.js words them in a post's language.
+import { earlierOf } from "../orders/data.js";
 import { bundleOfItem, priced } from "../games/costs.js";
+import { leftOf } from "../games/pieces.js";
 import { salesOf } from "../sell/stock.js";
 import { firstPlays, hIndex } from "../stats/play-figures.js";
 import { monthOf } from "../stats/tally.js";
@@ -28,6 +30,7 @@ const paidFor = (db, kind, it) => bundleOfItem(db, kind, it.id)?.paid || it.paid
 export function notHereYet(db, extra, it) {
   if (extra) {
     const base = db.items?.[it.baseId];
+    if (!leftOf(db, it.id)) return false;
     return !!base && notHereYet(db, false, base);
   }
   return !!it.inCollection && !it.status?.own && !it.status?.prevowned;
@@ -53,6 +56,15 @@ function thing(db, extra, it, amounts) {
   };
 }
 
+/** The times it was bought before the purchase its price is of. @param {any} db @param {boolean} extra @param {any} it @param {Map<string, number>} amounts @returns {Thing[]} */
+const before = (db, extra, it, amounts) =>
+  earlierOf(db, extra ? "extra" : "bgg", it.id).map(({ order }) => ({
+    ...thing(db, extra, it, amounts),
+    date: order.date || "",
+    preorder: false,
+    amount: amounts.get(`${extra ? "extra" : "bgg"}:${it.id}@${order.id}`) ?? null,
+  }));
+
 const byName = (/** @type {{ name: string }} */ a, /** @type {{ name: string }} */ b) => a.name.localeCompare(b.name);
 
 /**
@@ -62,9 +74,11 @@ const byName = (/** @type {{ name: string }} */ a, /** @type {{ name: string }} 
  */
 export function boughtIn(db, period, purchases) {
   const amounts = new Map(purchases.map((p) => [p.key, p.amount]));
-  const things = everything(db)
+  const all = everything(db);
+  const things = all
     .filter(([extra, it]) => inPeriod(paidFor(db, extra ? "extra" : "bgg", it)?.date, period))
     .map(([extra, it]) => thing(db, extra, it, amounts))
+    .concat(all.flatMap(([extra, it]) => before(db, extra, it, amounts).filter((x) => inPeriod(x.date, period))))
     .sort((a, b) => a.date.localeCompare(b.date) || byName(a, b));
   const total = purchases.filter((p) => inPeriod(p.date, period)).reduce((a, p) => a + p.amount, 0);
   return { things, total };

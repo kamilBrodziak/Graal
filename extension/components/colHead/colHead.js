@@ -4,6 +4,7 @@
 // funnel), menuTitle?, opts?: [{ value, label, on, count? }], multi? (tick several), range?: { from, to, type? ('date', else
 // 'number'), min?, max?, step?, label?,
 // problem?: { text, at: ['from' and / or 'to'] } (what's typed can't be) }, menuNote?,
+// also?: { id, title, opts } (another filter to tick several of, under the first; its `pick` says that id),
 // foot? (Clear / Done) }]; a column without a label is an empty cell. It changes nothing itself: it fires `sort`,
 // `menu`, `pick` ({ id, value, on }), `range` ({ id, from, to }), `clear` and `done` (detail: the column's id unless
 // said). Its grid comes from the page: --gColHeadCols, --gColHeadGap, --gColHeadPad, --gColHeadRadius,
@@ -65,6 +66,10 @@ export class ColHead extends Component {
 
     pick(e, { c, o }) {
         this.dispatch('pick', { id: c.id, value: o.value, on: e.currentTarget.checked });
+    }
+
+    pickAlso(e, { c, o }) {
+        this.dispatch('pick', { id: c.also.id, value: o.value, on: e.currentTarget.checked });
     }
 
     setFrom(e, { c }) {

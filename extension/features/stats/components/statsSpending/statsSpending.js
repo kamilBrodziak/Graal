@@ -270,7 +270,7 @@ export class StatsSpending extends Component {
             tiles: [
                 tile('sold', L.soldFor, money(s.sold), format(L.copies, { n: count(s.count) })),
                 tile('paid', L.paidForSold, money(s.paid)),
-                tile('diff', s.diff >= 0 ? L.gained : L.lost, money(Math.abs(s.diff))),
+                tile('diff', s.gain >= 0 ? L.gained : L.lost, money(Math.abs(s.gain))),
                 tile('net', L.netSpent, money(spent - s.sold), L.netHint),
             ],
         };

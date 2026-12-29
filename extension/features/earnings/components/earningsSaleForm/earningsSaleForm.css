@@ -1,0 +1,31 @@
+h2 {
+    margin: 0 0 var(--space-3);
+}
+.saleform {
+    margin-bottom: var(--space-4);
+}
+.saleform.inrow {
+    margin: 0;
+    padding: var(--space-2) var(--space-4) var(--space-4);
+}
+.thing {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 0 var(--space-4);
+}
+.sum {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--space-4);
+}
+.cost {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+}
+/* one line, until it's clicked */
+.note.closed {
+    height: 34px;
+    overflow: hidden;
+    resize: none;
+}

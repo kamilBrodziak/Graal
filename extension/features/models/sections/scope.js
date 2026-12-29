@@ -5,17 +5,18 @@
 import { localizeModel, tr } from "../../../core/lang.js";
 import { formatDate } from "../../../core/text.js";
 import { enabledExpansions, enabledUpgrades } from "../template/expansions.js";
+import { tipLink } from "../tips.js";
 import { itemDefault, plansFor, planVars, sortedUpdates } from "../template/model.js";
 
 /**
- * @typedef {{ id: string, type: "text" | "number" | "yesno" | "list", as?: string,
+ * @typedef {{ id: string, type: "text" | "number" | "yesno" | "list", as?: string, link?: boolean,
  *   fields?: { id: string, type: "text" | "number" | "yesno" | "list", fields?: { id: string, type: string }[] }[] }} VarDef
  * @typedef {{ id: string, label: string, kind: "text" | "longtext" | "yesno" | "lines", default?: any,
  *   when?: string, suggestions?: string[], i18n?: Record<string, any>, price?: boolean,
  *   legacy?: { var?: string, sec?: string, item?: string, custom?: boolean, text?: boolean } }} InputDef
  */
 
-/** The variables every model has (the page's labels name them: var_<id>, field_<id>). @type {VarDef[]} */
+/** The variables every model has (the page's labels name them: var_<id>, field_<id>); `link`: an address a link can go to. @type {VarDef[]} */
 export const MODEL_VARS = [
   { id: "game", type: "text" },
   { id: "title", type: "text" },
@@ -28,8 +29,9 @@ export const MODEL_VARS = [
   { id: "printSettings", type: "text" },
   { id: "box", type: "text" },
   { id: "allIn", type: "yesno" },
-  { id: "printablesUrl", type: "text" },
-  { id: "makerworldUrl", type: "text" },
+  { id: "printablesUrl", type: "text", link: true },
+  { id: "makerworldUrl", type: "text", link: true },
+  { id: "tipLink", type: "text", link: true },
   { id: "site", type: "text" },
   {
     id: "features",
@@ -130,6 +132,7 @@ export function modelScope(model, next, ctx, { site, lang }) {
     allIn: !!model.allIn,
     printablesUrl: model.published?.printables?.url || "",
     makerworldUrl: model.published?.makerworld?.url || "",
+    tipLink: tipLink(ctx.tipUrl, model, site),
     site,
     features: (m.features || [])
       .filter((f) => f.on !== false && String(f.title || "").trim())
@@ -170,7 +173,7 @@ export const inputIsAuto = (i, model) => i.kind === "yesno" && !!i.when && typeo
 
 /**
  * @typedef {{ list: string, as: string }} Loop
- * @typedef {{ path: string, label: string, type?: string, group?: string }} Choice
+ * @typedef {{ path: string, label: string, type?: string, group?: string, link?: boolean }} Choice
  * @typedef {{ name: (id: string) => string, field: (list: string, field: string) => string, item: string,
  *   part?: (id: string) => string,
  *   groups: { model: string, inputs: string, item: string } }} Words
@@ -211,7 +214,7 @@ export function catalog(next, w, vars = MODEL_VARS) {
   };
   // a variable that is one thing with fields (an offer's only insert): the fields after it, named by it
   const model = vars.flatMap((v) => [
-    { path: v.id, label: w.name(v.id), type: v.type, group: w.groups.model },
+    { path: v.id, label: w.name(v.id), type: v.type, group: w.groups.model, link: v.link },
     ...(v.type === "list" ? [] : v.fields || []).map((f) => ({
       path: `${v.id}.${f.id}`,
       label: w.item.replace("{list}", (w.part || w.name)(v.id)).replace("{field}", w.field(v.id, f.id)),
@@ -233,6 +236,8 @@ export function catalog(next, w, vars = MODEL_VARS) {
       ...model,
       ...own,
     ],
+    /** the variables a link can go to */
+    links: () => model.filter((c) => "link" in c && c.link),
     /** what a repeat goes over */
     lists: (/** @type {Loop[]} */ loops) =>
       [...[...loops].reverse().flatMap((l) => fieldsOf(l, loops)), ...model, ...own].filter((c) => c.type === "list"),

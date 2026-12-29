@@ -1,0 +1,26 @@
+{
+    "en": {
+        "at": "When",
+        "price": "For",
+        "priceEach": "For (each)",
+        "close": "That's all: stop selling",
+        "closeHint": "The offer is sold out, whatever copies were left. To sell more, raise the copies on its Price tab.",
+        "save": "Record the sale",
+        "cancel": "Cancel",
+        "cost": "Cost you: {amount}, from your orders",
+        "costUnknown": "What it cost you isn't known: it has no price in your orders.",
+        "costEach": "Cost you: {amount} each, from your orders"
+    },
+    "pl": {
+        "at": "Kiedy",
+        "price": "Za ile",
+        "priceEach": "Za ile (sztuka)",
+        "close": "To wszystko: kończę sprzedaż",
+        "closeHint": "Oferta jest wyprzedana, nawet jeśli zostały sztuki. Żeby sprzedawać dalej, zwiększ liczbę sztuk w zakładce Cena.",
+        "save": "Zapisz sprzedaż",
+        "cancel": "Anuluj",
+        "cost": "Kosztowało Cię: {amount}, według zamówień",
+        "costUnknown": "Nie wiadomo, ile Cię to kosztowało: nie ma ceny w Twoich zamówieniach.",
+        "costEach": "Kosztowało Cię: {amount} za sztukę, według zamówień"
+    }
+}

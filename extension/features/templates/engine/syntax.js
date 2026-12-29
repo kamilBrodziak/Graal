@@ -203,6 +203,7 @@ export function varsIn(nodes) {
       if (n.t !== "tag") continue;
       if (n.name === "each") add(eachArgs(n.arg).list);
       if (n.name === "if") add(ifArgs(n.arg).path);
+      if (n.name === "url") for (const m of n.arg.matchAll(/\{\{\s*([\w$.]+)\s*\}\}/g)) add(m[1]);
       walk(n.kids);
       if (n.else) walk(n.else);
     }

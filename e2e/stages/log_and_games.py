@@ -25,6 +25,8 @@ def run(T, v):
     capture["orderProblems"] = page.locator(".order .badge.warn").count()
     page.goto(base + "#/games")
     page.wait_for_timeout(600)
+    # whatever tab an earlier stage left open
+    page.locator(".ftabs button", has_text="Owned").first.click()
     page.locator(".ghead .th", has_text="Insert").locator("button.fn").click()
     page.locator(".colmenu label", has_text="No insert yet").click()
     page.wait_for_timeout(400)

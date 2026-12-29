@@ -289,8 +289,38 @@ def run(T, v):
         "sum": deep_text(page.locator(".newcard g-receipt-totals"))[:200],
     }
     page.screenshot(path=str(out / "09f-order-pasted.png"))
-    page.locator(".newcard .savebar button", has_text="Cancel").click()
-    page.wait_for_selector("g-order-new", state="detached", timeout=5000)
+    # a game that has a price already, bought once more: both purchases are kept; the order deleted, the first is its price again
+    GAME = """async () => {
+        const { state } = await import('/app/state.js');
+        const g = state.bgg.items['1'];
+        const lines = Object.values(state.bgg.orders).flatMap(o => (o.items || []).filter(m => m.kind === 'bgg' && m.id === '1' && m.paid).map(m => m.paid.price));
+        return { price: g.paid.price, date: g.paid.date, order: g.paid.orderId, earlier: lines };
+    }"""
+    first = page.evaluate(GAME)
+    new = page.locator(".newcard")
+    if not new.locator("label.again").count():
+        new.locator(".rows .row").first.click()
+    new.locator("label.again input").wait_for(timeout=5000)
+    new.locator("label.replace input").check()
+    new.locator("label.again input").check()
+    page.wait_for_timeout(200)
+    assert not new.locator("label.replace input").is_checked(), "one or the other"
+    page.screenshot(path=str(out / "09g-bought-again.png"))
+    new.locator(".savebar button.save").click()
+    page.wait_for_selector("g-order-new", state="detached", timeout=10000)
+    again = page.evaluate(GAME)
+    assert again["date"] == "2026-03-11" and again["earlier"] == [first["price"]], (first, again)
+    page.goto(base + "#/games?show=bgg:1")
+    page.wait_for_selector(".gopen", timeout=10000)
+    page.locator(".gopen .itabs-bar button", has_text="Bought").first.click()
+    page.locator(".gopen .ptable .before").first.wait_for(timeout=10000)
+    assert "also bought" in deep_text(page.locator(".gopen .ptable .before").first)
+    page.screenshot(path=str(out / "09h-bought-before.png"))
+    page.goto(base + "#/orders")
+    page.locator(f".order[data-order='{again['order']}'] .oacts .danger").click()
+    page.locator(f".order[data-order='{again['order']}'] g-confirm-bar button.danger").click()
+    page.wait_for_timeout(900)
+    assert page.evaluate(GAME) == first, (first, page.evaluate(GAME))
 
     # ---- a site profile: pick where the site shows each value, then the order is read with it ----
     shop = ctx.new_page()

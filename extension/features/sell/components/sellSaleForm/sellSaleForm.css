@@ -1,0 +1,26 @@
+.row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 0 var(--space-4);
+}
+.fld {
+    margin-bottom: var(--space-3);
+}
+.closesw {
+    display: block;
+    margin-bottom: var(--space-3);
+}
+.btns {
+    display: flex;
+    gap: var(--space-2);
+}
+.money {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.cost {
+    margin: 0 0 var(--space-3);
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+}

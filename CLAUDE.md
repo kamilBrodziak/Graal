@@ -10,13 +10,13 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, inserts, publish, sync, settings, sell, buy, stats, posts, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, inserts, publish, sync, settings, sell, buy, earnings, stats, posts, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their Graal folder (`D:\3dPrints\_MyGrail_` on their machine): a folder per profile,
    `profiles/<name>/` (the config folder: bgg.json, models/, templates/ (model/, sell/, list/), portals.json, sell.json,
-   inserts.json, orders.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
+   inserts.json, orders.json, earnings.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
    (core/data/profiles.js). Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
@@ -59,7 +59,7 @@ extension/
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck
-    games/    BGG collection (bgg-xml: BGG's XML read, bgg-api: the API client, plays), prices, materials, rates,
+    games/    BGG collection (bgg-xml: BGG's XML read, bgg-api: the API client, plays), prices, pieces (how many you have, sold), materials, rates,
               validate (bgg.json's check), problems, cards (card counts and sizes; cards/ + page/: the reader on BGG's Card Sets
               page), Games page
               (components/, games-data, view), lookup (the draw-time index)
@@ -88,9 +88,12 @@ extension/
     posts/    posts written from your data (Stats › Posts #/stats/posts: a month, a year; Buy › Want to buy): period, figures,
               scope (the templates' variables), render (forum, Facebook, BGG), defaults (templates month / year / want),
               posts-data, components/
+    earnings/ what you earned (earnings.json): Market › Sales (#/sales, with Selling: offers' sales and ones without an offer) and
+              Models › Tips (#/tips, Settings › Features: Tips, off at first: PayPal's report read, by model and site): book, things,
+              paypal (pure), earnings-data, components/
     buy/      the Market's Buy page (#/buy, Settings › Features: Buying, off at first): missing.js (the expansions of your owned
               games you don't have), buy-data, components/
-    sell/     selling: the Market's Sell page (marketHead: the switch to Buy; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder; Consider selling: consider.js, consider-data.js), the sell offer and list post templates (section
+    sell/     selling: the Market's Sell page (marketHead: the switch to Buy and Sales; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder; Consider selling: consider.js, consider-data.js), the sell offer and list post templates (section
               templates: sections/ – scope, render, the move from the old template/; offer-sections: an offer's cards), the
               sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
@@ -137,7 +140,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, inserts-data.js, stats-data.js, plays-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, earnings-data.js, inserts-data.js, stats-data.js, plays-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through

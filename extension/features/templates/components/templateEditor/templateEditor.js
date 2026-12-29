@@ -97,6 +97,11 @@ export class TemplateEditor extends Component {
         return this.groups(this.cat()?.vars(this.loops) || []);
     }
 
+    /** The variables a link can go to (a model's Tip link, its pages). */
+    get linkVars() {
+        return this.cat()?.links() || [];
+    }
+
     get listGroups() {
         return this.groups(this.cat()?.lists(this.loops) || []);
     }
@@ -142,8 +147,24 @@ export class TemplateEditor extends Component {
         const url = this.address.trim();
         this.address = '';
         if (!/^https?:\/\//i.test(url)) return;
+        this.linkTo(url, url.replace(/</g, '&lt;'));
+    }
+
+    putLinkVar(e, { c }) {
+        const raw = `{{${c.path}}}`;
+        this.linkTo(raw, pillHtml(raw, c.label));
+    }
+
+    /** The link the caret is in goes to `url`; else the selected text does, or `shown` put in at the caret. */
+    linkTo(url, shown) {
         const r = this.rich.restore();
-        if (r?.collapsed) this.rich.insert(`<a href="${url.replace(/"/g, '%22')}">${url.replace(/</g, '&lt;')}</a>`);
+        const link = this.rich.caretElement()?.closest('a');
+        if (link) {
+            link.setAttribute('href', url);
+            link.dataset.bb = 'url';
+            link.dataset.arg = `=${url}`;
+            this.rich.changed();
+        } else if (r?.collapsed) this.rich.insert(`<a href="${url.replace(/"/g, '%22')}">${shown}</a>`);
         else this.rich.command('createLink', url);
     }
 

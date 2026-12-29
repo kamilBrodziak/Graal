@@ -38,3 +38,13 @@
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
 }
+/* "sold with <a long name>" wraps */
+.sold {
+    white-space: normal;
+}
+.gain {
+    color: var(--color-success);
+}
+.loss {
+    color: var(--color-critical);
+}

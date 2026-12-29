@@ -1,4 +1,4 @@
-// <g-games-cards>: Card counts… on the Games page – which of your lists to read (owned, preordered, wishlist, any of them
+// <g-games-cards>: Card counts… on the Games page – which of your lists to read (owned, preordered, previously owned, wishlist, any of them
 // together), how many of their games have cards not counted yet, and the start of reading them from BGG, game by game, in
 // a tab of its own (../../cards-sync.js, ../../cards/).
 import { Component, format } from '../../../../core/ui/component/component.js';

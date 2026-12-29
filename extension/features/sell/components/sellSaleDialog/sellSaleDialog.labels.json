@@ -1,0 +1,16 @@
+{
+    "en": {
+        "heading": "Record a sale",
+        "cancel": "Cancel",
+        "recorded": "Sale recorded.",
+        "recordedLeft": "Sale recorded: {left} left.",
+        "soldOut": "{game} is sold: it's on Market › Sales now."
+    },
+    "pl": {
+        "heading": "Zapisz sprzedaż",
+        "cancel": "Anuluj",
+        "recorded": "Sprzedaż zapisana.",
+        "recordedLeft": "Sprzedaż zapisana. Zostało: {left}.",
+        "soldOut": "{game} – sprzedane: teraz jest w Giełda › Sprzedane."
+    }
+}

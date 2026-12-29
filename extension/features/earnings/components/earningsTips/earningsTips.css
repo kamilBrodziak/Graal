@@ -1,0 +1,4 @@
+/* a long name of a model leaves room for its bar and amount */
+.bymodel {
+    --gBarListCols: minmax(0, 1.6fr) minmax(40px, 1fr) auto;
+}

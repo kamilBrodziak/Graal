@@ -1,5 +1,6 @@
 // <g-sell-offer-page>: an offer's page (#/sell/<id>) – what it sells, its price and exchange, the photos (from a folder),
-// where it's listed and whether it sold, beside the preview as each portal gets it. Every change is saved by itself;
+// where it's listed and its sales, beside the preview as each portal gets it. Record a sale… opens the form as a popup
+// (while there's a copy left to sell). Every change is saved by itself;
 // Delete asks first.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
@@ -7,11 +8,13 @@ import { teachStatus } from '../../teaching.js';
 import { sellTemplate } from '../../../../app/state.js';
 import { sv, current, removeOffer, OFFER_TABS, portals, startFill } from '../../sell-data.js';
 import { offerName } from '../../offers.js';
+import { soldOut } from '../../stock.js';
 import { pickOfferSection } from '../../offer-sections.js';
 
 export class SellOfferPage extends Component {
     static sheets = ['../../../models/components/page.css'];
     asking = false;
+    selling = false;
 
     get offer() {
         return current();
@@ -36,6 +39,10 @@ export class SellOfferPage extends Component {
             format(this.labels.created, { date: fmtDate(o.createdAt) }),
             o.updatedAt !== o.createdAt ? format(this.labels.changed, { date: fmtDate(o.updatedAt) }) : '',
         ].filter(Boolean);
+    }
+
+    get canSell() {
+        return !soldOut(this.offer);
     }
 
     /** Which tab's form shows. */
@@ -69,6 +76,14 @@ export class SellOfferPage extends Component {
         } catch (err) {
             toast(format(this.labels.put_failed, { error: err.message }), 'error');
         }
+    }
+
+    openSale() {
+        this.selling = true;
+    }
+
+    closeSale() {
+        this.selling = false;
     }
 
     /** A section clicked in the preview: up in the form. */

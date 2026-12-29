@@ -1,0 +1,14 @@
+<div class="lines">
+    <div class="line head"><span>{labels.what}</span><span class="n">{labels.howMany}</span></div>
+    <div g:for={rows} g:item="r" key={r.id} class={r.cls}>
+        <span g:if={r.main} class="name"><img g:if={r.thumb} class="thumb" src={r.thumb} alt="" loading="lazy" /><span g:else
+                  class="thumb none">{r.mark}</span><span>{r.name}</span></span>
+        <label g:else class="name"><input type="checkbox" checked={r.on} onchange={flip} /><img g:if={r.thumb} class="thumb" src={r.thumb}
+                 alt="" loading="lazy" /><span g:else class="thumb none">{r.mark}</span><span>{r.name}</span></label>
+        <span class="n"><template g:if={r.on}>
+                <input g:if={r.several} type="number" class="qty" min="1" max={r.max} step="1" value={r.qty} title={r.title}
+                       onchange={setQty} />
+                <span g:else class="one">{r.qty}</span><span g:if={r.of} class="small muted of">{r.of}</span>
+            </template><span g:else class="muted">{labels.kept}</span></span>
+    </div>
+</div>

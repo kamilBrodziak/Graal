@@ -21,6 +21,13 @@
     align-items: center;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
+}
+.go {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
     color: inherit;
     text-decoration: none;
 }
@@ -48,10 +55,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-}
-.soldtiles {
-    display: block;
-    margin: var(--space-3) 0;
 }
 .putrow {
     display: flex;

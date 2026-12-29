@@ -7,6 +7,7 @@ import { Session } from "./capture/session.js";
 import { splitChoice, isBundle } from "./capture/catalog.js";
 import { searchByName } from "../../core/search.js";
 import { priced, effectivePrice } from "../games/costs.js";
+import { paidIn } from "./data.js";
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
 
@@ -20,7 +21,7 @@ export function readingOfOrder(db, o, currency = "PLN") {
   const cur = o.currency || currency;
   const items = (o.items || []).map((m) => {
     const it = pick(m);
-    const p = it?.paid || {};
+    const p = paidIn(o, m, it) || {};
     const qty = Number(p.qty) || 1;
     const has = priced(p);
     const total = has ? effectivePrice(p).total : 0;
