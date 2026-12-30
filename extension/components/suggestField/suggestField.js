@@ -2,7 +2,7 @@
 // always accepted: picking a suggestion is optional. `find(query)` -> items; `label(item)` -> its text (default:
 // item.name); `sub(item)` -> a second line (its name in your language); `meta(item)` -> what follows the name, as
 // [{ key, cls, label }] (status badges: games/badges.js). A picture (item.thumbnail)
-// shows before the names when any has one. Picking fires `pick` (detail: the item); free text committed
+// shows before the names when any has one; an item's `swatch` (a style: a colour) does too. Picking fires `pick` (detail: the item); free text committed
 // (Enter / leaving the field) fires `text`. `focus-first`: focused when it appears; `fkey`: the field's key
 // (data-fkey, core/ui/marks.js); `list-end`: the suggestions line up with the field's right edge (a field at the end of
 // a bar). A new `value` shows while you aren't typing in it; refresh() searches again (the parent changed what find()
@@ -38,6 +38,7 @@ export class SuggestField extends Component {
             key: i,
             cls: i === this.active ? 'sg active' : 'sg',
             thumb: it.thumbnail || '',
+            swatch: it.swatch || '',
             name: this.nameOf(it),
             year: it.year || '',
             sub: this.sub ? this.sub(it) : '',
@@ -135,6 +136,11 @@ export class SuggestField extends Component {
         if (!input) return;
         input.value = this.picked = '';
         input.blur();
+    }
+
+    /** What was typed is dropped: the field shows its value again. */
+    resetField() {
+        this.refs.input.value = this.picked = this.value || '';
     }
 
     choose(it) {

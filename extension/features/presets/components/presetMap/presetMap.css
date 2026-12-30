@@ -1,0 +1,16 @@
+.map {
+    width: 100%;
+    border-collapse: collapse;
+}
+.map th {
+    text-align: left;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+    padding: 0 var(--space-2) var(--space-1) 0;
+}
+.map td {
+    width: 50%;
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    border-top: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+}

@@ -23,9 +23,15 @@
       "library",
       "menu",
       "model_template",
+      "filaments",
+      "slicing",
+      "presets",
       "games",
       "features"
     ],
+    "extension/features/slicing/": ["slicing", "presets", "settings", "features"],
+    "extension/features/presets/": ["presets", "settings"],
+    "extension/features/filaments/": ["filaments", "settings", "models", "inserts", "games", "earnings", "sell"],
     "extension/features/publish/": ["publish", "forum", "printables_edit"],
     "extension/features/sync/": ["sync", "publish", "printables_edit", "features", "inserts"],
     "extension/features/games/": [
@@ -45,6 +51,7 @@
     "extension/features/templates/": ["model_template", "sell_templates", "features", "posts"],
     "extension/features/settings/": [
       "settings",
+      "filaments",
       "photos",
       "menu",
       "app_language",

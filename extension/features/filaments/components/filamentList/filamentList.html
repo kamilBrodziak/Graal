@@ -1,0 +1,46 @@
+<div class="makers" g:if={brands.length}>
+    <section class="maker" g:for={brands} g:item="b" key={b.key}>
+        <h4>{b.name}</h4>
+        <div class="mat" g:for={b.materials} g:item="m" key={m.key}>
+            <div class="mhead"><strong>{m.name}</strong><button class="link small" g:if={m.samePrice}
+                        onclick={samePrice}>{labels.samePrice}</button><span class="small muted phead" g:if={prices}>{priceHead}</span><span
+                      class="pgap" g:if={prices}></span>
+            </div>
+            <div class="color" g:for={m.rows} g:item="r" key={r.id}>
+                <span class="swatch" style={r.swatch}></span>
+                <span class="cname">{r.f.name}</span>
+                <input g:if={prices} type="number" min="0" step="0.01" value={r.f.price} placeholder={basePrice} title={labels.priceHint}
+                       onchange={setPrice} />
+                <button class="icon danger" title={r.removeHint} onclick={drop}>×</button>
+            </div>
+        </div>
+    </section>
+</div>
+<button class="link addfilaments" g:if={!fl.adding} onclick={open}>{labels.add}</button>
+<div class="finder" g:else>
+    <div class="fbar">
+        <input type="text" class="q" g:ref="search" value={fl.q} placeholder={labels.searchHint} g:focus={fl.adding} oninput={search} />
+        <button onclick={close}>{labels.done}</button>
+    </div>
+    <p class="small muted" g:if={fl.loading}>{labels.loading}</p>
+    <p class="small problem" g:if={errorText}>{errorText} <button class="link small" onclick={retry}>{labels.retry}</button></p>
+    <p class="small muted" g:if={nothing}>{labels.nothing}</p>
+    <div class="results" g:if={results.length}>
+        <label g:for={results} g:item="r" key={r.key}><input type="checkbox" checked={r.on} onchange={toggle} /><span class="swatch"
+                  style={r.swatch}></span><span>{r.name}</span></label>
+    </div>
+    <p class="small muted" g:if={more}>{more}</p>
+    <button class="link small typeown" g:if={!typing} onclick={typeOwn}>{labels.typeOwn}</button>
+    <div class="own" g:else>
+        <label class="fld"><span class="small muted">{labels.brand}</span><input type="text" name="brand" value={own.brand}
+                   oninput={setOwn} /></label>
+        <label class="fld"><span class="small muted">{labels.material}</span><input type="text" name="material" value={own.material}
+                   placeholder={labels.materialHint} oninput={setOwn} /></label>
+        <label class="fld"><span class="small muted">{labels.color}</span><input type="text" name="name" value={own.name}
+                   oninput={setOwn} /></label>
+        <input type="color" name="color" value={own.color} title={labels.shade} oninput={setOwn} />
+        <button class="primary" disabled={cantAdd} onclick={addOwn}>{labels.addOwn}</button>
+    </div>
+    <p class="small muted">{labels.source} <a href="https://github.com/Donkie/SpoolmanDB" target="_blank"
+           rel="noopener">{labels.sourceName}</a></p>
+</div>

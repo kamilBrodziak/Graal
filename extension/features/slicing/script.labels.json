@@ -1,0 +1,20 @@
+{
+  "en": {
+    "notSaved": "Chrome didn't save the slicing script.",
+    "script_start": "Graal is using your slicers here, on copies of your 3MFs. You can minimize this window. It closes by itself.",
+    "script_looking": "Looking for the Graal folder, only the first time...",
+    "script_notFound": "Couldn't find the Graal folder.",
+    "replaced": "The slicing script in your Graal folder was replaced with this version's.",
+    "notKept": "graal-slice.bat has to be saved in your Graal folder ({folder}). Try again and pick that folder, or turn off keeping it in Settings › Materials.",
+    "script_alone": "Graal starts this by itself, there is nothing for it to do now."
+  },
+  "pl": {
+    "notSaved": "Chrome nie zapisał skryptu.",
+    "script_start": "Graal używa tu Twoich slicerów, na kopiach plików 3MF. Możesz zminimalizować to okno. Zamknie się samo.",
+    "script_looking": "Szukam folderu Graala, tylko za pierwszym razem...",
+    "script_notFound": "Nie znaleziono folderu Graala.",
+    "replaced": "Skrypt do krojenia w folderze Graala zastąpiono tym z obecnej wersji.",
+    "notKept": "Plik graal-slice.bat trzeba zapisać w folderze Graala ({folder}). Spróbuj ponownie i wybierz ten folder albo wyłącz jego przechowywanie w Ustawienia › Materiały.",
+    "script_alone": "Graal uruchamia to sam, teraz nie ma tu nic do zrobienia."
+  }
+}

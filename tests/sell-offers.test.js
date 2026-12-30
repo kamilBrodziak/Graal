@@ -307,14 +307,20 @@ test("a suggested price: a share of what you paid, rounded; what sold offers bro
   });
 });
 
-test("an offer's inserts' filament: their models' grams", async () => {
-  const { insertGrams } = await import("../extension/features/sell/offers.js");
+test("an offer's inserts' filament: their models' grams at the price of what each was printed with", async () => {
+  const { insertFilament } = await import("../extension/features/sell/offers.js");
   const models = [
     { id: "m1", stats: { filament: 180 } },
     { id: "m2", stats: {} },
+    { id: "m3", stats: { filament: 100 }, filaments: [{ id: "f1" }] },
   ];
-  assert.equal(insertGrams({ inserts: [{ model: "m1" }, { model: "m2" }, { name: "typed" }] }, models), 180);
-  assert.equal(insertGrams({}, models), 0);
+  const settings = { filamentPerKg: 100, filaments: [{ id: "f1", price: 50 }] };
+  assert.equal(
+    insertFilament({ inserts: [{ model: "m1" }, { model: "m2" }, { name: "typed" }] }, models, settings),
+    18,
+  );
+  assert.equal(insertFilament({ inserts: [{ model: "m1" }, { model: "m3" }] }, models, settings), 23);
+  assert.equal(insertFilament({}, models, settings), 0);
 });
 
 test("an upgrade picked: an accessories offer of it alone; an insert model picked: an insert offer of it", () => {

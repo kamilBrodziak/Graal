@@ -27,7 +27,9 @@
         "takeOffHint": "Stop using the rich editor on this forum (its pages get the forum's own editor back)",
         "noForums": "No forum yet.",
         "quoteSpoiler": "Long quotes in a spoiler: over (characters)",
-        "quoteSpoilerHint": "When you reply with a quote, a quoted post longer than this goes into a spoiler inside the quote (its \"… wrote:\" stays outside). At least 100."
+        "quoteSpoilerHint": "When you reply with a quote, a quoted post longer than this goes into a spoiler inside the quote (its \"… wrote:\" stays outside). At least 100.",
+        "slicing": "Slicing and presets",
+        "slicingHint": "Exact filament from the slicer on your computer (Bambu Studio, OrcaSlicer, PrusaSlicer), and your 3MFs updated with its presets. Off: filament is estimated. What was sliced is kept, and counts again when you turn this on, for 3MFs that haven't changed since."
     },
     "pl": {
         "parts": "Części Graala",
@@ -57,6 +59,8 @@
         "takeOffHint": "Przestań używać edytora na tym forum (jego strony wrócą do edytora forum)",
         "noForums": "Jeszcze żadnego forum.",
         "quoteSpoiler": "Długie cytaty w spoilerze: powyżej (znaków)",
-        "quoteSpoilerHint": "Gdy odpowiadasz z cytatem, cytowany post dłuższy niż to trafia do spoilera w cytacie (jego „… pisze:” zostaje na zewnątrz). Co najmniej 100."
+        "quoteSpoilerHint": "Gdy odpowiadasz z cytatem, cytowany post dłuższy niż to trafia do spoilera w cytacie (jego „… pisze:” zostaje na zewnątrz). Co najmniej 100.",
+        "slicing": "Krojenie i presety",
+        "slicingHint": "Dokładny filament ze slicera na Twoim komputerze (Bambu Studio, OrcaSlicer, PrusaSlicer) i pliki 3MF aktualizowane jego presetami. Wyłączone: filament jest szacowany. To, co pocięto, zostaje zapisane i liczy się znowu po włączeniu, jeśli plik 3MF się nie zmienił."
     }
 }

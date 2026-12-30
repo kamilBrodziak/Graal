@@ -6,6 +6,7 @@ import { localizeModel, tr } from "../../../core/lang.js";
 import { formatDate } from "../../../core/text.js";
 import { enabledExpansions, enabledUpgrades } from "../template/expansions.js";
 import { tipLink } from "../tips.js";
+import { filamentName, filamentsOf } from "../../filaments/filaments.js";
 import { itemDefault, plansFor, planVars, sortedUpdates } from "../template/model.js";
 
 /**
@@ -22,6 +23,18 @@ export const MODEL_VARS = [
   { id: "title", type: "text" },
   { id: "summary", type: "text" },
   { id: "filament", type: "number" },
+  { id: "filamentNames", type: "text" },
+  {
+    id: "filaments",
+    type: "list",
+    as: "usedFilament",
+    fields: [
+      { id: "name", type: "text" },
+      { id: "brand", type: "text" },
+      { id: "material", type: "text" },
+      { id: "color", type: "text" },
+    ],
+  },
   { id: "bedX", type: "number" },
   { id: "bedY", type: "number" },
   { id: "parts", type: "number" },
@@ -117,12 +130,20 @@ export function modelScope(model, next, ctx, { site, lang }) {
       const v = planVars(p, "{{expansions}}", { lang, gameNames: ctx.gameNames });
       return { game: v.game, full: v.game + v.expansions, expansions: v.expansions, text: v.text, when: v.when };
     });
+  const filaments = filamentsOf(ctx.filaments, model);
   /** @type {Record<string, any>} */
   const scope = {
     game: m.game || "",
     title: m.title || "",
     summary: m.summary || "",
     filament: stats.filament ?? "",
+    filamentNames: filaments.map(filamentName).join(", "),
+    filaments: filaments.map((f) => ({
+      name: filamentName(f),
+      brand: f.brand,
+      material: f.material,
+      color: f.name,
+    })),
     bedX: stats.bedX ?? "",
     bedY: stats.bedY ?? "",
     parts: stats.parts ?? "",

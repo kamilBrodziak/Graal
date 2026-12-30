@@ -60,6 +60,9 @@ def run(T, v):
         const g = Object.values(rs.bgg.items).find(x => x.name === name);
         globalThis.paidOld = g.paid ? JSON.parse(JSON.stringify(g.paid)) : null;
         g.paid = { price: 300, currency: 'PLN', date: '' };
+        // the orders stage may have put it in a bundle, whose price would count instead
+        globalThis.bundlesOld = rs.bgg.bundles;
+        rs.bgg.bundles = {};
         const { state } = await import('/app/state.js');
         const m = state.models.find(x => x.game === name || x.bggId === g.id);
         globalThis.insertOld = [m, m.stats, rs.settings.filamentPerKg];
@@ -181,6 +184,7 @@ def run(T, v):
         const left = [rs.bgg.extras.xcoins.sold, rs.bgg.extras.xcoins.kept, Object.keys(g.sold || {}).find(k => !k.includes(':'))].filter(Boolean);
         if (globalThis.paidOld) g.paid = globalThis.paidOld; else delete g.paid;
         if (globalThis.thumbOld) g.thumbnail = globalThis.thumbOld; else delete g.thumbnail;
+        rs.bgg.bundles = globalThis.bundlesOld;
         delete rs.bgg.extras.xcoins;
         const [m, stats, perKg] = globalThis.insertOld;
         m.stats = stats;

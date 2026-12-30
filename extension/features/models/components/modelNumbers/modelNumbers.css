@@ -1,3 +1,18 @@
-.lab .badge {
-    font-weight: var(--font-weight-regular);
+.slices {
+    margin-bottom: var(--space-3);
+}
+.weight {
+    position: relative;
+    display: block;
+}
+/* an estimate: the figure is "~663" */
+.tilde {
+    position: absolute;
+    left: var(--space-2);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+}
+.approx {
+    padding-left: var(--space-5);
 }

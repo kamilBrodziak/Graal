@@ -58,11 +58,17 @@ you type in) is outlined in the preview, which scrolls to it.
 
 ## Filament (Analyze, files.js)
 
-The model's filament grams: the weight from sliced 3MFs (`Metadata/slice_info.config`, summed over the selected
-3MFs), else an estimate from the STL meshes (`threemf.js` `stlGeometry` volume / surface × `estimateGrams`: shells
-from the 3MF's walls / line width / top-bottom layers, the rest at its infill, × the filament's density; part copies
-`_x2` counted, optional parts not). An estimate sets `stats.filamentEstimated` (shown "≈" in the editor and on the
-Games page); typing the figure clears it. On the Puerto Rico folder the estimate was +9 % against the slicer.
+Per 3MF: the grams a sliced one has itself (`Metadata/slice_info.config`; only an exported sliced file does, saving a project
+doesn't keep them), else what Slice found (features/slicing, `files.sliced`), else an estimate; summed over the selected
+3MFs, or estimated from the STLs without one (part copies `_x2` counted, optional parts not). Any estimate in it sets
+`stats.filamentEstimated` (shown "~" in the editor and on the Games page). Typing the figure clears it, and the files'
+own shows beside it. `analysis.js` writes what was read into the model, for the page and for Slice.
+
+The estimate (`estimate.js`, on what `project-mesh.js` reads from the project): each part on a grid of columns; walls by
+the distance from the edge, tops and bottoms by the distance from a surface, the rest at its infill; painted faces, changes
+of filament (flushing, the prime tower) by layer; × the filament's density (the one picked in Printed with, else the
+3MF's). No supports. Against Bambu Studio on 36 real projects: 1.4 % off on average, 4 % at most; painted colours within a
+few grams. A new way to count: raise `ESTIMATE` (analysis.js), and models are read again when they're opened.
 
 ## Model data
 

@@ -8,8 +8,11 @@ import { toast, fmtDate } from '../../../../core/ui/dom.js';
 import { matchFolder } from '../../../../core/text.js';
 import { listEntries } from '../../../../core/data/store.js';
 import { state, modelDir, setModelDir, modelsRootIsConfig } from '../../../../app/state.js';
-import { scanFolder, suggestMain, analyze, filesSignature, filesChanges } from '../../files.js';
-import { mp, changed, generateFeatures } from '../../model-data.js';
+import { scanFolder, suggestMain, analyze, filesSignature, filesChanges, readAs } from '../../files.js';
+import { rs, features } from '../../../../app/reactive-state.js';
+import { densityOf } from '../../../filaments/filaments.js';
+import { applyAnalysis, needsSwitch, oldEstimate } from '../../analysis.js';
+import { mp, changed, generateFeatures, savedQuietly } from '../../model-data.js';
 
 const OWN = '\u0000own';
 
@@ -226,45 +229,16 @@ export class ModelFiles extends Component {
     }
 
     /** Reads the files: numbers you typed stay (a number changes only while it's still what was read last time). */
-    async runAnalysis() {
+    async runAnalysis({ quiet = false } = {}) {
         const f = this.files;
         if (!f.folder) return;
         try {
             const dir = await modelDir(toRaw(f));
-            const r = await analyze(dir, toRaw(f), p => (this.progress = p));
-            f.stlNames = r.stlNames;
-            const prev = f.auto || {};
-            const next = {
-                bedX: r.bed?.[0],
-                bedY: r.bed?.[1],
-                parts: r.parts || '',
-                plates: r.plates || '',
-                printSettings: r.printSettings,
-                // the sliced 3MFs' weight, else the estimate from the meshes ("≈", stats.filamentEstimated)
-                filament: r.filamentGrams || r.filamentEstimate || '',
-            };
-            const st = mp.model.stats;
-            for (const [k, v] of Object.entries(next)) {
-                if (v === undefined || v === null || v === '') continue;
-                const cur = st[k];
-                if (!cur || cur === String(prev[k] ?? '')) st[k] = String(v);
-            }
-            if (st.filament === String(next.filament)) {
-                if (!r.filamentGrams && r.filamentEstimate) st.filamentEstimated = true;
-                else delete st.filamentEstimated;
-            }
-            f.auto = Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v === undefined || v === null ? '' : String(v)]));
-            f.analysis = {
-                bed: r.bed,
-                diagonal: r.diagonal,
-                biggest: r.biggest,
-                rotated: r.rotated || [],
-                printer: r.printer,
-                warnings: r.warnings,
-                at: new Date().toISOString(),
-                // the files as they were read: a page opened later notices what changed (checkChanged)
-                sig: await filesSignature(dir, toRaw(f)),
-            };
+            const on = features().slicing;
+            const r = await analyze(dir, readAs(toRaw(f), on), p => (this.progress = p), densityOf(rs.settings.filaments, mp.model));
+            const sig = await filesSignature(dir, toRaw(f));
+            applyAnalysis(mp.model, r, sig, on);
+            if (quiet) savedQuietly();
             if (!(mp.model.features || []).length && r.stlNames.length) generateFeatures();
             this.progress = '';
         } catch (err) {
@@ -284,7 +258,8 @@ export class ModelFiles extends Component {
         } catch {
             return; // the folder needs a click to allow access: "Re-read files" does it
         }
-        if (!ch.any) return;
+        // worked out the way older versions did, or with Slicing turned the other way since: again, without a word (it isn't your edit: "last modified" stays)
+        if (!ch.any) return oldEstimate(mp.model) || needsSwitch(mp.model, features().slicing) ? this.runAnalysis({ quiet: true }) : undefined;
         const what = [
             ch.added.length && format(this.labels.nNew, { n: ch.added.length }),
             ch.changed.length && format(this.labels.nChanged, { n: ch.changed.length }),

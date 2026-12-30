@@ -11,17 +11,20 @@
 //   models    Other people's inserts: the Inserts page (by their link from Printables, MakerWorld or a shop), the
 //             right-click "add as an insert" on shops, their filament or price in a game's total
 //   myModels  My models: your own – templates, creating models, publishing, sync from the sites, plans
+//   slicing   Slicing and presets: exact filament from your slicers, your 3MFs updated with their presets; off until you
+//             turn it on, and only with My models. Off: filament is estimated again, what was sliced is kept for later
 //   The two are separate (someone designing inserts may not use other people's, and the other way round); the Games
 //   page's Insert column and tab show while either is on (`inserts`).
 //   privacy   prices, totals and order links hidden (the sidebar's 👁 toggles it too)
 
-/** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off; Buying and
- * Tips (newer than the switches) off. */
+/** What a part is when settings.json doesn't say: everything on (as before the switches), privacy off; Buying,
+ * Tips and Slicing (newer than the switches) off. */
 export const FEATURE_DEFAULTS = {
   orders: true,
   sell: true,
   buy: false,
   tips: false,
+  slicing: false,
   models: true,
   myModels: true,
   privacy: false,
@@ -32,7 +35,7 @@ export const MASK = "•••";
 
 /**
  * Which parts are on; `inserts`: either kind of insert is (other people's or your models).
- * @param {any} settings @returns {{ orders: boolean, sell: boolean, buy: boolean, tips: boolean, models: boolean, myModels: boolean, inserts: boolean, privacy: boolean }}
+ * @param {any} settings @returns {{ orders: boolean, sell: boolean, buy: boolean, tips: boolean, slicing: boolean, models: boolean, myModels: boolean, inserts: boolean, privacy: boolean }}
  */
 export function featuresOf(settings) {
   const f = { ...FEATURE_DEFAULTS, ...(settings?.features || {}) };
@@ -43,6 +46,7 @@ export function featuresOf(settings) {
     sell: f.sell !== false,
     buy: f.buy === true,
     tips: myModels && f.tips === true,
+    slicing: myModels && f.slicing === true,
     models,
     myModels,
     inserts: models || myModels,

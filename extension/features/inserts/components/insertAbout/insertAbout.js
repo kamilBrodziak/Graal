@@ -10,9 +10,11 @@ import { search as searchItems } from '../../../games/bgg.js';
 import { formatMoney } from '../../../games/costs.js';
 import { usedInsert, insertPick, persist as persistGames } from '../../../games/games-data.js';
 import { STATUSES, kindOf, counts, insertCost, pickProfile } from '../../insert.js';
+import { perKgOf } from '../../../filaments/filaments.js';
 import { changed, gamesList, expansionsFor, setGame, statusKey } from '../../inserts-data.js';
 
 export class InsertAbout extends Component {
+    static uses = { 'g-filament-field': '../../../filaments/components/filamentField/filamentField.js' };
     ins = prop();
     picking = false;
 
@@ -84,7 +86,7 @@ export class InsertAbout extends Component {
 
     get costText() {
         if (!this.prices) return '';
-        const c = insertCost(this.ins, { filamentPerKg: state.settings.filamentPerKg, currency: state.settings.currency || 'PLN' });
+        const c = insertCost(this.ins, { filamentPerKg: perKgOf(rs.settings, this.ins), currency: state.settings.currency || 'PLN' });
         if (c) return format(this.labels.filamentCost, { cost: priv(formatMoney(c.amount, c.currency)) });
         return Number(this.ins.grams) > 0 ? this.labels.setFilamentPrice : '';
     }
@@ -154,6 +156,10 @@ export class InsertAbout extends Component {
         const v = e.currentTarget.value.trim();
         this.ins.grams = v === '' ? null : Math.max(0, Math.round(Number(v)) || 0);
         this.ins.gramsOwn = v !== '';
+        changed(this.ins);
+    }
+
+    filamentsChanged() {
         changed(this.ins);
     }
 

@@ -1,0 +1,44 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{heading}</h2>
+            <span class="small muted">{updatedAt}</span>
+            <button type="button" class="icon" title={labels.close} onclick={close}>×</button>
+        </div>
+        <div class="modal-body">
+            <table class="sum">
+                <tr>
+                    <th>{labels.model}</th>
+                    <th class="n">{labels.before}</th>
+                    <th class="n">{labels.after}</th>
+                    <th class="n"></th>
+                    <th></th>
+                </tr>
+                <template g:for={rows} g:item="x" key={x.key}>
+                    <tr>
+                        <td><a href={x.href} onclick={close}>{x.r.title}</a>
+                            <div class="small muted">{x.r.name} · <button type="button" class="link more" onclick={toggleRow}>{x.count}
+                                    {x.arrow}</button></div>
+                            <div class="small warn" g:if={x.error}>{x.error}</div>
+                            <div class="small muted" g:if={x.note}>{x.note}</div>
+                        </td>
+                        <td class="n">{x.before}</td>
+                        <td class="n">{x.after}</td>
+                        <td class="n diff">{x.diff}</td>
+                        <td class="n"><button type="button" class="link restore" g:if={x.canRestore} title={labels.restoreHint}
+                                    onclick={restoreRow}>{labels.restore}</button></td>
+                    </tr>
+                    <tr g:if={x.open}>
+                        <td colspan="5" class="details">
+                            <g-preset-changes items={x.r.changes}></g-preset-changes>
+                        </td>
+                    </tr>
+                </template>
+            </table>
+        </div>
+        <div class="modal-foot">
+            <span class="small muted grow">{labels.again}</span>
+            <button type="button" class="primary done" g:focus onclick={close}>{labels.close}</button>
+        </div>
+    </div>
+</div>

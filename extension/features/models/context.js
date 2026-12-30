@@ -91,4 +91,5 @@ export const ctxFor = (data, model, lang) => ({
   plans: data.plans.items,
   titlePattern: data.settings.titlePattern,
   tipUrl: data.settings.tipUrl,
+  filaments: data.settings.filaments,
 });

@@ -1,0 +1,24 @@
+{
+    "en": {
+        "inFiles": "Filaments in your 3MFs",
+        "use": "Use instead",
+        "same": "The same one, as it is now",
+        "leave": "Leave the settings as they are",
+        "files": "3MFs: {n}",
+        "gone": "not in your slicer",
+        "yours": "yours",
+        "other": "not for this printer",
+        "otherHint": "Your slicer doesn't offer this filament for the printer picked above. Pick one made for it."
+    },
+    "pl": {
+        "inFiles": "Filamenty w Twoich plikach 3MF",
+        "use": "Użyj zamiast",
+        "same": "Ten sam, taki jak teraz",
+        "leave": "Zostaw ustawienia bez zmian",
+        "files": "pliki 3MF: {n}",
+        "gone": "nie ma w slicerze",
+        "yours": "własny",
+        "other": "nie dla tej drukarki",
+        "otherHint": "Twój slicer nie ma tego filamentu dla drukarki wybranej powyżej. Wybierz taki, który jest dla niej."
+    }
+}

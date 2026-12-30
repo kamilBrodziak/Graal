@@ -19,7 +19,7 @@
         "analyzeTitle": "Read the files for the filament: a sliced 3MF's, else an estimate from the STLs",
         "printablesHint": "Printables lets only its own page download: download there (Files page ↗), then Add files….",
         "gramsRead": "{g} g of filament (from the 3MF)",
-        "gramsEstimated": "≈ {g} g of filament (estimated from the STLs)",
+        "gramsEstimated": "~{g} g of filament (estimated)",
         "noGrams": "No filament amount in the files",
         "plates": "{n} plates",
         "parts": "{n} parts"
@@ -44,7 +44,7 @@
         "analyzeTitle": "Odczytaj z plików ilość filamentu: z pociętego 3MF, inaczej oszacowaną ze STL",
         "printablesHint": "Printables pozwala pobierać tylko na swojej stronie: pobierz tam (Strona plików ↗), potem Dodaj pliki….",
         "gramsRead": "{g} g filamentu (z 3MF)",
-        "gramsEstimated": "≈ {g} g filamentu (oszacowane ze STL)",
+        "gramsEstimated": "~{g} g filamentu (szacunek)",
         "noGrams": "W plikach nie ma ilości filamentu",
         "plates": "płyty: {n}",
         "parts": "części: {n}"

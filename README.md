@@ -20,7 +20,7 @@ and sell games on sale portals. Everything stays on your computer: no server, no
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
      instead).
-   - **Languages**, **Currencies**, **Materials** (sleeves, filament price), **Portals** (where you sell).
+   - **Languages**, **Currencies**, **Materials** (sleeves, your filaments and their prices), **Portals** (where you sell).
 6. Click **Sync** in the sidebar to bring in your games and published listings.
 
 To update, use **Settings › Update to <version>** (see [Updates](#updates)); in a git clone, `git pull` on `main`,
@@ -77,6 +77,22 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Tags**: the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them all);
   remove one to let the next in.
 - Reads your model folder: print bed size, parts, plates, filament, print settings.
+- Filament marked **~** is an estimate from the 3MF, usually within a few percent.
+- **Slicing and presets** (turn it on in **Settings › Features**, under My models): **Slice for exact numbers** (on a model;
+  **Slice** on the Models page does all that changed) has your own Bambu Studio, OrcaSlicer or PrusaSlicer count it, on
+  copies of your files. Off, filament is estimated again; what was sliced is kept. Windows only; the slicer you prefer is in **Settings › Materials**.
+- Slicing runs a small script on your computer that only starts your slicers: Graal explains it first, and shows its code.
+  **Settings › Materials** can keep it in your Graal folder instead of saving it for each run.
+- What couldn't be sliced is listed with the slicer's reason, and **Copy**.
+- **Update presets** (Models page) puts your slicer's presets, as they are now, into your 3MFs: you see what changes in each and
+  untick what should stay. A summary shows the filament before and after, with **Restore**.
+- **Settings › Materials** picks the printer and print settings for all of them, another filament in one's place (colours
+  stay), and whether a copy of each 3MF is kept first (it is, unless you
+  turn it off). **Remove backups…** there deletes all those copies.
+- **Printed with**: each filament a model's 3MF prints with (with its grams) gets the closest of yours
+  suggested, your preferred brand's first. Its price counts in the
+  insert's cost, and the model template can name it.
+- Your filaments (**Settings › Materials**) are found by name in the free SpoolmanDB list, with your price for each.
 - **Duplicate** starts a new model from an existing one.
 - Changes save by themselves.
 - **Tips** (turn it on in **Settings › Features**, under My models): which model and site your tips came from. **Import from
@@ -286,6 +302,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **A shop isn't read right**: fix it in the capture panel and teach the reader; **Why?** shows how it read the
   page.
 - **A game you removed or a price you changed on BGG still shows**: run **Sync** and pick **Complete sync**.
+- **Slicing doesn't start**: reload Graal in `chrome://extensions` if it says so; if Chrome asks whether to keep `graal-slice.bat`, choose **Keep**; it's Graal's own small
+  script, removed when it's done.
 - **A publish step can't find its field**: the site changed; fill that field by hand.
 - **Update says the folder isn't Graal's**: pick the folder you loaded in `chrome://extensions` (the one with
   `manifest.json`).

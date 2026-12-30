@@ -4,6 +4,8 @@
 // photos are, where it's listed and whether it sold. A new offer starts from your collection: the game, the
 // expansions you own (not preordered ones) and your own upgrades, the sleeves you put on them, your inserts for it and its BGG facts.
 // An expansion offer starts from the expansion (from BGG or your own), its game being the base game.
+import { perKgOf } from "../filaments/filaments.js";
+import { filamentCost } from "../games/costs.js";
 import { basesOf, expansionsOf, extrasOf, findGame, shortExpansionName } from "../games/bgg.js";
 import { leftOf } from "../games/pieces.js";
 import { gameFacts } from "./facts.js";
@@ -100,16 +102,17 @@ export function insertOf(m) {
 }
 
 /**
- * The filament the offer's inserts take, in grams (their insert models' figure: models/files.js), or 0.
- * @param {any} offer @param {any[]} models
+ * What the filament of the offer's inserts costs, in the main currency, or 0: their insert models' grams (models/files.js)
+ * at the price of what each was printed with (Settings › Materials).
+ * @param {any} offer @param {any[]} models @param {any} settings
  */
-export function insertGrams(offer, models) {
-  let grams = 0;
+export function insertFilament(offer, models, settings) {
+  let cost = 0;
   for (const x of offer?.inserts || []) {
     const m = x.model && (models || []).find((m) => m.id === x.model);
-    grams += Number(m?.stats?.filament) || 0;
+    if (m) cost += filamentCost(m.stats?.filament, perKgOf(settings, m));
   }
-  return grams;
+  return Math.round(cost * 100) / 100;
 }
 
 /** An expansion picked for an expansion offer (a bgg.json expansion or your own one) and its base game. @param {any} db @param {string} id */

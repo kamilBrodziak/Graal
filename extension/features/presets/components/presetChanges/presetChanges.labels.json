@@ -1,0 +1,22 @@
+{
+    "en": {
+        "printer": "Printer",
+        "process": "Print settings",
+        "filament": "Filament {n}",
+        "purpose": "on purpose?",
+        "purposeHint": "Often set for one model on purpose",
+        "added": "And settings your slicer has added since this file was saved: {n}.",
+        "longText": "(long text)",
+        "empty": "(empty)"
+    },
+    "pl": {
+        "printer": "Drukarka",
+        "process": "Ustawienia druku",
+        "filament": "Filament {n}",
+        "purpose": "celowo?",
+        "purposeHint": "Często ustawiane celowo dla jednego modelu",
+        "added": "I ustawienia, które slicer dodał, odkąd zapisano ten plik: {n}.",
+        "longText": "(długi tekst)",
+        "empty": "(puste)"
+    }
+}

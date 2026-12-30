@@ -131,6 +131,10 @@ export const STORAGE = {
   "ruleChange:<time>": "a reading rule taught in the capture panel, waiting for the app (rules/orders.json)",
   "training:<time>": "a practice page from the capture panel, waiting for the app (training/)",
   bggChangedAt: "the capture panel saved straight into bgg.json / orders.json: open app tabs read them again",
+  slicingFolder:
+    "where the Graal folder is on this computer, as the slicing script found it: it looks there first (features/slicing/slicing.js)",
+  slicingScript:
+    "the slicing script kept in the Graal folder: its download, to open it again (features/slicing/script.js)",
   orderRules: "your order reader rules (config folder rules/orders.json, copied by the app)",
   shopProfiles: "site profiles taught in the capture panel (also the config folder's shops.json)",
   shopPanelRect: "the capture panel's size and place",

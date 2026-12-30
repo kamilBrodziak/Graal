@@ -1,0 +1,20 @@
+{
+  "en": {
+    "none": "No presets found: none of Bambu Studio, OrcaSlicer or PrusaSlicer keeps any on this computer.",
+    "changedSince": "It was changed while you were looking at the changes, so it was left as it is.",
+    "notWritten": "It couldn't be written properly, so it was left as it is.",
+    "noBackup": "Its copy couldn't be saved, so it was left as it is.",
+    "updated": "3MFs updated with your presets: {n}.",
+    "settings": "settings changed: {n}",
+    "restored": "Back as it was: {name}."
+  },
+  "pl": {
+    "none": "Nie znaleziono presetów: ani Bambu Studio, ani OrcaSlicer, ani PrusaSlicer nie trzyma żadnych na tym komputerze.",
+    "changedSince": "Zmienił się, gdy oglądano zmiany, więc zostaje, jaki jest.",
+    "notWritten": "Nie udało się go poprawnie zapisać, więc zostaje, jaki jest.",
+    "noBackup": "Nie udało się zapisać jego kopii, więc zostaje, jaki jest.",
+    "updated": "Pliki 3MF zaktualizowane presetami: {n}.",
+    "settings": "zmienione ustawienia: {n}",
+    "restored": "Przywrócono: {name}."
+  }
+}

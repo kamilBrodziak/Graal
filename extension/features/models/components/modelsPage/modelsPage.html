@@ -1,9 +1,12 @@
 <g-models-head active={lib.tab}>
     <span class="small muted">{syncNote}</span>
     <g-convert-photos items={all}></g-convert-photos>
+    <g-preset-button g:if={on.slicing} items={all}></g-preset-button>
+    <g-slice-button g:if={on.slicing} items={all}></g-slice-button>
     <button class="plans" title={labels.plansTitle} onclick={openPlans}>{labels.plans}</button>
     <button class="primary" onclick={newModel}>{labels.newModel}</button>
 </g-models-head>
+<g-slice-errors g:if={on.slicing} items={all} last></g-slice-errors>
 <g-models-stats g:if={isStats}></g-models-stats>
 <template g:else>
     <div class="toolbar find">

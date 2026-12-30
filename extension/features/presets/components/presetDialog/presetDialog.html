@@ -1,0 +1,44 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{labels.heading}</h2>
+            <button type="button" class="icon" title={labels.cancel} onclick={cancel}>×</button>
+        </div>
+        <div class="modal-body">
+            <g-preset-pick></g-preset-pick>
+            <div class="missing" g:if={missing}>
+                <h3>{labels.missingHead}</h3>
+                <p class="hint">{labels.missingHint}</p>
+                <g-preset-map missing></g-preset-map>
+            </div>
+            <p g:if={none}>{labels.none}</p>
+            <template g:else>
+                <p class="hint">{labels.lead}</p>
+                <label class="check"><input type="checkbox" class="all" checked={all} onchange={pickAll} /> {labels.all}</label>
+                <div class="file" g:for={rows} g:item="x" key={x.key}>
+                    <div class="top">
+                        <input type="checkbox" class="row" checked={x.on} disabled={x.idle} title={labels.updateThis} onchange={pickRow} />
+                        <div class="grow">
+                            <strong>{x.r.title}</strong>
+                            <div class="small muted">{x.sub}</div>
+                            <div class="small warn" g:if={x.clash}>{x.clash}</div>
+                            <div class="small muted" g:if={x.left}>{x.left}</div>
+                        </div>
+                        <button type="button" class="link more" onclick={toggleRow}>{x.count} {x.arrow}</button>
+                    </div>
+                    <g-preset-changes g:if={x.open} items={x.r.changes} pickable></g-preset-changes>
+                </div>
+            </template>
+            <p class="small muted same" g:if={sameNote}>{sameNote}</p>
+        </div>
+        <div class="modal-foot">
+            <div class="grow" g:if={!none}>
+                <label class="check"><input type="checkbox" class="thenslice" checked={slicing} onchange={setSlicing} />
+                    {labels.slice}</label>
+                <div class="small muted">{backupNote} {labels.closeFirst}</div>
+            </div>
+            <button type="button" class="no" onclick={cancel}>{labels.cancel}</button>
+            <button type="button" class="primary go" g:if={!none} disabled={blocked} onclick={update}>{updateText}</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+{
+  "en": {
+    "estimating": "Estimating filament again, models: {n}…",
+    "reading": "Reading sliced numbers, models: {n}…"
+  },
+  "pl": {
+    "estimating": "Szacuję filament ponownie, modele: {n}…",
+    "reading": "Odczytuję pocięte liczby, modele: {n}…"
+  }
+}

@@ -1,11 +1,14 @@
 // <g-settings-materials>: Settings › Materials – what a game's total adds besides what you paid (the Games page): the
-// filament price per kg (times your insert model's grams) and the sleeve products (brand, name, size, thickness in
+// filament (times your insert model's grams): a price per kg, and the filaments you print with, each at its own price;
+// and the sleeve products (brand, name, size, thickness in
 // microns; the share of packs a game uses),
 // in the default currency. Prices only with Orders & prices, the filament with Models too (Settings › Features).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal } from '../../../../core/ui/dom.js';
 import { newId } from '../../../../core/id.js';
 import { sleeveLabel } from '../../../games/costs.js';
+import { grouped } from '../../../filaments/filaments.js';
+import { SLICERS } from '../../../slicing/slicers.js';
 import { rs, features } from '../../../../app/reactive-state.js';
 import { persist } from '../../settings-data.js';
 
@@ -13,14 +16,16 @@ import { persist } from '../../settings-data.js';
 const numberOf = input => (input.value === '' ? null : Number(input.value));
 
 export class SettingsMaterials extends Component {
+    static uses = { 'g-filament-list': '../../../filaments/components/filamentList/filamentList.js', 'g-preset-settings': '../../../presets/components/presetSettings/presetSettings.js' };
+
     /** The parts of Graal turned on (Settings › Features): their settings show. */
     get on() {
         return features();
     }
 
-    /** The filament's price: an insert's cost needs inserts (other people's or your models) and Orders & prices. */
+    /** Filament is for inserts: other people's or your models (its prices show with Orders & prices). */
     get filament() {
-        return features().inserts && features().orders;
+        return features().inserts;
     }
 
     get s() {
@@ -43,8 +48,46 @@ export class SettingsMaterials extends Component {
         return (this.s.sleeves || []).map((p, i) => ({ key: p.id || `i${i}`, p, removeHint: format(this.labels.removeHint, { name: sleeveLabel(p) }) }));
     }
 
+    get brand() {
+        return this.s.filamentBrand || '';
+    }
+
+    /** Your filaments' brands, and the one picked though none of yours is of it now. */
+    get brands() {
+        const names = grouped(this.s.filaments).map(b => b.name);
+        return [...new Set(this.brand ? [...names, this.brand] : names)].map(name => ({ name }));
+    }
+
+    get slicer() {
+        return this.s.slicer || '';
+    }
+
+    get slicers() {
+        return Object.entries(SLICERS).map(([id, name]) => ({ id, name }));
+    }
+
+    setBrand(e) {
+        this.s.filamentBrand = e.currentTarget.value;
+        persist();
+    }
+
     setFilament(e) {
         this.s.filamentPerKg = numberOf(e.currentTarget);
+        persist();
+    }
+
+    setSlicer(e) {
+        this.s.slicer = e.currentTarget.value;
+        persist();
+    }
+
+    setSliceAsk(e) {
+        this.s.sliceAsk = e.currentTarget.checked;
+        persist();
+    }
+
+    setSliceKeep(e) {
+        this.s.sliceKeep = e.currentTarget.checked;
         persist();
     }
 

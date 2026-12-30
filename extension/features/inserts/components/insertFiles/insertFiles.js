@@ -6,6 +6,7 @@ import { Component, prop, format } from '../../../../core/ui/component/component
 import { toast } from '../../../../core/ui/dom.js';
 import { state } from '../../../../app/state.js';
 import { insertDir, savePhotos, downloadMakerworld, addFiles, filesIn, analyzeFiles } from '../../files.js';
+import { densityOf } from '../../../filaments/filaments.js';
 import { changed } from '../../inserts-data.js';
 
 const size = n => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n ? `${Math.max(1, Math.round(n / 1024))} KB` : '');
@@ -100,7 +101,7 @@ export class InsertFiles extends Component {
 
     async analyze() {
         await this.run(async dir => {
-            const a = await analyzeFiles(dir, t => (this.progress = t));
+            const a = await analyzeFiles(dir, t => (this.progress = t), densityOf(state.settings.filaments, this.ins));
             this.ins.analysis = { ...a, at: new Date().toISOString() };
             if (a.grams) {
                 this.ins.grams = a.grams;

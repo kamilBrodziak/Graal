@@ -6,7 +6,8 @@
     "couldntRead": "Couldn't read {name}: {error}",
     "notIn3mf": "{name}: STL files not in the 3MF: {list}",
     "noStl": "{name}: 3MF objects without a matching STL: {list}",
-    "rotated": "The biggest part is {len} mm long, more than the {bed} mm printer bed in the 3MF, so it's printed rotated. The minimum bed below assumes it lies straight – enter the real size by hand, or slice that plate once and re-read so the 3MF holds plate data."
+    "rotated": "The biggest part is {len} mm long, more than the {bed} mm printer bed in the 3MF, so it's printed rotated. The minimum bed below assumes it lies straight – enter the real size by hand, or slice that plate once and re-read so the 3MF holds plate data.",
+    "estimating": "Working out the filament of {name}…"
   },
   "pl": {
     "measuring": "Mierzę {name} ({n}/{total})",
@@ -15,6 +16,7 @@
     "couldntRead": "Nie udało się odczytać {name}: {error}",
     "notIn3mf": "{name}: pliki STL, których nie ma w 3MF: {list}",
     "noStl": "{name}: obiekty 3MF bez pasującego STL: {list}",
-    "rotated": "Największa część ma {len} mm długości, więcej niż stół drukarki {bed} mm w 3MF, więc drukuje się obrócona. Minimalny stół poniżej zakłada, że leży prosto – wpisz prawdziwy rozmiar ręcznie albo pokrój raz ten stół i odczytaj ponownie, żeby 3MF miał dane stołu."
+    "rotated": "Największa część ma {len} mm długości, więcej niż stół drukarki {bed} mm w 3MF, więc drukuje się obrócona. Minimalny stół poniżej zakłada, że leży prosto – wpisz prawdziwy rozmiar ręcznie albo pokrój raz ten stół i odczytaj ponownie, żeby 3MF miał dane stołu.",
+    "estimating": "Obliczam filament w {name}…"
   }
 }

@@ -1,0 +1,10 @@
+{
+    "en": {
+        "update": "Update presets",
+        "hint": "Update your 3MFs with your slicer's presets as they are now. You see the changes first."
+    },
+    "pl": {
+        "update": "Zaktualizuj presety",
+        "hint": "Zaktualizuj swoje pliki 3MF presetami ze slicera takimi, jakie są teraz. Najpierw zobaczysz zmiany."
+    }
+}

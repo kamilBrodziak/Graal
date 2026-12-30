@@ -1,0 +1,34 @@
+<div class="fld">
+    <span class="lab"><span>{labels.printedWith}</span></span>
+    <div class="from3mf" g:if={rows.length}>
+        <div class="head"><span class="small muted">{labels.says}</span><button class="link small useall" g:if={canUseAll}
+                    onclick={useAll}>{labels.useAll}</button></div>
+        <div class={rowsCls}>
+            <div class="used" g:for={rows} g:item="r" key={r.key}>
+                <span class="grams small muted" g:if={hasGrams} title={gramsHint}>{r.grams}</span>
+                <span class="swatch" style={r.swatch} title={r.u.color}></span>
+                <span class="uname" title={r.hint}>{r.name}<span class="small muted note" g:if={r.note}>{r.note}</span></span>
+                <span class="look"><span class="swatch" g:if={r.yours} style={r.yours}></span>
+                    <g-suggest-field find={r.find} value={r.value} placeholder={r.placeholder} onpick={choose} ontext={typed}>
+                    </g-suggest-field>
+                </span>
+                <span class="act">
+                    <button class="use" g:if={r.s} title={r.useHint} onclick={use}>{labels.use}</button>
+                    <button class="icon takeoff" g:elseif={r.f} title={labels.takeOff} onclick={takeOff}>×</button>
+                    <button class="link small findone" g:else title={labels.farHint} onclick={findOne}>{labels.find}</button>
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="line">
+        <span class="chip" g:for={others} g:item="x" key={x.key}><span class="swatch" style={x.swatch}></span>{x.name}<button class="x"
+                    title={x.removeHint} onclick={drop}>×</button></span>
+        <select class="pick" g:if={choices.length} onchange={add}>
+            <option value="">{labels.add}</option>
+            <optgroup g:for={choices} g:item="g" key={g.key} label={g.label}>
+                <option g:for={g.rows} g:item="o" key={o.id} value={o.id}>{o.name}</option>
+            </optgroup>
+        </select>
+        <a g:if={none} href="#/settings/materials">{labels.none}</a>
+    </div>
+</div>

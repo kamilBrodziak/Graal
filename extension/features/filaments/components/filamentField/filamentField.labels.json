@@ -1,0 +1,38 @@
+{
+    "en": {
+        "printedWith": "Printed with",
+        "says": "From the 3MF",
+        "useAll": "Use all suggested",
+        "grams": "{g} g",
+        "gramsHint": "What the slicer counted, with supports and flushing",
+        "gramsEstimated": "An estimate, with flushing but without supports",
+        "painted": "painted on",
+        "look": "Your filament…",
+        "maybe": "{name}?",
+        "use": "Use",
+        "useHint": "Use {name}",
+        "takeOff": "Take it off",
+        "find": "Find one…",
+        "farHint": "None of your filaments is close to this colour: find one in Settings › Materials, or pick any of yours in the search",
+        "add": "+ Add another…",
+        "none": "Add your filaments in Settings › Materials",
+        "drop": "Not printed with {name}"
+    },
+    "pl": {
+        "printedWith": "Wydrukowane z",
+        "says": "Z pliku 3MF",
+        "useAll": "Użyj wszystkich podpowiedzi",
+        "gramsHint": "Policzone przez slicer, z podporami i czyszczeniem dyszy",
+        "gramsEstimated": "Szacunek, z czyszczeniem dyszy, ale bez podpór",
+        "painted": "pomalowane",
+        "look": "Twój filament…",
+        "use": "Użyj",
+        "useHint": "Użyj {name}",
+        "takeOff": "Usuń wybór",
+        "find": "Znajdź…",
+        "farHint": "Żaden z Twoich filamentów nie jest zbliżony do tego koloru: znajdź taki w Ustawienia › Materiały albo wybierz dowolny swój w wyszukiwaniu",
+        "add": "+ Dodaj inny…",
+        "none": "Dodaj swoje filamenty w Ustawienia › Materiały",
+        "drop": "Nie wydrukowane z {name}"
+    }
+}

@@ -1,0 +1,70 @@
+.from3mf {
+    margin-bottom: var(--space-2);
+}
+.head,
+.line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+.head {
+    justify-content: space-between;
+    padding-bottom: var(--space-1);
+}
+/* the rows' columns line up: colour, the 3MF's name, yours, what to do; the grams first when it has them */
+.rows {
+    display: grid;
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr) auto;
+}
+.rows.weighed {
+    grid-template-columns: auto auto minmax(0, auto) minmax(0, 1fr) auto;
+}
+.used {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+    align-items: center;
+    column-gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border-top: 1px solid var(--color-border-soft);
+}
+.grams {
+    text-align: right;
+}
+.note {
+    display: block;
+}
+.look {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.look g-suggest-field {
+    flex: 1;
+}
+.act {
+    text-align: right;
+}
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+}
+.x {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-text-muted);
+    cursor: pointer;
+}
+.x:hover {
+    color: var(--color-critical);
+}
+.pick {
+    width: auto;
+    max-width: 260px;
+}

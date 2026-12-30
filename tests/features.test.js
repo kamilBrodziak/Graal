@@ -11,6 +11,7 @@ test("settings saved before the switches have every part on, privacy and Buying 
     sell: true,
     buy: false,
     tips: false,
+    slicing: false,
     models: true,
     myModels: true,
     inserts: true,
@@ -31,6 +32,8 @@ test("My models and other people's inserts are separate; a part turned off stays
   assert.equal(featuresOf({ features: { orders: false } }).orders, false);
   assert.equal(featuresOf({ features: { sell: false } }).sell, false);
   assert.equal(featuresOf({ features: { buy: true } }).buy, true);
+  assert.equal(featuresOf({ features: { slicing: true } }).slicing, true);
+  assert.equal(featuresOf({ features: { slicing: true, myModels: false } }).slicing, false);
 });
 
 test("privacy hides a text, never an empty one", () => {

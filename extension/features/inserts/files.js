@@ -148,14 +148,16 @@ export async function filesIn(dir) {
  * Reads the insert's files like a model's: a sliced 3MF's filament, else an estimate from the STLs.
  * -> { grams, estimated, plates, parts, warnings }
  * @param {FileSystemDirectoryHandle} dir @param {(text: string) => void} [report]
+ * @param {number | null} [density] of the filament it's printed with
  */
-export async function analyzeFiles(dir, report = () => {}) {
+export async function analyzeFiles(dir, report = () => {}, density = null) {
   const names = await filesIn(dir);
   // "/": the insert's folder itself holds its STLs (models/files.js reads them from a subfolder path)
   const res = await analyze(
     dir,
     { stlDir: names.some((n) => MODEL_RE.test(n)) ? "/" : "", threeMf: names.filter((n) => /\.3mf$/i.test(n)) },
     report,
+    density,
   );
   const grams = res.filamentGrams || res.filamentEstimate || null;
   return {

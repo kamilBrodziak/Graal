@@ -18,6 +18,7 @@ import { cardGroups as groupCards } from './cards.js';
 import { currentLanguage, format, moduleLabels } from '../../core/ui/component/labels.js';
 import { toast } from '../../core/ui/dom.js';
 import { insertsOfGame, counts, kindOf as insertKind, insertCost } from '../inserts/insert.js';
+import { perKgOf } from '../filaments/filaments.js';
 
 const labels = await moduleLabels(import.meta.url);
 
@@ -146,7 +147,11 @@ export const showShipping = () => rs.settings.gamesShipping === true;
 export const materials = () => ({
     currency: state.settings.currency || 'PLN',
     sleeves: showSleeves() ? state.settings.sleeves || [] : [],
-    filamentPerKg: showInserts() ? state.settings.filamentPerKg : 0,
+    // the price of what its insert was printed with
+    filamentPerKg: g => {
+        const u = showInserts() && usedInsert(g);
+        return u ? perKgOf(state.settings, u.model || u.insert) : 0;
+    },
     insertGrams: g => gramsOf(usedInsert(g)),
     // a bought insert: its price (the Inserts switch off: nothing)
     insertPrice: g => {

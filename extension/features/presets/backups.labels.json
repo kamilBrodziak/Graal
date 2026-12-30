@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Remove 3MF backups?",
+    "ask": "Graal's copies of your 3MFs from before their presets were updated: {n} ({mb} MB). Your 3MFs stay as they are now, but you can't restore them any more. This can't be undone.",
+    "remove": "Remove backups",
+    "none": "There are no backups.",
+    "unread": "No backups found, but some models' folders couldn't be opened: {n}.",
+    "removed": "3MF backups removed: {n}.",
+    "left": "Couldn't be removed: {n}."
+  },
+  "pl": {
+    "title": "Usunąć kopie plików 3MF?",
+    "ask": "Kopie Twoich plików 3MF sprzed aktualizacji presetów, zrobione przez Graala: {n} ({mb} MB). Pliki 3MF zostają takie, jakie są teraz, ale nie będzie można ich przywrócić. Tego nie da się cofnąć.",
+    "remove": "Usuń kopie",
+    "none": "Nie ma żadnych kopii.",
+    "unread": "Nie znaleziono kopii, ale nie udało się otworzyć folderów niektórych modeli: {n}.",
+    "removed": "Usunięte kopie plików 3MF: {n}.",
+    "left": "Nie udało się usunąć: {n}."
+  }
+}

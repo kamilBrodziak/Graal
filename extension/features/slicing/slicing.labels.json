@@ -1,0 +1,34 @@
+{
+  "en": {
+    "notStarted": "The slicing window didn't start. Try again; if Chrome asks whether to keep graal-slice.bat, choose Keep.",
+    "noSlicer": "No slicer found on this computer. Install one of: {names}.",
+    "noneFor": "Needs a slicer that isn't installed: {slicer}.",
+    "noSettings": "Not a slicer's project: it has no print settings.",
+    "nothingOn": "Nothing on its plates to print.",
+    "noOutput": "The slicer gave no reason.",
+    "oldOrca": "This OrcaSlicer is an old one: updating it may help.",
+    "windowClosed": "The slicing window was closed before it finished. What it had done is saved.",
+    "sliced": "Sliced: {n}.",
+    "someFailed": "With errors: {n}.",
+    "reloadGraal": "Chrome hasn't given Graal its new permission yet. Open chrome://extensions, click the reload arrow on Graal's card, then open Graal again.",
+    "late": "It took more than 25 minutes, so it was stopped.",
+    "otherTab": "Another Graal tab is slicing now. Try again when it's done.",
+    "overEdge": "{name} sticks out over the plate's edge by {mm} mm: move it in your slicer."
+  },
+  "pl": {
+    "notStarted": "Okno krojenia się nie uruchomiło. Spróbuj ponownie; jeśli Chrome pyta, czy zachować graal-slice.bat, wybierz Zachowaj.",
+    "noSlicer": "Na tym komputerze nie ma slicera. Zainstaluj jeden z: {names}.",
+    "noneFor": "Potrzebny slicer, którego nie ma na tym komputerze: {slicer}.",
+    "noSettings": "To nie jest projekt ze slicera: nie ma ustawień druku.",
+    "nothingOn": "Na płytach nie ma nic do druku.",
+    "noOutput": "Slicer nie podał powodu.",
+    "oldOrca": "To stary OrcaSlicer: aktualizacja może pomóc.",
+    "windowClosed": "Okno krojenia zamknięto przed końcem. To, co zdążyło, jest zapisane.",
+    "sliced": "Pocięte: {n}.",
+    "someFailed": "Z błędami: {n}.",
+    "reloadGraal": "Chrome nie dał jeszcze Graalowi nowego uprawnienia. Otwórz chrome://extensions, kliknij strzałkę odświeżania na karcie Graala i otwórz Graala ponownie.",
+    "late": "Trwało ponad 25 minut, więc zostało przerwane.",
+    "otherTab": "Inna karta Graala teraz kroi. Spróbuj, gdy skończy.",
+    "overEdge": "{name} wystaje poza krawędź płyty o {mm} mm: przesuń go w slicerze."
+  }
+}

@@ -34,6 +34,7 @@
             <input type="number" class="grams" min="0" step="1" value={gramsValue} onchange={setGrams} /></label>
         <div class="fld"><span class="lab"><span>{labels.time}</span></span><strong>{timeText}</strong></div>
     </div>
+    <g-filament-field obj={ins} onchange={filamentsChanged}></g-filament-field>
     <p class="small muted" g:if={costText}>{costText}</p>
 </div>
 <div class="sec" g:else>

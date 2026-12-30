@@ -1,0 +1,12 @@
+<div class="warnbox errors" g:if={shown}>
+    <div class="top"><strong class="grow">{heading}</strong><button type="button" class="copy" onclick={copy}>{labels.copy}</button><button
+                type="button" class="icon closeerrors" g:if={last} title={labels.close} onclick={close}>×</button></div>
+    <p g:if={problem}>{problem}</p>
+    <ul g:if={failures.length}>
+        <li g:for={failures} g:item="f" key={f.key}><a g:if={last} href={f.href}>{f.where}</a><span g:else>{f.where}</span> <span
+                  class="small muted">{f.slicer}</span>
+            <div g:for={f.lines} g:item="l" key={l.key}>{l.text}</div>
+            <div class="small muted" g:if={f.partly}>{labels.partly}</div>
+        </li>
+    </ul>
+</div>

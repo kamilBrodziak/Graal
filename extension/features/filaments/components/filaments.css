@@ -1,0 +1,10 @@
+/* A filament's colour: a round swatch before its name. */
+.swatch {
+    flex: none;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface-soft);
+}

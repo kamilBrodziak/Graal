@@ -493,13 +493,13 @@ test("stlSize reads binary and ascii STL", async () => {
 const REAL = "D:/3dPrints/Puerto Rico/Puerto Rico.3mf";
 test("real 3MF (Puerto Rico) if present", { skip: !fs.existsSync(REAL) }, async () => {
   const info = await read3mf(new Blob([fs.readFileSync(REAL)]));
-  assert.equal(info.plates, 8);
-  assert.match(info.settingsText, /12% gyroid infill, 2 walls/);
-  assert.deepEqual(info.footprints["Setup_Holder_Cover.stl"].map(Math.round), [194, 122]);
+  // (its author changes it: only what any version of it has)
+  assert.ok(info.plates > 1);
+  assert.match(info.settingsText, /% gyroid infill, \d walls/);
 });
 
-test("filament: the meshes' volume and surface; an estimate from the print settings when the 3MF isn't sliced", async () => {
-  const { stlGeometry, estimateGrams } = await import("../extension/features/models/threemf.js");
+test("filament: an STL's size, volume, surface and mesh", async () => {
+  const { stlGeometry } = await import("../extension/features/models/threemf.js");
   // a 10 mm cube, ASCII STL (12 triangles)
   const v = [
     [0, 0, 0],
@@ -528,13 +528,7 @@ test("filament: the meshes' volume and surface; an estimate from the print setti
   const stl = `solid c\n${faces.map((f) => `facet normal 0 0 0\nouter loop\n${f.map((i) => `vertex ${v[i].join(" ")}`).join("\n")}\nendloop\nendfacet`).join("\n")}\nendsolid c`;
   const g = await stlGeometry(new Blob([stl]));
   assert.deepEqual([g.size, Math.round(g.volume), Math.round(g.area)], [[10, 10, 10], 1000, 600]);
-  // 100 cm³ solid-ish block, 2 walls of 0.42, 15 % infill, PLA
-  const grams = estimateGrams({ volume: 100_000, area: 20_000 });
-  assert.ok(grams > 20 && grams < 60, `${grams} g`);
-  // PETG is denser; more infill weighs more
-  assert.ok(
-    estimateGrams({ volume: 100_000, area: 20_000 }, { filament_type: ["PETG"], sparse_infill_density: "40%" }) > grams,
-  );
+  assert.deepEqual([g.mesh.tri.length, g.mesh.xyz.length], [36, 108]);
 });
 
 test("list items nest: '- ' lines under the item, '  - ' under the line before (HTML, BBCode)", async () => {

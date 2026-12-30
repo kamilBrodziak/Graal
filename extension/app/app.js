@@ -24,7 +24,8 @@ import {
   syncForumProfiles,
 } from "./state.js";
 import { bumpData, rs } from "./reactive-state.js";
-import { routeOn, routeFeature } from "./features.js";
+import { featuresOf, routeOn, routeFeature } from "./features.js";
+import { needsSwitch } from "../features/models/analysis.js";
 import { showInMenu } from "./menu.js";
 import { effect } from "../core/vendor/reactivity.js";
 import { syncShopProfiles } from "../features/orders/panel-sync.js";
@@ -171,6 +172,19 @@ function followFeatures() {
     // the first time, route() is drawing the page itself
     if (!first && to && !routeOn(s, to.pattern)) queueMicrotask(route);
     first = false;
+  });
+  // Slicing: the models' filament is the slicer's while it's on, estimated while it's off
+  let was;
+  effect(() => {
+    const on = featuresOf(rs.settings).slicing;
+    if (on === was) return;
+    was = on;
+    setTimeout(() => {
+      if (!on || state.models.some((m) => needsSwitch(m, on)))
+        import("../features/slicing/follow.js")
+          .then((m) => m.followSlicing())
+          .catch((e) => console.error("Graal: slicing turned on or off", e));
+    });
   });
 }
 

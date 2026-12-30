@@ -1,0 +1,34 @@
+{
+    "en": {
+        "slice": "Slice for exact numbers",
+        "sliceAll": "Slice ({n})",
+        "hint": "Your slicer counts the filament exactly, with supports and flushing. Graal opens a small window that slices copies of the 3MFs; your files aren't changed.",
+        "start": "Start the slicer",
+        "starting": "Starting the slicer…",
+        "keep": "Chrome asks about graal-slice.bat: choose Keep",
+        "progress": "Slicing {now} at once: {done} of {all} done…",
+        "stop": "Click to stop (what's being sliced is finished)",
+        "stopping": "Stopping: finishing what's being sliced…",
+        "slow": "Fewer are sliced at once until you reload Graal in chrome://extensions: it can't see how busy the computer is",
+        "presets": "Reading your presets…",
+        "updating": "Updating 3MFs: {done} of {all}…",
+        "save": "Chrome asks where to save graal-slice.bat: pick your Graal folder",
+        "paste": "In Chrome's Save window press Ctrl+V, then Enter: the path to your Graal folder is copied"
+    },
+    "pl": {
+        "slice": "Potnij, by mieć dokładne liczby",
+        "sliceAll": "Potnij ({n})",
+        "hint": "Slicer dokładnie policzy filament, z podporami i czyszczeniem dyszy. Graal otwiera małe okno, które kroi kopie plików 3MF; Twoje pliki się nie zmieniają.",
+        "start": "Uruchom slicer",
+        "starting": "Uruchamiam slicer…",
+        "keep": "Chrome pyta o graal-slice.bat: wybierz Zachowaj",
+        "progress": "Kroję {now} naraz: gotowe {done} z {all}…",
+        "stop": "Kliknij, żeby zatrzymać (to, co się kroi, zostanie dokończone)",
+        "stopping": "Zatrzymuję: kończę to, co się kroi…",
+        "slow": "Kroję mniej plików naraz, dopóki nie odświeżysz Graala w chrome://extensions: nie widzi, jak zajęty jest komputer",
+        "presets": "Odczytuję presety…",
+        "updating": "Aktualizuję pliki 3MF: {done} z {all}…",
+        "save": "Chrome pyta, gdzie zapisać graal-slice.bat: wybierz folder Graala",
+        "paste": "W oknie zapisu Chrome naciśnij Ctrl+V, a potem Enter: ścieżka do folderu Graala jest skopiowana"
+    }
+}

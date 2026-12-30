@@ -1,0 +1,26 @@
+<div class="modal-back">
+    <div class="modal" role="dialog" aria-modal="true">
+        <div class="modal-head">
+            <h2 class="grow">{heading}</h2>
+            <button type="button" class="icon" title={labels.cancel} onclick={cancel}>×</button>
+        </div>
+        <div class="modal-body">
+            <p>{why}</p>
+            <ol>
+                <li g:for={points} g:item="p" key={p.id}>{p.text}</li>
+            </ol>
+            <p class="hint">{labels.keep}</p>
+            <h3>{labels.codeHead}</h3>
+            <p class="advice"><strong>{labels.codeAdvice}</strong></p>
+            <p>{labels.codeWhere} <code>{path}</code></p>
+            <p><button type="button" class="link showcode" onclick={toggleCode}>{showText}</button> · <a href={codeUrl} target="_blank"
+                   rel="noopener">{labels.onGithub}</a></p>
+            <pre g:if={shown}>{script}</pre>
+        </div>
+        <div class="modal-foot">
+            <button type="button" class="no" onclick={cancel}>{labels.cancel}</button>
+            <button type="button" class="always" onclick={always}>{alwaysText}</button>
+            <button type="button" class="primary once" g:focus onclick={once}>{onceText}</button>
+        </div>
+    </div>
+</div>

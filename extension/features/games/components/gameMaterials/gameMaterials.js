@@ -10,6 +10,7 @@ import { sleevesCost, filamentCost, sleeveLabel } from '../../costs.js';
 import { newSleeveRow } from '../../cards.js';
 import { sleeveless, readCards, raw, gameHere, expsOf, standalonesHere, usedInsert, gramsOf, showSleeves, showInserts, persist, money } from '../../games-data.js';
 import { insertCost, kindOf } from '../../../inserts/insert.js';
+import { perKgOf } from '../../../filaments/filaments.js';
 
 export class GameMaterials extends Component {
     static sheets = ['../games.css'];
@@ -93,13 +94,13 @@ export class GameMaterials extends Component {
     get insert() {
         const u = usedInsert(this.item);
         if (!u) return null;
-        const perKg = rs.settings.filamentPerKg;
+        const perKg = perKgOf(rs.settings, u.model || u.insert);
         if (u.model) {
             const m = u.model;
             return {
                 href: `#/model/${encodeURIComponent(m.id)}`,
                 title: m.title || m.id,
-                grams: `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g`,
+                grams: `${m.stats.filamentEstimated ? '~' : ''}${m.stats.filament} g`,
                 cost: perKg && this.prices ? money(filamentCost(m.stats.filament, perKg), state.settings.currency || 'PLN') : '',
             };
         }

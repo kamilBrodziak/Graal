@@ -24,7 +24,7 @@ import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
 import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
 import { search as searchItems, expansionsOf } from "../games/bgg.js";
-import { itemsCost, filamentCost } from "../games/costs.js";
+import { itemsCost } from "../games/costs.js";
 import { leftOf } from "../games/pieces.js";
 import { allItems } from "../games/games-data.js";
 import {
@@ -36,7 +36,7 @@ import {
   aboutGame,
   suggestPrice,
   factsOf,
-  insertGrams,
+  insertFilament,
 } from "./offers.js";
 import { activePortals, portalList, portalCurrency } from "./portals.js";
 
@@ -246,8 +246,8 @@ export const moneyText = (amount, currency, lang) =>
 
 /**
  * What the offer cost you, in its currency, or null (nothing priced): what you paid for what it has from your
- * collection (the game, expansions, upgrades it lists) and the filament of its inserts (their models' grams × Settings
- * › Materials' price per kg; with Models turned on). Whole units, cents under 100 (an insert's few złoty).
+ * collection (the game, expansions, upgrades it lists) and the filament of its inserts (their models' grams × the price
+ * of their filament, Settings › Materials; with Models turned on). Whole units, cents under 100 (an insert's few złoty).
  */
 export function paidAmount(offer) {
   dataVersion.value;
@@ -262,8 +262,7 @@ export function paidAmount(offer) {
 
 /** The filament of an offer's inserts, in a currency (0 while Models is turned off). */
 export function filamentOf(offer, currency) {
-  const grams = features().myModels ? insertGrams(toRaw(offer), state.models) : 0;
-  const filament = filamentCost(grams, state.settings.filamentPerKg);
+  const filament = features().myModels ? insertFilament(toRaw(offer), state.models, state.settings) : 0;
   return filament ? priceConverter()(filament, mainCurrency(), currency).value : 0;
 }
 

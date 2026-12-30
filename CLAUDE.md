@@ -10,13 +10,13 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
 0. **House style**: `.claude/skills/mygrail-conventions/SKILL.md` (code style, class structure, templates, styles,
    shared components). Follow it for every change; it's the reference for reviews too.
 1. Then this file, then the README of the area you work on: `extension/features/<feature>/README.md` (orders, games,
-   models, inserts, publish, sync, settings, sell, buy, earnings, stats, posts, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
+   models, inserts, filaments, publish, sync, settings, sell, buy, earnings, stats, posts, slicing, presets, update, forum-editor), `extension/core/README.md` (saving data, shared parts), `extension/features/orders/rules/README.md` (the order reader's rule files).
 2. `npm install` once (dev tools only), then `npm run verify` – it must pass before and after your change; run
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their Graal folder (`D:\3dPrints\_MyGrail_` on their machine): a folder per profile,
    `profiles/<name>/` (the config folder: bgg.json, models/, templates/ (model/, sell/, list/), portals.json, sell.json,
-   inserts.json, orders.json, earnings.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
+   inserts.json, orders.json, earnings.json, presets.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
    (core/data/profiles.js). Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
 
@@ -66,7 +66,7 @@ extension/
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
               stats (the sites' counts), photo-edits / photo-editing (edited photos: copies in the photos folder's graal-edited/, or replaced), photo-convert (Convert to WebP), sections/ (the model template: a section template, its move from the old
               versioned one), template/ (the old one's parts), imports, plans, files
-              (filament from 3MF / meshes), published dates, context (lookups over the data), folders,
+              (filament from 3MF / meshes: project-mesh, estimate; analysis: what was read, into the model), published dates, context (lookups over the data), folders,
               games-json (games.json edits), Plans page (plans-data: Create / Update model; opened from Models); modelsHead: the page's tabs (My models, Other people's: features/inserts, Statistics)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)
@@ -80,6 +80,9 @@ extension/
               (the editor's HTML and the preview's, and back), requests (the preview request, limits.json, Teach these,
               @mentions), profiles (forums.json), page/editor.js (on the forum: finds the boxes, answers the editor),
               editor/ (the iframe: editor-data, surface, forum), recognise/ (the window turning it on for a forum)
+    filaments/ the filaments you print with (Settings › Materials; found in SpoolmanDB), what a model or insert was printed
+              with (suggested from its 3MF), their price per kg and density in every cost and estimate: filaments (pure),
+              filaments-data, components/
     inserts/  other people's inserts: Models › Other people's (#/inserts, #/insert/<id>), reading a link (sources: Printables /
               MakerWorld APIs; grab + shop + shops.json: a shop's page, also from its tab by the right-click item),
               files (the inserts folder: photos, 3MF, Analyze), inserts-data; their cost on the Games page
@@ -88,6 +91,10 @@ extension/
     posts/    posts written from your data (Stats › Posts #/stats/posts: a month, a year; Buy › Want to buy): period, figures,
               scope (the templates' variables), render (forum, Facebook, BGG), defaults (templates month / year / want),
               posts-data, components/
+    slicing/  (Settings › Features: Slicing and presets, off at first) the exact filament of your 3MFs from the slicer installed (Bambu Studio, OrcaSlicer, PrusaSlicer): slicers (pure), slicing (a run),
+              slice.bat (the script Windows runs), components/ (Slice on the Models page and a model's Numbers, what failed)
+    presets/  (the same switch) Update presets on the Models page: your 3MFs with the slicers' presets as they are now: library (presets read), project (what changes; both pure),
+              presets-data (preview, update, copies in graal-backup/, Restore; presets.json), components/
     earnings/ what you earned (earnings.json): Market › Sales (#/sales, with Selling: offers' sales and ones without an offer) and
               Models › Tips (#/tips, Settings › Features: Tips, off at first: PayPal's report read, by model and site): book, things,
               paypal (pure), earnings-data, components/
@@ -140,7 +147,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   data read `dataVersion`. No element's own names (remove, click, title, lang…) for a component's members.
   structure.test.js checks every component's files and tags and parses every template.
 - **A page built from components shares its state in a `*-data.js` module** (model-data.js, template-data.js,
-  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, earnings-data.js, inserts-data.js, stats-data.js, plays-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
+  games-data.js, orders-data.js, settings-data.js, plans-data.js, log-data.js, buy-data.js, earnings-data.js, inserts-data.js, presets-data.js, stats-data.js, plays-data.js, posts-data.js): a reactive object its components read and write, and the functions acting on it. Something two
   pages repeat goes to `extension/components/` (it knows no feature) or, within a feature, a component both use.
   Keep files under ~500 lines; split by what the code is about.
 - **Shared small rules**: network requests go through `fetchTimeout` (core/net.js), new record ids through
@@ -170,7 +177,7 @@ scripts/      release.mjs (versions, release notes, install.json), test-changed.
   scripts: no imports (a panel injected on demand: core/messages.js PAGE_SCRIPTS, its frame and picker first); the publish
   ones share `globalThis.__mgPublish` and load in the manifest's order.
 - **Locks**: `mg-apply-purchases` (applying captured orders: the app's tabs and the capture panel), `mg-file:<path>`
-  (each file's saves).
+  (each file's saves), `mg-slicing` (one slicing run at a time).
 
 ## Keeping README.md up to date
 

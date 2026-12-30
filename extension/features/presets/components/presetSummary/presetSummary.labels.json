@@ -1,0 +1,38 @@
+{
+    "en": {
+        "heading": "3MFs updated with your presets: {n}",
+        "close": "Close",
+        "model": "Model",
+        "before": "Before",
+        "after": "After",
+        "settings": "Settings: {n}",
+        "noDiff": "no change",
+        "sliceError": "The slicer said: {error}",
+        "restore": "Restore",
+        "restoreHint": "Put this 3MF back as it was before the update",
+        "restored": "Back as it was before the update.",
+        "again": "You can open this again in Settings › Materials.",
+        "changedHead": "Restore it anyway?",
+        "changedText": "{name} was changed after the update. Restoring puts back the copy from before it, so those changes are lost.",
+        "cancel": "Cancel",
+        "notSliced": "not sliced"
+    },
+    "pl": {
+        "heading": "Pliki 3MF zaktualizowane presetami: {n}",
+        "close": "Zamknij",
+        "model": "Model",
+        "before": "Przed",
+        "after": "Po",
+        "settings": "Ustawienia: {n}",
+        "noDiff": "bez zmian",
+        "sliceError": "Slicer: {error}",
+        "restore": "Przywróć",
+        "restoreHint": "Przywróć ten plik 3MF sprzed aktualizacji",
+        "restored": "Przywrócony sprzed aktualizacji.",
+        "again": "Możesz to otworzyć ponownie w Ustawieniach › Materiały.",
+        "changedHead": "Przywrócić mimo to?",
+        "changedText": "{name} zmienił się po aktualizacji. Przywrócenie wstawi kopię sprzed niej, więc te zmiany przepadną.",
+        "cancel": "Anuluj",
+        "notSliced": "nie pocięty"
+    }
+}

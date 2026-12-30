@@ -1,7 +1,8 @@
 // @ts-check
 // Looking at a model folder on disk: which subfolders hold photos / models, and what the files tell us.
 import { listEntries, resolvePath } from "../../core/data/store.js";
-import { read3mf, stlGeometry, estimateGrams } from "./threemf.js";
+import { read3mf, stlGeometry, mergeUsed } from "./threemf.js";
+import { DENSITY, estimateProject, stlInstances } from "./estimate.js";
 import { minBed, diagonalSquare, partCount, parsePart } from "../../core/text.js";
 import { toWebp } from "../../core/image.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
@@ -12,6 +13,8 @@ export const IMAGE_RE = /\.(jpe?g|png|webp|gif)$/i;
 export const MODEL_RE = /\.(stl|step|stp|obj)$/i;
 /** Inside a photos folder: the edited copies of its photos (photo-edits.js). */
 export const EDITED_DIR = "graal-edited";
+/** Inside a model's folder: its 3MFs as they were before their presets were updated (features/presets). */
+export const BACKUP_DIR = "graal-backup";
 export const SELL_RE = /(^|[^a-z])sell([^a-z]|$)/i;
 
 /** Classify subfolders and root files of a model folder. */
@@ -19,7 +22,7 @@ export async function scanFolder(folder) {
   const { dirs, files } = await listEntries(folder);
   const out = { dirs: [], threeMf: [], other: [] };
   for (const d of dirs) {
-    if (d.name === EDITED_DIR) continue;
+    if (d.name === EDITED_DIR || d.name === BACKUP_DIR) continue;
     const { files: inner } = await listEntries(d.handle);
     const images = inner.filter((f) => IMAGE_RE.test(f.name)).length;
     const models = inner.filter((f) => MODEL_RE.test(f.name)).length;
@@ -102,6 +105,88 @@ export async function threeMfFiles(dir, names) {
   return all.filter((f) => names.includes(f.name));
 }
 
+/** A model's files as reading them should see them: what Slice said only while Slicing is on (Settings › Features). */
+export const readAs = (/** @type {any} */ files, /** @type {boolean} */ on) => (on ? files : { ...files, sliced: {} });
+
+/** What says a file is the same as when it was read or sliced. @param {File} file */
+export const sigOf = (file) => `${file.size}|${file.lastModified}`;
+
+/**
+ * What a slicer said about a 3MF (features/slicing: files.sliced), while the file is still the one it sliced.
+ * @param {any} files the model's `files` @param {string} name @param {File} file
+ */
+export const slicedOf = (files, name, file) => {
+  const rec = files?.sliced?.[name];
+  return rec?.sig === sigOf(file) ? rec : null;
+};
+
+/**
+ * The model's 3MFs no slicer has said the grams of since they changed. failed: with the ones it couldn't slice.
+ * @param {FileSystemDirectoryHandle | null} dir @param {any} files @param {{ failed?: boolean }} [opts]
+ */
+export async function unslicedIn(dir, files, { failed = false } = {}) {
+  const out = [];
+  for (const f of await threeMfFiles(dir, files.threeMf)) {
+    const file = await f.handle.getFile();
+    const read = files.analysis;
+    // saved with its grams already (an exported sliced file)
+    if (read?.inFile?.includes(f.name) && read.sig?.[f.name] === sigOf(file)) continue;
+    const rec = slicedOf(files, f.name, file);
+    if (!rec || (failed && rec.errors)) out.push({ name: f.name, file, handle: f.handle });
+  }
+  return out;
+}
+
+/**
+ * The grams of a project the slicer didn't say, by slot. plates: only these.
+ * @param {any} info read3mf's @param {number | null} density @param {number[]} [plates]
+ */
+async function estimated(info, density, plates) {
+  const of = (/** @type {number} */ slot) => {
+    const i = slot - 1;
+    const type = String(info.settings?.filament_type?.[i] || "PLA").toUpperCase();
+    return density || parseFloat(info.settings?.filament_density?.[i]) || DENSITY[type] || DENSITY.PLA;
+  };
+  const all = await info.instances();
+  return estimateProject(
+    plates ? all.filter((/** @type {any} */ x) => plates.includes(x.plate)) : all,
+    info.settings,
+    of,
+    breathe,
+  );
+}
+
+/**
+ * The grams of a project by slot, from what Slice found and an estimate of the rest. -> { slots, own: some of it is estimated }
+ * @param {any} info @param {any} rec slicedOf's @param {number | null} density
+ */
+async function gramsOf(info, rec, density) {
+  const known = new Map(Object.entries(rec?.grams || {}).map(([k, v]) => [Number(k), Number(v)]));
+  if (known.size && !rec.missing) return { slots: known, own: false };
+  const slots = await estimated(info, density, known.size ? rec.missing : undefined);
+  if (rec?.total) {
+    // PrusaSlicer on another's project: how much, not of which
+    const sum = [...slots.values()].reduce((a, g) => a + g, 0);
+    if (sum) for (const [k, g] of slots) slots.set(k, (g * rec.total) / sum);
+    else slots.set(1, rec.total);
+  }
+  for (const [k, g] of known) slots.set(k, (slots.get(k) || 0) + g);
+  return { slots, own: true };
+}
+
+/** The page answers clicks between two parts. */
+const breathe = () => new Promise((/** @type {(v?: any) => void} */ r) => setTimeout(r, 0));
+
+/**
+ * The filaments of the model's 3MFs (threemf.js usedFilaments), each once.
+ * @param {FileSystemDirectoryHandle} dir @param {string[]} names
+ */
+export async function usedIn(dir, names) {
+  const out = [];
+  for (const f of await threeMfFiles(dir, names)) out.push(...(await read3mf(await f.handle.getFile())).used);
+  return mergeUsed(out);
+}
+
 /**
  * What the model's STL / 3MF files are now: { name: "size|modified" }. Kept with the analysis (files.analysis.sig)
  * to notice files added, changed or removed since they were read. Only reads the files' details, not their content.
@@ -112,7 +197,7 @@ export async function filesSignature(dir, files) {
   const sig = {};
   for (const f of [...(await stlFiles(dir, files.stlDir)), ...(await threeMfFiles(dir, files.threeMf))]) {
     const file = await f.handle.getFile();
-    sig[f.name] = `${file.size}|${file.lastModified}`;
+    sig[f.name] = sigOf(file);
   }
   return sig;
 }
@@ -154,8 +239,11 @@ const norm = (n) =>
  * Read the main STL folder + 3MF(s): bed size, parts, plates, settings, consistency warnings.
  * onProgress(text)
  */
-/** @param {FileSystemDirectoryHandle} dir @param {any} files @param {(text: string) => void} [onProgress] */
-export async function analyze(dir, files, onProgress = () => {}) {
+/**
+ * @param {FileSystemDirectoryHandle} dir @param {any} files @param {(text: string) => void} [onProgress]
+ * @param {number | null} [density] of the filament it's printed with, for the estimate (null: the 3MF's own)
+ */
+export async function analyze(dir, files, onProgress = () => {}, density = null) {
   const res = {
     stlNames: [],
     footprints: {},
@@ -165,17 +253,25 @@ export async function analyze(dir, files, onProgress = () => {}) {
     plates: 0,
     printSettings: "",
     printer: "",
-    // exact: summed from the sliced 3MFs; else an estimate from the meshes (threemf.js estimateGrams)
+    // exact: every 3MF's from a slicer (in the file, or Slice: files.sliced); else with an estimate (estimate.js)
     filamentGrams: null,
     filamentEstimate: null,
+    // the density the estimate is for (null: its material's usual one)
+    density,
+    /** @type {import("../filaments/filaments.js").Used[]} */
+    used: [],
+    // the 3MFs that say their grams themselves
+    /** @type {string[]} */
+    inFile: [],
     warnings: [],
     thumbnail: null,
   };
   const stls = await stlFiles(dir, files.stlDir);
   res.stlNames = stls.map((f) => f.name);
   let i = 0;
-  // all printed parts (copies counted, optional ones not): for the filament estimate
-  const geo = { volume: 0, area: 0 };
+  // all printed parts (copies counted, optional ones not): for the filament estimate without a 3MF
+  /** @type {{ mesh: import("./project-mesh.js").Mesh, count: number }[]} */
+  const meshes = [];
   for (const f of stls) {
     onProgress(format(labels.measuring, { name: f.name, n: ++i, total: stls.length }));
     if (!/\.stl$/i.test(f.name)) continue;
@@ -184,9 +280,8 @@ export async function analyze(dir, files, onProgress = () => {}) {
       if (g) {
         res.footprints[f.name] = [g.size[0], g.size[1]];
         const p = parsePart(f.name);
-        const copies = p.optional ? 0 : p.asNeeded ? 1 : p.count;
-        geo.volume += g.volume * copies;
-        geo.area += g.area * copies;
+        const count = p.optional ? 0 : p.asNeeded ? 1 : p.count;
+        if (count && g.volume > 0) meshes.push({ mesh: g.mesh, count });
       }
     } catch (e) {
       res.warnings.push(format(labels.couldntRead, { name: f.name, error: e.message }));
@@ -196,20 +291,34 @@ export async function analyze(dir, files, onProgress = () => {}) {
 
   const tmfs = await threeMfFiles(dir, files.threeMf);
   if ((files.threeMf || []).length && !tmfs.length) res.warnings.push(labels.no3mf);
+  let [grams, exact] = [0, true];
   for (const [idx, f] of tmfs.entries()) {
     onProgress(format(labels.reading, { name: f.name }));
     try {
-      const info = await read3mf(await f.handle.getFile());
+      const file = await f.handle.getFile();
+      const info = await read3mf(file);
       if (idx === 0) {
         res.plates = info.plates;
         res.printSettings = info.settingsText;
         res.printer = info.printer;
         res.printerBed = info.bedSize || null;
         res.settings = info.settings;
+        res.density = density || (info.used.find((u) => !u.painted) || info.used[0])?.density || null;
         res.thumbnail = info.thumbnail;
       }
       // a sliced 3MF knows the weight; several 3MFs (the insert split in projects) add up
-      if (info.filamentGrams) res.filamentGrams = (res.filamentGrams || 0) + info.filamentGrams;
+      if (info.filamentGrams) {
+        res.inFile.push(f.name);
+        grams += info.filamentGrams;
+        res.used = mergeUsed([...res.used, ...info.used]);
+      } else {
+        const rec = slicedOf(files, f.name, file);
+        if (!rec?.grams || rec.missing) onProgress(format(labels.estimating, { name: f.name }));
+        const { slots, own } = await gramsOf(info, rec, density);
+        for (const g of slots.values()) grams += g;
+        if (own) exact = false;
+        res.used = mergeUsed([...res.used, ...info.usedWith(slots, own)]);
+      }
       // consistency between STL folder and 3MF objects
       if (stls.length && info.objects.length) {
         const inStl = new Set(res.stlNames.map(norm));
@@ -235,7 +344,18 @@ export async function analyze(dir, files, onProgress = () => {}) {
       res.warnings.push(format(labels.couldntRead, { name: f.name, error: e.message }));
     }
   }
-  if (!res.filamentGrams && geo.volume > 0) res.filamentEstimate = estimateGrams(geo, res.settings) || null;
+  if (!grams && meshes.length) {
+    exact = false;
+    const type = String(res.settings?.filament_type?.[0] || "PLA").toUpperCase();
+    const all = await estimateProject(
+      stlInstances(meshes),
+      res.settings,
+      () => res.density || DENSITY[type] || DENSITY.PLA,
+      breathe,
+    );
+    for (const g of all.values()) grams += g;
+  }
+  if (grams) res[exact ? "filamentGrams" : "filamentEstimate"] = Math.max(1, Math.round(grams));
   delete res.settings;
   const fps = Object.values(res.footprints);
   res.bed = minBed(fps);

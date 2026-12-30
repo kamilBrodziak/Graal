@@ -9,10 +9,11 @@ import { SITE_IDS, publishedAt } from '../../../models/published.js';
 import { modelsFor, niceDate } from '../../view.js';
 import { usedInsert, othersFor, insertPick, showInserts, persist, money } from '../../games-data.js';
 import { insertCost, counts, kindOf } from '../../../inserts/insert.js';
+import { perKgOf } from '../../../filaments/filaments.js';
 import { iv, sourceName, amountOf, statusKey } from '../../../inserts/inserts-data.js';
 
 const SITE_NAMES = { printables: 'Printables', makerworld: 'MakerWorld' };
-const grams = m => (Number(m.stats?.filament) > 0 ? `${m.stats.filamentEstimated ? '≈ ' : ''}${m.stats.filament} g` : '');
+const grams = m => (Number(m.stats?.filament) > 0 ? `${m.stats.filamentEstimated ? '~' : ''}${m.stats.filament} g` : '');
 
 export class GameInsert extends Component {
     static sheets = ['../games.css'];
@@ -108,7 +109,7 @@ export class GameInsert extends Component {
     modelCard(m) {
         const g = grams(m);
         const url = this.pics[m.id];
-        const perKg = state.settings.filamentPerKg;
+        const perKg = perKgOf(state.settings, m);
         const at = publishedAt(m);
         return {
             key: `m:${m.id}`,
@@ -129,7 +130,7 @@ export class GameInsert extends Component {
 
     insertCard(ins) {
         const kind = kindOf(ins);
-        const c = insertCost(ins, { filamentPerKg: state.settings.filamentPerKg, currency: state.settings.currency || 'PLN' });
+        const c = insertCost(ins, { filamentPerKg: perKgOf(state.settings, ins), currency: state.settings.currency || 'PLN' });
         const pic = ins.images?.[0];
         const status = this.labels[statusKey(kind, ins.status)] || ins.status;
         return {

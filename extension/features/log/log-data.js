@@ -10,9 +10,9 @@ import { busy } from '../../core/async.js';
 import { features } from '../../app/reactive-state.js';
 
 /** The kinds the app logs, in the order the page lists them. */
-export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'sell', 'inserts', 'cards', 'publish', 'update', 'backup'];
+export const KINDS = ['purchase', 'merge', 'migration', 'recheck', 'fix', 'rules', 'portal', 'sell', 'inserts', 'cards', 'publish', 'slicing', 'presets', 'update', 'backup'];
 /** The kinds a part of Graal logs (app/features.js); the others are the app's own. */
-const KIND_FEATURE = { purchase: 'orders', recheck: 'orders', rules: 'orders', portal: 'sell', sell: 'sell', inserts: 'models', publish: 'myModels' };
+const KIND_FEATURE = { purchase: 'orders', recheck: 'orders', rules: 'orders', portal: 'sell', sell: 'sell', inserts: 'models', publish: 'myModels', slicing: 'slicing', presets: 'slicing' };
 /** An entry of the parts turned on. */
 const ofParts = e => !KIND_FEATURE[e.kind] || features()[KIND_FEATURE[e.kind]];
 /** The kinds the page offers: the parts turned on's. */

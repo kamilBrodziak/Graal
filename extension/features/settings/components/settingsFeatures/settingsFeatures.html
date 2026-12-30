@@ -12,6 +12,9 @@
     <div class="sub" g:if={on.myModels}>
         <g-switch-toggle class="sw-tips" checked={on.tips} label={labels.tips} onchange={setTips}></g-switch-toggle>
         <p class="hint">{labels.tipsHint}</p>
+        <g-switch-toggle g:if={canSlice} class="sw-slicing" checked={on.slicing} label={labels.slicing} onchange={setSlicing}>
+        </g-switch-toggle>
+        <p class="hint" g:if={canSlice}>{labels.slicingHint}</p>
     </div>
     <g-switch-toggle class="sw-models" checked={on.models} label={labels.models} onchange={setModels}></g-switch-toggle>
     <p class="hint">{labels.modelsHint}</p>

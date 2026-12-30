@@ -1,5 +1,5 @@
 // <g-settings-features>: Settings › Features – parts of Graal you turn on (app/features.js): Orders & prices, Selling, Buying,
-// Other people's inserts and My models (your own; under it: Tips) – separate, each on its own –, Privacy (also the sidebar's 👁); a part
+// Other people's inserts and My models (your own; under it: Tips, Slicing) – separate, each on its own –, Privacy (also the sidebar's 👁); a part
 // turned off only hides – its data stays, and shows again when it's turned on. Then the rich editor on phpBB forums
 // (features/forum-editor): the switch (its right-click items show while it's on), under it how long a quoted post may
 // be before a reply puts it in a spoiler, and the forums it works on, each of which you can take off. The forums are chrome.storage `forumProfiles` (the app copies them to forums.json).
@@ -7,6 +7,7 @@ import { Component, format } from '../../../../core/ui/component/component.js';
 import { rs, features } from '../../../../app/reactive-state.js';
 import { activeForums, removeForum } from '../../../forum-editor/profiles.js';
 import { MIN_QUOTE_SPOILER } from '../../../forum-editor/quote-reply.js';
+import { canSlice } from '../../../slicing/progress.js';
 import { persist } from '../../settings-data.js';
 
 export class SettingsFeatures extends Component {
@@ -15,6 +16,11 @@ export class SettingsFeatures extends Component {
 
     get on() {
         return features();
+    }
+
+    /** The script is a Windows one: nothing to turn on elsewhere. */
+    get canSlice() {
+        return canSlice;
     }
 
     get forumEditor() {
@@ -60,6 +66,10 @@ export class SettingsFeatures extends Component {
 
     setTips(e) {
         this.setFeature({ tips: e.detail });
+    }
+
+    setSlicing(e) {
+        this.setFeature({ slicing: e.detail });
     }
 
     setModels(e) {

@@ -37,9 +37,24 @@ export const DEFAULT_SETTINGS = {
   photoEdits: { models: "copy", sell: "copy" },
   autoRates: true,
   rates: { ...DEFAULT_RATES },
-  // Settings › Materials (in the default currency): sleeve products, filament per kg
+  // Settings › Materials (in the default currency): sleeve products, filament per kg, the filaments you print with, the brand suggested first
+  // (features/filaments/filaments.js)
   sleeves: null,
   filamentPerKg: null,
+  filaments: [],
+  filamentBrand: "",
+  // the slicer Slice uses for a 3MF whose own isn't installed ("": the first found; features/slicing/slicers.js SLICERS)
+  slicer: "",
+  // says what slicing does on this computer before it starts (off: "Slice and don't ask again")
+  sliceAsk: true,
+  // the slicing script stays in the Graal folder (off: saved to Downloads for each run and removed; features/slicing/script.js)
+  sliceKeep: false,
+  // updating your 3MFs with your presets (features/presets): the printer and print settings for all of them ("bambu/printer"
+  // -> name; none: each 3MF's own), another filament in one's place ("bambu/filament/<name>" -> name), and whether each
+  // 3MF's copy is kept first
+  presetAll: {},
+  presetMap: {},
+  presetBackup: true,
   // Games › Card counts…: the lists read (own, preordered, prevowned, wishlist; features/games/games-data.js CARD_LISTS)
   cardsFrom: ["own"],
   // the Stats page: the statistics you turned off (⚙ Customize; their ids) and what a play may cost you (Plays to
@@ -74,6 +89,7 @@ export function withDefaults(saved) {
   s.postLangs = { ...(s.postLangs || {}) };
   s.rates = { ...DEFAULT_SETTINGS.rates, ...(s.rates || {}) };
   s.features = { ...DEFAULT_SETTINGS.features, ...(s.features || {}) };
+  s.filaments = Array.isArray(s.filaments) ? s.filaments : [];
   if (!Array.isArray(s.sleeves)) s.sleeves = structuredClone(DEFAULT_SLEEVES);
   // the built-in sleeves saved before they had a thickness get theirs (one you cleared stays empty: null)
   for (const p of s.sleeves) {

@@ -1,0 +1,20 @@
+<div g:for={slicers} g:item="x" key={x.family} class="pickfor">
+    <h4 g:if={x.name}>{x.name}</h4>
+    <div class="f2">
+        <label class="fld"><span class="lab"><span>{labels.printer}</span></span><select class="pickprinter" value={x.printer}
+                    onchange={pickPrinter}>
+                <option value="">{labels.each}</option>
+                <optgroup g:for={x.printers} g:item="g" key={g.key} label={g.label}>
+                    <option g:for={g.rows} g:item="o" key={o.name} value={o.name}>{o.name}</option>
+                </optgroup>
+            </select></label>
+        <label class="fld"><span class="lab"><span>{labels.process}</span></span><select class="pickprocess" value={x.process}
+                    onchange={pickProcess}>
+                <option value="">{labels.each}</option>
+                <optgroup g:for={x.processes} g:item="g" key={g.key} label={g.label}>
+                    <option g:for={g.rows} g:item="o" key={o.name} value={o.name}>{o.name}</option>
+                </optgroup>
+            </select></label>
+    </div>
+    <p class="hint" g:if={x.note}>{x.note}</p>
+</div>

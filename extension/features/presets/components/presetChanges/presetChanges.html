@@ -1,0 +1,18 @@
+<table g:for={groups} g:item="g" key={g.head}>
+    <colgroup>
+        <col class="what" />
+        <col />
+        <col />
+    </colgroup>
+    <tr>
+        <th colspan="3">{g.name}</th>
+    </tr>
+    <tr g:for={g.rows} g:item="r" key={r.id}>
+        <td><label class="check" g:if={pickable}><input type="checkbox" class="one" checked={r.c.on} onchange={pick} />
+                {r.name}</label><span g:else>{r.name}</span> <span class="badge" g:if={r.purpose}
+                  title={labels.purposeHint}>{labels.purpose}</span></td>
+        <td class="was">{r.from}</td>
+        <td class="now">{r.to}</td>
+    </tr>
+</table>
+<p class="small muted" g:if={addedNote}>{addedNote}</p>

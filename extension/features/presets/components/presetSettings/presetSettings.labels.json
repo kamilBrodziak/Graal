@@ -1,0 +1,26 @@
+{
+    "en": {
+        "heading": "Presets in your 3MFs",
+        "hint": "Update presets on the Models page brings your 3MFs up to date with your slicer's presets. Pick here what they should print with.",
+        "filamentHint": "Only a filament's settings change. The colours in your 3MFs stay.",
+        "readNow": "Read my presets",
+        "read": "Read {when}",
+        "notRead": "Read them to pick a printer, print settings and filaments.",
+        "backup": "Keep a copy of each 3MF before it's updated",
+        "backupHint": "In the model's folder, in graal-backup: the copy from the last update. With it, you can restore a 3MF.",
+        "last": "What the last update did ({when})",
+        "removeBackups": "Remove backups…"
+    },
+    "pl": {
+        "heading": "Presety w Twoich plikach 3MF",
+        "hint": "Zaktualizuj presety na stronie Modele dostosowuje pliki 3MF do presetów z Twojego slicera. Wybierz tu, czym mają być drukowane.",
+        "filamentHint": "Zmieniają się tylko ustawienia filamentu. Kolory w plikach 3MF zostają.",
+        "readNow": "Odczytaj moje presety",
+        "read": "Odczytano {when}",
+        "notRead": "Odczytaj je, żeby wybrać drukarkę, ustawienia druku i filamenty.",
+        "backup": "Zachowaj kopię każdego pliku 3MF przed aktualizacją",
+        "backupHint": "W folderze modelu, w graal-backup: kopia z ostatniej aktualizacji. Dzięki niej można przywrócić plik 3MF.",
+        "last": "Co zmieniła ostatnia aktualizacja ({when})",
+        "removeBackups": "Usuń kopie…"
+    }
+}

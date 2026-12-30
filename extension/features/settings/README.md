@@ -14,24 +14,24 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
   all), `settingsVersion` (top right: the version running, Update to a newer release – features/update/README.md)
   and one component per tab:
 
-| Tab        | Component           | What                                                                                                                |
-| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Features   | `settingsFeatures`  | parts of Graal on / off, privacy; the forum editor (long quotes in a spoiler: over how many characters), its forums |
-| Look       | `settingsLook`      | light, dark or as the system (`theme`; shown by core/ui/theme.js, in every page and panel through chrome.storage)   |
-| Folders    | `settingsFolders`   | Graal folder (change), the profile (rename: its folder too; delete: to trash/; reload from disk), its models folder |
-| Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                    |
-| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user, tip link                                               |
-| Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                     |
-| Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields                                                     |
-| Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                       |
-| Materials  | `settingsMaterials` | filament per kg, sleeve products                                                                                    |
-| Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                     |
-| Backups    | `settingsBackups`   | the backups there are (core/README.md › Backed up), Restore, Back up now                                            |
+| Tab        | Component           | What                                                                                                                                                    |
+| ---------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Features   | `settingsFeatures`  | parts of Graal on / off, privacy; the forum editor (long quotes in a spoiler: over how many characters), its forums                                     |
+| Look       | `settingsLook`      | light, dark or as the system (`theme`; shown by core/ui/theme.js, in every page and panel through chrome.storage)                                       |
+| Folders    | `settingsFolders`   | Graal folder (change), the profile (rename: its folder too; delete: to trash/; reload from disk), its models folder                                     |
+| Accounts   | `settingsAccounts`  | Printables id, MakerWorld handle, Import; BGG username and token                                                                                        |
+| Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user, tip link                                                                                   |
+| Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                                                         |
+| Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields                                                                                         |
+| Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                                                           |
+| Materials  | `settingsMaterials` | filament per kg, your filaments (features/filaments), the preferred slicer (features/slicing), presets in your 3MFs (features/presets), sleeve products |
+| Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                                                         |
+| Backups    | `settingsBackups`   | the backups there are (core/README.md › Backed up), Restore, Back up now                                                                                |
 
 ## Parts of Graal (Settings › Features)
 
 `settings.features` turns parts of Graal on or off: `orders` (Orders & prices), `sell` (Selling), `buy` (Buying: off
-until turned on, as it came after the switches), `tips` (Models › Tips: off until turned on too, only with My models), `models` (Other people's inserts: the Inserts page, the shops'
+until turned on, as it came after the switches), `tips` (Models › Tips: off until turned on too, only with My models), `slicing` (Slicing and presets: the same), `models` (Other people's inserts: the Inserts page, the shops'
 right-click item) and `myModels` (My models: your own models, publishing, plans) – separate, either works without the
 other; the Games page's Insert column and tab, and the filament price, show while either is on (`inserts`), `privacy`.
 `app/features.js` reads them (`featuresOf(settings)`; components: `features()` and `priv(text)` from

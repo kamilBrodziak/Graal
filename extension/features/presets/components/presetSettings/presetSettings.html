@@ -1,0 +1,20 @@
+<div class="sec" g:if={shown}>
+    <h3>{labels.heading}</h3>
+    <p class="hint">{labels.hint}</p>
+    <p><button type="button" class="readpresets" g:if={idle} onclick={read}>{labels.readNow}</button>
+        <g-slice-button items={none}></g-slice-button>
+        <span class="small muted">{readNote}</span>
+    </p>
+    <p class="hint" g:if={problem}>{problem}</p>
+    <template g:if={hasNames}>
+        <g-preset-pick></g-preset-pick>
+        <g-preset-map></g-preset-map>
+        <p class="hint">{labels.filamentHint}</p>
+    </template>
+    <label class="check"><input type="checkbox" class="presetbackup" checked={backup} onchange={setBackup} /> {labels.backup}</label>
+    <p class="hint">{labels.backupHint}</p>
+    <p g:if={idle}><button type="button" class="removebackups" disabled={removing} onclick={removeCopies}>{labels.removeBackups}</button>
+    </p>
+    <p g:if={lastText}><button type="button" class="link lastupdate" onclick={openLast}>{lastText}</button></p>
+    <g-preset-summary g:if={summing}></g-preset-summary>
+</div>

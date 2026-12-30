@@ -1,0 +1,20 @@
+{
+    "en": {
+        "couldnt": "Couldn't be sliced (fully): {n}",
+        "stoppedEarly": "Slicing ended early",
+        "plate": "Plate {n}: {error}",
+        "partly": "The other plates count exactly, this one with an estimate.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "close": "Close"
+    },
+    "pl": {
+        "couldnt": "Nie udało się pociąć (w całości): {n}",
+        "stoppedEarly": "Krojenie skończyło się przed czasem",
+        "plate": "Płyta {n}: {error}",
+        "partly": "Pozostałe płyty są policzone dokładnie, ta szacunkowo.",
+        "copy": "Kopiuj",
+        "copied": "Skopiowane",
+        "close": "Zamknij"
+    }
+}

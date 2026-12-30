@@ -1,0 +1,3 @@
+<button type="button" class="slice" g:if={shown} title={labels.hint} onclick={slice}>{text}</button>
+<button type="button" class="startslice primary" g:elseif={needsClick} onclick={start}>{labels.start}</button>
+<button type="button" class="slicing" g:elseif={sl.running} title={stopHint} onclick={stop}>{progress}</button>

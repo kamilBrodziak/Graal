@@ -1,0 +1,22 @@
+{
+    "en": {
+        "printer": "Printer",
+        "process": "Print settings",
+        "each": "Each 3MF's own, as it is now",
+        "yours": "Yours",
+        "builtIn": "The slicer's own",
+        "needsProcess": "Pick print settings for this printer too. 3MFs whose own aren't made for it keep their printer.",
+        "notFor": "These print settings aren't made for this printer. Pick others, or 3MFs keep their own.",
+        "gone": "Not in your slicer: {names}. 3MFs that use them keep those settings, unless you pick others here."
+    },
+    "pl": {
+        "printer": "Drukarka",
+        "process": "Ustawienia druku",
+        "each": "Własne każdego pliku 3MF, takie jak teraz",
+        "yours": "Twoje",
+        "builtIn": "Wbudowane w slicer",
+        "needsProcess": "Wybierz też ustawienia druku dla tej drukarki. Pliki 3MF, których własne nie są dla niej, zachowają swoją drukarkę.",
+        "notFor": "Te ustawienia druku nie są dla tej drukarki. Wybierz inne, w przeciwnym razie pliki 3MF zachowają swoje.",
+        "gone": "Nie ma w slicerze: {names}. Pliki 3MF, które ich używają, zachowają te ustawienia, chyba że wybierzesz tu inne."
+    }
+}

@@ -7,7 +7,7 @@ import { newId } from "../../core/id.js";
 import { state, saveEarnings, priceConverter, ensureRates, isoToday } from "../../app/state.js";
 import { rs, dataVersion, bumpData, features, priv } from "../../app/reactive-state.js";
 import { currentLanguage } from "../../core/ui/component/labels.js";
-import { filamentCost, formatMoney } from "../games/costs.js";
+import { formatMoney } from "../games/costs.js";
 import { leftOf } from "../games/pieces.js";
 import { saleCost, thingsCost, follow } from "../sell/sale-data.js";
 import {
@@ -21,7 +21,7 @@ import {
 } from "../sell/sale-materials.js";
 import { search as searchItems } from "../games/bgg.js";
 import { offers, offerShown, shownOffers, findGames } from "../sell/sell-data.js";
-import { insertGrams } from "../sell/offers.js";
+import { insertFilament } from "../sell/offers.js";
 import { readReport } from "./paypal.js";
 import { ownership, partsOfGame, soldRefs, unsoldFirst } from "./things.js";
 import { saleRows, saleTotals, tipRows, addReport, inYear, overTime } from "./book.js";
@@ -137,10 +137,8 @@ export function costOf(sale) {
     const cost = cents(thingsCost(thingsOf(sale), sale.currency, { sale: sale.id || "", at: sale.at }));
     return cost && cents(cost + materialsCost(sale.parts || [], refsOf(sale), sale.currency));
   }
-  const grams = insertGrams({ inserts: [{ model: sale.ref }] }, state.models);
-  return cents(
-    convert((filamentCost(grams, rs.settings.filamentPerKg) || 0) * sale.count, currency(), sale.currency, ""),
-  );
+  const one = insertFilament({ inserts: [{ model: sale.ref }] }, state.models, rs.settings);
+  return cents(convert(one * sale.count, currency(), sale.currency, ""));
 }
 
 /** What of it the insert and sleeves are, in words. */

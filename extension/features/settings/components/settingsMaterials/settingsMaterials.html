@@ -2,10 +2,32 @@
 <div class="sec" g:if={filament}>
     <h3>{labels.filamentHead}</h3>
     <div class="f3">
-        <label class="fld"><span class="lab"><span>{filamentLabel}</span></span><input type="number" class="filament" min="0" step="0.01"
-                   value={s.filamentPerKg} placeholder={labels.filamentPlaceholder} onchange={setFilament} /></label>
+        <label class="fld" g:if={on.orders}><span class="lab"><span>{filamentLabel}</span></span><input type="number" class="filament"
+                   min="0" step="0.01" value={s.filamentPerKg} placeholder={labels.filamentPlaceholder} onchange={setFilament} /></label>
+        <label class="fld"><span class="lab"><span>{labels.preferredBrand}</span></span><select class="brandpick" value={brand}
+                    onchange={setBrand}>
+                <option value="">{labels.noBrand}</option>
+                <option g:for={brands} g:item="b" key={b.name} value={b.name}>{b.name}</option>
+            </select></label>
     </div>
+    <p class="hint" g:if={on.orders}>{labels.filamentHint}</p>
+    <p class="hint">{labels.brandHint}</p>
+    <div class="f3" g:if={on.slicing}>
+        <label class="fld"><span class="lab"><span>{labels.slicer}</span></span><select class="slicerpick" value={slicer}
+                    onchange={setSlicer}>
+                <option value="">{labels.anySlicer}</option>
+                <option g:for={slicers} g:item="x" key={x.id} value={x.id}>{x.name}</option>
+            </select></label>
+    </div>
+    <p class="hint" g:if={on.slicing}>{labels.slicerHint}</p>
+    <label class="check" g:if={on.slicing}><input type="checkbox" class="sliceask" checked={s.sliceAsk} onchange={setSliceAsk} />
+        {labels.sliceAsk}</label>
+    <label class="check" g:if={on.slicing}><input type="checkbox" class="slicekeep" checked={s.sliceKeep} onchange={setSliceKeep} />
+        {labels.sliceKeep}</label>
+    <p class="hint" g:if={on.slicing}>{labels.sliceKeepHint}</p>
+    <g-filament-list></g-filament-list>
 </div>
+<g-preset-settings g:if={on.slicing}></g-preset-settings>
 <div class="sec">
     <h3>{labels.sleeves}</h3>
     <table class="sleeves">

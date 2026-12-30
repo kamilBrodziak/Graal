@@ -1,6 +1,8 @@
 // @ts-check
-// Minimal read-only ZIP reader (3MF files are ZIPs). Works on any Blob/File; reads only what's asked.
+// Minimal ZIP reader (3MF files are ZIPs). Works on any Blob/File; reads only what's asked. replaceIn: the same ZIP with
+// one of its files changed.
 
+import { pack } from "../../core/zip.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 
 const labels = await moduleLabels(import.meta.url);
@@ -88,6 +90,9 @@ export async function openZip(blob) {
   }
 
   return {
+    /** where things are in it (replaceIn) */
+    entries,
+    directory: { at: cdOffset, bytes: cd },
     names: () => [...entries.keys()],
     has: (n) => entries.has(n),
     read,
@@ -97,3 +102,63 @@ export async function openZip(blob) {
     },
   };
 }
+
+/**
+ * The ZIP with one of its files changed: every other one is the same bytes, still packed as it was.
+ * @param {Blob} blob @param {string} name @param {Uint8Array} content @returns {Promise<Blob>}
+ */
+export async function replaceIn(blob, name, content) {
+  const zip = await openZip(blob);
+  const old = zip.entries.get(name);
+  const all = [...zip.entries.values()];
+  if (!old || all.some((e) => u32big(e))) throw new Error(format(labels.compression, { name }));
+  const { at, bytes: cd } = zip.directory;
+  const start = old.localOffset;
+  const end = Math.min(at, ...all.map((e) => e.localOffset).filter((o) => o > start));
+  const { size, crc, data } = await pack(content);
+  const path = new TextEncoder().encode(name);
+  // the file's own header, at the end of the files
+  const head = new Uint8Array(30 + path.length);
+  const h = new DataView(head.buffer);
+  const put = (/** @type {DataView} */ v, /** @type {number} */ o) => {
+    v.setUint16(o, 0x0800, true); // UTF-8 names, the sizes in the headers
+    v.setUint16(o + 2, 8, true);
+    v.setUint32(o + 8, crc, true);
+    v.setUint32(o + 12, data.length, true);
+    v.setUint32(o + 16, size, true);
+  };
+  h.setUint32(0, 0x04034b50, true);
+  h.setUint16(4, 20, true);
+  put(h, 6);
+  h.setUint16(26, path.length, true);
+  head.set(path, 30);
+  const files = [blob.slice(0, start), blob.slice(end, at), head, data];
+  const newAt = at - (end - start);
+  // the directory: the changed file's sizes and place, the others' places after it moved up
+  const dir = cd.slice();
+  const d = new DataView(dir.buffer);
+  const dec = new TextDecoder();
+  let p = 0;
+  let count = 0;
+  for (; p + 46 <= dir.length && d.getUint32(p, true) === 0x02014b50; count++) {
+    const n = d.getUint16(p + 28, true);
+    const offset = d.getUint32(p + 42, true);
+    if (dec.decode(dir.subarray(p + 46, p + 46 + n)) === name) {
+      h.setUint32(10, d.getUint32(p + 12, true), true); // its date
+      put(d, p + 8);
+      d.setUint32(p + 42, newAt, true);
+    } else if (offset > start) d.setUint32(p + 42, offset - (end - start), true);
+    p += 46 + n + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+  }
+  const tail = new Uint8Array(22);
+  const t = new DataView(tail.buffer);
+  t.setUint32(0, 0x06054b50, true);
+  t.setUint16(8, count, true);
+  t.setUint16(10, count, true);
+  t.setUint32(12, p, true);
+  t.setUint32(16, newAt + head.length + data.length, true);
+  return new Blob([...files, dir.subarray(0, p), tail], { type: blob.type });
+}
+
+/** Whether an entry is past what a plain ZIP can say. */
+const u32big = (e) => Math.max(e.compSize, e.size, e.localOffset) >= 0xffffffff;

@@ -16,6 +16,7 @@
 //   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
 //   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js), the games you
 //                              keep: { keep: { <game id>: the day they're suggested again } } (consider-data.js)
+//   presets.json               the presets your 3MFs name, the last update with them (features/presets)
 //   earnings.json              what you earned: sales without an offer, tips (features/earnings/book.js)
 //   models/<id>.json
 //   thumbs/<id>.webp           covers, small (.jpg: saved before Graal used WebP)

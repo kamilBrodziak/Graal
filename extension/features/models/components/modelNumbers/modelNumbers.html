@@ -2,14 +2,23 @@
     <h3>{labels.printSettings}<span class="r">{labels.usedAs}</span></h3>
     <div class="f3">
         <div class="fld">
-            <span class="lab"><span>{labels.filament}</span><span class="badge" title={filamentHint}>{labels.from3mf}</span></span>
-            <input type="text" inputmode="numeric" value={stats.filament} placeholder={labels.filamentPlaceholder} oninput={setFilament} />
+            <span class="lab"><span>{labels.filament}</span><span class="badge" title={filamentHint}>{filamentTag}</span></span>
+            <span class="weight"><span class="tilde" g:if={stats.filamentEstimated} title={filamentHint}>~</span><input type="text"
+                       inputmode="numeric" class={filamentCls} value={stats.filament} placeholder={labels.filamentPlaceholder}
+                       oninput={setFilament} /></span>
+            <span class="small muted" g:if={filesSay}>{filesSay} <button class="link small usefiles"
+                        onclick={useFiles}>{labels.useIt}</button></span>
         </div>
         <div class="fld" g:for={autos} g:item="a" key={a.id}>
             <span class="lab"><span>{a.label}</span><span class="badge" title={labels.autoHint}>{labels.auto}</span></span>
             <input type="text" value={a.value} oninput={setStat} />
         </div>
     </div>
+    <div class="slices" g:if={on.slicing}>
+        <g-slice-button items={models} rev={filesRev} retry></g-slice-button>
+    </div>
+    <g-slice-errors g:if={on.slicing} items={models}></g-slice-errors>
+    <g-filament-field obj={mp.model} read={readUsed} rev={readAt} onchange={filamentsChanged}></g-filament-field>
     <div class="fld">
         <span class="lab"><span>{labels.printSettingsField}</span><span class="badge"
                   title={labels.from3mfHint}>{labels.from3mf}</span></span>

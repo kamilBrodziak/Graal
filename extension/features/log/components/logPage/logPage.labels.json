@@ -29,7 +29,9 @@
         "kind_update": "Updates",
         "kind_backup": "Backups restored",
         "cantRead": "Couldn't read the log: {error}",
-        "kind_inserts": "Inserts"
+        "kind_inserts": "Inserts",
+        "kind_slicing": "Slicing",
+        "kind_presets": "Presets in 3MFs"
     },
     "pl": {
         "activity": "Aktywność",
@@ -61,6 +63,8 @@
         "kind_update": "Aktualizacje",
         "kind_backup": "Przywrócone kopie",
         "cantRead": "Nie udało się odczytać dziennika: {error}",
-        "kind_inserts": "Inserty"
+        "kind_inserts": "Inserty",
+        "kind_slicing": "Krojenie w slicerze",
+        "kind_presets": "Presety w plikach 3MF"
     }
 }

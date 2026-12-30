@@ -35,6 +35,19 @@ it's done; add notes under it as decisions are made. Only things to build belong
   sleeves, by size, less the packs you have, in packs and money.
 - Then printed inserts (a count per model). No filament stock: failed and test prints make it wrong.
 
+### Other people's inserts: what your own have
+
+- **The same filament figures**: grams by filament from their 3MF (the estimate `~`, then **Slice**), and **Update presets** for them.
+  Today an insert's 3MF is read for an estimate only; slicing and presets work on your models (features/slicing, features/presets
+  take models: `files.threeMf`, `modelDir`). An insert's files are in the inserts folder: the same two need its folder and record.
+- **Their presets aren't yours**: a downloaded 3MF names its author's printer and presets, so an update there means picking yours
+  for each (presetMap by insert, or "always my …"), and another bed size has to be handled: today such a file keeps its printer.
+- **Fetch as much as can be had**, to investigate: per site, what its API or its page (the reader, started by you) gives of the files,
+  print profiles, filament and time. Downloading: only what the site lets a signed-in user download, with your click.
+- **A 3MF made from STL / STEP files**, to investigate, for inserts that come without one: the slicers installed can do it
+  without a window (load STLs, arrange, your presets, save a 3MF), so no code of ours has to lay out plates. To find out: STEP
+  in each slicer's command line, how many of each part (`x4` in names), which way up.
+
 ### Price tracking
 
 - **A price link per game**, pasted once for the games you follow; **Check prices** (started by you) opens each in turn, at
@@ -81,13 +94,6 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
 - New expansions of your games: details are read again only after 180 days, so owned games need it more often. Promos can
   be hidden, as on Buy.
 
-### Filaments (SpoolmanDB)
-
-- Pick the filaments you use from SpoolmanDB (free, no key: brand, name, colour, material, density, spool weight; no
-  prices) into Settings › Materials, with your price.
-- Which filaments a model was printed with, suggested from its 3MF: shown on the model and as a variable in the model
-  template (brand, colour, material). Also better estimates: the filament's own density and price in a game's total.
-
 ### Better order capture and teaching
 
 - **Suggestions when teaching starts**: the site profile opens with what the reader already found on the page (products,
@@ -114,6 +120,16 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
   accept; never over your own words. Chrome allows it in extensions; the button hides where it's missing.
 - Titles: never by themselves, only by a button, because published titles aren't translations (Wingspan is "Na
   skrzydłach"). The button offers known titles first (your edition's, BoardGamePrices'), then a machine translation.
+
+### Declutter the model page
+
+- **Too many inputs at once**: Files, Basics and the Description's sections most of all. Go through every tab: what's needed each
+  time stays, the rest moves.
+- Ways, to pick per input: **combine** ones that belong together into one field or row; put rarely used options in **menus** (⋯) or
+  folded away; **rich text** in place of several small fields, like the section templates' editor (features/templates); show a
+  value as text that turns into a field when clicked; hide what Graal reads by itself from the files until you want to change it.
+- Nothing is lost: every value and option stays reachable, and models already filled in look the same when published.
+- First a sketch per tab to choose from, then one tab at a time.
 
 ### Look
 

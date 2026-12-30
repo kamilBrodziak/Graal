@@ -4,6 +4,7 @@
     <div class={listCls} role="listbox" hidden={!shown} onmousedown={keepFocus}>
         <div g:for={rows} g:item="r" key={r.key} class={r.cls} role="option" onmousedown={pickRow} onmouseover={hoverRow}>
             <img g:if={r.thumb} src={r.thumb} alt="" loading="lazy" />
+            <span class="sw" g:elseif={r.swatch} style={r.swatch}></span>
             <span class="noimg" g:elseif={pictures}></span>
             <span class="grow"><strong>{r.name}</strong><span class="muted" g:if={r.year}> ({r.year})</span><span class="sgsub"
                       g:if={r.sub}>{r.sub}</span></span>

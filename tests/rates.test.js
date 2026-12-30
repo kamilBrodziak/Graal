@@ -164,7 +164,7 @@ test("materials: sleeves by the share of packs used, the insert's filament by we
     db.items.g,
     "PLN",
     {},
-    { currency: "PLN", sleeves: DEFAULT_SLEEVES, filamentPerKg: 80, insertGrams: () => 500 },
+    { currency: "PLN", sleeves: DEFAULT_SLEEVES, filamentPerKg: () => 80, insertGrams: () => 500 },
   );
   // 100 + sleeves (150 of a 100-pack at 8.95 = 13.43) + insert (500 g at 80/kg = 40)
   assert.equal(c.total, 100 + 13.43 + 40);

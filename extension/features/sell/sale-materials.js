@@ -5,6 +5,7 @@ import { toRaw } from "../../core/vendor/reactivity.js";
 import { format, moduleLabels } from "../../core/ui/component/labels.js";
 import { state, priceConverter } from "../../app/state.js";
 import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
+import { perKgOf } from "../filaments/filaments.js";
 import { filamentCost, formatMoney, sleevesCost } from "../games/costs.js";
 import { modelsFor } from "../games/view.js";
 import { insertPick, othersFor, usedInsert } from "../games/games-data.js";
@@ -72,11 +73,11 @@ export function insertParts(gameId) {
 function priceOf(id, refs, currency) {
   const main = mainCurrency();
   const inMain = (amount) => ({ amount, currency: main, date: "" });
-  const perKg = rs.settings.filamentPerKg;
   let cost;
   if (id === SLEEVES) cost = inMain(sleevesCost(sleevesOn(refs), rs.settings.sleeves));
   else {
     const { model, other } = insertBy(id);
+    const perKg = perKgOf(rs.settings, model || other);
     cost = model
       ? inMain(filamentCost(model.stats?.filament, perKg))
       : insertCost(other, { filamentPerKg: perKg, currency: main });

@@ -21,7 +21,9 @@
         "kind_publish": "Publishing",
         "kind_update": "Updates",
         "kind_backup": "Backups restored",
-        "kind_inserts": "Inserts"
+        "kind_inserts": "Inserts",
+        "kind_slicing": "Slicing",
+        "kind_presets": "Presets in 3MFs"
     },
     "pl": {
         "needsLook": "do sprawdzenia",
@@ -45,6 +47,8 @@
         "kind_publish": "Publikowanie",
         "kind_update": "Aktualizacje",
         "kind_backup": "Przywrócone kopie",
-        "kind_inserts": "Inserty"
+        "kind_inserts": "Inserty",
+        "kind_slicing": "Krojenie w slicerze",
+        "kind_presets": "Presety w plikach 3MF"
     }
 }

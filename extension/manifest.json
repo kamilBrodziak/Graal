@@ -21,7 +21,18 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["storage", "unlimitedStorage", "clipboardWrite", "contextMenus", "scripting", "activeTab"],
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "clipboardWrite",
+    "contextMenus",
+    "scripting",
+    "activeTab",
+    "downloads",
+    "downloads.open",
+    "system.cpu",
+    "system.memory"
+  ],
   "optional_host_permissions": ["https://*/*", "http://*/*"],
   "host_permissions": [
     "https://api.printables.com/*",
