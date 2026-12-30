@@ -1,14 +1,14 @@
 // <g-model-rail>: the model page's left column – the cover, the form's tabs (and Statistics), on Description the
 // outline of its sections (the one you're on marked, the ones off for this model struck through, the sites each shows
 // on – pick one to bring it up in the form), and Find a setting (any label, heading or item on every tab: Ctrl+K).
-// Where the model is published is in the strip above the form (<g-model-strip>).
+// Where the model is published is on the line above the form (<g-model-strip>).
 import { Component } from '../../../../core/ui/component/component.js';
 import { flash } from '../../../../core/ui/tabs.js';
 import { formIndex } from '../../../../core/ui/marks.js';
 import { searchByName } from '../../../../core/search.js';
 import { modelShows, modelSectionOn, ownSection, templateChanged } from '../../sections/render.js';
 import { thumbOf, thumbs } from '../../models-data.js';
-import { mp, ui, TABS, template, pickSection } from '../../model-data.js';
+import { mp, ui, TABS, template, pickSection, openFields } from '../../model-data.js';
 
 const SITE_IDS = ['printables', 'makerworld', 'forum'];
 
@@ -72,15 +72,21 @@ export class ModelRail extends Component {
     async pickFound(e) {
         const it = e.detail;
         ui.tab = it.tab;
+        if (it.target.closest('.fields') || it.target.getRootNode().host?.localName !== 'g-model-section') openFields(it.target);
         await Promise.resolve(); // the tab drawn
         flash(it.target);
     }
 
     /** Everything Find a setting can find: section headings, field labels, switches, item texts – on every tab. */
     index() {
-        const form = this.getRootNode().host?.shadowRoot?.querySelector('.form');
+        const page = this.getRootNode().host?.shadowRoot;
+        const form = page?.querySelector('.form');
         if (!form) return [];
-        return formIndex(form, 'h3, .lab > span:first-child, label.switch, .txt').map(it => ({ ...it, where: this.labels[`tab_${it.tab}`], status: {} }));
+        // the note is above the tabs
+        const note = page.querySelector('.note');
+        const above = note ? [{ name: this.labels.note, tab: ui.tab, target: note, where: '', status: {} }] : [];
+        const inTabs = formIndex(form, 'h3, .lab > span:first-child, label.switch, .txt, [data-find]').map(it => ({ ...it, where: this.labels[`tab_${it.tab}`], status: {} }));
+        return [...above, ...inTabs];
     }
 
     tabsOf(ids) {

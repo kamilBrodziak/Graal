@@ -13,6 +13,11 @@
     <span g:for={facts} g:item="f" key={f}>{f}</span>
     <span g:if={changed} class="badge warn">✎ {labels.changed}</span>
 </div>
+<div class="note" g:if={noteShown}>
+    <span class="muted" title={labels.noteHint}>{labels.note}</span>
+    <textarea rows="1" g:focus={noteAsked} value={mp.model.privateNotes} placeholder={labels.notePlaceholder} title={labels.noteHint}
+              onfocus={openNote} oninput={setNote} onblur={closeNote}></textarea>
+</div>
 <div class="lay">
     <g-model-rail></g-model-rail>
     <div class="content">
@@ -24,20 +29,15 @@
                 <div class="form">
                     <div class="fpanel" data-tab="basics" hidden={!on.basics}>
                         <g-model-basics></g-model-basics>
+                        <g-model-tags></g-model-tags>
                     </div>
                     <div class="fpanel" data-tab="files" hidden={!on.files}>
                         <g-model-files></g-model-files>
-                        <g-model-photos></g-model-photos>
-                        <g-model-site-files></g-model-site-files>
-                    </div>
-                    <div class="fpanel" data-tab="numbers" hidden={!on.numbers}>
                         <g-model-numbers></g-model-numbers>
+                        <g-model-photos></g-model-photos>
                     </div>
                     <div class="fpanel" data-tab="description" hidden={!on.description}>
                         <g-model-section g:for={sections} g:item="s" key={s.id} sec={s} data-sid={s.id}></g-model-section>
-                    </div>
-                    <div class="fpanel" data-tab="tags" hidden={!on.tags}>
-                        <g-model-tags></g-model-tags>
                     </div>
                 </div>
                 <g-model-preview></g-model-preview>

@@ -1,56 +1,65 @@
-<div class="sec">
-    <h3>{labels.titleAndGame}</h3>
-    <div class="fld">
-        <div class="lab"><span>{labels.game}</span>
-            <div class="r">
-                <g-switch-toggle checked={ui.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint} onchange={setOwnedOnly}>
-                </g-switch-toggle>
-            </div>
-        </div>
+<div class="sec top">
+    <div class="titleline" data-find={labels.title}>
+        <textarea g:if={!translating} class={titleCls} rows="1" value={titleText} placeholder={labels.titlePlaceholder} title={titleHint}
+                  data-fkey="title" oninput={typeTitle} onchange={leaveTitle} onkeydown={oneLine}></textarea>
+        <g-tr-field g:elseif={custom} class="title" obj={mp.model} field="title" text-lang={mp.lang} field-key="title" multiline
+                    onkeydown={oneLine}></g-tr-field>
+        <button g:else type="button" class="title gen" title={titleHint} data-fkey="title" onclick={ownTitle}>{titleText}</button>
+        <g-menu-button class="titlemenu" look="icon" label="⋯" hint={labels.titleOptions} items={titleItems} align="right"
+                       data-find={labels.findTitleOptions} onpick={pickTitleItem}></g-menu-button>
+    </div>
+    <div class="side" g:if={mwShown}>
+        <span>{labels.onMakerWorld}</span>
+        <input type="text" class="quiet mwtitle" g:focus={mwOpen} value={mwTitle} maxlength={mwMax} title={mwHint} onchange={setMwTitle} />
+        <span class="muted">{mwNote}</span>
+    </div>
+    <p class="side"><span>{labels.onForum}</span> <span title={labels.forumPattern}>{forumTitle}</span></p>
+    <div class="gameline" data-find={labels.game}>
+        <span class="muted">{labels.forGame}</span>
         <div class="gamebox">
             <g-suggest-field g:ref="game" find={findGame} meta={gameMeta} value={mp.model.game} placeholder={gamePlaceholder}
-                             focus-first={focusGame} fkey="game" onpick={pickGame} ontext={typeGame}></g-suggest-field>
+                             focus-first={focusGame} fkey="game" with-foot onpick={pickGame} ontext={typeGame}>
+                <g-switch-toggle slot="foot" checked={ui.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint}
+                                 onchange={setOwnedOnly}></g-switch-toggle>
+            </g-suggest-field>
         </div>
-        <p class="hint" g:if={linked}>{labels.bgg} <a href={linkedHref} target="_blank" rel="noopener">{linked.name}</a> {linkedYear} <span
-                  g:for={linkedStatus} g:item="b" key={b.key} class={b.cls}>{b.label}</span> · {labels.shared}</p>
-        <p class="hint" g:elseif={gameNote}>{gameNote}</p>
+        <template g:if={linked}>
+            <span g:for={linkedStatus} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
+            <a class="small" href={linkedHref} target="_blank" rel="noopener" title={linkedName}>{labels.bgg}</a>
+        </template>
     </div>
-    <div class="fld" g:if={gameNameHere}>
-        <span class="lab"><span>{gameNameHere.label}</span></span>
-        <input type="text" value={gameNameHere.value} placeholder={gameNameHere.placeholder} title={labels.localNameHint}
-               onchange={setLocalName} />
+    <p class="hint" g:if={gameNote}>{gameNote}</p>
+    <div class="side" g:if={gameNameHere} data-find={gameNameHere.label}>
+        <span>{gameNameHere.label}</span>
+        <input type="text" class="quiet localname" value={gameNameHere.value} placeholder={gameNameHere.placeholder}
+               title={labels.localNameHint} onchange={setLocalName} />
     </div>
-    <div class="fld">
-        <div class="lab"><span>{labels.title}</span>
-            <div class="r">
-                <g-switch-toggle checked={custom} label={labels.customTitle} hint={labels.customTitleHint} onchange={setCustom}>
-                </g-switch-toggle><span class={counterCls}>{counter}</span>
-            </div>
-        </div>
-        <g-tr-field g:if={custom} obj={mp.model} field="title" text-lang={mp.lang} field-key="title" placeholder={labels.titlePlaceholder}>
-        </g-tr-field>
-        <input g:else type="text" class="gen" readonly value={titleNow} title={labels.generatedHint} data-fkey="title" />
-        <p class="hint" g:if={mwLine}>{mwLine} <button class="link small" onclick={editMwTitle}>{labels.edit}</button></p>
-        <p class="hint">{labels.forumTitle} <strong>{forumTitle}</strong> {labels.forumPattern}</p>
-    </div>
-    <g-model-expansions obj={mp.model} text-lang={mp.lang} rev={mp.rev} onchange={extrasChanged}></g-model-expansions>
-    <g-model-expansions g:if={hasUpgrades} kind="upgrade" obj={mp.model} text-lang={mp.lang} rev={mp.rev} onchange={extrasChanged}>
-    </g-model-expansions>
-    <div class="fld">
-        <div class="lab"><span>{labels.summary}</span><span class="r small">{labels.summaryWhere}</span></div>
-        <g-tr-field obj={mp.model} field="summary" text-lang={mp.lang} field-key="summary" placeholder={labels.summaryPlaceholder}>
-        </g-tr-field>
-    </div>
+    <g-tr-field class="summary" data-find={labels.summary} obj={mp.model} field="summary" text-lang={mp.lang} field-key="summary" multiline
+                placeholder={labels.summaryPlaceholder} hint={labels.summaryWhere} onkeydown={oneLine}></g-tr-field>
+    <g-model-holds onchange={extrasChanged}></g-model-holds>
 </div>
 <div class="sec" data-fkey="links">
-    <h3>{labels.linksAndDates}</h3>
-    <div class="lnk" g:for={links} g:item="l" key={l.id}>
-        <span class="nm"><span class={l.dot}></span> {l.name}</span>
-        <input type="text" value={l.url} placeholder={l.placeholder} onchange={setLink} />
-        <span class="dts">
-            <label>{labels.published} <input type="date" data-which="date" value={l.date} disabled={l.off} onchange={setDate} /></label>
-            <label>{labels.updated} <input type="date" data-which="updated" value={l.updated} disabled={l.off} onchange={setDate} /></label>
-        </span>
+    <h3>{labels.onTheSites}</h3>
+    <div class="lnk" g:for={links} g:item="l" key={l.id} data-site={l.id}>
+        <div class="row">
+            <span class={l.dot}></span>
+            <strong>{l.name}</strong>
+            <span class="muted grow">{l.text}</span>
+            <a g:if={l.url} class="small" href={l.url} target="_blank" rel="noopener">{labels.open}</a>
+            <button g:if={l.addable} type="button" class="link small addlink" onclick={openLink}>{labels.addLink}</button>
+            <g-menu-button g:if={l.url} look="icon" label="⋯" hint={labels.change} items={linkItems} align="right" onpick={editLink}>
+            </g-menu-button>
+        </div>
+        <div class="row edit" g:if={l.editingUrl}>
+            <input type="text" class="url" g:focus={l.editingUrl} value={l.url} placeholder={l.placeholder} onchange={setLink}
+                   onkeydown={linkKeys} />
+            <button type="button" class="small" onclick={closeEdit}>{labels.done}</button>
+        </div>
+        <div class="row edit" g:if={l.editingDates}>
+            <label>{labels.published} <input type="date" data-which="date" value={l.date} onchange={setDate} /></label>
+            <label>{labels.updated} <input type="date" data-which="updated" value={l.updated} onchange={setDate} /></label>
+            <button type="button" class="small" onclick={closeEdit}>{labels.done}</button>
+        </div>
     </div>
     <p class="hint">{labels.linksHint}</p>
 </div>

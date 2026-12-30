@@ -146,7 +146,7 @@ def run(T, v):
 
     # ---- its page: the error stays there; tried again, all of it slices ----
     page.goto(base + f"#/model/{m['id']}")
-    page.locator("g-model-rail .vtabs button", has_text="Numbers").click()
+    page.locator("g-model-rail .vtabs button", has_text="Files").click()
     numbers = page.locator("g-model-numbers")
     assert "Over the boundary of the bed" in numbers.locator("g-slice-errors .errors").inner_text(timeout=10000)
     assert numbers.locator(".tilde").count() == 1
@@ -195,7 +195,7 @@ def run(T, v):
     page.locator("g-filament-list").first.wait_for(timeout=10000)
     assert not page.locator("select.slicerpick, input.sliceask, input.slicekeep, g-preset-settings").count()
     page.goto(base + f"#/model/{m['id']}")
-    page.locator("g-model-rail .vtabs button", has_text="Numbers").click()
+    page.locator("g-model-rail .vtabs button", has_text="Files").click()
     numbers.locator(".tilde").wait_for(timeout=10000)
     assert not numbers.locator("g-slice-button, g-slice-errors").count()
     page.goto(base + "#/")
@@ -229,7 +229,7 @@ def run(T, v):
     # ---- its estimate worked out the old way: again when it's opened, "last modified" stays ----
     page.evaluate("async (id) => { const m = (await import('/app/state.js')).state.models.find((x) => x.id === id); m.stats.filament = m.files.auto.filament = '10'; m.stats.filamentEstimated = true; delete m.files.analysis.estimate; }", m["id"])
     page.goto(base + f"#/model/{m['id']}")
-    page.locator("g-model-rail .vtabs button", has_text="Numbers").click()
+    page.locator("g-model-rail .vtabs button", has_text="Files").click()
     for _ in range(40):
         if int(numbers.locator(".weight input").input_value()) > 500:
             break
@@ -331,5 +331,5 @@ def run(T, v):
     page.wait_for_timeout(500)
 
     # as it's at first
-    page.evaluate("async () => { const { rs } = await import('/app/reactive-state.js'); rs.settings.features = { ...rs.settings.features, slicing: false }; (await import('/features/settings/settings-data.js')).persist(); }")
+    page.evaluate("async () => { const { rs } = await import('/app/reactive-state.js'); rs.settings.features = { ...rs.settings.features, slicing: false }; rs.settings.sliceAsk = true; (await import('/features/settings/settings-data.js')).persist(); }")
     page.wait_for_timeout(500)

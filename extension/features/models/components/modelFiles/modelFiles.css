@@ -1,29 +1,92 @@
-.row {
+.r {
+    min-width: 0;
+}
+.folder {
+    width: auto;
+    min-width: 0;
+    max-width: 16rem;
+}
+/* a version: its header, then its three pickers */
+.version {
+    border-top: 1px solid var(--color-border-soft);
+    padding: var(--space-3) 0 0;
+}
+.version:first-of-type {
+    border-top: 0;
+}
+.vh {
     margin-bottom: var(--space-2);
 }
-.row select.grow {
+.vname {
     width: auto;
-    flex: 1;
+    border-color: transparent;
+    padding-left: 0;
+    background: none;
+    font-weight: var(--font-weight-bold);
 }
-.checks {
+.vname:hover,
+.vname:focus,
+.vname:placeholder-shown {
+    border-color: var(--color-border);
+    padding-left: var(--space-2);
+}
+.picks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: 0 var(--space-3);
+}
+.tmf {
+    position: relative;
+    display: block;
+}
+.pick3mf {
     display: flex;
-    gap: var(--space-2) var(--space-4);
-    flex-wrap: wrap;
-    align-items: center;
-}
-.check {
-    display: inline-flex;
     gap: var(--space-2);
     align-items: center;
-    font-size: var(--font-size-md);
+    width: 100%;
+    text-align: left;
+    font-weight: var(--font-weight-regular);
+}
+.pick3mf .nm {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-1));
+    z-index: var(--z-popover);
+    display: grid;
+    gap: var(--space-2);
+    min-width: 100%;
+    width: max-content;
+    max-width: 22rem;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-popover);
+}
+.check {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    overflow-wrap: anywhere;
+}
+.check.sell {
+    color: var(--color-text-muted);
 }
 .check input {
     width: auto;
     margin: 0;
 }
-.set {
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-3) var(--space-4);
-    margin-top: var(--space-2);
+.filecheck summary {
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
+}
+.addset {
+    margin-bottom: var(--space-2);
 }

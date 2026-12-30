@@ -121,16 +121,6 @@ After Price tracking, which it takes its prices from. The quick one of two (the 
 - Titles: never by themselves, only by a button, because published titles aren't translations (Wingspan is "Na
   skrzydłach"). The button offers known titles first (your edition's, BoardGamePrices'), then a machine translation.
 
-### Declutter the model page
-
-- **Too many inputs at once**: Files, Basics and the Description's sections most of all. Go through every tab: what's needed each
-  time stays, the rest moves.
-- Ways, to pick per input: **combine** ones that belong together into one field or row; put rarely used options in **menus** (⋯) or
-  folded away; **rich text** in place of several small fields, like the section templates' editor (features/templates); show a
-  value as text that turns into a field when clicked; hide what Graal reads by itself from the files until you want to change it.
-- Nothing is lost: every value and option stays reachable, and models already filled in look the same when published.
-- First a sketch per tab to choose from, then one tab at a time.
-
 ### Look
 
 - **Redesign**, page by page: less on the screen at once (less important things in menus), easier to read, working on

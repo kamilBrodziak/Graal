@@ -10,12 +10,13 @@ import { load } from "../../core/ui/component/component.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { permissionOf } from "../../core/data/store.js";
 import { newId } from "../../core/id.js";
-import { state, modelDir, saveModel } from "../../app/state.js";
+import { state, modelDir, modelTemplate, saveModel } from "../../app/state.js";
 import { featuresOf } from "../../app/features.js";
 import { rs } from "../../app/reactive-state.js";
 import { persist } from "../settings/settings-data.js";
 import { analyze, filesSignature, readAs, sigOf, unslicedIn } from "../models/files.js";
 import { applyAnalysis } from "../models/analysis.js";
+import { followSupports } from "../models/supports.js";
 import { read3mf } from "../models/threemf.js";
 import { openZip } from "../models/zip.js";
 import { mp, savedQuietly } from "../models/model-data.js";
@@ -178,6 +179,7 @@ export async function apply(id, found) {
   if (!now || now.files.folder !== folder) return;
   now.files.sliced = withFound(toRaw(now.files));
   applyAnalysis(now, r, sig, on);
+  followSupports(now, toRaw(modelTemplate() || {}));
   await (pageHas(id) ? savedQuietly() : saveModel(toRaw(now), { touch: false }));
 }
 

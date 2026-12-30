@@ -1,7 +1,7 @@
 # Slicing
 
 The exact filament of your models' 3MFs, counted by the slicer installed on the computer: **Slice for exact numbers** on a
-model's Numbers tab, **Slice (n)** on the Models page (the 3MFs that changed since they were last sliced). Windows only.
+model's Files & numbers tab, **Slice (n)** on the Models page (the 3MFs that changed since they were last sliced). Windows only.
 
 ```
 slicers.js     pure: which slicer a project goes to, another slicer's settings for PrusaSlicer, what a run said read into

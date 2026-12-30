@@ -1,6 +1,6 @@
-// <g-model-page>: a model (#/model/<id>, #/model/new) – its title, the language it's edited in, the Publish menu (each site in its own language) and ⋯ (Duplicate, Move to trash); the
-// rail on the left (the tabs, the outline of the Description sections, Find a setting), where it's published with the
-// site numbers, the form's tabs and the sticky preview. Every tab is drawn (the hidden ones too), so Find a setting
+// <g-model-page>: a model (#/model/<id>, #/model/new) – its title, the language it's edited in, the Publish menu (each site in its own language) and ⋯ (Add a note, Duplicate, Move to trash), your private note under
+// it (never published); the rail on the left (the tabs, the outline of the Description sections, Find a setting), where
+// it's published on one line, the form's tabs and the sticky preview. Every tab is drawn (the hidden ones too), so Find a setting
 // sees them all.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { confirmModal, toast } from '../../../../core/ui/dom.js';
@@ -18,9 +18,12 @@ const DOT = { printables: 'var(--color-printables)', makerworld: 'var(--color-ma
 
 export class ModelPage extends Component {
     static sheets = ['../page.css'];
-    static css = false;
     mp = mp;
     ui = ui;
+    /** you're in the note (empty too): it stays shown */
+    inNote = false;
+    /** asked for in ⋯: the field gets the focus */
+    noteAsked = false;
 
     get model() {
         return mp.model;
@@ -52,9 +55,14 @@ export class ModelPage extends Component {
     get moreItems() {
         const saved = !mp.model.id.startsWith('new-');
         return [
+            ...(this.noteShown ? [] : [{ key: 'note', name: this.labels.addNote, sub: this.labels.noteHint }]),
             ...(saved ? [{ key: 'duplicate', name: this.labels.duplicate, sub: this.labels.duplicateHint }] : []),
             ...(saved ? [{ key: 'trash', name: this.labels.trash, sub: this.labels.trashHint, danger: true }] : []),
         ];
+    }
+
+    get noteShown() {
+        return this.inNote || !!(mp.model.privateNotes || '').trim();
     }
 
     get facts() {
@@ -114,7 +122,25 @@ export class ModelPage extends Component {
         }
     }
 
+    openNote() {
+        this.inNote = true;
+    }
+
+    setNote(e) {
+        mp.model.privateNotes = e.currentTarget.value;
+    }
+
+    closeNote() {
+        this.inNote = false;
+        this.noteAsked = false;
+    }
+
     async more(e) {
+        if (e.detail === 'note') {
+            this.inNote = true;
+            this.noteAsked = true;
+            return;
+        }
         if (e.detail === 'duplicate') return this.duplicate();
         if (e.detail === 'trash') return this.trash();
     }

@@ -1,28 +1,26 @@
 {
     "en": {
         "tab_basics": "Basics",
-        "tab_files": "Files & photos",
-        "tab_numbers": "Numbers",
+        "tab_files": "Files & numbers",
         "tab_description": "Description",
-        "tab_tags": "Tags & notes",
         "tab_stats": "Statistics",
         "find": "Find a setting…  (Ctrl+K)",
         "sections": "Sections",
         "offHere": "Off for this model",
         "ownText": "This model's own text",
-        "templateChanged": "This model's own text: the template's changed since"
+        "templateChanged": "This model's own text: the template's changed since",
+        "note": "Private note"
     },
     "pl": {
         "tab_basics": "Podstawy",
-        "tab_files": "Pliki i zdjęcia",
-        "tab_numbers": "Liczby",
+        "tab_files": "Pliki i liczby",
         "tab_description": "Opis",
-        "tab_tags": "Tagi i notatki",
         "tab_stats": "Statystyki",
         "find": "Znajdź ustawienie…  (Ctrl+K)",
         "sections": "Sekcje",
         "offHere": "Wyłączona w tym modelu",
         "ownText": "Własny tekst tego modelu",
-        "templateChanged": "Własny tekst tego modelu: szablon zmienił się od tego czasu"
+        "templateChanged": "Własny tekst tego modelu: szablon zmienił się od tego czasu",
+        "note": "Prywatna notatka"
     }
 }

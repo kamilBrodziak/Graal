@@ -2,58 +2,60 @@
     <h3>
         <g-switch-toggle checked={on} hint={onHint} onchange={toggleSection}></g-switch-toggle>
         <span class="txt">{heading}</span>
-        <span class="r"><span g:for={badges} g:item="b" key={b.key} class={b.cls} title={b.hint}>{b.label}</span></span>
+        <span class="r">
+            <span g:for={badges} g:item="b" key={b.key} class={b.cls} title={b.hint}>{b.label}</span>
+            <button type="button" class="link small totemplate" g:if={own} onclick={askTemplate}>{labels.useTemplate}</button>
+            <g-menu-button g:if={newUpdates.length} class="newupdate" look="button" label={labels.newUpdate} items={newUpdates}
+                           align="right" onpick={addUpdate}></g-menu-button>
+            <g-menu-button g:if={backItems.length} class="putback" look="button" label={labels.putBack} hint={labels.putBackHint}
+                           items={backItems} align="right" onpick={putBack}></g-menu-button>
+            <g-menu-button class="more" look="icon" label="⋯" hint={labels.more} items={moreItems} align="right" onpick={more}>
+            </g-menu-button>
+        </span>
     </h3>
     <div class="body" g:if={on}>
-        <div class="inputs" g:if={inputs.length}>
-            <template g:for={inputs} g:item="i" key={i.id}>
-                <div class="it2" g:if={i.isYes} data-fkey={i.fieldKey}>
-                    <input type="checkbox" checked={i.yes} onchange={tick} />
-                    <span class="txt">{i.label}</span>
-                    <span class="acts">
-                        <span g:if={i.auto} class="badge accent" title={i.autoHint}>{labels.auto}</span>
-                        <button g:if={i.canAuto} class="link small" title={labels.backToAuto} onclick={backToAuto}>↺</button>
-                    </span>
-                </div>
-                <div class="lines" g:elseif={i.isLines} data-fkey={i.fieldKey}>
-                    <span class="k2 lab"><span>{i.label}</span></span>
-                    <div class="line" g:for={i.lines} g:item="l" key={l.key} data-fkey={l.fieldKey}>
-                        <span class="muted">•</span>
-                        <textarea rows="1" value={l.text} placeholder={l.placeholder} title={l.tip} class={l.cls}
-                                  oninput={editLine}></textarea>
-                        <button type="button" class="x" g:if={!translating} title={labels.removeLine} onclick={dropLine}>×</button>
-                    </div>
-                    <button type="button" class="link small add" g:if={!translating} onclick={addLine}>{labels.addLine}</button>
-                </div>
-                <label class="fld" g:else data-fkey={i.fieldKey}><span class="lab"><span>{i.label}</span></span>
-                    <g-tr-field obj={mp.model} map="inputs" sub={i.id} base={i.base} text-lang={mp.lang} multiline={i.isLong} rows={i.rows}
-                                placeholder={i.placeholder} field-key={i.fieldKey}></g-tr-field>
-                </label>
-            </template>
+        <g-confirm-bar g:if={confirmTemplate} text={labels.useTemplateAsk} ok={labels.useTemplate} danger oncancel={cancelTemplate}
+                       onconfirm={useTemplate}></g-confirm-bar>
+        <div class="warnbox" g:if={changedNote}>
+            <div class="row"><span class="grow">{labels.templateChanged}</span><button type="button" class="small link"
+                        onclick={flipTemplateText}>{compareLabel}</button></div>
         </div>
-        <g-model-features g:if={usesFeatures} sec={sec}></g-model-features>
-        <g-model-updates g:if={usesUpdates}></g-model-updates>
-        <div class="text">
-            <div class="row thd">
-                <button g:if={!own} type="button" class="link small fold" onclick={flipText}>{foldLabel}</button>
-                <span g:else class="k2">{textTitle}</span>
-                <g-tab-bar g:if={tabsShown} look="underline" tabs={variantTabs} active={variant} onpick={pickVariant}></g-tab-bar>
-                <span class="grow"></span>
-                <button g:if={!own} type="button" class="small" title={labels.customizeHint} onclick={customize}>{labels.customize}</button>
-                <button g:if={own} type="button" class="small link" onclick={askTemplate}>{labels.useTemplate}</button>
+        <template g:if={showTemplateText}>
+            <span class="k2">{labels.templateNow}</span>
+            <g-template-editor text={templateText} template={tpl} values={values} readonly></g-template-editor>
+        </template>
+        <g-template-editor class="typed" text={shownText} template={tpl} values={values} onchange={textChanged} onfocusout={leaveText}>
+        </g-template-editor>
+        <p class="hint" g:if={siteNote}>{siteNote}</p>
+        <div class="fields" hidden={!fieldsOpen}>
+            <div class="inputs" g:if={inputs.length}>
+                <template g:for={inputs} g:item="i" key={i.id}>
+                    <div class="it2" g:if={i.isYes} data-fkey={i.fieldKey}>
+                        <input type="checkbox" checked={i.yes} onchange={tick} />
+                        <span class="txt">{i.label}</span>
+                        <span class="acts">
+                            <span g:if={i.auto} class="badge accent" title={i.autoHint}>{labels.auto}</span>
+                            <button g:if={i.canAuto} class="link small" title={labels.backToAuto} onclick={backToAuto}>↺</button>
+                        </span>
+                    </div>
+                    <div class="lines" g:elseif={i.isLines} data-fkey={i.fieldKey}>
+                        <span class="k2 lab"><span>{i.label}</span></span>
+                        <div class="line" g:for={i.lines} g:item="l" key={l.key} data-fkey={l.fieldKey}>
+                            <span class="muted">•</span>
+                            <textarea rows="1" value={l.text} placeholder={l.placeholder} title={l.tip} class={l.cls}
+                                      oninput={editLine}></textarea>
+                            <button type="button" class="x" g:if={!translating} title={labels.removeLine} onclick={dropLine}>×</button>
+                        </div>
+                        <button type="button" class="link small add" g:if={!translating} onclick={addLine}>{labels.addLine}</button>
+                    </div>
+                    <label class="fld" g:else data-fkey={i.fieldKey}><span class="lab"><span>{i.label}</span></span>
+                        <g-tr-field obj={mp.model} map="inputs" sub={i.id} base={i.base} text-lang={mp.lang} multiline={i.isLong}
+                                    rows={i.rows} placeholder={i.placeholder} field-key={i.fieldKey}></g-tr-field>
+                    </label>
+                </template>
             </div>
-            <g-confirm-bar g:if={confirmTemplate} text={labels.useTemplateAsk} ok={labels.useTemplate} danger oncancel={cancelTemplate}
-                           onconfirm={useTemplate}></g-confirm-bar>
-            <div class="warnbox" g:if={changedNote}>
-                <div class="row"><span class="grow">{labels.templateChanged}</span><button type="button" class="small link"
-                            onclick={flipTemplateText}>{compareLabel}</button></div>
-            </div>
-            <template g:if={showTemplateText}>
-                <span class="k2">{labels.templateNow}</span>
-                <g-template-editor text={templateText} template={tpl} readonly></g-template-editor>
-            </template>
-            <g-template-editor g:if={textShown} text={editorText} template={tpl} readonly={!own} onchange={textChanged}></g-template-editor>
-            <p class="hint" g:if={siteNote}>{siteNote}</p>
+            <g-model-features g:if={usesFeatures} g:ref="features" sec={sec}></g-model-features>
+            <g-model-updates g:if={usesUpdates} g:ref="updates"></g-model-updates>
         </div>
     </div>
 </div>

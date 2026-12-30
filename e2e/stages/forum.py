@@ -13,10 +13,34 @@ def run(T, v):
     publish_to = v["publish_to"]
     # ---- forum: links in Basics, validation in Polish, a text translated ----
     tab("Basics")
-    page.fill("input[placeholder^='Printables model URL']", "https://www.printables.com/model/1898654-puerto-rico")
-    page.fill("input[placeholder^='MakerWorld model URL']", "https://makerworld.com/en/models/3530508-puerto-rico")
-    page.keyboard.press("Tab")
+    for site, url in [("printables", "https://www.printables.com/model/1898654-puerto-rico"), ("makerworld", "https://makerworld.com/en/models/3530508-puerto-rico")]:
+        row = page.locator(f"g-model-basics .lnk[data-site='{site}']")
+        assert "not published" in row.inner_text(), row.inner_text()
+        row.locator("button.addlink").click()
+        row.locator("input.url").fill(url)
+        row.locator("input.url").press("Enter")
+        page.wait_for_timeout(200)
+        assert "published" in row.inner_text() and "not published" not in row.inner_text(), row.inner_text()
+    # its dates: from ⋯
+    row.locator("g-menu-button button.icon").click()
+    row.locator("g-menu-button .menu button", has_text="Change the dates").click()
+    row.locator("input[data-which='updated']").fill("2026-04-12")
+    row.locator("button", has_text="Done").click()
+    assert "updated" in row.inner_text() and row.locator("input").count() == 0, row.inner_text()
     page.wait_for_timeout(300)
+    # the line at the top: each site's state, the downloads and likes together, which open Statistics
+    page.evaluate("async () => { const { mp, changed } = await import('/features/models/model-data.js'); mp.model.published.printables.stats = { downloads: 310, likes: 40, makes: 3, at: '2026-04-20' }; mp.model.published.makerworld.stats = { downloads: 5, likes: 2, makes: 0, at: '2026-04-20' }; changed(); }")
+    page.wait_for_timeout(300)
+    strip = page.locator("g-model-strip .strip")
+    sites = {s: strip.locator(f".site.{s}") for s in ("printables", "makerworld", "forum")}
+    assert "behind" in sites["makerworld"].inner_text() and "12 Apr 2026" in sites["makerworld"].get_attribute("title"), sites["makerworld"].inner_text()
+    assert "to fix" in sites["forum"].inner_text(), sites["forum"].inner_text()
+    assert strip.locator(".totals").inner_text() == "315 downloads · 42 likes", strip.inner_text()
+    page.screenshot(path=str(out / "06g-top-line.png"))
+    strip.locator(".totals").click()
+    page.locator("g-model-stats").wait_for(timeout=3000)
+    tab("Basics")
+    page.evaluate("async () => { const { mp } = await import('/features/models/model-data.js'); delete mp.model.published.printables.stats; delete mp.model.published.makerworld.stats; }")
     pages_before = len(ctx.pages)
     publish_to("Forum")
     page.wait_for_timeout(800)
@@ -37,6 +61,20 @@ def run(T, v):
     forum_check["untranslated"] = page.locator("g-model-preview g-check-list li").all_inner_texts()[:6]
     forum_check["issuesAfter"] = page.locator(".warnbox.error li").count()
     model_url = page.url
+    # an expansion's note without a translation: its chip opens, ready to type; Basics in Polish
+    page.evaluate("async () => (await import('/features/models/model-data.js')).goTo({ key: 'exp:' + Object.keys((await import('/features/models/model-data.js')).mp.model.expansions)[0], scope: 'model' })")
+    note = page.locator("g-model-basics g-model-holds g-tr-field input:visible")
+    note.wait_for(timeout=3000)
+    page.wait_for_timeout(700)  # scrolled to
+    page.screenshot(path=str(out / "06f-basics-pl.png"))
+    assert "untr" in (note.get_attribute("class") or "") or page.locator("g-model-basics button.holds.untr").count(), "the chip isn't marked"
+    page.keyboard.type("na nowe budynki", delay=10)
+    assert note.input_value() == "na nowe budynki", "the note doesn't have the focus"
+    page.keyboard.press("Escape")
+    assert page.locator("g-model-basics button.holds.untr").count() == 0
+    note_pl = page.evaluate("async () => (await import('/features/models/model-data.js')).mp.model.i18n.pl.expansionNotes")
+    assert list(note_pl.values()) == ["na nowe budynki"], note_pl
+    page.wait_for_timeout(1500)  # autosave: leaving before it asks
 
     # plans page: a new insert with a game from the collection, ALL IN; its line as the forum lists it; the
     # update plan of a game with no model can't Update model

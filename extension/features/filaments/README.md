@@ -8,7 +8,7 @@ filaments.js        pure: your list grouped (brand › material › colour), Spo
 filaments-data.js   SpoolmanDB downloaded, adding and removing yours
 components/
   filamentList      Settings › Materials › Filament: yours, + Add filaments
-  filamentField     "Printed with": on a model's Numbers tab and on someone else's printed insert
+  filamentField     "Printed with": on a model's Files & numbers tab and on someone else's printed insert
 ```
 
 - **Yours**: settings.json `filaments`, an entry per colour: `{ id, brand, material, name, colors, density, price }`. The
@@ -20,7 +20,7 @@ components/
   the search. Slicers have few brands' profiles, so the brand a 3MF names is often not the real one.
 - **A model or insert**: `filaments: [{ id, from, grams, painted }]`; `from`: which of the 3MF's filaments it stands for
   (`usedKey`: brand, material, colour), none for one added by hand. An id that's gone from the list is ignored.
-- **From the 3MF** (models/threemf.js `usedFilaments`), read each time the Numbers tab opens: only what it prints with – a part
+- **From the 3MF** (models/threemf.js `usedFilaments`), read each time the model's page opens: only what it prints with – a part
   set to the slot, or the colour painted on (`paint_color` in the meshes); a sliced one's by its grams (slice_info `used_g`:
   supports, wipe tower and flushing are in it, in Bambu Studio and Orca). A row each; nothing is put in by itself.
 - **The suggestion** (`rankFor`, `suggestions`): one its profile names; else of its material with a close colour, else of the

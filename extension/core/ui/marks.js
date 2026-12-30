@@ -42,6 +42,7 @@ function tabOf(el) {
 /**
  * What Find a setting can find in a form that draws every tab (the hidden ones too): the elements matching the
  * selector (headings, field labels, switches…) inside tabs (`data-tab`), each name once per tab.
+ * `data-find` names an element whose own text isn't its name.
  * @param {ParentNode} form
  * @param {string} selector
  * @returns {{ name: string, tab: string, target: Element }[]}
@@ -50,7 +51,8 @@ export function formIndex(form, selector) {
   const out = [];
   const seen = new Set();
   for (const el of deepAll(form, selector)) {
-    let name = (el.textContent || "").replace(/\s+/g, " ").trim();
+    const own = /** @type {HTMLElement} */ (el).dataset?.find;
+    let name = (own || el.textContent || "").replace(/\s+/g, " ").trim();
     const tab = tabOf(el);
     if (!name || !tab) continue;
     if (name.length > 90) name = `${name.slice(0, 88)}…`;

@@ -16,8 +16,10 @@ import { eachArgs, ifArgs, TEMPLATE_TAGS } from "./syntax.js";
 /** @typedef {import("../../forum-editor/tree.js").Node} OutNode */
 
 /**
- * @typedef {{ format?: (value: any, fmt: string) => string | null }} FillOpts
- *   format: a value as text for a variable's format (`|plays`); null: the usual text
+ * @typedef {{ format?: (value: any, fmt: string) => string | null, keep?: (path: string) => boolean, trace?: boolean }} FillOpts
+ *   format: a value as text for a variable's format (`|plays`); null: the usual text; keep: a variable that stays one
+ *   (its value only decides whether its line shows) and `trace`: a list's items say which template line they're from
+ *   (`src`: { node, scope }) – what editing a record's filled text needs (models/sections/filled.js)
  */
 
 /** A path's value in the data ("feature.title"). @param {string} path @param {any} scope */
@@ -121,6 +123,7 @@ function varNodes(
     seen.empty = true;
     return [];
   }
+  if (opts.keep?.(n.path)) return [/** @type {any} */ (n)];
   // a list item's own "- " lines (a value on one line keeps its spaces: " (rotated)" after a size)
   return seen.inItem && /\n\s*[-•]\s/.test(String(text)) ? itemNodes(String(text)) : markdownNodes(String(text));
 }
@@ -170,7 +173,14 @@ function eachNodes(
     trimRun(
       fillNodes(
         n.kids,
-        { ...scope, [a.as]: item, $index: i + 1, $first: i === 0, $last: i === items.length - 1 },
+        {
+          ...scope,
+          [a.as]: item,
+          $item: { list: a.list, as: a.as, index: i, up: scope.$item },
+          $index: i + 1,
+          $first: i === 0,
+          $last: i === items.length - 1,
+        },
         opts,
         seen,
       ),
@@ -214,13 +224,18 @@ function ifNodes(/** @type {TagNode} */ n, scope, /** @type {FillOpts} */ opts, 
 /** A formatting tag with its content filled; nothing when it's left empty. @returns {OutNode[]} */
 function tagNodes(/** @type {TagNode} */ n, scope, /** @type {FillOpts} */ opts, /** @type {Seen} */ seen) {
   if (!TEMPLATE_TAGS.includes(n.name) && n.name !== "*") return fillNodes(n.kids, scope, opts, seen);
-  const arg = n.arg.replace(/\{\{\s*([\w$.]+)\s*\}\}/g, (m, p) => plainValue(valueAt(p, scope)));
+  const arg = n.arg.replace(/\{\{\s*([\w$.]+)\s*\}\}/g, (m, p) => {
+    const v = plainValue(valueAt(p, scope));
+    return v && opts.keep?.(p) ? m : v;
+  });
   if (n.name === "list") {
     const items = n.kids.flatMap((k) => {
       if (k.t !== "tag" || k.name !== "*") return [];
       const mine = { empty: false, inItem: true };
       const kids = trimItem(fillNodes(k.kids, scope, opts, mine));
-      return mine.empty || !hasContent(kids) ? [] : [{ t: "tag", name: "*", arg: "", kids }];
+      return mine.empty || !hasContent(kids)
+        ? []
+        : [{ t: "tag", name: "*", arg: "", kids, ...(opts.trace ? { src: { node: k, scope } } : {}) }];
     });
     return items.length ? [{ t: "tag", name: "list", arg, kids: /** @type {OutNode[]} */ (items) }] : [];
   }

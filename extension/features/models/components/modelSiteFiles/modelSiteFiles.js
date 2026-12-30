@@ -1,4 +1,4 @@
-// <g-model-site-files>: which files each site has – "Compare with the sites" lists what an update would upload
+// <g-model-site-files>: which files each site has – nothing until compare() (the Files' ⋯ › Compare with the sites) lists what an update would upload
 // (changed, new, moved) and what's only on the site; "Mark as on …" records the folder's files as the site's (from then
 // on updates compare by content).
 import { Component, format } from '../../../../core/ui/component/component.js';
@@ -19,12 +19,8 @@ export class ModelSiteFiles extends Component {
         return ['printables', 'makerworld'].filter(x => mp.model.published?.[x]?.url);
     }
 
-    get none() {
-        return !this.sites.length;
-    }
-
-    get button() {
-        return this.busy ? this.labels.reading : this.results ? this.labels.again : this.labels.compare;
+    get waiting() {
+        return this.busy && !this.results;
     }
 
     async compare() {

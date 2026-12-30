@@ -1,0 +1,41 @@
+<div class="lab"><span>{heading}</span></div>
+<div class="line">
+    <span class="cw" g:for={chips} g:item="c" key={c.id} data-fkey={c.id}>
+        <g-popup>
+            <button slot="trigger" type="button" class={c.cls} title={c.hint}><span class="txt">{c.name}</span><span class="muted"
+                      g:if={c.noted}>· {labels.noted}</span></button>
+            <div class="menu">
+                <strong>{c.name}</strong>
+                <template g:if={c.on}>
+                    <span class="small muted">{labels.note}</span>
+                    <g-tr-field obj={mp.model} map={c.notes} sub={c.name} text-lang={mp.lang} placeholder={labels.notePlaceholder}>
+                    </g-tr-field>
+                </template>
+                <button type="button" class="it" data-close onclick={flip}>{c.flip}</button>
+                <button type="button" class="it danger" data-close
+                        onclick={drop}><span>{labels.remove}<small>{labels.removeHint}</small></span></button>
+            </div>
+        </g-popup>
+    </span>
+    <span class="cw">
+        <g-popup>
+            <button slot="trigger" type="button" class="add" onclick={newSearch}>{labels.add}</button>
+            <div class="menu">
+                <input type="text" autofocus value={q} placeholder={addPlaceholder} oninput={typed} onkeydown={keyed} />
+                <button type="button" class="it all" g:if={owned.length} data-close
+                        onclick={addAllOwned}><span>{ownedLabel}<small>{labels.addOwnedHint}</small></span></button>
+                <div class="found">
+                    <button type="button" class="it" g:for={candidates} g:item="c" key={c.id} onclick={pickOne}><span
+                              class="grow">{c.name}</span><span g:for={c.badges} g:item="b" key={b.key}
+                              class={b.cls}>{b.label}</span></button>
+                </div>
+                <button type="button" class="it" g:for={freeText} g:item="f" key={f.kind} onclick={addFree}>{f.label}</button>
+                <div class="foot">
+                    <g-switch-toggle checked={prefs.ownedOnly} label={labels.ownedOnly} hint={labels.ownedOnlyHint} onchange={setOwnedOnly}>
+                    </g-switch-toggle>
+                    <span class="small muted">{labels.sharedHint}</span>
+                </div>
+            </div>
+        </g-popup>
+    </span>
+</div>

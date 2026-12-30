@@ -1,34 +1,24 @@
 {
     "en": {
-        "open": "Open ↗",
-        "waiting": "Downloads and likes come with the next ↻ Sync.",
-        "downloads": "Downloads",
-        "likes": "Likes",
-        "makes": "Makes",
-        "prints": "Prints",
-        "views": "Views",
-        "collections": "Collections",
-        "openOn": "Open it on {site}",
-        "notPublished": "Not published",
-        "behind": "Behind: edited {edited}, updated {updated}",
-        "toFix": "{n} to fix before a publish",
-        "toFixOne": "1 to fix before a publish",
-        "upToDate": "Up to date · {date}"
+        "notPublished": "not published",
+        "behind": "behind",
+        "behindHint": "Edited {edited}, updated there {updated}",
+        "toFix": "{n} to fix",
+        "toFixHint": "Before a publish to {site}: the Publish menu lists it",
+        "upToDate": "up to date",
+        "upToDateHint": "Last updated {date}",
+        "totals": "{downloads} downloads · {likes} likes",
+        "toStats": "All the numbers: Statistics"
     },
     "pl": {
-        "open": "Otwórz ↗",
-        "waiting": "Pobrania i polubienia przyjdą z następną ↻ synchronizacją.",
-        "downloads": "Pobrania",
-        "likes": "Polubienia",
-        "makes": "Wydruki",
-        "prints": "Wydruki",
-        "views": "Wyświetlenia",
-        "collections": "Kolekcje",
-        "openOn": "Otwórz na {site}",
-        "notPublished": "Nieopublikowany",
-        "behind": "Nieaktualny: zmieniony {edited}, zaktualizowany {updated}",
-        "toFix": "{n} do poprawienia przed publikacją",
-        "toFixOne": "1 do poprawienia przed publikacją",
-        "upToDate": "Aktualny · {date}"
+        "notPublished": "nieopublikowany",
+        "behind": "nieaktualny",
+        "behindHint": "Zmieniony {edited}, zaktualizowany tam {updated}",
+        "toFix": "do poprawienia: {n}",
+        "toFixHint": "Przed publikacją na {site}: listę pokaże menu Opublikuj",
+        "upToDate": "aktualny",
+        "upToDateHint": "Ostatnio zaktualizowany {date}",
+        "totals": "pobrania: {downloads} · polubienia: {likes}",
+        "toStats": "Wszystkie liczby: Statystyki"
     }
 }

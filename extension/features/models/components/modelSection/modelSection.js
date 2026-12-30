@@ -1,27 +1,34 @@
-// <g-model-section sec={section}>: one section of the model template on the Description tab – on / off for this model,
-// its name (badges: this model's own text, the template changed since, not on the preview's site, only if switched
-// on), the inputs it reads that no section above shows (a yes / no, a text, lines of your own: in the language edited),
-// the features or updates it lists, and its text: the template's (folded away; shown, not edited), or – Edit for this model –
-// this model's own copy (every site's version, edited in <g-template-editor>; Use the template's text drops it).
+// <g-model-section sec={section}>: one section of the model template on the Description tab – on / off for this model and
+// its text, filled in as the preview's site gets it, to type in (<g-template-editor>): what you change goes to your
+// lines, features, updates, values and switches where it belongs, or becomes this model's own text for that site
+// (sections/filled.js; "edited", Back to the template drops it). + Line puts back a template's line the model has off;
+// ⋯ shows the same things as fields, one by one (the inputs, <g-model-features>, <g-model-updates>).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { needsWords } from '../../../../core/lang.js';
 import { marks } from '../../../../core/ui/marks.js';
 import { SITES } from '../../../publish/sites.js';
-import { inputValue, inputIsAuto, SITES as SITE_IDS } from '../../sections/scope.js';
+import { inputValue, inputIsAuto } from '../../sections/scope.js';
 import { ownSection, modelShows, modelSectionOn, sectionTextFor, templateChanged } from '../../sections/render.js';
+import { editSection, sectionFilled, offLines, filled, figures, readsSame } from '../../sections/filled.js';
+import { modelScope } from '../../sections/scope.js';
 import { useTemplateText } from '../../../templates/sections.js';
+import { toRaw } from '../../../../core/vendor/reactivity.js';
+import { stripMd } from '../../../../core/md.js';
+import { nextVersion } from '../../../../core/text.js';
 import { mp, template, ctx, pvSite, translating, sectionInputs, sectionUses, pickSection } from '../../model-data.js';
+
+/** The parts of a model an edit of its text may change. */
+const EDITED = ['inputs', 'features', 'updates', 'i18n', 'expansionNotes', 'upgradeNotes', 'sections'];
+const copy = x => JSON.parse(JSON.stringify(x));
 
 export class ModelSection extends Component {
     static sheets = ['../model.css'];
     static uses = { 'g-template-editor': '../../../templates/components/templateEditor/templateEditor.js' };
     sec = prop();
     mp = mp;
-    /** the version of the text shown: '' every site's, else a site's own */
-    variant = '';
     showTemplateText = false;
-    /** the template's text shown (folded away at first: the inputs are what a model sets) */
-    open = false;
+    /** what's being typed: shown as it is until you leave the text (null: the section as it's filled) */
+    typing = null;
     confirmTemplate = false;
 
     /** This model's state of the section (read only: state() makes it when a handler writes). */
@@ -56,7 +63,10 @@ export class ModelSection extends Component {
         mp.rev;
         const out = [];
         if (this.sec.off) out.push({ key: 'opt', cls: 'badge', label: this.labels.optional, hint: this.labels.optionalHint });
-        if (this.own) out.push({ key: 'own', cls: 'badge accent', label: this.labels.own, hint: this.labels.ownHint });
+        if (this.own) {
+            const here = sectionTextFor(ownSection(mp.model, this.sec.id), pvSite()) !== sectionTextFor(this.sec, pvSite());
+            out.push({ key: 'own', cls: 'badge accent', label: here ? this.labels.own : this.labels.ownElsewhere, hint: this.labels.ownHint });
+        }
         if (this.changedNote) out.push({ key: 'changed', cls: 'badge warn', label: this.labels.changed, hint: this.labels.changedHint });
         if (!modelSectionOn(mp.model, this.sec, pvSite())) out.push({ key: 'not', cls: 'badge warn', label: format(this.labels.notOn, { site: SITES[pvSite()].name }), hint: this.labels.notOnHint });
         return out;
@@ -97,40 +107,68 @@ export class ModelSection extends Component {
         return template();
     }
 
-    /** The section's site versions: this model's own when it has its own text, else the template's. */
-    get source() {
+    /** Where the text is shown for: the preview's site, in the language edited. */
+    get at() {
+        return { template: toRaw(template()), ctx: ctx(), site: pvSite(), lang: mp.lang };
+    }
+
+    get scope() {
         mp.rev;
-        return ownSection(mp.model, this.sec.id) || this.sec;
+        return modelScope(toRaw(mp.model), this.at.template, this.at.ctx, this.at);
     }
 
-    get textTitle() {
-        return this.own ? this.labels.ownText : this.labels.templateText;
+    /** What the pills show: the model's figures and names as they are now. */
+    get values() {
+        return figures(this.scope);
     }
 
-    get variantTabs() {
-        const own = Object.keys(this.source.variants || {});
-        if (!own.length) return [];
-        return [{ id: '', label: this.labels.variantOthers }, ...own.map(site => ({ id: site, label: format(this.labels.variantSite, { site: SITES[site]?.name || site }) }))];
+    get filledText() {
+        mp.rev;
+        return sectionFilled(toRaw(mp.model), toRaw(this.sec), this.at).text;
     }
 
-    get editorText() {
-        return sectionTextFor(this.source, this.shownVariant());
+    get shownText() {
+        const now = this.filledText;
+        return this.typing !== null && readsSame(this.typing, now) ? this.typing : now;
     }
 
     get templateText() {
-        return sectionTextFor(this.sec, this.shownVariant());
+        return filled(sectionTextFor(toRaw(this.sec), pvSite()), this.scope).text;
     }
 
-    get textShown() {
-        return this.own || this.open;
+    /** The template's lines this model has off, by their first words. */
+    get backItems() {
+        if (!this.on || this.own) return [];
+        return offLines(sectionTextFor(toRaw(this.sec), pvSite()), this.scope, this.at.template).map(({ id, line }) => {
+            const words = stripMd(line.bb.replace(/\[[^\]]*\]/g, '').replace(/\{\{(\w+)\}\}/g, (m, p) => this.values[p] ?? ''));
+            return { key: id, name: words.length > 60 ? `${words.slice(0, 58)}…` : words };
+        });
     }
 
-    get tabsShown() {
-        return this.textShown && this.variantTabs.length > 0;
+    get newUpdates() {
+        if (!this.on || !this.usesUpdates || this.translating) return [];
+        const v = major => nextVersion(mp.model.updates, major);
+        return [
+            { key: 'minor', name: format(this.labels.minor, { v: v(false) }) },
+            { key: 'major', name: format(this.labels.major, { v: v(true) }) },
+        ];
     }
 
-    get foldLabel() {
-        return this.open ? this.labels.hideText : this.labels.showText;
+    get hasFields() {
+        return this.inputs.length > 0 || this.usesFeatures || this.usesUpdates;
+    }
+
+    get fieldsOpen() {
+        return !!mp.fields[this.sec.id];
+    }
+
+    get moreItems() {
+        if (!this.on) return [];
+        const out = [];
+        if (this.usesFeatures && (mp.model.files.stlNames || []).length) out.push({ key: 'holders', name: this.labels.holders, sub: this.labels.holdersHint });
+        if (this.hasFields)
+            out.push({ key: 'fields', name: this.fieldsOpen ? this.labels.hideFields : this.labels.showFields, sub: this.usesFeatures ? this.labels.featureFieldsHint : this.labels.fieldsHint });
+        return out;
     }
 
     get compareLabel() {
@@ -138,8 +176,9 @@ export class ModelSection extends Component {
     }
 
     get siteNote() {
-        if (!modelSectionOn(mp.model, this.sec, pvSite())) return format(this.labels.notOnSite, { site: SITES[pvSite()].name });
-        return this.variant ? format(this.labels.siteNote, { site: SITES[this.variant]?.name || this.variant }) : '';
+        const site = SITES[pvSite()].name;
+        if (!modelSectionOn(mp.model, this.sec, pvSite())) return format(this.labels.notOnSite, { site });
+        return this.sec.variants?.[pvSite()] !== undefined ? format(this.labels.siteNote, { site }) : '';
     }
 
     pickMe() {
@@ -193,22 +232,35 @@ export class ModelSection extends Component {
         this.ownInputs()[i.id] = [...(this.ownInputs()[i.id] || []), ''];
     }
 
-    flipText() {
-        this.open = !this.open;
+    /** What was typed, where it belongs in the model. */
+    textChanged(e) {
+        const before = copy(toRaw(mp.model));
+        const after = editSection(before, copy(toRaw(this.sec)), e.detail, this.at);
+        this.typing = e.detail;
+        for (const k of EDITED) {
+            if (JSON.stringify(after[k]) === JSON.stringify(before[k])) continue;
+            if (after[k] === undefined) delete mp.model[k];
+            else mp.model[k] = copy(after[k]);
+        }
     }
 
-    pickVariant(e) {
-        this.variant = e.detail;
+    leaveText() {
+        this.typing = null;
     }
 
-    customize() {
-        const sec = this.sec;
-        const st = this.state();
-        st.text = sec.text;
-        if (sec.variants) st.variants = { ...sec.variants };
-        else delete st.variants;
-        st.on = SITE_IDS.filter(site => modelSectionOn(mp.model, sec, site));
-        st.base = { text: sec.text, on: [...(sec.on || [])], ...(sec.variants ? { variants: { ...sec.variants } } : {}) };
+    putBack(e) {
+        this.ownInputs()[e.detail] = true;
+    }
+
+    addUpdate(e) {
+        if (e.detail === 'major') this.refs.updates.addMajor();
+        else this.refs.updates.addMinor();
+        mp.fields = { ...mp.fields, [this.sec.id]: true };
+    }
+
+    more(e) {
+        if (e.detail === 'holders') this.refs.features.generate();
+        else mp.fields = { ...mp.fields, [this.sec.id]: !this.fieldsOpen };
     }
 
     askTemplate() {
@@ -222,25 +274,12 @@ export class ModelSection extends Component {
     useTemplate() {
         this.confirmTemplate = false;
         this.showTemplateText = false;
-        const st = this.state();
-        useTemplateText(st);
+        this.typing = null;
+        useTemplateText(this.state());
     }
 
     flipTemplateText() {
         this.showTemplateText = !this.showTemplateText;
-    }
-
-    textChanged(e) {
-        if (!this.own) return;
-        const st = this.state();
-        const v = this.shownVariant();
-        if (v) st.variants = { ...(st.variants || {}), [v]: e.detail };
-        else st.text = e.detail;
-    }
-
-    /** The version shown: the tab picked, while the source still has it. */
-    shownVariant() {
-        return this.variant && this.source.variants?.[this.variant] !== undefined ? this.variant : '';
     }
 
     state() {

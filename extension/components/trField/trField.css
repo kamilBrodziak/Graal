@@ -1,9 +1,26 @@
+/* hooks: --gTrFieldBorder, --gTrFieldBorderHover, --gTrFieldBackground, --gTrFieldPadding (a field that reads as text) */
 :host {
     display: block;
     min-width: 0;
 }
+input,
+textarea {
+    border-color: var(--gTrFieldBorder, var(--color-border));
+    background: var(--gTrFieldBackground, var(--color-surface));
+    padding: var(--gTrFieldPadding, var(--control-padding) var(--space-2));
+    font-size: inherit;
+    font-weight: inherit;
+}
+input:hover:not(:focus),
+textarea:hover:not(:focus) {
+    border-color: var(--gTrFieldBorderHover, var(--gTrFieldBorder, var(--color-border)));
+}
+/* drawn on a tab that's hidden, it can't be measured: the browser fits it once it shows */
 textarea {
     overflow: hidden;
+    /* as tall as its text by itself */
+    resize: none;
+    field-sizing: content;
 }
 input[readonly] {
     color: var(--color-text-muted);

@@ -1,28 +1,26 @@
 {
     "en": {
         "tags": "Tags",
-        "automatic": "Automatic: the game's names + common insert tags",
+        "automatic": "Made by itself, from the game's name or common insert tags",
         "remove": "Remove",
-        "overLimit": "Beyond MakerWorld's {max}-tag limit: remove a tag above to bring it in",
-        "add": "Add tag (Enter)",
-        "counter": "{n}/{max} on MakerWorld (the first ones) · {p} on Printables (spaces become _)",
-        "removed": "Removed:",
-        "restore": "Restore",
-        "how": "Filled tags are made by themselves and outlined ones are yours. Remove either kind.",
-        "notes": "Private notes",
-        "never": "Never published"
+        "overLimit": "Only on Printables: MakerWorld takes {max}. Remove a tag above to bring it in",
+        "add": "Add a tag…",
+        "counter": "{n} / {max} on MakerWorld · {p} on Printables",
+        "removed": "Removed tags",
+        "restore": "Put back: {tag}",
+        "how": "MakerWorld takes the first ones, Printables all of them (spaces become _)",
+        "yours": "Yours"
     },
     "pl": {
         "tags": "Tagi",
-        "automatic": "Automatyczne: nazwy gry + popularne tagi insertów",
+        "automatic": "Powstał sam, z nazwy gry albo popularnych tagów insertów",
         "remove": "Usuń",
-        "overLimit": "Ponad limit {max} tagów na MakerWorld: usuń tag wyżej, żeby wszedł",
-        "add": "Dodaj tag (Enter)",
-        "counter": "{n}/{max} na MakerWorld (pierwsze) · {p} na Printables (spacje jako _)",
-        "removed": "Usunięte:",
-        "restore": "Przywróć",
-        "how": "Wypełnione tagi powstają same, a obrysowane są Twoje. Możesz usunąć każdy.",
-        "notes": "Prywatne notatki",
-        "never": "Nigdy nie są publikowane"
+        "overLimit": "Tylko na Printables: MakerWorld bierze {max}. Usuń tag wyżej, żeby wszedł",
+        "add": "Dodaj tag…",
+        "counter": "{n} / {max} na MakerWorld · {p} na Printables",
+        "removed": "Usunięte tagi",
+        "restore": "Przywróć: {tag}",
+        "how": "MakerWorld bierze pierwsze, Printables wszystkie (spacje jako _)",
+        "yours": "Twój"
     }
 }

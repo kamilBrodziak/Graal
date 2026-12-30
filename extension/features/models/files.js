@@ -1,5 +1,6 @@
 // @ts-check
 // Looking at a model folder on disk: which subfolders hold photos / models, and what the files tell us.
+import { mergeSupports } from "./supports.js";
 import { listEntries, resolvePath } from "../../core/data/store.js";
 import { read3mf, stlGeometry, mergeUsed } from "./threemf.js";
 import { DENSITY, estimateProject, stlInstances } from "./estimate.js";
@@ -229,10 +230,12 @@ export function orderPhotos(files, order = [], excluded = []) {
   return ordered.map((f) => ({ ...f, excluded: excluded.includes(f.name) }));
 }
 
-const norm = (n) =>
+/** A part's name to compare an STL with a 3MF's object: "Setup--Cover.stl" and "Setup - Cover" are the same. @param {string} n */
+export const norm = (n) =>
   n
     .toLowerCase()
     .replace(/\.(stl|step|stp|obj)$/i, "")
+    .replace(/[\s_-]+/g, " ")
     .trim();
 
 /**
@@ -264,6 +267,9 @@ export async function analyze(dir, files, onProgress = () => {}, density = null)
     /** @type {string[]} */
     inFile: [],
     warnings: [],
+    // what prints with supports (supports.js; null: no 3MF says)
+    /** @type {import("./supports.js").Supports | null} */
+    supports: null,
     thumbnail: null,
   };
   const stls = await stlFiles(dir, files.stlDir);
@@ -297,6 +303,7 @@ export async function analyze(dir, files, onProgress = () => {}, density = null)
     try {
       const file = await f.handle.getFile();
       const info = await read3mf(file);
+      res.supports = mergeSupports([res.supports, info.supports]);
       if (idx === 0) {
         res.plates = info.plates;
         res.printSettings = info.settingsText;

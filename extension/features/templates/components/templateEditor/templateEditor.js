@@ -3,7 +3,8 @@
 // the templates' own pieces: a variable is a pill showing its name (put in with Variable), a repeat and a condition
 // are boxes with their settings in a header (Repeat, Only if; what they go over or check is picked there). What can
 // be picked comes from `template` (the model's variables and the template's inputs: models/sections/scope.js
-// catalog, named in this editor's labels). `readonly`: shown, not edited (no toolbar). Every change fires `change`
+// catalog, named in this editor's labels). `values`: { variable: its value } – a record's own text, not a template's:
+// the pills show the values, Repeat and Only if aren't offered, the toolbar shows while you're in it. `readonly`: shown, not edited (no toolbar). Every change fires `change`
 // (detail: the template's text).
 import { Component } from '../../../../core/ui/component/component.js';
 import { RichSurface, element } from '../../../../core/ui/rich-surface.js';
@@ -40,10 +41,11 @@ const WORDS = ['repeat', 'between', 'betweenNone', 'onlyIf', 'otherwise', 'addOt
 
 export class TemplateEditor extends Component {
     static sheets = ['../../../../core/ui/rich-surface.css'];
-    static api = ['text', 'template', 'readonly'];
+    static api = ['text', 'template', 'readonly', 'values'];
     _text = '';
     _template = null;
     _readonly = false;
+    _values = null;
     rich = new RichSurface();
     /** the text this editor sent last (the parent passing it back isn't a change to draw) */
     sent = null;
@@ -80,12 +82,26 @@ export class TemplateEditor extends Component {
         this._readonly = v !== null && v !== undefined && v !== false;
     }
 
+    get values() {
+        return this._values;
+    }
+
+    set values(v) {
+        const same = JSON.stringify(v) === JSON.stringify(this._values);
+        this._values = v || null;
+        if (!same) this.redraw();
+    }
+
+    get logic() {
+        return !this._values;
+    }
+
     get editable() {
         return this._readonly ? 'false' : 'true';
     }
 
     get teCls() {
-        return this._readonly ? 'te ro' : 'te';
+        return this._readonly ? 'te ro' : this._values ? 'te plain' : 'te';
     }
 
     get formatButtons() {
@@ -353,7 +369,8 @@ export class TemplateEditor extends Component {
     cat() {
         const c = this.catalog();
         if (!c) return null;
-        return { ...c, words: Object.fromEntries(WORDS.map(k => [k, this.labels[`box_${k}`]])) };
+        const label = this._values ? (path, loops) => this._values[path] || c.label(path, loops) : c.label;
+        return { ...c, label, words: Object.fromEntries(WORDS.map(k => [k, this.labels[`box_${k}`]])) };
     }
 
     groups(choices) {

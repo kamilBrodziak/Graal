@@ -13,12 +13,12 @@ import { autoTitle, groupParts } from '../../core/text.js';
 import { newId } from '../../core/id.js';
 import { BASE } from '../../core/lang.js';
 import { autosave, watchBurst } from '../../core/data/autosave.js';
-import { marks, reveal, deepAll } from '../../core/ui/marks.js';
+import { marks, reveal, deepAll, fieldOf } from '../../core/ui/marks.js';
 import { SITES } from '../publish/sites.js';
 import { publishModel } from './model-actions.js';
 
 export { PREVIEWS, pvSiteOf };
-export const TABS = ['basics', 'files', 'numbers', 'description', 'tags', 'stats'];
+export const TABS = ['basics', 'files', 'description', 'stats'];
 
 // kept while the app is open: the open tab, the preview tab, the suggestion filters
 export const ui = reactive({ tab: 'basics', pv: 'printables', ownedOnly: true });
@@ -37,6 +37,8 @@ export const mp = reactive({
     filesChecked: false,
     /** the Description section you're on (picked in the rail or the preview, or the one you're typing in): outlined in the preview */
     sec: '',
+    /** the Description sections showing their fields (the inputs, features, updates one by one) */
+    fields: {},
 });
 
 const raw = () => toRaw(mp.model);
@@ -169,6 +171,7 @@ export function openModel(model, isNew) {
     mp.issues = '';
     mp.filesChecked = false;
     mp.sec = '';
+    mp.fields = {};
     mp.dirty = false;
     // the preview tab's site language, unless switched by hand
     mp.lang = siteLang(pvSite());
@@ -259,10 +262,14 @@ export async function pickSection(id, { scroll = false } = {}) {
 
 /** The tab that holds a field key. */
 export function tabOfKey(key) {
-    if (/^(folder)$/.test(key)) return 'files';
-    if (/^(var|tvar):/.test(key)) return 'numbers';
+    if (/^folder$|^t?var:/.test(key)) return 'files';
     if (/^(in|feat|upd|plan):/.test(key)) return 'description';
     return 'basics';
+}
+
+/** A field in a Description section's fields: they're shown (closed at first: the section is its text). */
+export function openFields(el) {
+    for (let n = el; n; n = n.getRootNode()?.host) if (n.localName === 'g-model-section') return void (mp.fields = { ...mp.fields, [n.dataset.sid]: true });
 }
 
 /** Show a field (switching tabs), or open the plans page when the text is a plan's. */
@@ -275,6 +282,16 @@ export async function goTo(it) {
     const tab = tabOfKey(it.key);
     ui.tab = tab;
     await Promise.resolve(); // the components drawn (one batch of renders, renderedCallbacks included)
+    if (tab === 'description') {
+        openFields(fieldOf(it.key));
+        await Promise.resolve();
+    }
+    // an expansion's note is in its chip
+    const popup = fieldOf(it.key)?.querySelector('g-popup');
+    if (popup) {
+        popup.show();
+        await Promise.resolve();
+    }
     reveal(it.key);
 }
 

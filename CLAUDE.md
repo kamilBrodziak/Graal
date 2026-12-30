@@ -64,9 +64,9 @@ extension/
               page), Games page
               (components/, games-data, view), lookup (the draw-time index)
     models/   Models page and model page (components/: models-page, model-page; models-data / model-data),
-              stats (the sites' counts), photo-edits / photo-editing (edited photos: copies in the photos folder's graal-edited/, or replaced), photo-convert (Convert to WebP), sections/ (the model template: a section template, its move from the old
+              stats (the sites' counts), photo-edits / photo-editing (edited photos: copies in the photos folder's graal-edited/, or replaced), photo-convert (Convert to WebP), sections/ (the model template: a section template, filled: a section edited as its finished text, its move from the old
               versioned one), template/ (the old one's parts), imports, plans, files
-              (filament from 3MF / meshes: project-mesh, estimate; analysis: what was read, into the model), published dates, context (lookups over the data), folders,
+              (filament from 3MF / meshes: project-mesh, estimate; analysis: what was read, into the model; supports: read from the 3MF), published dates, context (lookups over the data), folders,
               games-json (games.json edits), Plans page (plans-data: Create / Update model; opened from Models); modelsHead: the page's tabs (My models, Other people's: features/inserts, Statistics)
     publish/  page scripts on the sites (page/), the publish panel, site steps, jobs, results
     sync/     ↻ Sync: BGG, Printables / MakerWorld listings; sync-schedule (Settings › Sync: by itself)

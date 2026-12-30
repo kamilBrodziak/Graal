@@ -47,15 +47,9 @@
 .lines .add {
     justify-self: start;
 }
-.text {
-    display: grid;
-    gap: var(--space-2);
-}
-.thd {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+.fields {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
 }
 .grow {
     flex: 1;

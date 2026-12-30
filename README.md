@@ -69,14 +69,20 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - One tile per model, with sorting and **Filters**: where it's published, changed since the last update, dates, downloads,
   likes, makes, game.
 - A form with a live preview of each site: game, title, files, photos, numbers, description, tags.
+- **Basics** reads like your listing: click the title, game or summary to change it; the title writes itself until you type
+  your own (**⋯** has MakerWorld's shorter one and ALL IN).
+- Expansions and upgrades are chips: click one to add a note, leave it out of this model or remove it.
 - **✎** on a photo edits it: crop, rotate, straighten, brightness, contrast, warmth; the saved photo is smaller too.
 - **Settings › Publishing** says what's kept: the original and a copy (same format or WebP), or WebP only, in place of
   the original.
 - **Convert to WebP** (a WebP choice in Settings) does all of a model's photos, or all models', at once; sale offers have
   it too (their choice: **Settings › Portals**).
-- **Tags**: the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them all);
-  remove one to let the next in.
+- **Tags** (end of Basics): the game and insert ones come first, then yours, as MakerWorld takes only 10 (Printables gets them
+  all); remove one to let the next in.
+- The line at the top says how the model stands on each site: up to date, behind your edits, or what's left to fix.
+- **⋯ › Add a note** keeps a private note under the model's name; it's never published.
 - Reads your model folder: print bed size, parts, plates, filament, print settings.
+- Graal reads from the 3MF whether it prints with supports, and offers to fix a description that says none are needed.
 - Filament marked **~** is an estimate from the 3MF, usually within a few percent.
 - **Slicing and presets** (turn it on in **Settings › Features**, under My models): **Slice for exact numbers** (on a model;
   **Slice** on the Models page does all that changed) has your own Bambu Studio, OrcaSlicer or PrusaSlicer count it, on
@@ -193,9 +199,10 @@ then click ↻ on Graal's card in `chrome://extensions`.
   version** of a section (the forum's in Polish). **Titles** sets the listing's and the forum post's title (e.g.
   `Inserts by <your name> - {{game}}`); **Inputs** are what you fill in on each model (on its Description tab).
 - `{{box}}` is the game's box size from BGG (your edition's); a line using it is left out when BGG has none.
-- On a model's Description tab, **Edit for this model** gives the model its own text for a section; when the template's
-  text changes later, the section says so, and **Use the template's text** brings it back (the template page does it
-  for every model at once).
+- On a model's Description tab each section is its finished text, ready to type in: your own lines, features and values
+  are kept as yours, **+ Line** puts back a template's line you took out, and **⋯ › Show the fields** lists them one by one.
+- Reword the template's own text and the section is marked **edited**: it's this model's from then on (on that site, when
+  the site has its own version), and **↺ Back to the template** undoes it.
 - Models made with the old, versioned template were moved to it when Graal updated; a copy of them is in the profile's
   `backups/before-section-templates/`.
 - **Sell template** and **List post template**: what your sale offers say, and several offers in one post – sections

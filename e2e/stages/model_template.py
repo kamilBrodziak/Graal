@@ -172,15 +172,8 @@ def run(T, v):
     page.wait_for_timeout(400)
     page.locator("g-model-rail").screenshot(path=str(out / "08e-model-rail.png"))
     card = page.locator("g-model-section[data-sid='closing']")
-    assert card.locator("g-template-editor").count() == 0, "the template's text is folded away at first"
-    card.locator("button.fold").click()
-    page.wait_for_timeout(200)
-    tpl["readOnly"] = card.locator("g-template-editor .surface").get_attribute("contenteditable")
-    assert tpl["readOnly"] == "false", "the template's text isn't edited on the model"
-    card.locator("button", has_text="Edit for this model").click()
-    page.wait_for_timeout(300)
     own = card.locator("g-template-editor .surface")
-    assert own.get_attribute("contenteditable") == "true", "Edit for this model: the model's copy is edited"
+    assert own.get_attribute("contenteditable") == "true", "the section is edited right away"
     # (the section is a heading by now: a line under it, or the listing leaves a heading-only section out)
     own.click()
     page.keyboard.press("Control+End")
@@ -210,11 +203,11 @@ def run(T, v):
     card = page.locator("g-model-section[data-sid='closing']")
     tpl["badges"] = deep_texts(card.locator("h3 .badge"))
     assert "template changed" in tpl["badges"], f"the section's badges: {tpl['badges']}"
-    card.locator("button", has_text="Use the template's text").first.click()
-    card.locator("g-confirm-bar button", has_text="Use the template's text").click()
+    card.locator("button.totemplate").click()
+    card.locator("g-confirm-bar button", has_text="Back to the template").click()
     page.wait_for_timeout(1500)
     st = next(m for m in page.evaluate(READ_MODELS) if m["id"] == model["id"])["sections"].get("closing") or {}
-    assert "text" not in st and "base" not in st, f"after Use the template's text: {st!r}"
+    assert "text" not in st and "base" not in st, f"after Back to the template: {st!r}"
     assert "Thanks!" in page.inner_text(".pv"), "the preview shows the template's text again"
     # Tip link: yours in Settings, a code on every model, the default template's fixed link pointed at it, each site named
     page.goto(base + "#/settings/publish")

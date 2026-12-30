@@ -1,16 +1,15 @@
-// <g-model-tags>: the Tags & notes tab – the tags are made by themselves (the game's names + common insert tags; filled
-// chips), plus yours (outlined), the most important first (the game, its insert tags, yours); × removes either kind
-// (Restore brings a removed one back: removing one lets the next move up); MakerWorld takes the first 10, Printables
-// all of them, spaces written as _. Private notes are never published.
+// <g-model-tags>: the tags, at the end of Basics, in one box with the field to add yours – made by themselves (the game's
+// names + common insert tags; filled chips), plus yours (outlined), the most important first (the game, its insert
+// tags, yours). × removes either kind (⋯ puts a removed one back; removing one lets the next move up): MakerWorld takes
+// the first 10, Printables all of them, spaces written as _.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { buildTags, TAG_LIMITS } from '../../../../core/text.js';
+import { mp } from '../../model-data.js';
 
 const MW = TAG_LIMITS.makerworld;
-import { mp } from '../../model-data.js';
 
 export class ModelTags extends Component {
     static sheets = ['../model.css'];
-    mp = mp;
 
     get tags() {
         return mp.model.tags || { extra: [], removed: [] };
@@ -22,8 +21,8 @@ export class ModelTags extends Component {
         return buildTags(mp.model.game, { ...t, site: 'makerworld', max: 999 }).map((name, i) => ({
             key: name,
             name,
-            cls: ['chip', extra.has(name) ? 'mine' : 'gen', i >= MW ? 'off' : ''].filter(Boolean).join(' '),
-            hint: i >= MW ? format(this.labels.overLimit, { max: MW }) : '',
+            cls: ['chip', extra.has(name) ? 'mine' : 'gen', i >= MW ? 'rest' : ''].filter(Boolean).join(' '),
+            hint: i >= MW ? format(this.labels.overLimit, { max: MW }) : extra.has(name) ? this.labels.yours : this.labels.automatic,
         }));
     }
 
@@ -33,12 +32,8 @@ export class ModelTags extends Component {
         return format(this.labels.counter, { n: Math.min(n, MW), max: MW, p });
     }
 
-    get counterCls() {
-        return this.chips.length > MW ? 'small over' : 'small muted';
-    }
-
     get removed() {
-        return (this.tags.removed || []).map(name => ({ key: name, name }));
+        return (this.tags.removed || []).map(name => ({ key: name, name: format(this.labels.restore, { tag: name }) }));
     }
 
     dropTag(e, { c }) {
@@ -47,26 +42,34 @@ export class ModelTags extends Component {
         t.extra = (t.extra || []).filter(x => x !== c.name);
     }
 
-    addTag(e) {
-        if (e.key !== 'Enter' || !e.currentTarget.value.trim()) return;
-        const t = this.own();
-        for (const name of e.currentTarget.value
+    keyed(e) {
+        if (e.key !== 'Enter' && e.key !== ',') return;
+        e.preventDefault();
+        this.addTyped();
+    }
+
+    /** What's typed (several apart by commas) becomes tags of yours. */
+    addTyped() {
+        const { field } = this.refs;
+        const names = field.value
             .split(',')
             .map(x => x.trim().toLowerCase())
-            .filter(Boolean)) {
-            t.removed = (t.removed || []).filter(x => x !== name);
-            if (!(t.extra || []).includes(name)) t.extra = [...(t.extra || []), name];
-        }
-        e.currentTarget.value = '';
-    }
-
-    restore(e, { r }) {
+            .filter(Boolean);
+        field.value = '';
+        if (!names.length) return;
         const t = this.own();
-        t.removed = (t.removed || []).filter(x => x !== r.name);
+        t.removed = (t.removed || []).filter(x => !names.includes(x));
+        t.extra = [...new Set([...(t.extra || []), ...names])];
     }
 
-    setNotes(e) {
-        mp.model.privateNotes = e.currentTarget.value;
+    /** A click beside the tags: into the field. */
+    toField(e) {
+        if (e.target === e.currentTarget) this.refs.field.focus();
+    }
+
+    restore(e) {
+        const t = this.own();
+        t.removed = (t.removed || []).filter(x => x !== e.detail);
     }
 
     own() {

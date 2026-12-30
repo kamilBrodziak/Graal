@@ -1,5 +1,4 @@
-// Model page (#/model/<id>, #/model/new): a model's listing – the form (Basics, Files & photos, Numbers, Description,
-// Tags & notes), its numbers on the sites, the preview, publishing. Built from components (components/,
+// Model page (#/model/<id>, #/model/new): a model's listing – the form (Basics, Files & numbers, Description), its numbers on the sites, the preview, publishing. Built from components (components/,
 // docs/component-framework.md): <g-model-page> and the components it uses; what they share is model-data.js.
 import { load } from "../../core/ui/component/component.js";
 import { newId } from "../../core/id.js";

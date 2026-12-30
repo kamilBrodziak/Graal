@@ -1,10 +1,8 @@
 {
     "en": {
         "heading": "Files on the sites",
-        "compare": "Compare with the sites",
         "reading": "Reading files…",
         "again": "Check again",
-        "notYet": "Not on Printables or MakerWorld yet.",
         "g_stl": "STL",
         "g_threeMf": "3MF",
         "g_photos": "Photos",
@@ -24,10 +22,8 @@
     },
     "pl": {
         "heading": "Pliki na stronach",
-        "compare": "Porównaj ze stronami",
         "reading": "Wczytuję pliki…",
         "again": "Sprawdź ponownie",
-        "notYet": "Jeszcze nie na Printables ani MakerWorld.",
         "g_photos": "Zdjęcia",
         "changed": "{label} zmienione (wysłane ponownie, podmień na {site}): {files}",
         "sameSize": "{file} (ten sam rozmiar – może tylko ponownie wyeksportowany)",

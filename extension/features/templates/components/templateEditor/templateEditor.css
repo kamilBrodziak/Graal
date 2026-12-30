@@ -9,6 +9,14 @@
     align-items: center;
     gap: var(--space-half);
 }
+/* a record's own text: the toolbar under it (nothing moves under your click), only while you're in it */
+.te.plain .tb {
+    display: none;
+    order: 1;
+}
+.te.plain:focus-within .tb {
+    display: flex;
+}
 .tbtn {
     min-width: 28px;
     height: 28px;
@@ -98,6 +106,15 @@
 }
 .surface:focus-within {
     border-color: var(--color-accent);
+}
+/* a record's own section: as tall as its text */
+.te.plain .surface {
+    min-height: 0;
+    overflow-wrap: anywhere;
+}
+.te.plain .surface .tvar {
+    display: inline;
+    white-space: normal;
 }
 /* a heading as the listing shows it (not the app's small grey labels) */
 .surface h3 {

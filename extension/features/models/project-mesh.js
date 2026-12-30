@@ -74,7 +74,7 @@ export function paintShares(code) {
 }
 
 /** What each object of a project is set to: Bambu Studio / Orca's model_settings, PrusaSlicer's Slic3r_PE_model. @param {string} xml */
-function objectSettings(xml) {
+export function objectSettings(xml) {
   /** @type {Map<string, { own: Record<string, string>, parts: { id: string, kind: string, own: Record<string, string> }[] }>} */
   const out = new Map();
   const read = (/** @type {string} */ s) =>
@@ -95,7 +95,7 @@ function objectSettings(xml) {
 }
 
 /** The plate of each object's copy ("<object>:<copy>"); none known: null. @param {string} xml */
-function platesOf(xml) {
+export function platesOf(xml) {
   const out = new Map();
   let plate = 0;
   for (const [, body] of xml.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) {

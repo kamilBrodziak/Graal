@@ -37,12 +37,12 @@ published.js       dates, site files manifests, diffs against what a site has
 ## The model page (components)
 
 `<g-model-page>` holds the header (title, language, the Publish menu –
-each site in its language –, ⋯ Duplicate / Move to trash), `modelRail` (cover, tabs, on Description the outline of the
-sections, Find a setting), `modelStrip` (a tile per site: up to date / behind / what a publish needs, and the
-numbers; a small one for the forum), the form's tabs (`modelBasics` + `modelExpansions`, `modelFiles` + `modelPhotos` +
-`modelSiteFiles`, `modelNumbers`, a `modelSection` per template section – on / off, the inputs it reads first, `modelFeatures` /
-`modelUpdates` when it lists them, the template's text (folded away) or the model's own (**Edit for this model**) –,
-`modelTags`), the sticky `modelPreview` and `modelStats`. Every tab is drawn (hidden ones too), so Find a setting
+each site in its language –, ⋯ Add a note / Duplicate / Move to trash), the private note, `modelRail` (cover, tabs, on Description the outline of the
+sections, Find a setting), `modelStrip` (one line: each site up to date / behind / what a publish needs, the
+downloads and likes together; the rest on Statistics), the form's tabs (`modelBasics` + `modelHolds` + `modelTags`, `modelFiles` with `modelSiteFiles` +
+`modelNumbers` + `modelPhotos`, a `modelSection` per template section – on / off, its text filled in and
+edited in place (`<g-template-editor values>`; sections/filled.js), its inputs, `modelFeatures` and `modelUpdates` under
+**⋯ › Show the fields** –), the sticky `modelPreview` and `modelStats`. Every tab is drawn (hidden ones too), so Find a setting
 searches them all. The Description section you're on (`mp.sec`: picked in the outline or the preview, or the one
 you type in) is outlined in the preview, which scrolls to it.
 
@@ -54,7 +54,10 @@ you type in) is outlined in the preview, which scrolls to it.
 - Translatable texts are the shared `<g-tr-field>`; field keys (`data-fkey`, the checks' keys: "title",
   "in:sleeves", "in:notes_custom:0"…) give the yellow (would go out in English) and red (Publish found it
   missing) outlines through core/ui/marks.js, and `goTo(it)` switches to the field's tab and reveals it.
-- Expansions and upgrades are picked in Basics (the template repeats over `expansions` / `upgrades`).
+- Basics reads like the listing: its texts are fields without a frame (the hooks of `<g-tr-field>` and `<g-suggest-field>`). Typing
+  over a generated title makes it your own (`customTitle`), emptying it goes back.
+- Expansions and upgrades are chips in Basics (`modelHolds`; upgrades when a section of the template reads `upgrades`): a click opens the
+  note, leaving out and removing. holds.js is what it shares with Plans' list (`modelExpansions`).
 
 ## Filament (Analyze, files.js)
 
@@ -108,8 +111,8 @@ a `<g-plan-row>` per plan – a `<g-fold-card>`: ⋮⋮ (drag, or ↑ ↓ on it:
 lists them in), the cover, the game, the text, what it covers, × (asks with `<g-confirm-bar>`). Open: the game, the
 text (`<g-tr-field>`, field key `plan:<id>`: a model's "translate this plan" link opens it), "In forum posts", the
 plan's line as the forum post lists it (`planLine`, template/model.js: the expansions or ALL IN and the upgrades
-after the game, unless the section's format places `{{expansions}}` itself), and `<g-model-expansions place="plan">`
-for the expansions and upgrades (the same list the model page uses; for an update, what the model already has is
+after the game, unless the section's format places `{{expansions}}` itself), and `<g-model-expansions>`
+for the expansions and upgrades (the game's list, as on the model page; for an update, what the model already has is
 ticked and locked).
 
 - A plan: `{ id, kind: "update" | "new", game, bggId?, text, i18n, expansions: { name: true }, upgrades, allIn,
@@ -119,3 +122,20 @@ madeModel, createdAt }`. Older plans may have `when` (no longer edited; a templa
   translations) as the summary, its generated title; saved, opened, the plan done. **Update model** (an update): the
   game's model (the only one, locked; or the one picked) gets what the plan ticks and ALL IN, and a new minor update
   with the plan's text; saved, opened, the plan done. Both ask first, saying what they will do.
+
+## A section edited as its finished text (sections/filled.js)
+
+- The text is the section filled for the preview's site and language; the model's figures (filament, bed…) stay variables,
+  shown as pills with their value, so they follow the files in edited text too.
+- An edit is compared line by line with the filled text and put where it belongs: a template's line gone or back is its
+  yes / no input; own lines, features and an update's points go to their list (translations stay with their line); a
+  value in a line goes to its input. It counts only when the section, filled again, reads exactly as what was typed.
+- Anything else makes the text the model's own, in that site's version only; when it reads as the template again, the own text goes.
+- In another language only translations change: a line more or fewer there is own text of that version.
+
+## Supports (supports.js)
+
+- Read from the 3MFs: the project's setting, an object's or part's own (only what's on a plate); manual ones only when
+  painted; a sliced project says itself whether any came out.
+- A model published nowhere follows them (the inputs `supportsNeeded`, `instructions_noSupports`; what you set stays, `files.supportsSet`
+  is what Graal set). A published one's text changes only by **Fix the description** on Files & numbers.

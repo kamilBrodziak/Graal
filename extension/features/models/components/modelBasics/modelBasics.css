@@ -1,37 +1,109 @@
-.gen {
+/* the listing's own words: text until you use it, then a field */
+:host {
+    --quiet-border: transparent transparent var(--color-border);
+}
+.titleline {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-start;
+}
+.title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+textarea.title,
+.quiet {
+    border-color: var(--quiet-border);
+    border-radius: var(--radius-sm);
+    background: none;
+    padding: var(--space-half) 0;
+}
+textarea.title {
+    field-sizing: content;
+    min-height: 0;
+    resize: none;
+    overflow: hidden;
+}
+textarea.title:hover,
+.quiet:hover {
+    border-color: transparent transparent var(--color-accent);
+}
+textarea.title:focus,
+.quiet:focus {
+    border-color: var(--color-accent);
+}
+textarea.title.invalid {
+    border-color: var(--color-critical);
+}
+button.gen {
+    border: 0;
+    background: none;
+    padding: var(--space-half) 0;
+    text-align: left;
+    white-space: normal;
+}
+g-tr-field {
+    --gTrFieldBorder: var(--quiet-border);
+    --gTrFieldBorderHover: transparent transparent var(--color-accent);
+    --gTrFieldBackground: none;
+    --gTrFieldPadding: var(--space-half) 0;
+}
+.summary {
+    margin: var(--space-3) 0 var(--space-4);
+}
+.side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin: var(--space-1) 0 0;
+    font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
-.over {
-    color: var(--color-critical);
+.side .quiet {
+    flex: 1;
+    min-width: 160px;
+    font-size: var(--font-size-sm);
+}
+.gameline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin-top: var(--space-3);
+}
+.gamebox {
+    max-width: 100%;
+    --gSuggestFieldBorder: var(--quiet-border);
+    --gSuggestFieldBackground: none;
+    --gSuggestFieldPadding: var(--space-half) 0;
+    --gSuggestFieldWidth: auto;
+    --gSuggestFieldSizing: content;
+    --gSuggestFieldListMin: 340px;
 }
 .lnk {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
-    gap: var(--space-1) var(--space-3);
-    align-items: center;
     padding: var(--space-2) 0;
     border-bottom: 1px solid var(--color-border);
 }
-.nm {
+.lnk .row {
+    flex-wrap: wrap;
+}
+.edit {
+    margin-top: var(--space-2);
+}
+.edit .url {
+    flex: 1;
+    min-width: 200px;
+}
+.edit label {
     display: inline-flex;
     gap: var(--space-2);
     align-items: center;
-}
-.dts {
-    grid-column: 2;
-    display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
-.dts label {
-    display: inline-flex;
-    gap: var(--space-2);
-    align-items: center;
-}
-.dts input {
+.edit input[type='date'] {
     width: auto;
-    font-size: var(--font-size-sm);
-    padding: var(--space-1) var(--space-2);
 }

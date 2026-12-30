@@ -2,7 +2,7 @@
 // order the forum lists the plans in), the game's cover, name and text, what it covers (ALL IN, expansions, upgrades),
 // the model an update changes or the game's BGG status, × (asks: <g-confirm-bar>). Open: the game, the text (in the
 // language picked on the page), "In forum posts", the plan's line as the forum post lists it, the expansions and
-// upgrades (<g-model-expansions place="plan">: what the model has is locked) and Create model / Update model (asks
+// upgrades (<g-model-expansions>: what the model has is locked) and Create model / Update model (asks
 // first, saying what it will do). A done plan: when it became a model, a link to it, Reopen.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { BASE, LANGS, tr } from '../../../../core/lang.js';

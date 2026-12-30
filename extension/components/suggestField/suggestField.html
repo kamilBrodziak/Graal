@@ -10,5 +10,8 @@
                       g:if={r.sub}>{r.sub}</span></span>
             <span g:for={r.meta} g:item="b" key={b.key} class={b.cls}>{b.label}</span>
         </div>
+        <div class="foot" g:if={hasFoot}>
+            <slot name="foot"></slot>
+        </div>
     </div>
 </div>

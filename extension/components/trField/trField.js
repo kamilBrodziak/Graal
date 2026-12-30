@@ -81,6 +81,8 @@ export class TrField extends Component {
     grow() {
         const el = this.refs.box;
         if (!this.isMulti || !el) return;
+        el.style.height = '';
+        if (!el.scrollHeight) return;
         el.style.height = 'auto';
         el.style.height = `${el.scrollHeight + 2}px`;
     }

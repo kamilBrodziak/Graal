@@ -1,15 +1,17 @@
-// <g-model-basics>: the Basics tab – the game (suggested from your BGG collection; any name works), the title
-// (generated from the template's pattern unless it's your own: the MakerWorld and forum titles under it), the
-// expansions and upgrades (<g-model-expansions>), the Printables summary, and where it's published (links and dates:
-// Sync and the site panel fill them in).
+// <g-model-basics>: the Basics tab, reading like the listing – the title (generated from the template's pattern until you
+// type your own; ⋯: back to it, MakerWorld's shorter one, ALL IN), the game (suggested from your BGG collection; any name
+// works), the summary, what it holds (<g-model-holds>) – each a text that turns into a field where you click it, and
+// where it's published (links and dates: Sync and the site panel fill them in; ⋯ changes them).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { langLabel, ownTr, setTr } from '../../../../core/lang.js';
 import { shortenTitle } from '../../../../core/text.js';
 import { statusBadgeList, gameSuggestMeta } from '../../../games/badges.js';
 import { search, findGame, isOwned, yearText } from '../../../games/bgg.js';
+import { fmtDate } from '../../../../core/ui/dom.js';
+import { marks } from '../../../../core/ui/marks.js';
 import { state, setGameName } from '../../../../app/state.js';
 import { siteIdFromUrl, profileIdFromUrl } from '../../published.js';
-import { mp, ui, titleIsCustom, titleOn, translating, changed, template } from '../../model-data.js';
+import { mp, ui, titleIsCustom, titleOn, translating, changed } from '../../model-data.js';
 import { SITES } from '../../../publish/sites.js';
 
 const MW_MAX = SITES.makerworld.titleMax;
@@ -19,6 +21,10 @@ export class ModelBasics extends Component {
     static sheets = ['../model.css'];
     mp = mp;
     ui = ui;
+    /** MakerWorld's title asked for in ⋯ */
+    mwOpen = false;
+    /** what's being changed of a site: { site, what: 'url' | 'dates' } */
+    editing = null;
 
     get custom() {
         return titleIsCustom();
@@ -28,32 +34,58 @@ export class ModelBasics extends Component {
         return titleOn('printables');
     }
 
-    get counter() {
-        return format(this.labels.counter, { n: this.titleNow.length, max: MW_MAX });
+    get translating() {
+        return translating();
     }
 
-    get counterCls() {
-        return this.titleNow.length > MW_MAX ? 'small over' : 'small muted';
+    get titleText() {
+        return this.custom && !this.translating ? (mp.model.title ?? '') : this.titleNow;
+    }
+
+    get titleHint() {
+        return this.custom ? '' : this.labels.generatedHint;
+    }
+
+    get titleCls() {
+        return marks.invalid.has('title') ? 'title invalid' : 'title';
+    }
+
+    get titleItems() {
+        const items = [
+            { key: 'mw', name: this.labels.mwItem, sub: this.mwOwn ? this.labels.mwOwn : this.labels.mwShort },
+            { key: 'allIn', name: mp.model.allIn ? this.labels.allInOn : this.labels.allIn, sub: this.labels.allInHint },
+        ];
+        if (this.custom) items.unshift({ key: 'generated', name: this.labels.generated, sub: this.labels.generatedSub });
+        else items.unshift({ key: 'own', name: this.labels.customTitle, sub: this.labels.customTitleHint });
+        return items;
+    }
+
+    get mwMax() {
+        return MW_MAX;
     }
 
     get mwOwn() {
         return (ownTr(mp.model, 'titleMakerWorld', mp.lang) || '').trim();
     }
 
-    get mwLine() {
-        if (this.titleNow.length <= MW_MAX && !this.mwOwn) return '';
-        const t = titleOn('makerworld');
-        return format(this.mwOwn ? this.labels.mwOwn : this.labels.mwShort, { title: t, n: t.length, max: MW_MAX });
+    get mwShown() {
+        return this.mwOpen || !!this.mwOwn || this.titleNow.length > MW_MAX;
+    }
+
+    get mwTitle() {
+        return titleOn('makerworld');
+    }
+
+    get mwNote() {
+        return format(this.mwOwn ? this.labels.mwNoteOwn : this.labels.mwNoteShort, { n: this.mwTitle.length, max: MW_MAX });
+    }
+
+    get mwHint() {
+        return format(this.labels.mwHint, { max: MW_MAX });
     }
 
     get forumTitle() {
         return titleOn('forum');
-    }
-
-    /** The template has an Upgrades slot (a list item @upgrades): the model lists its upgrades too. */
-    get hasUpgrades() {
-        mp.rev;
-        return template().sections.some(s => (s.items || []).some(i => i.id === '@upgrades'));
     }
 
     get linked() {
@@ -65,8 +97,8 @@ export class ModelBasics extends Component {
         return this.linked ? `https://boardgamegeek.com/boardgame/${this.linked.id}` : '';
     }
 
-    get linkedYear() {
-        return this.linked ? yearText(this.linked) : '';
+    get linkedName() {
+        return `${this.linked.name} ${yearText(this.linked)} · ${this.labels.shared}`;
     }
 
     get linkedStatus() {
@@ -98,12 +130,22 @@ export class ModelBasics extends Component {
                 name: this.labels[`site_${site}`],
                 dot: p?.url ? `sdot ${site}` : 'sdot',
                 url: p?.url || '',
+                text: this.publishedText(p),
+                addable: !p?.url && !(this.editing?.site === site),
+                editingUrl: this.editing?.site === site && this.editing.what === 'url',
+                editingDates: !!p?.url && this.editing?.site === site && this.editing.what === 'dates',
                 placeholder: this.labels[`link_${site}`],
                 date: (p?.date || '').slice(0, 10),
                 updated: (p?.updated || '').slice(0, 10),
-                off: !p?.url,
             };
         });
+    }
+
+    get linkItems() {
+        return [
+            { key: 'url', name: this.labels.changeLink },
+            { key: 'dates', name: this.labels.changeDates },
+        ];
     }
 
     get gamePlaceholder() {
@@ -150,15 +192,42 @@ export class ModelBasics extends Component {
         this.refs.game?.refresh();
     }
 
-    setCustom(e) {
-        mp.model.customTitle = e.detail;
-        if (e.detail && !(mp.model.title || '').trim()) mp.model.title = this.titleNow;
+    /** Typed over: the title is yours from here on. */
+    typeTitle(e) {
+        mp.model.customTitle = true;
+        mp.model.title = e.currentTarget.value.replace(/\s*\n\s*/g, ' ');
+        marks.invalid.delete('title');
     }
 
-    editMwTitle() {
-        const v = prompt(format(this.labels.mwPrompt, { lang: langLabel(mp.lang), max: MW_MAX }), titleOn('makerworld'));
-        if (v === null) return;
-        setTr(mp.model, 'titleMakerWorld', mp.lang, v.trim() === shortenTitle(this.titleNow, MW_MAX) ? '' : v.trim().slice(0, MW_MAX));
+    /** Left empty: the generated one again. */
+    leaveTitle() {
+        if (!(mp.model.title || '').trim()) mp.model.customTitle = false;
+    }
+
+    /** A title and a summary are one line, however it wraps. */
+    oneLine(e) {
+        if (e.key === 'Enter') e.preventDefault();
+    }
+
+    /** The generated title as the start of your own. */
+    ownTitle() {
+        if (!(mp.model.title || '').trim()) mp.model.title = this.titleNow;
+        mp.model.customTitle = true;
+    }
+
+    pickTitleItem(e) {
+        if (e.detail === 'own') this.ownTitle();
+        else if (e.detail === 'generated') mp.model.customTitle = false;
+        else if (e.detail === 'allIn') mp.model.allIn = !mp.model.allIn;
+        else this.mwOpen = true;
+    }
+
+    /** MakerWorld's title: empty, or as it's shortened anyway, follows the title. */
+    setMwTitle(e) {
+        const v = e.currentTarget.value.trim();
+        setTr(mp.model, 'titleMakerWorld', mp.lang, v === shortenTitle(this.titleNow, MW_MAX) ? '' : v.slice(0, MW_MAX));
+        e.currentTarget.value = this.mwTitle;
+        this.mwOpen = false;
     }
 
     async setLocalName(e) {
@@ -169,6 +238,23 @@ export class ModelBasics extends Component {
     /** the game's list of expansions / upgrades changed (games.json): the title and the preview follow */
     extrasChanged() {
         changed();
+    }
+
+    openLink(e, { l }) {
+        this.editing = { site: l.id, what: 'url' };
+    }
+
+    editLink(e, { l }) {
+        this.editing = { site: l.id, what: e.detail };
+    }
+
+    closeEdit() {
+        this.editing = null;
+    }
+
+    linkKeys(e) {
+        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Enter' || e.key === 'Escape') this.editing = null;
     }
 
     /** A pasted link: the site's id (and MakerWorld's 3MF profile) from it; "published" today unless it has a date. */
@@ -195,5 +281,11 @@ export class ModelBasics extends Component {
         const v = e.currentTarget.value;
         if (!v) delete p[key];
         else if ((p[key] || '').slice(0, 10) !== v) p[key] = `${v}T12:00:00.000Z`;
+    }
+
+    publishedText(p) {
+        if (!p?.url) return this.labels.notPublished;
+        const out = [p.date && format(this.labels.publishedOn, { date: fmtDate(p.date) }), p.updated && format(this.labels.updatedOn, { date: fmtDate(p.updated) })];
+        return out.filter(Boolean).join(' · ');
     }
 }

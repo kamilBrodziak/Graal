@@ -29,7 +29,7 @@
                 </div>
             </g-popup>
         </span>
-        <span class="pop">
+        <span class="pop" g:if={logic}>
             <g-popup ontoggle={caretPlace}>
                 <button slot="trigger" type="button" class="tbtn own" title={labels.hint_repeat}
                         onmousedown={keep}>{labels.btn_repeat}</button>
@@ -43,7 +43,7 @@
                 </div>
             </g-popup>
         </span>
-        <span class="pop">
+        <span class="pop" g:if={logic}>
             <g-popup ontoggle={caretPlace}>
                 <button slot="trigger" type="button" class="tbtn own" title={labels.hint_if} onmousedown={keep}>{labels.btn_if}</button>
                 <div class="menu picks">

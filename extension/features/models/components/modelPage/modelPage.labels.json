@@ -28,7 +28,11 @@
         "notReady": "Not ready for {site} yet: {n} things to fix – see the list next to the preview",
         "notReadyOne": "Not ready for {site} yet: 1 thing to fix – see the list next to the preview",
         "cantPrepare": "Couldn't prepare the upload: {error}",
-        "leave": "Changes are still being saved. Leave anyway?"
+        "leave": "Changes are still being saved. Leave anyway?",
+        "note": "Note:",
+        "addNote": "Add a note",
+        "noteHint": "Only for you: never published",
+        "notePlaceholder": "e.g. try a thinner lid next time"
     },
     "pl": {
         "newModel": "Nowy model",
@@ -59,6 +63,10 @@
         "notReady": "Jeszcze nie gotowy na {site}: {n} do poprawienia – lista obok podglądu",
         "notReadyOne": "Jeszcze nie gotowy na {site}: 1 rzecz do poprawienia – lista obok podglądu",
         "cantPrepare": "Nie udało się przygotować wysyłki: {error}",
-        "leave": "Zmiany wciąż się zapisują. Wyjść mimo to?"
+        "leave": "Zmiany wciąż się zapisują. Wyjść mimo to?",
+        "note": "Notatka:",
+        "addNote": "Dodaj notatkę",
+        "noteHint": "Tylko dla Ciebie: nigdy nie jest publikowana",
+        "notePlaceholder": "np. następnym razem cieńsza pokrywka"
     }
 }

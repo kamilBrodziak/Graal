@@ -86,9 +86,15 @@ export function switchFigures(model, on, density = null) {
   return "changed";
 }
 
-/** An estimate from before, to be worked out again. @param {any} model */
-export const oldEstimate = (model) =>
-  !!model.stats?.filamentEstimated && !!model.files?.analysis && model.files.analysis.estimate !== ESTIMATE;
+/** Read by an older version: an estimate worked out another way, or no word on supports. @param {any} model */
+export const oldEstimate = (model) => {
+  const a = model.files?.analysis;
+  if (!a) return false;
+  return (
+    (!!model.stats?.filamentEstimated && a.estimate !== ESTIMATE) ||
+    (a.supports === undefined && !!model.files.threeMf?.length)
+  );
+};
 
 /**
  * Writes what was read into the model: a number changes only while it's still what was read last time (one you typed
@@ -146,6 +152,7 @@ export function applyAnalysis(model, r, sig, on = false) {
       r.used.flatMap((/** @type {any} */ u) => (u.grams ? [[usedKey(u), Math.round(u.grams * 10) / 10]] : [])),
     ),
     warnings: r.warnings,
+    supports: r.supports ?? null,
     at: new Date().toISOString(),
     // the files as they were read: a page opened later notices what changed (modelFiles.js checkChanged)
     sig,

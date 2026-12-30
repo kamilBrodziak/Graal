@@ -1,5 +1,6 @@
 // @ts-check
 // Read what we need from Bambu Studio / Orca / PrusaSlicer 3MF project files and from STL files.
+import { readSupports } from "./supports.js";
 import { openZip } from "./zip.js";
 import { usedKey } from "../filaments/filaments.js";
 import { paintShares, readInstances } from "./project-mesh.js";
@@ -53,6 +54,8 @@ const SAVED_BY = [
 /** PrusaSlicer's names for the settings read here -> Bambu Studio's, and what its lists are split by. */
 const PRUSA = {
   layer_height: "layer_height",
+  support_material: "enable_support",
+  support_material_auto: "support_auto",
   perimeters: "wall_loops",
   fill_density: "sparse_infill_density",
   fill_pattern: "sparse_infill_pattern",
@@ -106,6 +109,8 @@ export async function read3mf(blob) {
     savedBy: "",
     /** its filaments with these grams by slot (none: the ones its parts are set to or painted with) @type {(grams?: Map<number, number>, estimated?: boolean) => import("../filaments/filaments.js").Used[]} */
     usedWith: () => [],
+    /** what of it prints with supports (null: it doesn't say) @type {import("./supports.js").Supports | null} */
+    supports: null,
     /** what it prints, for an estimate @type {() => Promise<import("./project-mesh.js").Instance[]>} */
     instances: () => readInstances(zip),
   };
@@ -194,6 +199,8 @@ export async function read3mf(blob) {
       usedFilaments(out.settings, ms || "", painted, grams).map((u) => (estimated ? { ...u, estimated } : u));
     out.used = out.usedWith(slotGrams(si || ""));
   }
+
+  out.supports = await readSupports(zip, out.settings);
 
   const thumbName = ["Metadata/plate_1.png", "Metadata/thumbnail.png", "Metadata/plate_1_small.png"].find((n) =>
     zip.has(n),

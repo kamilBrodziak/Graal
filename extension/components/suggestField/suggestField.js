@@ -5,7 +5,7 @@
 // shows before the names when any has one; an item's `swatch` (a style: a colour) does too. Picking fires `pick` (detail: the item); free text committed
 // (Enter / leaving the field) fires `text`. `focus-first`: focused when it appears; `fkey`: the field's key
 // (data-fkey, core/ui/marks.js); `list-end`: the suggestions line up with the field's right edge (a field at the end of
-// a bar). A new `value` shows while you aren't typing in it; refresh() searches again (the parent changed what find()
+// a bar); `with-foot`: a slot="foot" under the suggestions (a switch on what's suggested), shown without any too. A new `value` shows while you aren't typing in it; refresh() searches again (the parent changed what find()
 // returns), focusField() / clearField() for a parent that drives it (Ctrl+K, empty after a pick).
 import { Component, prop } from '../../core/ui/component/component.js';
 
@@ -19,12 +19,18 @@ export class SuggestField extends Component {
     focusFirst = prop(false);
     fkey = prop('');
     listEnd = prop(false);
+    withFoot = prop(false);
     items = [];
     active = -1;
     shown = false;
     // the last picked / committed text, so the change event that follows doesn't commit it again
     picked = null;
     started = false;
+
+    /** with-foot written as a bare attribute or a value */
+    get hasFoot() {
+        return this.withFoot === '' || !!this.withFoot;
+    }
 
     get listCls() {
         return this.listEnd ? 'suggest end' : 'suggest';
@@ -73,7 +79,7 @@ export class SuggestField extends Component {
         const q = this.refs.input.value;
         this.items = this.find(q) || [];
         this.active = this.items.length && q.trim() ? 0 : -1;
-        this.shown = this.items.length > 0 && this.typing();
+        this.shown = (this.items.length > 0 || this.hasFoot) && this.typing();
     }
 
     closeList() {

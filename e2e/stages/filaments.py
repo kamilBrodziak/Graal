@@ -93,7 +93,7 @@ def run(T, v):
     brand = page.locator("g-settings-materials select.brandpick")
     assert [t.strip() for t in brand.locator("option").all_inner_texts()] == ["None", "Devil Design", "Sunlu"]
     page.goto(base + f"#/model/{model}")
-    page.locator("g-model-rail .vtabs button", has_text="Numbers").click()
+    page.locator("g-model-rail .vtabs button", has_text="Files").click()
     field = page.locator("g-filament-field")
     rows = field.locator(".used")
     rows.first.wait_for(timeout=15000)
@@ -121,7 +121,7 @@ def run(T, v):
     assert flist.locator(".maker h4").all_inner_texts() == ["Devil Design", "Sunlu"], "the preferred brand isn't first"
     page.screenshot(path=str(out / "filaments-brand.png"))
     page.goto(base + f"#/model/{model}")
-    page.locator("g-model-rail .vtabs button", has_text="Numbers").click()
+    page.locator("g-model-rail .vtabs button", has_text="Files").click()
     rows.first.wait_for(timeout=15000)
     page.wait_for_timeout(800)
     page.evaluate(show, four)
