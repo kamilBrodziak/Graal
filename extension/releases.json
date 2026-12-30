@@ -159,5 +159,152 @@
         "pl": "Wybory w oknie synchronizacji zawijają się zamiast przewijać w bok"
       }
     ]
+  },
+  "2.0": {
+    "date": "2026-12-31",
+    "action": [
+      {
+        "text": {
+          "en": "Look over your templates, models and sale offers: they move to the new section templates by themselves (a copy stays in your profile's backups folder), and the old template versions and Upgrade are gone",
+          "pl": "Przejrzyj szablony, modele i oferty: same przenoszą się do nowych szablonów z sekcji (kopia zostaje w folderze backups profilu), a dawnych wersji szablonów i przycisku Upgrade już nie ma"
+        },
+        "link": "#/templates/model"
+      },
+      {
+        "text": {
+          "en": "The first ↻ Sync reads all your plays again, now with players, scores and comments, so it takes longer",
+          "pl": "Pierwszy ↻ Sync odczyta ponownie wszystkie rozgrywki, teraz z graczami, wynikami i komentarzami, więc potrwa dłużej"
+        }
+      },
+      {
+        "text": {
+          "en": "No BGG token? Import your collection's CSV again: Graal reads more from it now",
+          "pl": "Nie masz tokenu BGG? Zaimportuj ponownie plik CSV kolekcji: Graal czyta z niego teraz więcej"
+        },
+        "link": "#/games"
+      }
+    ],
+    "new": [
+      {
+        "en": "A Filters panel on Games, Orders, Plays and Models: price, dates, ratings, plays, players, time, weight, sleeves and more, with sets of filters you can save",
+        "pl": "Panel Filtry w Grach, Zamówieniach, Rozgrywkach i Modelach: cena, daty, oceny, rozgrywki, liczba graczy, czas, ciężkość, koszulki i więcej, z zapisywaniem zestawów filtrów"
+      },
+      {
+        "en": "Card counts…: how many cards your games have and their sizes, read from BGG page by page, with the sleeves that fit",
+        "pl": "Liczba kart…: ile kart mają Twoje gry i w jakich rozmiarach, czytane z BGG strona po stronie, z pasującymi koszulkami"
+      },
+      {
+        "en": "Stats › Plays: every play in a table with search and filters; a game's Stats tab shows wins and scores per player",
+        "pl": "Statystyki › Rozgrywki: każda rozgrywka w tabeli z wyszukiwarką i filtrami; zakładka Statystyki gry pokazuje wygrane i wyniki graczy"
+      },
+      {
+        "en": "Posts from your data: a month, a year and what you want to buy, for the forum, Facebook and BGG",
+        "pl": "Posty z Twoich danych: miesiąc, rok i co chcesz kupić, na forum, Facebooka i BGG"
+      },
+      {
+        "en": "Market › Sell › Consider selling: which of your games to think about selling, and why",
+        "pl": "Giełda › Sprzedaż › Rozważ sprzedaż: które gry warto rozważyć do sprzedaży i dlaczego"
+      },
+      {
+        "en": "Market › Sales: what each sale brought, and what you gained or lost, also for games sold without an offer",
+        "pl": "Giełda › Sprzedane: ile przyniosła każda sprzedaż i ile wyszło na plus lub minus, także dla gier sprzedanych bez oferty"
+      },
+      {
+        "en": "Forum editor: a box under links and pictures to open, change or remove them; a link can be named after its page",
+        "pl": "Edytor na forum: dymek pod linkami i obrazkami do otwarcia, zmiany lub usunięcia; link można nazwać tytułem jego strony"
+      },
+      {
+        "en": "Forum editor: pictures from your computer through the forum's Postimages window go where your cursor is, and can be replaced",
+        "pl": "Edytor na forum: obrazki z komputera przez okno Postimages z forum trafiają tam, gdzie jest kursor, i można je podmienić"
+      },
+      {
+        "en": "Forum editor: type / at a line's start or after a space for a list of what you can insert",
+        "pl": "Edytor na forum: wpisz / na początku linii lub po spacji, a pojawi się lista tego, co można wstawić"
+      },
+      {
+        "en": "Forum editor: a click on the heading of a quote, spoiler or code selects all of it",
+        "pl": "Edytor na forum: kliknięcie nagłówka cytatu, spoilera lub kodu zaznacza całość"
+      },
+      {
+        "en": "Templates are sections of rich text, with variables as pills and a site's own version of a section; a model or offer can have its own text",
+        "pl": "Szablony to sekcje w edytorze tekstu, ze zmiennymi jako pigułkami i osobną wersją sekcji dla strony; model lub oferta może mieć własny tekst"
+      },
+      {
+        "en": "Photos: crop, rotate, straighten and adjust them, and convert them to WebP",
+        "pl": "Zdjęcia: kadrowanie, obracanie, prostowanie i korekta oraz zamiana na WebP"
+      },
+      {
+        "en": "Settings › Materials: the filaments you print with, counted in every cost and estimate",
+        "pl": "Ustawienia › Materiały: filamenty, którymi drukujesz, liczone w każdym koszcie i szacunku"
+      },
+      {
+        "en": "Slicing and presets (Windows; turn it on in Settings › Features): exact grams from Bambu Studio, OrcaSlicer or PrusaSlicer, and presets updated in your 3MFs. Graal's new permissions for downloads, processor and memory are only for this",
+        "pl": "Krojenie i presety (Windows; włącz w Ustawienia › Funkcje): dokładne gramy z Bambu Studio, OrcaSlicera lub PrusaSlicera i aktualizacja presetów w plikach 3MF. Nowe uprawnienia Graala do pobierania, procesora i pamięci służą tylko do tego"
+      },
+      {
+        "en": "Models › Tips (turn it on in Settings › Features): which model and site a tip came from",
+        "pl": "Modele › Napiwki (włącz w Ustawienia › Funkcje): z którego modelu i strony przyszedł napiwek"
+      },
+      {
+        "en": "Backups are one ZIP of all your data, listed in Settings › Backups with Restore",
+        "pl": "Kopie zapasowe to jeden ZIP ze wszystkimi danymi, z listą i przywracaniem w Ustawienia › Kopie zapasowe"
+      },
+      {
+        "en": "Settings › Look: light, dark or as the system",
+        "pl": "Ustawienia › Wygląd: jasny, ciemny lub jak w systemie"
+      },
+      {
+        "en": "A standalone game can go under its base game, in one row and one total",
+        "pl": "Samodzielną grę można umieścić pod grą podstawową, w jednym wierszu i jednej sumie"
+      }
+    ],
+    "changed": [
+      {
+        "en": "A new menu with icons that collapses: Models holds yours, other people's and statistics, Market holds buying and selling, the Log is in Settings",
+        "pl": "Nowe, zwijane menu z ikonami: Modele to Twoje, cudze i statystyki, Giełda to kupno i sprzedaż, a Log jest w Ustawieniach"
+      },
+      {
+        "en": "Without a BGG token more works from the CSV (players, time, age, language, publisher), and what needs the token is hidden or says so",
+        "pl": "Bez tokenu BGG więcej działa z pliku CSV (gracze, czas, wiek, język, wydawca), a to, co wymaga tokenu, jest ukryte albo o tym mówi"
+      },
+      {
+        "en": "A simpler model page: the texts are edited as they'll look, in fewer tabs, and supports are read from the 3MF",
+        "pl": "Prostsza strona modelu: teksty edytujesz tak, jak będą wyglądać, zakładek jest mniej, a podpory są czytane z 3MF"
+      },
+      {
+        "en": "Forum editor: a shorter toolbar, with what's used less under More, and a preview that scrolls level with your text",
+        "pl": "Edytor na forum: krótszy pasek, z rzadziej używanymi rzeczami pod Więcej, i podgląd przewijany równo z tekstem"
+      },
+      {
+        "en": "A click on a finished Sync step shows exactly what changed",
+        "pl": "Kliknięcie kroku zakończonego Sync pokazuje dokładnie, co się zmieniło"
+      },
+      {
+        "en": "An expansion that fits several of your games counts in one game's total only",
+        "pl": "Dodatek pasujący do kilku Twoich gier liczy się w sumie tylko jednej z nich"
+      }
+    ],
+    "fixed": [
+      {
+        "en": "A change made while a save was being written is no longer undone",
+        "pl": "Zmiana zrobiona w trakcie zapisu nie jest już cofana"
+      },
+      {
+        "en": "Gamefound pledges: a free gift no longer hides the bundle, and new items are saved to the project's game",
+        "pl": "Zamówienia z Gamefound: darmowy prezent nie ukrywa już bundla, a nowe pozycje trafiają do gry z projektu"
+      },
+      {
+        "en": "A bundle of expansions goes with the edition of the game you have; ones saved before move by themselves",
+        "pl": "Bundle dodatków trafia do wydania gry, które masz; zapisane wcześniej przenoszą się same"
+      },
+      {
+        "en": "Orders are found by Polish names too",
+        "pl": "Zamówienia można znaleźć także po polskich nazwach"
+      },
+      {
+        "en": "Unfinished plays no longer count in your wins",
+        "pl": "Niedokończone rozgrywki nie liczą się już do wygranych"
+      }
+    ]
   }
 }

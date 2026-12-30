@@ -2,6 +2,52 @@
 
 What changed in each version of Graal. Written from extension/releases.json (`npm run changelog`): edit that, not this.
 
+## 2.0 – 2026-12-31
+
+### ⚠ Action needed
+
+- Look over your templates, models and sale offers: they move to the new section templates by themselves (a copy stays in your profile's backups folder), and the old template versions and Upgrade are gone
+- The first ↻ Sync reads all your plays again, now with players, scores and comments, so it takes longer
+- No BGG token? Import your collection's CSV again: Graal reads more from it now
+
+### New
+
+- A Filters panel on Games, Orders, Plays and Models: price, dates, ratings, plays, players, time, weight, sleeves and more, with sets of filters you can save
+- Card counts…: how many cards your games have and their sizes, read from BGG page by page, with the sleeves that fit
+- Stats › Plays: every play in a table with search and filters; a game's Stats tab shows wins and scores per player
+- Posts from your data: a month, a year and what you want to buy, for the forum, Facebook and BGG
+- Market › Sell › Consider selling: which of your games to think about selling, and why
+- Market › Sales: what each sale brought, and what you gained or lost, also for games sold without an offer
+- Forum editor: a box under links and pictures to open, change or remove them; a link can be named after its page
+- Forum editor: pictures from your computer through the forum's Postimages window go where your cursor is, and can be replaced
+- Forum editor: type / at a line's start or after a space for a list of what you can insert
+- Forum editor: a click on the heading of a quote, spoiler or code selects all of it
+- Templates are sections of rich text, with variables as pills and a site's own version of a section; a model or offer can have its own text
+- Photos: crop, rotate, straighten and adjust them, and convert them to WebP
+- Settings › Materials: the filaments you print with, counted in every cost and estimate
+- Slicing and presets (Windows; turn it on in Settings › Features): exact grams from Bambu Studio, OrcaSlicer or PrusaSlicer, and presets updated in your 3MFs. Graal's new permissions for downloads, processor and memory are only for this
+- Models › Tips (turn it on in Settings › Features): which model and site a tip came from
+- Backups are one ZIP of all your data, listed in Settings › Backups with Restore
+- Settings › Look: light, dark or as the system
+- A standalone game can go under its base game, in one row and one total
+
+### Changed
+
+- A new menu with icons that collapses: Models holds yours, other people's and statistics, Market holds buying and selling, the Log is in Settings
+- Without a BGG token more works from the CSV (players, time, age, language, publisher), and what needs the token is hidden or says so
+- A simpler model page: the texts are edited as they'll look, in fewer tabs, and supports are read from the 3MF
+- Forum editor: a shorter toolbar, with what's used less under More, and a preview that scrolls level with your text
+- A click on a finished Sync step shows exactly what changed
+- An expansion that fits several of your games counts in one game's total only
+
+### Fixed
+
+- A change made while a save was being written is no longer undone
+- Gamefound pledges: a free gift no longer hides the bundle, and new items are saved to the project's game
+- A bundle of expansions goes with the edition of the game you have; ones saved before move by themselves
+- Orders are found by Polish names too
+- Unfinished plays no longer count in your wins
+
 ## 1.0 – 2026-12-17
 
 ### ⚠ Action needed
