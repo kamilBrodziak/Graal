@@ -1,4 +1,4 @@
-"""Sync without a BGG token: the kind of sync, the CSV question, skipped, the report."""
+"""Sync without a BGG token: the CSV question, skipped, the report; with one, the kind of sync."""
 import json
 
 from common import *  # noqa: F401,F403 (the stubs and helpers)
@@ -12,19 +12,9 @@ def run(T, v):
     # ---- Sync without a BGG token: the CSV question, skip, the report ----
     page.goto(base + "#/")
     page.wait_for_timeout(800)
+    # nothing to choose without a username and token: BGG can't be read, so it goes straight to the CSV question
     page.click("#sync")
-    page.wait_for_timeout(800)
-    # the dialog asks which kind of sync first: Cancel runs none, Normal sync goes on
-    sync_modes = page.locator(".modal").last.inner_text()
-    page.screenshot(path=str(out / "06f-sync-modes.png"))
-    assert "Normal sync" in sync_modes and "Complete sync" in sync_modes, sync_modes
-    page.locator(".modal").last.locator("button", has_text="Cancel").click()
-    page.wait_for_timeout(500)
-    assert page.locator(".modal").count() == 0 or not page.locator(".modal").last.is_visible()
-    page.click("#sync")
-    page.wait_for_timeout(800)
-    page.locator(".modal").last.locator("button.mode", has_text="Normal sync").click()
-    page.wait_for_timeout(800)
+    page.wait_for_timeout(1000)
     sync_ask = page.locator(".modal").last.inner_text()
     page.locator(".modal").last.locator("button", has_text="Skip games").click()
     page.wait_for_timeout(2500)
@@ -57,5 +47,32 @@ def run(T, v):
     assert step.locator(".rows li").count() == 0
     page.locator(".modal button", has_text="Close").click()
     page.wait_for_timeout(500)
+    # with them (made up; nothing is fetched) the dialog asks which kind of sync first, and Cancel runs none
+    set_account = """async ([user, token]) => {
+        const { state, setBggToken } = await import('/app/state.js');
+        const before = state.settings.bggUsername || '';
+        state.settings.bggUsername = user;
+        await setBggToken(token);
+        return before;
+    }"""
+    # what's built on BGG's API is hidden or explained by the same switch (app/bgg-sync.js)
+    can_sync = "async () => (await import('/app/bgg-sync.js')).bggSync()"
+    page.evaluate(can_sync)
+    page.wait_for_timeout(200)
+    assert page.evaluate(can_sync) is False
+    user = page.evaluate(set_account, ["test-user", "test-token"])
+    page.wait_for_timeout(200)
+    assert page.evaluate(can_sync) is True
+    page.click("#sync")
+    page.wait_for_timeout(800)
+    sync_modes = page.locator(".modal").last.inner_text()
+    page.screenshot(path=str(out / "06f-sync-modes.png"))
+    assert "Normal sync" in sync_modes and "Complete sync" in sync_modes, sync_modes
+    page.locator(".modal").last.locator("button", has_text="Cancel").click()
+    page.wait_for_timeout(500)
+    assert page.locator(".modal").count() == 0 or not page.locator(".modal").last.is_visible()
+    page.evaluate(set_account, [user, ""])
+    page.wait_for_timeout(200)
+    assert page.evaluate(can_sync) is False
     here = locals()
     v.update({k: here[k] for k in ['sync_ask', 'sync_report']})

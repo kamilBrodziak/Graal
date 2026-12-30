@@ -10,7 +10,7 @@
         "fill": "Fill this screen",
         "next": "Next: \"{text}\" →",
         "finalNote": "That's the last screen: look the form over, then press \"{final}\" yourself.",
-        "photosGiven": "{n} photos handed over",
+        "photosGiven": "{n} {n|photo|photos} handed over",
         "why_noValue": "left as it is: nothing to put there",
         "why_noOptions": "left: teach its options (Settings › Portals › Teach…, ⟳ Options)",
         "why_noPhotos": "no photos: pick the offer's photo folder (Photos tab)",

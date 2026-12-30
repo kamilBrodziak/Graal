@@ -9,7 +9,7 @@
         "customizeHint": "Turn off the statistics you don't want: they stay hidden on every tab until you turn them on again here.",
         "showAll": "Show all ({n} hidden)",
         "nothing": "No games yet",
-        "nothingHint": "The statistics come from your BGG collection, its plays and what you paid: ↻ Sync (in the sidebar) reads them from BGG."
+        "nothingHint": "The statistics come from your BGG collection, its plays and what you paid: ↻ Sync (in the sidebar) reads them from BGG, or import your collection's CSV export on the Games page."
     },
     "pl": {
         "tab_spending": "Wydatki",
@@ -21,6 +21,6 @@
         "customizeHint": "Wyłącz statystyki, których nie potrzebujesz: pozostaną ukryte na każdej zakładce, dopóki ich tu znowu nie włączysz.",
         "showAll": "Pokaż wszystkie (ukryte: {n})",
         "nothing": "Nie ma jeszcze gier",
-        "nothingHint": "Statystyki biorą się z kolekcji na BGG, rozgrywek i cen zakupu: ↻ Sync (w pasku bocznym) odczyta je z BGG."
+        "nothingHint": "Statystyki biorą się z kolekcji na BGG, rozgrywek i cen zakupu: ↻ Sync (w pasku bocznym) odczyta je z BGG, albo zaimportuj eksport CSV kolekcji na stronie Gry."
     }
 }

@@ -1,11 +1,13 @@
 // <g-stats-plays>: the Stats page's Plays tab – your plays from BGG (↻ Sync reads them): how many, when (years,
 // months, weekdays), the h-index and 5 / 10 / 25 / 100 plays, the most played games, new games per year, the games
-// gathering dust, player counts and wins, places, and how long a play takes you against BGG's playing time.
+// gathering dust, player counts and wins, places, and how long a play takes you against BGG's playing time. Before the
+// plays are read only what their number per game tells shows.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { playTotals, playWeight, hIndex, mostPlayed, dusty, byPlayers, winsByPlayers, byLocation, byWeekday, newPerYear, lengthVsBgg } from '../../play-figures.js';
 import { perYear, perMonth } from '../../tally.js';
 import { figures, count, columnsOf, modeOf, isShown, view, gameLink } from '../../stats-data.js';
 import { niceDate } from '../../../games/view.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 const TOP = 10;
 const tile = (id, k, v, s = '') => ({ id, k, v, s });
@@ -19,7 +21,7 @@ export class StatsPlays extends Component {
     get cards() {
         const all = this.read
             ? [this.totals, this.overTime, this.hIndex, this.most, this.newGames, this.dusty, this.players, this.wins, this.weekdays, this.places, this.playLength]
-            : [this.hIndex, this.most, this.dusty];
+            : [this.hIndex, this.most];
         return all.filter(c => view.customize || isShown(c.id));
     }
 
@@ -28,7 +30,7 @@ export class StatsPlays extends Component {
     }
 
     get notRead() {
-        return !this.read;
+        return this.read ? '' : syncNote('plays', this.labels.notRead);
     }
 
     get noneShown() {

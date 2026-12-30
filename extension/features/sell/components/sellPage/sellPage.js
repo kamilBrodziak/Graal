@@ -7,7 +7,6 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { sellTemplate } from '../../../../app/state.js';
-import { currentLanguage } from '../../../../core/ui/component/labels.js';
 import { sv, offers, offerShown, shownOffers, findGames, createOffer, allPortals, listPost, moneyText, coverOf, trashed, restoreOffer, portals, startFill } from '../../sell-data.js';
 import { offerState, offerName, OFFER_TYPES } from '../../offers.js';
 import { statusBadgeList } from '../../../games/badges.js';
@@ -103,7 +102,7 @@ export class SellPage extends Component {
                 cover: coverOf(o),
                 game: offerName(o),
                 type: this.labels[`type_${o.type}`],
-                price: moneyText(o.price?.amount, o.price?.currency, currentLanguage()) || this.labels.noPrice,
+                price: moneyText(o.price?.amount, o.price?.currency) || this.labels.noPrice,
                 // copies sold of one still for sale: "2 sold · 1 left"
                 copies: st.sales ? format(st.left === null ? this.labels.copiesSold : this.labels.copiesLeft, { n: st.sales, left: st.left }) : '',
                 status: st.draft ? this.labels.draft : st.listed ? format(this.labels.listedOn, { portals: where.join(', ') }) : this.labels.notListed,

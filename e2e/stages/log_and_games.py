@@ -47,16 +47,20 @@ def run(T, v):
     bought_rows()
     native_dialogs = []
     page.on("dialog", lambda d: (native_dialogs.append(d.message), d.dismiss()))
+    # an upgrade of its own: the ones added earlier may have been sold with the game (the sell stage)
+    page.locator(".addextra input[placeholder^='Name, e.g.']").first.fill("Wooden houses")
+    page.locator(".addextra button", has_text="Add").first.click()
+    page.wait_for_timeout(500)
     box = page.locator(".gopen .ptable")
     page.locator(".gopen tr.bundle g-menu-button.addto button.add").click()
     page.wait_for_timeout(300)
     bundle_menu = page.locator(".gopen tr.bundle .menu button").all_inner_texts()
     page.keyboard.press("Escape")
     page.wait_for_timeout(300)
-    box.locator("tr:not(.bundle):has-text('Metal coins') g-menu-button.more button.add").click()
+    box.locator("tr:not(.bundle):has-text('Wooden houses') g-menu-button.more button.add").click()
     page.wait_for_timeout(300)
-    row_menu = box.locator("tr:not(.bundle):has-text('Metal coins') .menu button").all_inner_texts()
-    box.locator("tr:not(.bundle):has-text('Metal coins') .menu button", has_text="Delete").click()
+    row_menu = box.locator("tr:not(.bundle):has-text('Wooden houses') .menu button").all_inner_texts()
+    box.locator("tr:not(.bundle):has-text('Wooden houses') .menu button", has_text="Delete").click()
     page.wait_for_timeout(300)
     modal_text = page.locator(".modal").inner_text()
     # g:focus: the dialog's OK has the focus (Enter answers yes)
@@ -64,26 +68,26 @@ def run(T, v):
     page.locator(".modal button", has_text="Cancel").click()
     page.wait_for_timeout(300)
     # the variant, typed in the row (⋯ › Set the variant…): shown after the name, saved on the item
-    box.locator("tr:not(.bundle):has-text('Metal coins') g-menu-button.more button.add").click()
-    box.locator("tr:not(.bundle):has-text('Metal coins') .menu button", has_text="variant").click()
+    box.locator("tr:not(.bundle):has-text('Wooden houses') g-menu-button.more button.add").click()
+    box.locator("tr:not(.bundle):has-text('Wooden houses') .menu button", has_text="variant").click()
     page.wait_for_timeout(300)
     # g:select: the variant field appears focused
     assert page.evaluate(FOCUSED).startswith("INPUT"), f"variant focus: {page.evaluate(FOCUSED)!r}"
     box.locator("input.variant").fill("Polish")
     box.locator("input.variant").press("Enter")
     page.wait_for_timeout(900)
-    capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:not(.bundle):has-text('Metal coins')").first)), "saved": page.evaluate("""async () => {
+    capture["variant"] = {"menu": row_menu, "row": first_line(deep_text(box.locator("tr:not(.bundle):has-text('Wooden houses')").first)), "saved": page.evaluate("""async () => {
         const root = await navigator.storage.getDirectory();
         const f = await (await (await (await root.getDirectoryHandle('graal')).getDirectoryHandle('profiles')).getDirectoryHandle('Tester')).getFileHandle('bgg.json');
-        return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).filter(x => x.name === 'Metal coins').map(x => x.paid && x.paid.variant);
+        return Object.values(JSON.parse(await (await f.getFile()).text()).extras || {}).filter(x => x.name === 'Wooden houses').map(x => x.paid && x.paid.variant);
     }""")}
-    # drag and drop: Metal coins' grip onto the bundle puts it in; dragged onto the table's header it's out again
+    # drag and drop: Wooden houses' grip onto the bundle puts it in; dragged onto the table's header it's out again
     box = page.locator(".gopen .ptable")
-    box.locator("tr:not(.bundle):has-text('Metal coins') .grip").drag_to(box.locator("tr.bundle"))
+    box.locator("tr:not(.bundle):has-text('Wooden houses') .grip").drag_to(box.locator("tr.bundle"))
     page.wait_for_timeout(700)
     dragged_in = [first_line(t) for t in deep_texts(box.locator("tr.inb"))]
-    box.locator("tr.inb:has-text('Metal coins') .grip").drag_to(box.locator("tr:has(th)"))
+    box.locator("tr.inb:has-text('Wooden houses') .grip").drag_to(box.locator("tr:has(th)"))
     page.wait_for_timeout(700)
     capture["dragDrop"] = {"in": dragged_in, "out": [first_line(t) for t in deep_texts(box.locator("tr.inb"))]}
     capture["bundleMenu"] = {"options": bundle_menu, "closedByEsc": page.locator(".gopen tr.bundle .menu").count() == 0}
-    capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:not(.bundle):has-text('Metal coins')").count()}
+    capture["confirmModal"] = {"text": modal_text, "nativeDialogs": native_dialogs, "closed": page.locator(".modal").count() == 0, "rowsKept": box.locator("tr:not(.bundle):has-text('Wooden houses')").count()}

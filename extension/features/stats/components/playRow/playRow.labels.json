@@ -9,7 +9,7 @@
         "wonBy": "won by {names}",
         "withWinners": "with {names}",
         "anonymous": "Anonymous",
-        "playersN": "{n} players",
+        "playersN": "{n} {n|player|players}",
         "minutes": "{n} min"
     },
     "pl": {

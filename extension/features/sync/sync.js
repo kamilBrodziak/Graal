@@ -3,7 +3,7 @@
 // Printables and MakerWorld (2 and 3 only with My models turned on: Settings › Features), 4. other people's inserts
 // from Printables and MakerWorld read again (with Models on: features/inserts).
 // Everything is reported in <g-sync-dialog> (components/syncDialog), which reads `report`. It runs when you click
-// ↻ Sync – the dialog first asks which: a normal sync (BGG: only what changed since the last one) or a complete one
+// ↻ Sync – with a BGG username and API token the dialog first asks which: a normal sync (BGG: only what changed since the last one) or a complete one
 // (BGG: everything again, games you removed there included) – or by itself (a normal one) when the app opens and Settings › Sync says it's due (`syncDue`): then without the dialog (a
 // toast sums it up) and without asking for a CSV.
 import { reactive } from "../../core/vendor/reactivity.js";
@@ -71,17 +71,26 @@ function askCsv() {
 
 /**
  * opts.auto: started by itself (a normal sync: no dialog, no questions; a toast at the end). Otherwise the dialog
- * asks which kind first, and closing it then syncs nothing.
+ * asks which kind first (when BGG can be read), and closing it then syncs nothing.
  */
 export async function runSync(onDone = () => {}, { auto = false } = {}) {
   if (running) return;
   running = true;
-  Object.assign(report, { steps: [], running: false, choosing: !auto, asking: false, opened: [], open: !auto });
+  const s = state.settings;
+  const canRead = !!(s.bggUsername && (await app.bggToken()));
+  Object.assign(report, {
+    steps: [],
+    running: false,
+    choosing: !auto && canRead,
+    asking: false,
+    opened: [],
+    open: !auto,
+  });
   let mode = "normal";
   if (!auto) {
     await load(DIALOG);
     if (!document.querySelector("g-sync-dialog")) document.body.append(document.createElement("g-sync-dialog"));
-    mode = await new Promise((r) => (chosen = r));
+    if (canRead) mode = await new Promise((r) => (chosen = r));
     if (!mode) {
       running = false;
       report.open = false;
@@ -99,12 +108,11 @@ export async function runSync(onDone = () => {}, { auto = false } = {}) {
     };
   };
   const ref = (m) => ({ id: m.id, title: m.title || m.id });
-  const s = state.settings;
   try {
     // 1. games
     const games = line("games", labels.games);
     try {
-      if (s.bggUsername && (await app.bggToken())) {
+      if (canRead) {
         const r = await refreshBgg(app, games.progress, { complete: mode === "complete" });
         games.done(true, r.text, r.rows);
       } else {

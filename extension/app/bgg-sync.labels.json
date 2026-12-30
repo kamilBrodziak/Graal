@@ -1,0 +1,20 @@
+{
+  "en": {
+    "needs_details": "The description, categories, mechanics, designers, editions and box size need BGG sync (your username and an API token: Settings › Accounts).",
+    "needs_plays": "Only the number of plays is known. Their dates, players, scores and time need BGG sync (your username and an API token: Settings › Accounts).",
+    "needs_played": "What you played needs BGG sync (your username and an API token: Settings › Accounts).",
+    "needs_expansions": "Only the expansions in your BGG collection (such as your wishlist) are listed. All the ones you're missing need BGG sync (your username and an API token: Settings › Accounts).",
+    "needs_decades": "By the years of your editions. The first releases' years need BGG sync (your username and an API token: Settings › Accounts).",
+    "needs_ratings": "BGG's ratings and ranks come with your collection's CSV export (Games › Import CSV…).",
+    "needs_makeup": "By your editions' publishers. Categories, mechanics and designers need BGG sync (your username and an API token: Settings › Accounts)."
+  },
+  "pl": {
+    "needs_details": "Opis, kategorie, mechaniki, autorzy, wydania i rozmiar pudełka z BGG wymagają synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta).",
+    "needs_plays": "Znana jest tylko liczba rozgrywek. Ich daty, gracze, wyniki i czas wymagają synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta).",
+    "needs_played": "Rozgrywki w poście wymagają synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta).",
+    "needs_expansions": "Widać tylko dodatki z Twojej kolekcji na BGG (np. z listy życzeń). Wszystkie brakujące wymagają synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta).",
+    "needs_decades": "Według roku Twoich wydań. Rok pierwszego wydania wymaga synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta).",
+    "needs_ratings": "Oceny i rankingi z BGG są w eksporcie CSV kolekcji (Gry › Importuj CSV…).",
+    "needs_makeup": "Według wydawców Twoich wydań. Kategorie, mechaniki i autorzy wymagają synchronizacji z BGG (nazwa użytkownika i token API: Ustawienia › Konta)."
+  }
+}

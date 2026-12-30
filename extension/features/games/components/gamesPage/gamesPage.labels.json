@@ -2,7 +2,7 @@
     "en": {
         "games": "Games",
         "importCsv": "Import CSV…",
-        "importCsvTitle": "On BGG: your collection → Export (CSV). Importing again updates the same games. ↻ Sync (in the sidebar) does this too.",
+        "importCsvTitle": "On BGG: your collection → Export (CSV). Importing again updates the same games. With a BGG API token ↻ Sync (in the sidebar) does this by itself, and reads more.",
         "noData": "No BGG data yet",
         "noDataClick": "Click",
         "sync": "↻ Sync",
@@ -41,7 +41,7 @@
     "pl": {
         "games": "Gry",
         "importCsv": "Importuj CSV…",
-        "importCsvTitle": "Na BGG: Twoja kolekcja → Export (CSV). Ponowny import aktualizuje te same gry. ↻ Sync (w pasku bocznym) też to robi.",
+        "importCsvTitle": "Na BGG: Twoja kolekcja → Export (CSV). Ponowny import aktualizuje te same gry. Z tokenem API BGG robi to sam ↻ Sync (w pasku bocznym) i czyta więcej.",
         "noData": "Brak danych z BGG",
         "noDataClick": "Kliknij",
         "sync": "↻ Sync",

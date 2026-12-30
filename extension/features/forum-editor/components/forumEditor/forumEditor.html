@@ -7,8 +7,14 @@
     <div class="banner" g:if={hasUnknown}>
         <span>{unknownText}</span>
         <button type="button" class="small" disabled={fe.teaching} title={labels.teachHint} onclick={teach}>{teachLabel}</button>
+        <button type="button" class="close" title={labels.closeUnknown} onclick={closeBanner}>
+            <g-icon name="close"></g-icon>
+        </button>
     </div>
-    <p class="taught" g:if={taughtText}>{taughtText}</p>
+    <p class="taught" g:if={taughtText}><span>{taughtText}</span><button type="button" class="close" title={labels.close}
+                onclick={closeTaught}>
+            <g-icon name="close"></g-icon>
+        </button></p>
     <div class="cols">
         <div class="left">
             <div class="surface" contenteditable="true" g:ref="surface" oninput={edit} onscroll={follow} onkeydown={keys} onfocusout={leave}
@@ -17,6 +23,10 @@
                 <li class="wait" g:if={fe.mention.loading}>{labels.loading}</li>
                 <li g:for={names} g:item="n" key={n.key} class={n.cls} onmousedown={pickName}>{n.text}</li>
             </ul>
+            <ul class="names commands" g:if={hasCommands} g:ref="commands" style={commandsAt}>
+                <li g:for={commands} g:item="c" key={c.id} class={c.cls} onmousedown={pickCommand}>{c.name}</li>
+            </ul>
+            <g-link-bubble rich={rich} uploads={fe.uploads} onswap={swapPicture}></g-link-bubble>
         </div>
         <g-forum-editor-preview class="right"></g-forum-editor-preview>
     </div>

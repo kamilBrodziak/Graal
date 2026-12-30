@@ -12,6 +12,28 @@ import { RichBlocks } from "./rich-blocks.js";
 /** The browser's commands that style text (and so, with only a caret, style the word it's in). */
 const STYLING = new Set(["bold", "italic", "underline", "strikeThrough"]);
 
+/**
+ * A selection holding all of a link: the link too. The browser keeps the selection inside it, so a linked picture
+ * copied or cut would lose its link. @param {Range} r @param {HTMLElement | null} el the area @returns {Range}
+ */
+function withLink(r, el) {
+  const at = r.commonAncestorContainer;
+  const a = (at.nodeType === 1 ? /** @type {Element} */ (at) : at.parentElement)?.closest("a");
+  if (!a || !el?.contains(a)) return r;
+  const before = document.createRange();
+  before.setStart(a, 0);
+  before.setEnd(r.startContainer, r.startOffset);
+  const after = document.createRange();
+  after.setStart(r.endContainer, r.endOffset);
+  after.setEnd(a, a.childNodes.length);
+  const empty = (/** @type {Range} */ x) =>
+    !x.toString().replace(/\u200b/g, "") && !x.cloneContents().querySelector("img, [data-raw]");
+  if (!empty(before) || !empty(after)) return r;
+  const whole = document.createRange();
+  whole.selectNode(a);
+  return whole;
+}
+
 export class RichSurface {
   /** @type {HTMLElement | null} */
   el = null;
@@ -32,10 +54,18 @@ export class RichSurface {
     this.blocks.listen(el);
     if (!first) return;
     document.addEventListener("selectionchange", () => {
-      const r = this.range();
-      if (r) this.saved = r.cloneRange();
+      this.remember();
       this.blocks.show();
     });
+  }
+
+  /**
+   * Where the caret is now, kept for when a field has had the focus. By itself this happens a moment after each change:
+   * call it when a field opens right after the text was changed.
+   */
+  remember() {
+    const r = this.range();
+    if (r) this.saved = r.cloneRange();
   }
 
   /**
@@ -98,12 +128,12 @@ export class RichSurface {
     return this.range();
   }
 
-  /** Where the caret was last (a box opening there). @returns {{ left: number, bottom: number }} */
+  /** Where the caret was last (a box opening there). @returns {{ left: number, top: number, bottom: number }} */
   caretRect() {
     const r = this.range() || (this.saved && this.el?.contains(this.saved.commonAncestorContainer) ? this.saved : null);
     if (!r) {
       const box = this.el?.getBoundingClientRect();
-      return { left: box?.left ?? 0, bottom: box ? box.top + 24 : 0 };
+      return { left: box?.left ?? 0, top: box?.top ?? 0, bottom: box ? box.top + 24 : 0 };
     }
     // the caret's own line: a marker put there for a moment (a caret on an empty line or before a <br> has no box)
     const at = r.cloneRange();
@@ -115,7 +145,7 @@ export class RichSurface {
     const parent = mark.parentNode;
     mark.remove();
     parent?.normalize();
-    return { left: rect.left, bottom: rect.bottom };
+    return { left: rect.left, top: rect.top, bottom: rect.bottom };
   }
 
   /** The element the caret is in (or the area). @returns {Element | null} */
@@ -202,8 +232,10 @@ export class RichSurface {
     this.restore();
     this.blocks.removeWhole();
     this.blocks.openLine();
-    const r = this.range();
-    if (!r) return;
+    const now = this.range();
+    if (!now) return;
+    // a whole link selected (a linked picture): the link goes too, not only what's in it
+    const r = now.collapsed ? now : withLink(now, this.el);
     r.deleteContents();
     // a character after it gives the caret a place (the editor reading it back leaves it out)
     const after = document.createTextNode("\u200b");
@@ -444,7 +476,7 @@ export class RichSurface {
     const r = this.range();
     if (!r || r.collapsed) return null;
     const block = this.pickedBlock();
-    if (!block) return r.cloneContents();
+    if (!block) return withLink(r, this.el).cloneContents();
     const frag = document.createDocumentFragment();
     const copy = /** @type {HTMLElement} */ (block.cloneNode(true));
     copy.classList.remove("picked"); // (the outline isn't part of it)

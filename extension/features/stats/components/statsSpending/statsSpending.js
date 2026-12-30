@@ -3,12 +3,14 @@
 // value, the plays still needed to reach your target per play, the games never played) and what your sales brought.
 // Every amount is in your main currency and hidden while privacy is on.
 import { Component, format } from '../../../../core/ui/component/component.js';
+import { fmtDate } from '../../../../core/ui/dom.js';
 import { priv } from '../../../../app/reactive-state.js';
 import { spendTotals, byShop, byKind, byCurrency, biggest } from '../../spending.js';
 import { valueTotals, valueRanking, toTarget, unplayed } from '../../value.js';
 import { perYear, perMonth } from '../../tally.js';
 import { figures, money, count, columnsOf, modeOf, isShown, view, playTarget, setPlayTarget, sales, gameLink, currency } from '../../stats-data.js';
 import { formatMoney } from '../../../games/costs.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 const TOP = 10;
 const compact = v => priv(`${Number(v).toLocaleString(undefined, { notation: 'compact', maximumFractionDigits: 1 })}`);
@@ -141,7 +143,13 @@ export class StatsSpending extends Component {
             lists: [
                 {
                     id: 'biggest',
-                    rows: biggest(this.list, TOP).map(p => ({ key: p.key, name: p.name, sub: [L[`kind_${p.what}`], p.date].filter(Boolean).join(' · '), value: p.amount, text: money(p.amount) })),
+                    rows: biggest(this.list, TOP).map(p => ({
+                        key: p.key,
+                        name: p.name,
+                        sub: [L[`kind_${p.what}`], fmtDate(p.date)].filter(Boolean).join(' · '),
+                        value: p.amount,
+                        text: money(p.amount),
+                    })),
                 },
             ],
         };
@@ -159,10 +167,11 @@ export class StatsSpending extends Component {
             heading: L.perPlay,
             hint: L.perPlayHint,
             empty: v.games ? '' : L.noPlayedPriced,
-            note: figures().playsRead ? '' : L.playsUnread,
+            note: figures().playsRead ? '' : syncNote('plays', L.playsUnread),
             tiles: [
                 tile('perPlay', L.aPlay, money(v.perPlay), format(L.ofPlays, { n: count(v.plays) })),
-                tile('perHour', L.anHour, v.hours ? money(v.perHour) : '–', v.hours ? format(L.ofHours, { n: count(Math.round(v.hours)) }) : L.noTime),
+                // (no hours to divide by while only the plays' number is known)
+                ...(figures().playsRead ? [tile('perHour', L.anHour, v.hours ? money(v.perHour) : '–', v.hours ? format(L.ofHours, { n: count(Math.round(v.hours)) }) : L.noTime)] : []),
                 tile('cost', L.playedCost, money(v.cost), format(L.ofGames, { n: count(v.games) })),
             ],
         };
@@ -170,7 +179,7 @@ export class StatsSpending extends Component {
 
     get ranking() {
         const L = this.labels;
-        const modes = ['play', 'hour'];
+        const modes = figures().playsRead ? ['play', 'hour'] : ['play'];
         const mode = modeOf('value_rank', modes);
         const ranked = valueRanking(this.values, mode);
         const rowOf = g => ({

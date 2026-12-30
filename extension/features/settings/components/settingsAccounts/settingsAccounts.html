@@ -10,7 +10,8 @@
 <div class="sec">
     <h3>{labels.bgg}</h3>
     <p class="hint">{labels.bggHint} <a href="https://boardgamegeek.com/using_the_xml_api" target="_blank"
-           rel="noopener">{labels.bggApi}</a> {labels.bggHint2} <a href="#/games">{labels.games}</a>{labels.bggHint3}</p>
+           rel="noopener">{labels.bggApi}</a> {labels.bggHint2} <a href="#/games">{labels.games}</a>{labels.bggHint3} {labels.bggOnlyToken}
+    </p>
     <div class="f2">
         <label class="fld"><span class="lab"><span>{labels.bggUser}</span></span><input type="text" class="bgguser" value={s.bggUsername}
                    placeholder={labels.bggUserPlaceholder} onchange={setBggUser} /></label>

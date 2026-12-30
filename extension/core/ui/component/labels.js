@@ -61,7 +61,12 @@ export async function moduleLabels(url) {
 
 /**
  * A label with values: format("{n} of {total} games", { n: 3, total: 10 }) -> "3 of 10 games". A name without a
- * value stays as it is.
+ * value stays as it is. `{n|play|plays}` is the word for that number: format("{n} {n|play|plays}", { n: 1 }) -> "1 play".
  * @param {string} text @param {Record<string, any>} values
  */
-export const format = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
+export const format = (text, values) =>
+    text.replace(/\{(\w+)(?:\|([^|{}]*)\|([^|{}]*))?\}/g, (m, k, one, many) => {
+        if (!(k in values)) return m;
+        if (many === undefined) return String(values[k]);
+        return String(values[k]) === '1' ? one : many;
+    });

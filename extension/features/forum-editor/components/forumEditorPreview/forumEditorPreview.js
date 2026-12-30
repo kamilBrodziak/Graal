@@ -5,6 +5,8 @@
 // post runs (no scripts; same origin only so it can follow the editor's scrolling, also after each redraw).
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fe, currentTree } from '../../editor/editor-data.js';
+import { surface } from '../../editor/surface.js';
+import { pairsOf, scrollAlong } from '../../editor/preview-scroll.js';
 import { previewHtml, forumWords } from '../../render.js';
 import { escapeHtml } from '../../../../core/md.js';
 
@@ -73,6 +75,7 @@ function openableSpoilers(html, words) {
 
 export class ForumEditorPreview extends Component {
     fe = fe;
+    matched = null;
 
     get onForum() {
         return fe.tab === 'forum';
@@ -124,10 +127,16 @@ export class ForumEditorPreview extends Component {
         );
     }
 
-    /** As far down as the editor is (also once a redraw loaded). */
+    /** Beside what the editor shows (also once a redraw loaded). */
     follow() {
-        const root = this.refs.frame?.contentDocument?.scrollingElement;
-        if (!root) return;
-        root.scrollTop = fe.scroll * (root.scrollHeight - root.clientHeight);
+        const doc = this.refs.frame?.contentDocument;
+        const root = doc?.scrollingElement;
+        const content = doc?.querySelector('.content');
+        const editor = surface();
+        if (!root || !content || !editor) return;
+        // the same pieces of text in both: found again when either was drawn anew or the text changed
+        const m = this.matched;
+        if (m?.content !== content || m.text !== fe.text || m.pairs.of.some(p => !p.node.isConnected)) this.matched = { content, text: fe.text, pairs: pairsOf(editor, content) };
+        scrollAlong(editor, root, this.matched.pairs);
     }
 }

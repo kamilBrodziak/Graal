@@ -1,0 +1,50 @@
+<div class="bubble" g:if={shown} g:ref="box" style={at}>
+    <div class="row" g:if={!editing}>
+        <a g:if={isWeb} class="go" href={goes} title={goes} target="_blank" rel="noopener noreferrer" onmousedown={keep}><span
+                  class="addr">{short}</span>
+            <g-icon name="open"></g-icon>
+        </a>
+        <span g:else class="addr">{url}</span>
+        <span class="line"></span>
+        <button type="button" class="ib name" g:if={canName} title={labels.name} onmousedown={keep} onclick={name}>
+            <g-icon name="wand"></g-icon>
+        </button>
+        <button type="button" class="ib swap" g:if={canSwap} title={labels.swap} onmousedown={keep} onclick={swap}>
+            <g-icon name="upload"></g-icon>
+        </button>
+        <button type="button" class="ib edit" title={editTitle} onmousedown={keep} onclick={edit}>
+            <g-icon name="edit"></g-icon>
+        </button>
+        <button type="button" class="ib unlink" title={removeTitle} onmousedown={keep} onclick={unlink}>
+            <g-icon name="trash"></g-icon>
+        </button>
+    </div>
+    <template g:else>
+        <div class="row" g:if={picture}>
+            <span class="cap">{labels.capLink}</span>
+            <input type="url" class={linkCls} value={linkUrl} placeholder={labels.pictureLink} title={labels.pictureLink} oninput={typeLink}
+                   onkeydown={fieldKey} />
+        </div>
+        <div class="row" g:if={plain}>
+            <input type="text" class="text" value={text} placeholder={labels.text} title={labels.text} oninput={typeText}
+                   onkeydown={fieldKey} />
+            <button type="button" class={nameCls} title={nameTitle} disabled={cantName} onclick={name}>
+                <g-icon name="wand"></g-icon>
+            </button>
+        </div>
+        <div class="row">
+            <span class="cap" g:if={picture}>{labels.capPicture}</span>
+            <input type="url" class={urlCls} g:focus value={url} placeholder={urlTitle} title={urlTitle} oninput={typeUrl}
+                   onkeydown={fieldKey} />
+            <button type="button" class="ib ok" title={labels.save} onclick={save}>
+                <g-icon name="check"></g-icon>
+            </button>
+            <button type="button" class="ib" title={labels.cancel} onclick={cancel}>
+                <g-icon name="close"></g-icon>
+            </button>
+        </div>
+        <p class="hint" g:if={reading}>{labels.reading}</p>
+        <p class="hint" g:elseif={anyBad}>{labels.badAddress}</p>
+        <p class="hint" g:elseif={fromAddress}>{labels.fromAddress}</p>
+    </template>
+</div>

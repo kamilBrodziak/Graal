@@ -14,8 +14,13 @@ export class StatTiles extends Component {
     tiles = prop([]);
     cols = prop(3);
 
+    /** `cols` tiles in a row, fewer where the widest figure wouldn't fit its tile (a narrow card). */
     get gridStyle() {
-        return { gridTemplateColumns: `repeat(${Number(this.cols) || 3}, minmax(0, 1fr))` };
+        const n = Number(this.cols) || 3;
+        const widest = Math.max(1, ...(this.tiles || []).map(t => String(t.v ?? '').length));
+        const figure = `calc(${widest} * 0.6 * var(--font-size-xl) + 2 * var(--space-4) + 2px)`;
+        const share = `calc((100% - ${n - 1} * var(--space-2)) / ${n} - 0.1px)`;
+        return { gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, max(${figure}, ${share})), 1fr))` };
     }
 
     get rows() {

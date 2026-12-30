@@ -4,7 +4,6 @@
 // asked for: you can get or make more), made to order and how many days it takes – and your own notes (never shown
 // on a portal).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { currentLanguage } from '../../../../core/ui/component/labels.js';
 import { changed, paidHint, currencies, suggestedPrice, moneyText } from '../../sell-data.js';
 import { EXCHANGE_MODES } from '../../template/defaults.js';
 import { rs } from '../../../../app/reactive-state.js';
@@ -25,7 +24,7 @@ export class SellOfferPrice extends Component {
     }
 
     get paid() {
-        const p = paidHint(this.offer, currentLanguage());
+        const p = paidHint(this.offer);
         // an insert's cost is the filament it takes
         return p ? format(this.offer.type === 'insert' ? this.labels.filament : this.labels.paid, { price: p }) : '';
     }
@@ -37,7 +36,7 @@ export class SellOfferPrice extends Component {
     get suggestion() {
         const v = this.suggested;
         if (v === null || v === this.price.amount) return '';
-        return format(this.labels.suggested, { price: moneyText(v, this.price.currency, currentLanguage()), share: Number(rs.settings.sellShare) || 60 });
+        return format(this.labels.suggested, { price: moneyText(v, this.price.currency), share: Number(rs.settings.sellShare) || 60 });
     }
 
     useSuggested() {

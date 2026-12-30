@@ -9,7 +9,7 @@
         "inTheBundle": "in the bundle {name}",
         "confirmRemove": "Delete \"{name}\"?",
         "bundle": "Bundle: {name}",
-        "bundleItems": "{n} items",
+        "bundleItems": "{n} {n|item|items}",
         "addToBundle": "Add to the bundle…",
         "confirmRemoveBundle": "Delete the bundle \"{name}\"? Its items stay, without a price.",
         "notInTab": "not in this tab",

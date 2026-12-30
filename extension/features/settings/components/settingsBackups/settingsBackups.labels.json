@@ -4,7 +4,7 @@
         "what": "Graal backs up all your data by itself: before the first change when you use it, then at most every 10 minutes while you change things. Each backup is a ZIP file in the profile's backups folder. Photos, 3D files and the Log aren't in it.",
         "keeps": "Kept: the newest 5, and one for each of the last 10 days, 10 weeks and 12 months you used Graal – a break doesn't make you lose any. The last 5 you made yourself, and the last 5 made before restoring, stay too.",
         "now": "Back up now",
-        "total": "{n} backups, {mb} MB",
+        "total": "{n} {n|backup|backups}, {mb} MB",
         "none": "No backups yet: the first one is made when you change something.",
         "size": "{mb} MB",
         "restore": "Restore",

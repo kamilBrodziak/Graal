@@ -264,7 +264,8 @@ export function issuesOfLine(l, lines, cat = undefined) {
   if (!l.keep) return [];
   const out = [];
   if (isBundle(l)) {
-    const rows = l.contents || [];
+    // made here when its editor hasn't been open yet: a closed line says the same as an open one
+    const rows = cat ? cat.contentsOf(l) : l.contents || [];
     if (l.choice === "new:bundle" && !String(l.newName || "").trim()) out.push({ kind: "bundleName" });
     if (!rows.length) out.push({ kind: "bundleItems" });
     else if (rows.some((r) => issuesOfRow(r).length)) out.push({ kind: "bundleItem" });

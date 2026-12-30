@@ -6,11 +6,11 @@
         "average": "Average",
         "averageGame": "Average game",
         "ofPriced": "of {n} with a price",
-        "ofGamesPriced": "of {n} games with a price",
+        "ofGamesPriced": "of {n} {n|game|games} with a price",
         "total": "Total",
         "universalCount": "{n} universal upgrades",
-        "gamesInTab": "{n} games in this tab",
-        "gamesAndLoose": "{n} games + {loose} expansions & upgrades of games in other tabs"
+        "gamesInTab": "{n} {n|game|games} in this tab",
+        "gamesAndLoose": "{n} {n|game|games} + {loose} {loose|expansion|expansions} & upgrades of games in other tabs"
     },
     "pl": {
         "mostExpensive": "Najdroższe",

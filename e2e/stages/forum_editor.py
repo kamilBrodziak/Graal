@@ -122,6 +122,19 @@ def run(T, v):
     # a button the forum adds outside phpBB's list of tags ([media])
     assert ed.locator("g-forum-editor-toolbar .b-media").count() == 1, "no Media button"
 
+    # what's used less is in the More menu
+    def more(name):
+        ed.locator("g-forum-editor-toolbar .b-more").click()
+        ed.locator(f"g-forum-editor-toolbar .item.b-{name}").click()
+
+    # phpBB's sizes in the app's language, not the forum's
+    fe["sizes"] = ed.locator("g-forum-editor-toolbar .size option").all_inner_texts()
+    assert fe["sizes"] == ["Size", "Tiny", "Small", "Normal"], fe["sizes"]
+    ed.locator("g-forum-editor-toolbar .b-more").click()
+    ed.locator("g-forum-editor-toolbar .item.b-img").wait_for(timeout=3000)
+    fp.screenshot(path=str(out / "20i-toolbar.png"))
+    fp.keyboard.press("Escape")
+
     # typing: the forum's box holds the BBCode at once
     surface = ed.locator(".surface")
     surface.click()
@@ -143,7 +156,7 @@ def run(T, v):
     # a list: Tab makes the item a level deeper ([list] in [list]), Shift+Tab takes it back
     fp.keyboard.press("Control+End")
     fp.keyboard.press("Enter")
-    ed.locator("g-forum-editor-toolbar .b-list").click()
+    more("list")
     fp.keyboard.type("one")
     fp.keyboard.press("Enter")
     fp.keyboard.type("two")
@@ -301,6 +314,24 @@ def run(T, v):
         const doc = host.querySelector('g-forum-editor-preview').shadowRoot.querySelector('iframe.frame').contentDocument.scrollingElement;
         return { editor: s.scrollTop, preview: doc.scrollTop, room: doc.scrollHeight - doc.clientHeight }; }""")
     assert fe["followed"]["preview"] > 0 and fe["followed"]["preview"] >= fe["followed"]["room"] - 2, fe["followed"]
+    # with long spoilers (open in the editor, closed in the preview) the same section is beside the editor's
+    fp.evaluate("""() => { const ta = document.querySelector('#message');
+        const part = (_, i) => `[b]Section ${i}[/b]\\nMore:\\n[spoiler][list]\\n${Array.from({ length: 25 }, (_, k) => `[*]detail ${k}`).join('\\n')}\\n[/list][/spoiler]\\n${'Some text. '.repeat(60)}\\n`;
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(ta, Array.from({ length: 9 }, part).join('\\n'));
+        ta.dispatchEvent(new Event('input', { bubbles: true })); }""")
+    fp.wait_for_timeout(1200)
+    fe["beside"] = frame.evaluate("""async () => { const host = document.querySelector('g-forum-editor').shadowRoot;
+        const s = host.querySelector('.surface'); const out = [];
+        const doc = host.querySelector('g-forum-editor-preview').shadowRoot.querySelector('iframe.frame').contentDocument; const pv = doc.scrollingElement;
+        const heads = [...s.querySelectorAll('b')], there = [...doc.querySelectorAll('.content strong')];
+        for (const i of [1, 4, 7]) {
+            const y = heads[i].getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop;
+            s.scrollTop = y / (1 + s.clientHeight / (s.scrollHeight - s.clientHeight));
+            await new Promise(r => setTimeout(r, 200));
+            out.push([(heads[i].getBoundingClientRect().top - s.getBoundingClientRect().top) / s.clientHeight, there[i].getBoundingClientRect().top / pv.clientHeight]);
+        }
+        return out; }""")
+    assert len(fe["beside"]) == 3 and all(abs(a - b) < 0.06 for a, b in fe["beside"]), fe["beside"]
 
     # a spoiler in the preview: closed, as on the forum, and it opens with a click (no script runs there)
     fp.evaluate("""() => { const ta = document.querySelector('#message');
@@ -547,7 +578,7 @@ def run(T, v):
     fp.wait_for_timeout(500)
 
     # Teach these: one preview with [foo] tried; the forum drew it, so it's editable now
-    ed.locator(".banner button").click()
+    ed.locator(".banner button.small").click()
     ed.locator(".taught").wait_for(timeout=15000)
     fe["taught"] = deep_text(ed.locator(".taught"))
     assert "[foo]" in fe["taught"] and ed.locator(".banner").count() == 0, fe["taught"]
@@ -662,7 +693,7 @@ def run(T, v):
     frame.evaluate("""() => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
         const t = s.firstChild; s.focus(); const r = document.createRange(); r.setStart(t, 3); r.collapse(true);
         const sel = s.getRootNode().getSelection(); sel.removeAllRanges(); sel.addRange(r); }""")
-    ed.locator("g-forum-editor-toolbar .b-media").click()
+    more("media")
     ask = ed.locator("g-forum-editor-toolbar .ask")
     ask.wait_for(timeout=3000)
     sb, ab = surface.bounding_box(), ask.bounding_box()
@@ -674,6 +705,303 @@ def run(T, v):
     fp.wait_for_timeout(300)
     fe["mediaAt"] = box()
     assert fe["mediaAt"] == "Hi [media]https://example.com/v[/media]there", repr(fe["mediaAt"])
+    # an [img] without an address yet is a known tag: no banner about it, also after typing; a real one closes
+    put0 = """(v) => { const t = document.querySelector('#message'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }"""
+    fp.evaluate(put0, "[img]LINK-01[/img] text")
+    fp.wait_for_timeout(400)
+    surface.click()
+    fp.keyboard.press("Control+End")
+    fp.keyboard.type("!")
+    fp.wait_for_timeout(300)
+    assert box().endswith("text!") and ed.locator(".banner").count() == 0, deep_text(ed)
+    fp.evaluate(put0, "[nosuch]x[/nosuch] text")
+    ed.locator(".banner .close").wait_for(timeout=3000)
+    ed.locator(".banner .close").click()
+    fp.keyboard.type("?")
+    fp.wait_for_timeout(300)
+    assert ed.locator(".banner").count() == 0
+
+    # "/": the toolbar's commands at the caret; a "/" in the text stays text
+    cmds = ed.locator(".commands li")
+    fp.evaluate(put0, "")
+    fp.wait_for_timeout(300)
+    surface.click()
+    fp.keyboard.type("one/two one / two 1/2 https://example.com/a")
+    fp.wait_for_timeout(200)
+    assert cmds.count() == 0 and box() == "one/two one / two 1/2 https://example.com/a", box()
+    fp.keyboard.type(" /")
+    cmds.first.wait_for(timeout=3000)
+    fp.screenshot(path=str(out / "20h-slash.png"))
+    assert ed.locator(".commands li.on").count() == 0 and cmds.first.inner_text() == "Spoiler", cmds.all_inner_texts()
+    # Enter after a lone "/": a new line; there "/sp" and Enter a spoiler, the caret in it
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(200)
+    assert cmds.count() == 0 and box().rstrip("\n").endswith("/a /"), repr(box())
+    fp.keyboard.type("/sp")
+    fp.wait_for_timeout(200)
+    assert cmds.all_inner_texts() == ["Spoiler"], cmds.all_inner_texts()
+    fp.keyboard.press("Enter")
+    fp.keyboard.type("in")
+    fp.wait_for_timeout(300)
+    assert "/a /\n[spoiler]in[/spoiler]" in box(), repr(box())
+    # the address field of a picture, by a click; Escape keeps the text typed
+    fp.evaluate(put0, "")
+    fp.wait_for_timeout(300)
+    surface.click()
+    fp.keyboard.type("See /pic")
+    cmds.first.click()
+    ed.locator("g-forum-editor-toolbar .ask input").wait_for(timeout=3000)
+    fp.keyboard.type("example.com/p.png")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(300)
+    assert box() == "See [img]https://example.com/p.png[/img]", box()
+    fp.keyboard.type(" /li")
+    cmds.first.wait_for(timeout=3000)
+    fp.keyboard.press("Escape")
+    fp.wait_for_timeout(200)
+    assert cmds.count() == 0 and box().endswith(" /li"), box()
+
+    # a link: the box under it while the caret is in it – named after its page, changed, undone, removed
+    page_url = f"{FORUM}/pages/test-page"
+    shut_url = f"{FORUM}/pages/123477-lake-game-insert"
+    asked = []
+
+    def named(r):
+        asked.append(r.request.headers.get("cookie", ""))
+        if r.request.url == shut_url:
+            return r.fulfill(status=403, content_type="text/html", body="<title>Just a moment...</title>")
+        r.fulfill(status=200, content_type="text/html; charset=utf-8", body="<html><head><title>Zażółć Game | Printables</title></head></html>")
+
+    for where in (ctx, fp):
+        where.route(f"{FORUM}/pages/**", named)
+    put = """(v) => { const t = document.querySelector('#message'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }"""
+    caret_in_link = """() => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
+        s.focus(); const r = document.createRange(); r.setStart(s.querySelector('a').firstChild, 2); r.collapse(true);
+        const sel = s.getRootNode().getSelection(); sel.removeAllRanges(); sel.addRange(r); }"""
+    fp.evaluate(put, f"See [url]{page_url}[/url] now")
+    fp.wait_for_timeout(400)
+    bubble = ed.locator("g-link-bubble .bubble")
+    assert bubble.count() == 0
+    frame.evaluate(caret_in_link)
+    bubble.wait_for(timeout=3000)
+    assert bubble.locator("a.go").get_attribute("href") == page_url
+    fp.screenshot(path=str(out / "20-link-bubble.png"))
+    bubble.locator("button.name").click()
+    fp.wait_for_timeout(800)
+    assert bubble.locator("input.text").input_value() == "Zażółć Game", bubble.locator("input.text").input_value()
+    assert len(asked) == 1 and not asked[0], f"the page is read once, without cookies: {asked}"
+    assert box() == f"See [url]{page_url}[/url] now", "nothing changes before Save"
+    fp.screenshot(path=str(out / "20b-link-bubble-edit.png"))
+    bubble.locator("button.ok").click()
+    fp.wait_for_timeout(400)
+    assert box() == f"See [url={page_url}]Zażółć Game[/url] now", box()
+    # another address (one that isn't: said, not saved), its page shut: the name from the address
+    frame.evaluate(caret_in_link)
+    bubble.locator("button.edit").click()
+    bubble.locator("input.url").fill("nowhere")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(200)
+    assert "https://" in bubble.locator(".hint").inner_text() and "test-page" in box()
+    bubble.locator("input.url").fill(shut_url)
+    bubble.locator("button.name").click()
+    fp.wait_for_timeout(800)
+    assert bubble.locator("input.text").input_value() == "Lake Game Insert", bubble.locator("input.text").input_value()
+    assert "couldn't be read" in bubble.locator(".hint").inner_text()
+    bubble.locator("input.text").fill("the insert")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == f"See [url={shut_url}]the insert[/url] now", box()
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    assert box() == f"See [url={page_url}]Zażółć Game[/url] now", box()
+    # Escape closes it, the text stays; the bin takes the link away
+    frame.evaluate(caret_in_link)
+    bubble.wait_for(timeout=3000)
+    fp.keyboard.press("Escape")
+    fp.wait_for_timeout(200)
+    assert bubble.count() == 0
+    fp.keyboard.press("Home")
+    fp.wait_for_timeout(200)
+    frame.evaluate(caret_in_link)
+    bubble.locator("button.unlink").click()
+    fp.wait_for_timeout(400)
+    assert box() == "See Zażółć Game now", box()
+    # the box under a link scrolls with it
+    fp.evaluate(put, "See [url=https://example.com]here[/url]\n" + "\n".join(f"line {i}" for i in range(60)))
+    fp.wait_for_timeout(400)
+    frame.evaluate(caret_in_link)
+    bubble.wait_for(timeout=3000)
+    fp.wait_for_timeout(200)
+    b1 = bubble.bounding_box()
+    frame.evaluate("document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface').scrollTop = 10")
+    fp.wait_for_timeout(200)
+    assert abs(b1["y"] - bubble.bounding_box()["y"] - 10) <= 1, "the link's box didn't scroll with it"
+    # the toolbar's Link: what isn't an address is said under the field, which keeps its width; https:// is added
+    fp.evaluate(put, "")
+    fp.wait_for_timeout(400)
+    surface.click()
+    ed.locator("g-forum-editor-toolbar .b-url").click()
+    ask.wait_for(timeout=3000)
+    fp.keyboard.type("nowhere")
+    wide = ask.locator("input").bounding_box()["width"]
+    fp.keyboard.press("Enter")
+    ask.locator(".hint").wait_for(timeout=3000)
+    fp.screenshot(path=str(out / "20c-link-bad.png"))
+    assert ask.locator("input").bounding_box()["width"] == wide > 150, wide
+    ask.locator("input").fill("test.com")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == "[url=https://test.com]test.com[/url]", box()
+    assert bubble.locator("a.go").get_attribute("href") == "https://test.com"
+    # a picture clicked: another address, also for one that had only a placeholder; then removed
+    pic = "https://example.com/a.png"
+    fp.evaluate(put, f"One [img]{pic}[/img] two [img]LINK-01[/img] three")
+    fp.wait_for_timeout(400)
+    surface.locator("img").first.click()
+    bubble.wait_for(timeout=3000)
+    assert bubble.locator("a.go").get_attribute("href") == pic and bubble.locator("button.name").count() == 0
+    bubble.locator("button.edit").click()
+    fp.screenshot(path=str(out / "20d-picture-bubble.png"))
+    bubble.locator("input.url").fill("example.com/b.png")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == "One [img]https://example.com/b.png[/img] two [img]LINK-01[/img] three", box()
+    surface.locator(".pill.locked").click()
+    bubble.locator("button.edit").click()
+    assert bubble.locator("input.url").input_value() == "LINK-01"
+    bubble.locator("input.url").fill(pic)
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == f"One [img]https://example.com/b.png[/img] two [img]{pic}[/img] three", box()
+    # added by the forum's own script (to its hidden box, at the end): it goes where the caret was; a picture in a link
+    page_link, thumb = "https://example.com/view/1", "https://example.com/t.png"
+    linked = f"[url={page_link}][img]{thumb}[/img][/url]"
+    fp.evaluate(put, "One two\n[spoiler]in[/spoiler]")
+    fp.wait_for_timeout(400)
+    caret_at = """([sel, at]) => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface');
+        const w = document.createTreeWalker(sel ? s.querySelector(sel) : s, NodeFilter.SHOW_TEXT); let t = w.nextNode();
+        while (t && t.parentElement.closest('[data-ui]')) t = w.nextNode();
+        s.focus(); const r = document.createRange(); r.setStart(t, at); r.collapse(true);
+        const q = s.getRootNode().getSelection(); q.removeAllRanges(); q.addRange(r); }"""
+    frame.evaluate(caret_at, ["", 4])
+    fp.locator("#subject").focus()
+    fp.evaluate("""(v) => { const t = document.querySelector('#message'); t.value += v; t.dispatchEvent(new Event('input', { bubbles: true })); }""", linked)
+    fp.wait_for_timeout(500)
+    assert box() == f"One {linked}two\n[spoiler]in[/spoiler]", box()
+    # clicked, cut and pasted into the spoiler: whole, and still editable there
+    surface.locator("img").first.click()
+    bubble.wait_for(timeout=3000)
+    assert bubble.locator("a.go").get_attribute("href") == page_link
+    fp.keyboard.press("Control+x")
+    fp.wait_for_timeout(300)
+    assert box() == "One two\n[spoiler]in[/spoiler]", box()
+    frame.evaluate(caret_at, ['[data-bb="spoiler"]', 1])
+    fp.keyboard.press("Control+v")
+    fp.wait_for_timeout(400)
+    assert box() == f"One two\n[spoiler]i{linked}n[/spoiler]", box()
+    surface.locator("img").first.click()
+    bubble.locator("button.edit").click()
+    fp.screenshot(path=str(out / "20e-linked-picture.png"))
+    assert bubble.locator("input.url").input_value() == thumb
+    bubble.locator("input.to").fill("example.com/other")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == f"One two\n[spoiler]i[url=https://example.com/other][img]{thumb}[/img][/url]n[/spoiler]", box()
+    surface.locator("img").first.click()
+    bubble.locator("button.edit").click()
+    bubble.locator("input.to").fill("")
+    fp.keyboard.press("Enter")
+    fp.wait_for_timeout(400)
+    assert box() == f"One two\n[spoiler]i[img]{thumb}[/img]n[/spoiler]", box()
+    # the picture's address field at the bottom of what's seen: whole, above its line; it scrolls with the line
+    fp.evaluate(put, "\n".join(f"line {i}" for i in range(60)))
+    fp.wait_for_timeout(400)
+    frame.evaluate("""() => { const s = document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface'); s.scrollTop = 0;
+        const low = s.getBoundingClientRect().bottom - 40; const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT); let t, r = document.createRange();
+        while ((t = w.nextNode())) { r.selectNodeContents(t); if (r.getBoundingClientRect().bottom > low) break; }
+        r.setStart(t, 2); r.collapse(true); s.focus({ preventScroll: true }); const q = s.getRootNode().getSelection(); q.removeAllRanges(); q.addRange(r); }""")
+    more("img")
+    ask.wait_for(timeout=3000)
+    fp.wait_for_timeout(200)
+    fp.screenshot(path=str(out / "20g-picture-at-bottom.png"))
+    fb, a1 = fp.locator("[data-mg-forum-editor] iframe").bounding_box(), ask.bounding_box()
+    assert a1["y"] + a1["height"] <= fb["y"] + fb["height"], f"the field is cut off: {a1} in {fb}"
+    fp.keyboard.type("https://exam")
+    frame.evaluate("document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface').scrollTop = 150")
+    fp.wait_for_timeout(200)
+    a2 = ask.bounding_box()
+    # (above its line before, under it now that there's room: with the line either way)
+    assert a2["y"] != a1["y"], f"the field didn't follow its line: {a1} -> {a2}"
+    frame.evaluate("document.querySelector('g-forum-editor').shadowRoot.querySelector('.surface').scrollTop = 190")
+    fp.wait_for_timeout(200)
+    assert abs(a2["y"] - ask.bounding_box()["y"] - 40) <= 1, "the field didn't scroll with its line"
+    fp.keyboard.type("ple.com/z.png")
+    assert ask.locator("input").input_value() == "https://example.com/z.png", "typing went on after scrolling"
+    fp.keyboard.press("Escape")
+    fp.evaluate(put, f"One two\n[spoiler]i[img]{thumb}[/img]n[/spoiler]")
+    fp.wait_for_timeout(400)
+    # the forum's Postimages button: its row hidden, Picture opens the same window (a stub here), what comes back
+    # goes where the caret was
+    ctx.route("https://postimages.org/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>Upload</title>Postimages (stub)"))
+    fp.evaluate("""() => { const t = document.querySelector('#message'); t.dataset.postimg = 'pi_1'; const d = document.createElement('div');
+        d.id = 'pi-row'; d.innerHTML = '<img alt=""><a href="#" role="button">Add image to post</a>'; t.parentNode.append(d); }""")
+    fp.wait_for_timeout(900)
+    assert not fp.locator("#pi-row").is_visible(), "Postimages' own row still shows"
+    frame.evaluate(caret_at, ["", 4])
+    more("img")
+    ask.locator(".upload").wait_for(timeout=3000)
+    fp.screenshot(path=str(out / "20f-picture-upload.png"))
+    with fp.expect_popup() as pop:
+        ask.locator(".upload").click()
+    up = pop.value
+    up.wait_for_load_state()
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(up.url).query)
+    assert q["pm"] == ["1"] and urllib.parse.unquote(q["forumurl"][0]).startswith(FORUM), q
+    up.evaluate("""([id, text]) => opener.postMessage({ id, message: encodeURIComponent(text) }, '*')""", [q["areaid"][0], linked + "\n"])
+    fp.wait_for_timeout(500)
+    up.close()
+    assert box() == f"One {linked}two\n[spoiler]i[img]{thumb}[/img]n[/spoiler]", box()
+    # the other way back: the window returns to the forum, whose Postimages script adds it to the box and closes it
+    frame.evaluate(caret_at, ["", 2])
+    more("img")
+    with fp.expect_popup() as pop:
+        ask.locator(".upload").click()
+    up = pop.value
+    up.wait_for_load_state()
+    area = urllib.parse.parse_qs(urllib.parse.urlparse(up.url).query)["areaid"][0]
+    up.route(f"{FORUM}/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>Forum</title>"))
+    # (the page goes there itself: a goto, like an address typed in, would lose the window's opener)
+    back_at = f"{FORUM}/forum/posting.php?mode=post&f=1#postimage_id={area}"
+    up.evaluate("(u) => { setTimeout(() => (location.href = u), 0); }", back_at)
+    up.wait_for_url(back_at)
+    with up.expect_event("close"):
+        up.evaluate("""([id, text]) => { const w = opener; w.document.querySelector(`[data-postimg="${id}"]`).value += text;
+            setTimeout(() => window.close(), 50); }""", [area, "[img]https://example.com/c.png[/img]"])
+    fp.wait_for_timeout(1200)
+    # a picture replaced by another file: in its place, its old link gone with it
+    placed = box()
+    surface.locator("a img").first.click()
+    with fp.expect_popup() as pop:
+        bubble.locator("button.swap").click()
+    up = pop.value
+    up.wait_for_load_state()
+    newer = "[url=https://example.com/view/2][img]https://example.com/new.png[/img][/url]"
+    up.evaluate("""([id, text]) => opener.postMessage({ id, message: encodeURIComponent(text) }, '*')""", [area, newer])
+    fp.wait_for_timeout(500)
+    up.close()
+    assert box() == placed.replace(linked, newer), box()
+    fp.evaluate(put, placed)
+    fp.wait_for_timeout(300)
+    assert box() == f"On[img]https://example.com/c.png[/img]e {linked}two\n[spoiler]i[img]{thumb}[/img]n[/spoiler]", box()
+    fp.evaluate(put, f"One [img]https://example.com/b.png[/img] two [img]{pic}[/img] three")
+    fp.wait_for_timeout(400)
+    surface.locator("img").first.click()
+    bubble.locator("button.unlink").click()
+    fp.wait_for_timeout(400)
+    assert box() == f"One  two [img]{pic}[/img] three", box()
+    fp.keyboard.press("Control+z")
+    fp.wait_for_timeout(300)
+    assert box() == f"One [img]https://example.com/b.png[/img] two [img]{pic}[/img] three", box()
     fp.evaluate("""(v) => { const t = document.querySelector('#message'); t.value = v; t.dispatchEvent(new Event('input', { bubbles: true })); }""", kept)
     fp.wait_for_timeout(400)
 

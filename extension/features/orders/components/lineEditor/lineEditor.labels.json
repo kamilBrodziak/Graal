@@ -50,7 +50,7 @@
         "qtyTimes": "{qty} × {unit}",
         "lessDiscount": "− {amount} order discount",
         "shippingShare": "+ shipping share",
-        "shareHow": "{ship} ÷ {n} items",
+        "shareHow": "{ship} ÷ {n} {n|item|items}",
         "bundlePlaceholder": "The bundle's name (English)",
         "currencyTitle": "This line's currency (mixed currencies: ⋯ menu); the totals convert it at your rates",
         "issue_bundleName": "give the bundle a name",

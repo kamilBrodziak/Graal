@@ -40,7 +40,7 @@
         "yours_rating": "A 10 says keep, your average ({average}) is neutral, {low} or lower says sell. Not rated: neutral.",
         "yours_money": "About {cost} (your middle game, with expansions and upgrades) is neutral. Dearer says sell, cheaper says keep.",
         "yours_players": "Says keep when it suits every number of people you play with, sell when it suits none. You mostly play with {n}.",
-        "yours_plays": "{n} plays (your middle game) is neutral. Fewer says sell, more says keep.",
+        "yours_plays": "{n} {n|play|plays} (your middle game) is neutral. Fewer says sell, more says keep.",
         "yours_perPlay": "About {each} a play (your middle game) is neutral. Dearer says sell, cheaper says keep.",
         "yours_weight": "Close to {usual} (BGG's weight of what you usually play) says keep, 1.5 lighter or heavier says sell.",
         "longBreak": "A long break for you:",

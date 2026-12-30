@@ -1,6 +1,6 @@
 {
     "en": {
-        "plays": "{n} plays",
+        "plays": "{n} {n|play|plays}",
         "tab_bought": "Bought",
         "tab_materials": "Materials",
         "tab_insert": "Insert",

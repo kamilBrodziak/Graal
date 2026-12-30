@@ -15,7 +15,7 @@
   const MARK = "mgForum";
   // raise it with any change here, and editor/editor-data.js PAGE_SCRIPT with it: an editor newer than the copy
   // running on the page (Chrome keeps a page's script until Graal is reloaded) says so
-  const VERSION = 6;
+  const VERSION = 7;
   const EDITOR_PAGE = "features/forum-editor/editor/editor.html";
   const EXT_ORIGIN = new URL(chrome.runtime.getURL("")).origin;
   // features/forum-editor/requests.js FORBIDDEN: a request holding one of these is refused
@@ -329,14 +329,75 @@
     for (const [el] of b.hidden) el.style.display = "none";
     b.box.style.width = "100%";
     b.back.style.display = "none";
+    b.returning = true;
     b.wrap.style.display = "";
     outside(b);
+    b.returning = false;
   }
 
+  /** byPage: changed while Graal's editor shows, so not typed by you in the forum's box. */
   function outside(b) {
     if (b.ta.value === b.last) return;
     b.last = b.ta.value;
-    b.frame.contentWindow?.postMessage({ [MARK]: true, push: "source", text: b.ta.value }, EXT_ORIGIN);
+    const byPage = b.wrap.style.display !== "none" && !b.returning;
+    b.frame.contentWindow?.postMessage({ [MARK]: true, push: "source", text: b.ta.value, byPage }, EXT_ORIGIN);
+  }
+
+  /* ---------- the forum's Postimages button ("Add image to post") ---------- */
+  const POSTIMAGES = "https://postimages.org";
+  /**
+   * Graal's Picture button does what it does, putting the picture at the caret: the forum's own row goes while the
+   * editor shows (it comes some time after the page). Its script marks the box it serves.
+   */
+  function findUploader(b) {
+    if (b.uploader || !b.ta.dataset.postimg) return;
+    b.uploader = true;
+    const row = [...b.ta.parentNode.children].find((el) => el.querySelector(':scope > img + a[role="button"]'));
+    if (row) {
+      b.hidden.push([row, row.style.display]);
+      if (b.wrap.style.display !== "none") row.style.display = "none";
+    }
+    b.frame.contentWindow?.postMessage({ [MARK]: true, push: "uploader" }, EXT_ORIGIN);
+  }
+
+  /**
+   * Postimages' upload window, opened as its script does: you choose the files there (its terms allow no uploads by a
+   * program). Their BBCode comes back in one of two ways: a message to this page (uploaded), or the window comes back to
+   * the forum, where Postimages' script adds it to the box with this id and closes the window (outside() sees it).
+   */
+  function openUpload(b) {
+    const src = [...document.scripts].map((s) => s.src).find((u) => /postim/i.test(u)) || "";
+    const options = (src.split("/").pop() || "").replace(/\.js.*$/, "").split("-");
+    const params = new URLSearchParams({
+      mode: options[0] || "phpbb3",
+      areaid: b.ta.dataset.postimg,
+      hash: "1",
+      pm: "1",
+      lang: lang === "pl" ? "polish" : "english",
+      code: options.includes("hotlink") ? "hotlink" : "thumb",
+      // (encoded twice, as its script sends it)
+      forumurl: encodeURIComponent(location.href),
+    });
+    b.upload?.close();
+    b.upload = window.open(
+      `${POSTIMAGES}/upload?${params}`,
+      b.ta.dataset.postimg,
+      "scrollbars=1,resizable=1,width=690,height=620",
+    );
+    return !!b.upload;
+  }
+
+  /** What Postimages' window sends back: only from the window opened here. */
+  function uploaded(e) {
+    const b = [...boxes.values()].find((x) => x.upload && x.upload === e.source);
+    if (!b || e.data?.id !== b.ta.dataset.postimg || typeof e.data.message !== "string") return;
+    let text = e.data.message;
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      // (a stray % in it: as it is)
+    }
+    b.frame.contentWindow?.postMessage({ [MARK]: true, push: "uploaded", text }, EXT_ORIGIN);
   }
 
   function scan() {
@@ -368,6 +429,7 @@
         // the editor starts without them after a moment; they follow when they come (push "resources")
         ...(await atMost(resources, 2500, {})),
         text: b.ta.value,
+        uploader: !!b.uploader,
         textName: b.ta.name,
         host: location.host,
         origin: location.origin,
@@ -380,6 +442,7 @@
       b.ta.dispatchEvent(new Event("change", { bubbles: true }));
       return true;
     }
+    if (cmd === "upload") return openUpload(b);
     if (cmd === "native") {
       native(b);
       return true;
@@ -418,6 +481,7 @@
     }
   }
   async function onMessage(e) {
+    if (e.origin === POSTIMAGES) return uploaded(e);
     if (e.origin !== EXT_ORIGIN || !e.data?.[MARK] || !e.data.cmd) return;
     const b = boxOfFrame(e.source);
     if (!b) return;
@@ -463,7 +527,14 @@
     });
     observer.observe(document.body, { childList: true, subtree: true });
     // a change made by a script that doesn't send "input" (setting .value)
-    poll = setInterval(() => boxes.forEach((b) => outside(b)), 700);
+    poll = setInterval(
+      () =>
+        boxes.forEach((b) => {
+          outside(b);
+          findUploader(b);
+        }),
+      700,
+    );
   }
 
   window.__mgForumEditor = { dispose };

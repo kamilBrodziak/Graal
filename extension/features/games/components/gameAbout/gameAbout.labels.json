@@ -27,7 +27,7 @@
         "yourCopies": "Your copies on BGG",
         "yourCopy": "Your copy",
         "copyN": "Copy {n}",
-        "quantity": "{n} copies",
+        "quantity": "{n} {n|copy|copies}",
         "from": "From: {from}",
         "location": "Kept: {where}",
         "value": "Current value: {value}",

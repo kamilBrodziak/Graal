@@ -50,6 +50,7 @@ export const FORUM_EDITOR = {
   fields: "-> the posting form's fields [[name, value]]",
   post: "the forum's preview { body } -> { status, text } (refused when the body would post, send or save a draft)",
   get: "a lookup on the forum's own address { url } (@mention names) -> { status, text }",
+  upload: "Postimages' own upload window (a forum with its button); what you upload there comes back (push: uploaded)",
   native: "the forum's own box and buttons back (a button there returns to Graal's editor)",
 };
 

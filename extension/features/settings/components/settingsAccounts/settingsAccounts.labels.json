@@ -23,7 +23,8 @@
         "noToken": "No token yet.",
         "tokenRemoved": "Token removed.",
         "tokenToast": "BGG token saved",
-        "bggApi": "boardgamegeek.com/using_the_xml_api"
+        "bggApi": "boardgamegeek.com/using_the_xml_api",
+        "bggOnlyToken": "The export has your games, ratings and number of plays, but no covers, plays one by one, designers, mechanics, descriptions, box sizes or expansions you're missing."
     },
     "pl": {
         "sites": "Printables i MakerWorld",
@@ -48,6 +49,7 @@
         "tokenSaved": "Token zapisany w tej przeglądarce.",
         "noToken": "Brak tokenu.",
         "tokenRemoved": "Token usunięty.",
-        "tokenToast": "Zapisano token BGG"
+        "tokenToast": "Zapisano token BGG",
+        "bggOnlyToken": "W eksporcie są gry, oceny i liczba rozgrywek, ale nie ma okładek, poszczególnych rozgrywek, autorów, mechanik, opisów, rozmiarów pudełek ani brakujących dodatków."
     }
 }

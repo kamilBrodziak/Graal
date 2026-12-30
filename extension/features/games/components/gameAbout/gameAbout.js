@@ -1,11 +1,13 @@
 // <g-game-about>: the General tab – what BGG says about the game (its blurb; players, the counts the community finds
 // best, time, age, weight, categories, mechanics, how much it depends on its language, the languages it's out in, the
 // box), your copies in your BGG collection (edition, where from, condition, comments – when it's there more than
-// once, each) and its editions in your languages. Details come with Sync.
+// once, each) and its editions in your languages. Details come with Sync; the CSV export has some of them (players,
+// time, weight, the community's polls).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { boxOf, boxText, countsText, statusList, yearText } from '../../bgg.js';
 import { pricesOn } from '../../view.js';
 import { money } from '../../games-data.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 /** "60–90" or "60" (a range BGG gives as two numbers). */
 const range = (a, b) => (!a && !b ? '' : !b || a === b ? String(a || b) : !a ? String(b) : `${a}–${b}`);
@@ -17,9 +19,9 @@ export class GameAbout extends Component {
     static sheets = ['../games.css'];
     item = prop();
 
-    /** Details haven't been read from BGG yet (the next Sync reads them). */
+    /** Said while its details weren't read from BGG: they come with the next Sync, or need one that works. */
     get noDetails() {
-        return !this.item.detailsAt;
+        return this.item.detailsAt ? '' : syncNote('details', this.labels.noDetails);
     }
 
     get facts() {

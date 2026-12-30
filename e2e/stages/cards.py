@@ -63,6 +63,10 @@ def run(T, v):
     # the wishlist too, kept after a reload; none picked: nothing to start
     menu.locator("input[value=wishlist]").check()
     assert pages() > owned, deep_text(menu)
+    # the small risk with BGG, said before you start; more on its ?
+    assert "small risk that BGG" in deep_text(menu.locator(".note")), deep_text(menu)
+    menu.locator(".note g-help-tip .help").hover()
+    assert "crawler" in menu.locator(".note g-help-tip .tip").inner_text()
     page.screenshot(path=str(out / "09k-card-counts.png"))
     page.wait_for_timeout(1200)
     page.reload()

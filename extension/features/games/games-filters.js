@@ -1,6 +1,7 @@
 // Games page · the filters on your games: a row's facts for filters.js, the choices each filter has on the open tab and
 // the page's filters (`filters`: app/page-filters.js – the column menus and the Filters panel change the same ones).
 import { pageFilters } from "../../app/page-filters.js";
+import { dataVersion } from "../../app/reactive-state.js";
 import { moduleLabels } from "../../core/ui/component/labels.js";
 import { statusList } from "./bgg.js";
 import { SLEEVED, sleevedState } from "./cards.js";
@@ -8,6 +9,7 @@ import { FILTERS, GROUPS, SALE_HOW, TESTS, valuesOf } from "./filters.js";
 import { soldHere, soldOf } from "./sold.js";
 import { view, tabOf, lacks } from "./view.js";
 import {
+  raw,
   tabGames,
   kidsOf,
   ownKidsOf,
@@ -27,10 +29,29 @@ import {
 
 const labels = await moduleLabels(import.meta.url);
 
+/** A filter on what only BGG's API tells -> a game that has it. */
+const FROM_API = {
+  mechanic: (it) => it.mechanics?.length,
+  category: (it) => it.categories?.length,
+  designer: (it) => it.designers?.length,
+  lastPlayed: (it) => it.lastPlayed,
+};
+let known = { at: -1, ids: new Set() };
+/** Some game has what the filter is about: a collection from a CSV export has no designers, for one. */
+function hasData(id) {
+  if (!FROM_API[id]) return true;
+  if (known.at !== dataVersion.value) {
+    const items = Object.values(raw().items);
+    known = { at: dataVersion.value, ids: new Set(Object.keys(FROM_API).filter((k) => items.some(FROM_API[k]))) };
+  }
+  return known.ids.has(id);
+}
+
 /** The filter counts on the open tab. */
 function here(id) {
   const f = FILTERS[id];
   if (f.prices && !tabOf().tiles) return false;
+  if (!hasData(id)) return false;
   if (id === "sleeves" && !showSleeves()) return false;
   if (["sale", "soldOn"].includes(id) && !soldHere()) return false;
   return !tabOf().universal || !!f.own;

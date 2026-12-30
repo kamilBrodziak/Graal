@@ -6,6 +6,7 @@ import { saveSettings } from '../../../../app/state.js';
 import { rs } from '../../../../app/reactive-state.js';
 import { TABS, view, missing, rows, hidePromos } from '../../buy-data.js';
 import { wantCount } from '../../../posts/posts-data.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 export class BuyPage extends Component {
     static uses = { 'g-market-head': '../../../sell/components/marketHead/marketHead.js', 'g-post-view': '../../../posts/components/postView/postView.js' };
@@ -37,7 +38,7 @@ export class BuyPage extends Component {
     get unread() {
         if (this.onWant) return '';
         const n = missing().unread;
-        return n ? format(this.labels.unread, { n }) : '';
+        return n ? syncNote('expansions', format(this.labels.unread, { n })) : '';
     }
 
     get hidePromos() {

@@ -20,7 +20,7 @@
         "none": "— none —",
         "dir": "{name} · {n}",
         "dirSell": "{name} · {n} (sell, excluded)",
-        "read": "Read {date}: {n} model files",
+        "read": "Read {date}: {n} model {n|file|files}",
         "biggest": "biggest part {part} → min. bed {x} × {y} mm",
         "diagonal": "fits diagonally on a {n} × {n} mm bed",
         "rotated": "measured as rotated on the 3MF plate: {parts}",

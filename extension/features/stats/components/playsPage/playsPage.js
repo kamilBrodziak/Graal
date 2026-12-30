@@ -5,6 +5,7 @@ import { raw } from '../../../games/games-data.js';
 import { lacksPlayers } from '../../../games/plays.js';
 import { view, allRows, search } from '../../plays-data.js';
 import { filters } from '../../plays-filters.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 export class PlaysPage extends Component {
     view = view;
@@ -15,7 +16,7 @@ export class PlaysPage extends Component {
     }
 
     get noneText() {
-        return raw().plays ? this.labels.noPlays : this.labels.notRead;
+        return raw().plays ? this.labels.noPlays : syncNote('plays', this.labels.notRead);
     }
 
     get lacksPlayers() {

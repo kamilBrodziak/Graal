@@ -48,6 +48,7 @@ extension/
   manifest.json, background.js   context menu / shortcut (capture an order), runtime messages
   app/        the Graal tab: app.js (router, refreshing a page in place), routes.js (the pages: `"model/:id"`…), state.js (the tab's singleton: loaded data, saving, start-up
               work, `app`), profiles.js (open / create / rename a profile: every tab opens again on it), reactive-state.js (the data as components see it: rs.bgg, rs.settings, dataVersion),
+              bgg-sync.js (BGG sync works: a username and token; else what needs it is hidden or says so),
               features.js (Settings › Features: which parts of Graal are on, privacy), page-filters.js (a page's filters and saved sets of them),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
               menu.js (the sidebar: narrow / wide, the page shown), tokens.css (the design tokens: every colour, size and space), app.css (what every page shares), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch)
@@ -55,7 +56,7 @@ extension/
               data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
               tabs, component/: the component framework), vendor/ (@vue/reactivity)
   components/ shared components (tab bar, stat tiles, switch, menu button, translatable field, rich text, column
-              headers, photo editor, filter chips, filter panel, search field, fold card, confirm bar, popup, icon): knows no feature
+              headers, photo editor, filter chips, filter panel, search field, fold card, confirm bar, popup, icon, link bubble): knows no feature
   features/
     orders/   capturing shop orders: reader/ + rules/ (JSON), page/ (page scripts), capture/ (the panel), data,
               purchases, Orders page, Recheck

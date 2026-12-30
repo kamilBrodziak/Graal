@@ -9,7 +9,7 @@
                 </template>
             </dl>
         </template>
-        <p class="small muted" g:else>{labels.noRatings}</p>
+        <p class="small muted" g:else>{noRatings}</p>
         <div class="facts-head">{labels.playsHead}</div>
         <dl class="facts">
             <template g:for={plays} g:item="p" key={p.id}>
@@ -17,7 +17,7 @@
                 <dd data-play={p.id}>{p.value}</dd>
             </template>
         </dl>
-        <p class="small muted" g:if={noPlaysRead}>{labels.noPlaysRead}</p>
+        <p class="small muted" g:if={noPlaysRead}>{noPlaysRead}</p>
         <p class="small" g:if={playsLink}><a class="gplays" href={playsLink}>{labels.allPlays}</a></p>
     </div>
     <div class="gcharts" g:if={hasCharts}>

@@ -1,0 +1,40 @@
+{
+  "en": {
+    "b": "Bold",
+    "i": "Italic",
+    "u": "Underline",
+    "s": "Strikethrough",
+    "quote": "Quote",
+    "code": "Code",
+    "list": "Bulleted list",
+    "olist": "Numbered list",
+    "spoiler": "Spoiler",
+    "url": "Link",
+    "img": "Picture",
+    "media": "Media",
+    "upload": "Upload pictures",
+    "also_url": "address",
+    "also_img": "image photo",
+    "also_media": "video film youtube",
+    "also_upload": "file image photo"
+  },
+  "pl": {
+    "b": "Pogrubienie",
+    "i": "Kursywa",
+    "u": "Podkreślenie",
+    "s": "Przekreślenie",
+    "quote": "Cytat",
+    "code": "Kod",
+    "list": "Lista punktowana",
+    "olist": "Lista numerowana",
+    "spoiler": "Spoiler",
+    "url": "Link",
+    "img": "Obrazek",
+    "media": "Media",
+    "upload": "Wgraj obrazki",
+    "also_url": "adres",
+    "also_img": "zdjęcie picture image",
+    "also_media": "film wideo youtube",
+    "also_upload": "plik zdjęcie upload"
+  }
+}

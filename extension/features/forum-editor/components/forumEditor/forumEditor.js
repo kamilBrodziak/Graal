@@ -18,8 +18,11 @@ import {
     typedSmiley,
     typedListMark,
     undoListMark,
+    closeUnknown,
+    uploadPictures,
 } from '../../editor/editor-data.js';
-import { inList, command, unwrapBlockAtStart } from '../../editor/surface.js';
+import { typedSlash, slashKey, pickSlash, closeSlash, placeSlash } from '../../editor/commands.js';
+import { inList, command, unwrapBlockAtStart, richSurface } from '../../editor/surface.js';
 
 /** Keys with Ctrl (⌘ on a Mac) -> what they do; by the key's place, so they work with any keyboard layout. */
 const SHORTCUTS = {
@@ -39,6 +42,7 @@ const NAMES_WIDTH = 200;
 export class ForumEditor extends Component {
     static sheets = ['../../../../core/ui/rich-surface.css'];
     fe = fe;
+    rich = richSurface;
     drawn = false;
 
     get hasUnknown() {
@@ -77,25 +81,31 @@ export class ForumEditor extends Component {
     }
 
     get namesAt() {
-        // the editor is a frame of its own, which cuts what goes past its edge: over the line when there's no room under it
-        const { x, top, bottom } = fe.mention;
-        const under = innerHeight - bottom - 8;
-        const up = under < NAMES_HEIGHT && top - 8 > under;
-        return {
-            left: `${Math.round(Math.max(4, Math.min(x, innerWidth - NAMES_WIDTH)))}px`,
-            top: up ? 'auto' : `${Math.round(bottom + 4)}px`,
-            bottom: up ? `${Math.round(innerHeight - top + 4)}px` : 'auto',
-            maxHeight: `${Math.round(Math.min(NAMES_HEIGHT, up ? top - 8 : under))}px`,
-        };
+        return this.listAt(fe.mention);
+    }
+
+    get hasCommands() {
+        return !fe.slash.away && fe.slash.items.length > 0;
+    }
+
+    get commands() {
+        return fe.slash.items.map((c, i) => ({ ...c, cls: i === fe.slash.at ? 'on' : '' }));
+    }
+
+    get commandsAt() {
+        return this.listAt(fe.slash);
     }
 
     connectedCallback() {
         // leaving the editor for the forum's page (the frame loses focus) counts as leaving the box too
         this.listen(window, 'blur', () => this.leave());
         this.listen(window, 'resize', placeMention);
+        this.listen(window, 'resize', placeSlash);
     }
 
     renderedCallback() {
+        // the arrows went past what the list shows
+        this.refs.commands?.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
         if (this.drawn || !this.refs.surface) return;
         this.drawn = true;
         surfaceReady(this.refs.surface);
@@ -105,20 +115,34 @@ export class ForumEditor extends Component {
         teach();
     }
 
+    closeBanner() {
+        closeUnknown();
+    }
+
+    closeTaught() {
+        fe.taught = null;
+    }
+
+    /** Another file in a picture's place. */
+    swapPicture(e) {
+        uploadPictures(e.detail);
+    }
+
     edit(e) {
         if (e.inputType === 'insertText' && !typedListMark()) typedSmiley();
         edited();
+        typedSlash(e);
     }
 
-    /** The preview follows the editor's scrolling (by how far down it is), the names their line. */
+    /** The preview follows the editor's scrolling, the names their line. */
     follow(e) {
-        const el = e.currentTarget;
-        const room = el.scrollHeight - el.clientHeight;
-        fe.scroll = room > 0 ? el.scrollTop / room : 0;
+        fe.scroll = e.currentTarget.scrollTop;
         placeMention();
+        placeSlash();
     }
 
     keys(e) {
+        if (slashKey(e)) return;
         if (undoListMark(e)) return;
         if (fe.mention.items.length && !fe.mention.away) {
             if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -163,6 +187,7 @@ export class ForumEditor extends Component {
 
     leave() {
         closeMention();
+        closeSlash();
         if (fe.tab === 'forum') forumPreview();
     }
 
@@ -184,5 +209,22 @@ export class ForumEditor extends Component {
     pickName(e, { n }) {
         e.preventDefault();
         pickMention(n);
+    }
+
+    pickCommand(e, { c }) {
+        e.preventDefault();
+        pickSlash(c);
+    }
+
+    /** Where a list goes by its line: the editor is a frame of its own, which cuts what goes past its edge, so over the line when there's no room under it. */
+    listAt({ x, top, bottom }) {
+        const under = innerHeight - bottom - 8;
+        const up = under < NAMES_HEIGHT && top - 8 > under;
+        return {
+            left: `${Math.round(Math.max(4, Math.min(x, innerWidth - NAMES_WIDTH)))}px`,
+            top: up ? 'auto' : `${Math.round(bottom + 4)}px`,
+            bottom: up ? `${Math.round(innerHeight - top + 4)}px` : 'auto',
+            maxHeight: `${Math.round(Math.min(NAMES_HEIGHT, up ? top - 8 : under))}px`,
+        };
     }
 }

@@ -1,7 +1,7 @@
 {
     "en": {
-        "kids": "{n} expansions & upgrades",
-        "plays": "{n} plays",
+        "kids": "{n} {n|expansion or upgrade|expansions & upgrades}",
+        "plays": "{n} {n|play|plays}",
         "expansion": "Expansion",
         "kidsWithoutPrice": "{n} of its expansions & upgrades without a price",
         "universal": "universal upgrade",

@@ -11,7 +11,7 @@
         </select>
         <input type="text" name="name" class="nm" value={it.name} placeholder={labels.name} oninput={setItem} />
         <input type="text" name="lang" class="sm" value={it.lang} placeholder={labels.lang} title={labels.langHint} oninput={setItem} />
-        <input type="text" name="note" value={it.note} placeholder={labels.note} oninput={setItem} />
+        <input type="text" name="note" value={it.note} placeholder={labels.note} title={labels.noteTitle} oninput={setItem} />
         <input type="number" min="0" step="any" class="sm" g:if={priced} value={it.price} placeholder={currency} title={labels.price}
                oninput={setItemPrice} />
         <button type="button" class="icon danger" title={labels.removeItem} onclick={removeItem}>×</button>

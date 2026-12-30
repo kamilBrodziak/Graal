@@ -2,7 +2,7 @@
     "en": {
         "noPrices": "No prices yet: add the game to an order (Bought tab).",
         "total": "Total",
-        "perPlay": "per play ({n} plays)",
+        "perPlay": "per play ({n} {n|play|plays})",
         "ofAverage": "of the tab's average game ({avg})",
         "rank": "{rank} of {of}",
         "byTotal": "by total in this tab",

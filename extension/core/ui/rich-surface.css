@@ -1,3 +1,11 @@
+/* a picture that doesn't load still has a place to click */
+.surface img:not([data-smiley]) {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  background: var(--color-surface-soft);
+  cursor: pointer;
+}
 /* What a rich text area's blocks look like while selected or with the caret beside them (rich-blocks.js). */
 .surface .picked {
   outline: 2px solid var(--color-accent);

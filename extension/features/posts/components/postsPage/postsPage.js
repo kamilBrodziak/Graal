@@ -5,6 +5,7 @@ import { Component } from '../../../../core/ui/component/component.js';
 import { periodName } from '../../period.js';
 import { view, period, periodList, parts, setPart, canPrice, showPrices, setPrices, playsUnread } from '../../posts-data.js';
 import { rs } from '../../../../app/reactive-state.js';
+import { bggSync, syncNote } from '../../../../app/bgg-sync.js';
 
 export class PostsPage extends Component {
     static uses = { 'g-stats-head': '../../../stats/components/statsHead/statsHead.js' };
@@ -34,8 +35,10 @@ export class PostsPage extends Component {
         return showPrices();
     }
 
+    /** Said while the plays weren't read: when Played is ticked, or can't be offered at all. */
     get noPlays() {
-        return playsUnread() && this.parts.some(p => p.id === 'played' && p.on);
+        const wanted = !bggSync() || this.parts.some(p => p.id === 'played' && p.on);
+        return playsUnread() && wanted ? syncNote('played', this.labels.noPlays) : '';
     }
 
     pickKind(e) {

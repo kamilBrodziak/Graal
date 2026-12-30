@@ -38,7 +38,7 @@
         "files": "Files",
         "filesNew": "Everything goes up – a new listing.",
         "everyFile": "Every file is offered.",
-        "filesSame": "{n} files unchanged – not uploaded again.",
+        "filesSame": "{n} {n|file|files} unchanged – not uploaded again.",
         "byContent": "(compared by content)",
         "byList": "(compared with the site's list by date, name and folder)",
         "k_changed": "Changed",

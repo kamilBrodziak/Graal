@@ -19,7 +19,7 @@ and sell games on sale portals. Everything stays on your computer: no server, no
 5. Optional, in **Settings**:
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
-     instead).
+     instead: no covers, plays one by one, designers, mechanics, descriptions, box sizes or missing expansions).
    - **Languages**, **Currencies**, **Materials** (sleeves, your filaments and their prices), **Portals** (where you sell).
 6. Click **Sync** in the sidebar to bring in your games and published listings.
 
@@ -55,7 +55,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
   it, counts in that game's total and as one game fewer (Stats too); ⋯ **Back to its own row** undoes it.
 - **Card counts…** reads how many cards your games, expansions and promos have, and their sizes, from BGG, one game's page
   at a time, for the games you own, preordered, had or want to buy (any of them together): you check them, fill in what BGG
-  doesn't have, and click to save and open the next. New expansions are picked up next time.
+  doesn't have, and click to save and open the next. New expansions are picked up next time. There's a small risk that BGG
+  could block an account for it, though it goes at about the speed of doing it by hand.
 - It also shows what you saved before and where BGG differs now, to keep yours or take BGG's; **Check the counted ones
   again** goes through all your games that way.
 - A game's **Materials** tab lists its cards by size and suggests the sleeves that fit (from **Settings › Materials**);
@@ -248,8 +249,15 @@ then click ↻ on Graal's card in `chrome://extensions`.
   BBCode buttons. Only phpBB forums are supported for now.
 - Beside it, your post **As you type** or **As on the forum** (the forum's own preview).
 - Only the forum's own tags, sizes and smilies are offered; typing **@** suggests names to mention.
+- What's used less (pictures, media, lists, code, the forum's own tags) is under **More**.
+- Typing **/** at a line's start or after a space lists what the toolbar has (**/sp** for a spoiler); a "/" inside your text
+  stays text.
 - Word-processor keys: Ctrl+B / I / U (on the word the caret is in), Ctrl+K for a link, Tab / Shift+Tab in a list;
   `1. ` or `- ` at a line's start makes a list, and a typed `:D` becomes the forum's smiley.
+- With the caret in a link, a small box under it opens, changes or removes it, and can name it after its page's title
+  (also in Graal's own text editors). A click on a picture opens the same box: open, change its address or link, remove.
+- **Picture** takes an address or, on forums with the Postimages button, files from your computer (in Postimages' own
+  window); they go where your cursor is. A picture's box can replace it with another file.
 - Pasting keeps bold, italic, links and lists; copying gives other editors the formatting and plain boxes the BBCode.
 - A click on a quote's, spoiler's or code's heading selects all of it, to copy, cut or delete it whole; the arrows put
   the caret beside one that's first or last: type there, Enter adds an empty line, Backspace / Delete take one away.
@@ -264,7 +272,8 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - **Sync** updates your BGG collection and plays, your listings' links and dates and the other people's inserts you
   added; it can run by itself weekly or monthly.
-- It asks first: **Normal sync** (only what changed on BGG – quick) or **Complete sync** (everything again, including
+- Reading BGG needs your username and an API token; without them it asks for your collection's CSV export.
+- With them it asks first: **Normal sync** (only what changed on BGG – quick) or **Complete sync** (everything again, including
   games you removed on BGG and price or comment edits).
 - When it's done, click a step (such as **BoardGameGeek collection**) to see exactly what was synced.
 - Point at **Sync** in the sidebar to see when it last ran.
@@ -294,6 +303,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - Graal never presses a site's final Publish / Submit button; the forum editor only asks the forum for previews,
   a few at a time.
+- Naming a link after its page reads that one page, without your sign-in there, only when you click for it.
 - On shops it only reads products (names, descriptions, photos, prices) and order dates: never your address, and it
   clicks nothing.
 - What it does on its own (a scheduled Sync, applying captured orders, data clean-ups) is listed in the **Log**.

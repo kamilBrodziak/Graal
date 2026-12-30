@@ -14,15 +14,15 @@
         "filesPage": "Files page ↗",
         "addFiles": "Add files…",
         "addFilesTitle": "Files you downloaded (3MF, STL, a ZIP – unpacked) copied into the insert's folder",
-        "added": "Added {n} files",
+        "added": "Added {n} {n|file|files}",
         "analyze": "Analyze",
         "analyzeTitle": "Read the files for the filament: a sliced 3MF's, else an estimate from the STLs",
         "printablesHint": "Printables lets only its own page download: download there (Files page ↗), then Add files….",
         "gramsRead": "{g} g of filament (from the 3MF)",
         "gramsEstimated": "~{g} g of filament (estimated)",
         "noGrams": "No filament amount in the files",
-        "plates": "{n} plates",
-        "parts": "{n} parts"
+        "plates": "{n} {n|plate|plates}",
+        "parts": "{n} {n|part|parts}"
     },
     "pl": {
         "files": "Pliki",

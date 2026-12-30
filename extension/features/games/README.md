@@ -90,6 +90,10 @@ when what they read changes: a handler changes the data (through the proxies) an
 
 - The XML API (v1 and v2) returns 401 without a registered-app token (checked 2026-11-26). Don't probe BGG's
   undocumented internal endpoints. The token is in chrome.storage `bggToken`, never in the config folder.
+- Without a token there's only the CSV export. `parseCollectionCsv` reads its `facts` (players, time, the polls, your
+  edition's publishers) into the fields the details have, until details are read. Not in it: covers, plays one by one,
+  designers, mechanics, categories, descriptions, box sizes, the first release's year, expansions not in the collection.
+  What's built on those is hidden or explained in a line: `bggSync()` / `syncNote()` (app/bgg-sync.js).
 - Years: `year` is your edition's (the collection / CSV give it; with a version chosen on BGG it's the version's), `yearFirst` the first release's (`/thing` details, never written to `year` unless it's empty). `yearText(it)` shows both. Items with details but no `yearFirst` are read again once (`needsDetails`).
 - `paid.variant`: which version you have; ⑂ Variant in the capture panel / order editor. A CSV import or captured price never drops it.
 - `mergeCollection` keeps one entry per BGG id; each collection entry of it (BGG lets a game be in your collection

@@ -89,6 +89,35 @@ export function parseCsv(text, sep = ",") {
   return rows.filter((r) => r.some((x) => x.trim()));
 }
 
+/** BGG's words for how much a game depends on its language -> the poll's level (1 none … 5), as the API gives it. */
+const LANGUAGE_LEVELS = [/^no necessary/i, /^some necessary/i, /^moderate/i, /^extensive/i, /^unplayable/i];
+
+/**
+ * What the CSV export knows of a game itself, in the fields /thing details have (mergeDetails); without an API token
+ * it's all there is: player counts, time, the polls, your edition's publishers. BGG writes 0 for what it doesn't know.
+ * @param {(k: string) => string} get a column's value @param {string[]} publishers
+ */
+function csvFacts(get, publishers) {
+  const n = (/** @type {string} */ k) => num(get(k)) || null;
+  const counts = (/** @type {string} */ k) =>
+    get(k)
+      .split(",")
+      .map((x) => x.trim())
+      .filter(Boolean);
+  const best = counts("bggbestplayers");
+  const recommended = counts("bggrecplayers");
+  const age = parseInt(get("bggrecagerange"), 10) || null;
+  const language = LANGUAGE_LEVELS.findIndex((re) => re.test(get("bgglanguagedependence"))) + 1 || null;
+  return {
+    minPlayers: n("minplayers"),
+    maxPlayers: n("maxplayers"),
+    minPlayTime: n("minplaytime") ?? n("playingtime"),
+    maxPlayTime: n("maxplaytime") ?? n("playingtime"),
+    polls: best.length || recommended.length || age || language ? { best, recommended, age, language } : null,
+    publishers,
+  };
+}
+
 /**
  * BGG collection CSV export -> one row per entry, like parseCollectionXml. Columns are looked up by header name
  * (objectname, objectid, collid, own, prevowned, …, yearpublished, itemtype / subtype, rating, pricepaid, version_…).
@@ -155,6 +184,7 @@ export function parseCollectionCsv(text) {
         privateComment: get(r, "privatecomment"),
         condition: get(r, "conditiontext"),
         wishlistComment: get(r, "wishlistcomment"),
+        facts: csvFacts((k) => get(r, k), list(get(r, "version_publishers"))),
       };
     });
 }
@@ -248,6 +278,8 @@ export function mergeCollection(db, incoming, source, opts = {}) {
     t.status = Object.fromEntries(STATUS_KEYS.map((k) => [k, statuses.some((s) => !!s?.[k])]));
     const ratings = (fresh.length ? t.copies : rows).map((c) => c.rating).filter((n) => n);
     t.rating = ratings.length ? Math.max(...ratings) : null;
+    // the CSV's own facts, until the API's details (which know more) are read
+    if (main.facts && !t.detailsAt) for (const [k, v] of Object.entries(main.facts)) setIf(t, k, v);
     if (main.ratings) t.ratings = { ...(t.ratings || {}), ...main.ratings };
     t.inCollection = true;
     if (!t.sources.includes(source)) t.sources.push(source);

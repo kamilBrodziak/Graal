@@ -26,6 +26,19 @@ const PATHS = {
     profile: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.5c.5-4 3.5-6 7.5-6s7 2 7.5 6',
     left: 'M15 5l-7 7 7 7',
     right: 'M9 5l7 7-7 7',
+    // an arrow out of a box
+    open: 'M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9',
+    // a painter's palette
+    palette: 'M12 3a9 9 0 1 0 0 18c1.6 0 2-1.1 1.5-2.3-.6-1.4.3-2.7 1.9-2.7H18a3 3 0 0 0 3-3c0-5.6-4-10-9-10zM7.2 12.5h.01M9 8h.01M14 7.2h.01M17 10.5h.01',
+    // an arrow up from a tray
+    upload: 'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5',
+    // a pencil
+    edit: 'M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5',
+    trash: 'M4.5 7h15M9 7V4h6v3M6.5 7l1 13.5h9l1-13.5M10 11v6M14 11v6',
+    check: 'M5 12.5l4.5 4.5L19 7',
+    close: 'M6 6l12 12M18 6L6 18',
+    // a wand with sparks
+    wand: 'M4 20L14.5 9.5M17 3v4M15 5h4M20 11v3M18.5 12.5h3M9 3.5v3M7.5 5h3',
 };
 
 export class Icon extends Component {

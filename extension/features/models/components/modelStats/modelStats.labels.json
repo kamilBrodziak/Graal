@@ -15,7 +15,7 @@
         "site_makerworld": "MakerWorld",
         "notOn": "Not on {site} yet.",
         "siteWaiting": "Its numbers on {site} come with the next ↻ Sync.",
-        "monthsUp": "{n} months up",
+        "monthsUp": "{n} {n|month|months} up",
         "downloads": "Downloads",
         "likes": "Likes",
         "makes": "Makes",

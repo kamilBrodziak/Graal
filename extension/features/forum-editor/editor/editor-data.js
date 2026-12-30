@@ -17,7 +17,7 @@ import {
   LIMITS,
 } from "../requests.js";
 import { teachForum } from "../profiles.js";
-import { send, whenSourceChanges, whenResourcesCome } from "./bridge.js";
+import { send, whenSourceChanges, whenResourcesCome, whenUploader } from "./bridge.js";
 import { ask, postPreview, getLookup } from "./forum.js";
 import { spoilerLongQuotes } from "../quote-reply.js";
 import {
@@ -29,6 +29,8 @@ import {
   insertPasted,
   smileyBeforeCaret,
   selectedFragment,
+  hadCaret,
+  richSurface,
   listMarkBeforeCaret,
   command,
   caretOffset,
@@ -38,6 +40,7 @@ import {
   record,
 } from "./surface.js";
 import { bbcodeOfHtml, copyOf } from "./clipboard.js";
+import { selectPicture } from "../../../core/ui/rich-links.js";
 
 /**
  * page: what the forum's page offers (tags, sizes, smilies, img / url, mention, sheets, text name);
@@ -48,7 +51,7 @@ import { bbcodeOfHtml, copyOf } from "./clipboard.js";
  * mention: the names offered for the @name being typed (loading: asked, none to show yet), its line's place.
  */
 /** The page script this editor works with (page/editor.js VERSION). */
-export const PAGE_SCRIPT = 6;
+export const PAGE_SCRIPT = 7;
 
 export const fe = reactive({
   ready: false,
@@ -61,26 +64,32 @@ export const fe = reactive({
   taught: null,
   looks: {}, // what the forum makes of the tags taught there (profiles.js), for the As you type preview
   tab: "local",
-  scroll: 0, // how far down the editor is scrolled (0 – 1): the preview follows
+  scroll: 0, // how far down the editor is scrolled (px): the preview follows (preview-scroll.js)
+  uploads: false, // the forum has Postimages' button: Picture offers its upload window
   asking: "", // the toolbar's address field: url | img | media (a button or Ctrl+K)
   localVersion: 0,
   forum: { html: null, errors: [], text: null, failed: "" },
   loading: false,
   waiting: null,
   mention: noMention(),
+  slash: { items: [], at: -1, x: 0, top: 0, bottom: 0, away: false }, // the "/" list (commands.js)
 });
 
 /** The tags the forum knows (its page's and phpBB's own, plus what was taught), and the ones it doesn't. */
 let known = new Set();
 let unsupported = [];
+/** Tags whose banner you closed: not asked about again until the page is opened again. @type {string[]} */
+let closedTags = [];
 /** The text as a tree (the previews draw it). */
 let tree = [];
 export const currentTree = () => tree;
 
 /** The page says what it offers; the editor starts with the box's text. -> false when there's no page to edit */
 export async function init() {
+  whenUploader({ found: () => (fe.uploads = true), uploaded: (text) => insertUploaded(text.trim()) });
   const page = await send("init");
   if (!page || page.__error) return false;
+  if (page.uploader) fe.uploads = true;
   fe.page = page;
   fe.outdated = page.v !== PAGE_SCRIPT;
   await learnTaught();
@@ -100,8 +109,14 @@ export async function init() {
     fe.page.css = css;
     draw();
   });
-  whenSourceChanges((text) => {
+  whenSourceChanges((text, byPage) => {
     if (text === fe.text) return;
+    // the forum's own button (a picture uploaded) adds to its hidden box, at the end: it goes where your caret was
+    const added = byPage && (hadCaret() || replacing) ? addedTo(fe.text, text) : "";
+    if (added) {
+      insertUploaded(added.trim() || added);
+      return;
+    }
     fe.text = text;
     draw();
     record();
@@ -109,6 +124,13 @@ export async function init() {
     if (fe.tab === "forum") forumPreview();
   });
   return true;
+}
+
+/** What was put at the end (or the start) of a text that's otherwise the same; "" for any other change. */
+function addedTo(before, after) {
+  if (!before.trim() || after.length <= before.length) return "";
+  if (after.startsWith(before)) return after.slice(before.length);
+  return after.endsWith(before) ? after.slice(0, -before.length) : "";
 }
 
 /** What was taught about this forum (chrome.storage `forumProfiles`) -> the tags the editor knows. */
@@ -170,7 +192,8 @@ let localTimer = null;
 /** @param {any[]} t */
 function setTree(t) {
   tree = t;
-  fe.unknown = unknownTags(t, unsupported);
+  // (a known tag can be locked too: an [img] whose address isn't one yet)
+  fe.unknown = unknownTags(t, [...unsupported, ...known, ...closedTags]);
   clearTimeout(localTimer);
   localTimer = setTimeout(() => fe.localVersion++, 250);
 }
@@ -192,14 +215,37 @@ export function edited() {
   lookFor();
 }
 
+/** BBCode put where the caret is (or was last). @param {string} bb */
+function insertCode(bb) {
+  insertPasted(editorHtml(parse(bb, { known }), { smilies: fe.page?.smilies || [] }));
+}
+
+/** The picture the uploaded one takes the place of. @type {HTMLElement | null} */
+let replacing = null;
+
+/**
+ * Postimages' window, to choose files in; the pictures come where the caret was, or in place of one.
+ * @param {HTMLElement | null} [instead]
+ */
+export function uploadPictures(instead = null) {
+  replacing = instead;
+  send("upload");
+}
+
+/** What came back from Postimages. @param {string} bb */
+function insertUploaded(bb) {
+  if (replacing?.isConnected) selectPicture(richSurface, replacing);
+  replacing = null;
+  insertCode(bb);
+}
+
 /**
  * Pasted: formatted text (another editor, a page, this editor in another tab) with what BBCode can say kept, else
  * the plain text read as BBCode. @param {{ html?: string, text?: string }} clip
  */
 export function paste({ html, text }) {
   const bb = html ? bbcodeOfHtml(html) : text || "";
-  if (!bb) return;
-  insertPasted(editorHtml(parse(bb, { known }), { smilies: fe.page?.smilies || [] }));
+  if (bb) insertCode(bb);
 }
 
 /** Copied (or cut): the formatting for other editors, the BBCode for plain boxes. @returns {{ html: string, text: string } | null} */
@@ -322,6 +368,12 @@ function ownSmilies(doc) {
 }
 
 /* ---------- Teach these ---------- */
+
+/** The banner closed: these tags stay as written, a new one still shows it. */
+export function closeUnknown() {
+  closedTags = [...closedTags, ...fe.unknown];
+  fe.unknown = [];
+}
 
 /** The tags the editor doesn't know, tried on the forum in one preview; what it draws, the editor knows from now. */
 export async function teach() {

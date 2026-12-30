@@ -7,7 +7,7 @@
         "toFixHint": "Before a publish to {site}: the Publish menu lists it",
         "upToDate": "up to date",
         "upToDateHint": "Last updated {date}",
-        "totals": "{downloads} downloads · {likes} likes",
+        "totals": "{downloads} {downloads|download|downloads} · {likes} {likes|like|likes}",
         "toStats": "All the numbers: Statistics"
     },
     "pl": {

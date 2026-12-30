@@ -38,8 +38,9 @@ the forum's preview and its @mention lookup.
    Typing: `1. ` / `- ` / `* ` at a line's start makes a list (surface.js `listMarkBeforeCaret`); a smiley's code
    followed by a space or punctuation (phpBB's rule) becomes its picture (`smileyBeforeCaret`). editor/clipboard.js:
    copying gives HTML and the BBCode as plain text; pasting reads the HTML (DOMParser, never shown: page styles
-   turned into b / i / u / s, the rest dropped) into BBCode. The preview follows the editor's scrolling (`fe.scroll`,
-   a share of the height; its frame is `allow-same-origin` without scripts so the editor can scroll it). A click on a block's heading
+   turned into b / i / u / s, the rest dropped) into BBCode. The preview follows the editor's scrolling (`fe.scroll`;
+   editor/preview-scroll.js: by the same pieces of text in both, as a spoiler open in the editor is closed there –
+   its content is at its title; its frame is `allow-same-origin` without scripts so the editor can scroll it). A click on a block's heading
    (a quote's author or [quote], [spoiler], [code]) selects all of it (core/ui/rich-blocks.js): copying,
    Delete and typing over it take the tag too. Backspace right
    after "1. " made a list undoes it (the browser's undo, twice). In both previews a spoiler (the forum's title with
@@ -49,6 +50,24 @@ the forum's preview and its @mention lookup.
    buttons shown again, Graal's editor hidden (it keeps following the box), and a button of Graal's above them
    going back. background.js registers the page script again whenever Graal starts (`onInstalled` too: a reload or
    an update), so the forums get the new code.
+
+A link the caret is in has a box under it (`<g-link-bubble>`, extension/components: the template editor has it too):
+open, change, remove, and name it after its page. The last one is the only request to another site: that page, once, on
+your click, without cookies (core/link-name.js; Chrome asks for access to the site). Its og:title or `<title>` without the
+site's name (core/page-title.js); a site with a bot check (BGG, Gamefound, Kickstarter) or a refused access gives a name
+made from the address, and the box says so.
+
+What a script of the forum's page adds to its hidden box while the editor shows (a picture just uploaded) goes where your
+caret was: such scripts put it at the end.
+
+Postimages' button ("Add image to post", a script some forums add) is Graal's Picture › Upload files…: its row is hidden
+while the editor shows, and page/editor.js opens the same upload window. You choose the files there – Postimages' terms
+allow no uploads by a program, so Graal never sends one itself – and the BBCode comes back as a message to the forum's
+page (only a message from that window, of postimages.org, counts), or the window returns to the
+forum, where Postimages' own script adds it to the hidden box and closes the window (so it's given that box's own id).
+
+A picture you click gets the same box (open, change its address and the link it's in, remove), and so does an `[img]` whose address isn't one
+yet (a placeholder, shown as a locked pill).
 
 ## The BBCode
 
@@ -90,6 +109,9 @@ the forum's preview and its @mention lookup.
 - **Teach these**: every unknown tag in one preview, each between its own markers with its opening tag as you wrote
   it (`tagTestMessage`); drawn -> the forum knows it (`tagTestResult`). Saved in the forum's profile (`taught`):
   known ones become editable, the others stay locked without the banner.
+- **"/"** (editor/commands.js, slash.js): the toolbar's commands in a list at the caret, opened only by typing a "/" at a
+  line's start or after a space; letters narrow it, a space, Escape or the caret elsewhere closes it, and nothing is
+  chosen until a letter or an arrow, so Enter after a lone "/" is a new line.
 - **@mentions**: the forum's own lookup (`get`, its address from the page) a moment after you type `@name`
   (`lookupDelayMs`), cached per name; the list says Loading… until they come, and opens over the line when
   there's no room under it, follows its line as you scroll and closes when the caret leaves the name; a name picked becomes `[smention u=<id>]name[/smention]` (what the forum's own

@@ -155,3 +155,20 @@
 .names li:not(.wait):hover {
     background: var(--color-accent-soft);
 }
+.close {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+}
+.close:hover {
+    color: var(--color-text);
+}
+.banner .close {
+    margin-left: auto;
+}
+.taught .close {
+    vertical-align: middle;
+}

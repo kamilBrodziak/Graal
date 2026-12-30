@@ -9,11 +9,11 @@
         "fact_bggUrl": "BGG link",
         "sectionsHint": "The sell template's sections for this offer: switch one off, tick what's true (its condition, how you send it), give a delivery its price – or give a section text of this offer's own.",
         "fill": "↻ Fill from BGG",
-        "fillHint": "Fills the facts still empty from the game on BoardGameGeek (Sync reads its description, players, play time…)",
+        "fillHint": "Fills the facts still empty from the game on BoardGameGeek: players, play time… and its description (only with BGG sync)",
         "filled": "Filled {n} from BGG",
-        "nothingToFill": "Nothing to fill: the facts are already there, or Sync hasn't read the game's details yet",
+        "nothingToFill": "Nothing to fill: the facts are already there, or Graal doesn't have the game's from BGG",
         "blurb": "About the game",
-        "blurbPlaceholder": "The first paragraph of BGG's description (after a Sync), or your own words"
+        "blurbPlaceholder": "The first paragraph of BGG's description (only with BGG sync), or your own words"
     },
     "pl": {
         "factsHeading": "Informacje o grze",
@@ -25,10 +25,10 @@
         "fact_bggUrl": "Link do BGG",
         "sectionsHint": "Sekcje szablonu sprzedaży dla tego ogłoszenia: wyłącz którąś, zaznacz, co się zgadza (stan, sposób wysyłki), podaj cenę dostawy – albo daj sekcji własny tekst tego ogłoszenia.",
         "fill": "↻ Uzupełnij z BGG",
-        "fillHint": "Uzupełnia puste informacje z gry na BoardGameGeek (Synchronizacja czyta jej opis, liczbę graczy, czas gry…)",
+        "fillHint": "Uzupełnia puste informacje z gry na BoardGameGeek: liczbę graczy, czas gry… i opis (tylko z synchronizacją z BGG)",
         "filled": "Uzupełniono z BGG: {n}",
-        "nothingToFill": "Nic do uzupełnienia: informacje już są albo Synchronizacja nie przeczytała jeszcze szczegółów gry",
+        "nothingToFill": "Nic do uzupełnienia: informacje już są albo Graal nie ma danych tej gry z BGG",
         "blurb": "O grze",
-        "blurbPlaceholder": "Pierwszy akapit opisu z BGG (po Synchronizacji) albo Twoje słowa"
+        "blurbPlaceholder": "Pierwszy akapit opisu z BGG (tylko z synchronizacją z BGG) albo Twoje słowa"
     }
 }

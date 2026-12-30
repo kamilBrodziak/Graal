@@ -27,4 +27,5 @@ export const SHARED = [
     'loading',
     'helpTip',
     'icon',
+    'linkBubble',
 ];

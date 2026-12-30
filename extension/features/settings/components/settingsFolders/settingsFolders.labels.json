@@ -3,7 +3,7 @@
         "configHint": "This profile's data, in its own folder (named as the profile): your models, the templates, thumbnails, your collection, orders, backups and the log. Renaming it renames the folder; Graal opens again.",
         "changeConfig": "Change…",
         "reload": "Reload from disk",
-        "reloaded": "Reloaded {n} models",
+        "reloaded": "Reloaded {n} {n|model|models}",
         "models": "Models folder",
         "notSet": "not set",
         "changeModels": "Change…",

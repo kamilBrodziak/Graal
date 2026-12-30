@@ -13,5 +13,5 @@
     <g-switch-toggle g:if={canPrice} class="sw-prices" checked={showPrices} label={labels.prices} hint={labels.pricesHint}
                      onchange={flipPrices}></g-switch-toggle>
 </div>
-<p class="hint noplays" g:if={noPlays}>{labels.noPlays}</p>
+<p class="hint noplays" g:if={noPlays}>{noPlays}</p>
 <g-post-view kind={view.kind}></g-post-view>

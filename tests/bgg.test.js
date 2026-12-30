@@ -183,6 +183,49 @@ test("details link expansions; CSV-only entries are linked by name", () => {
   );
 });
 
+test("a CSV export's own facts about a game are kept until its details are read", () => {
+  const facts = (over = {}) => {
+    const row = {
+      objectid: "3076",
+      objectname: "Puerto Rico",
+      collid: "1",
+      own: "1",
+      minplayers: "3",
+      maxplayers: "5",
+      playingtime: "150",
+      minplaytime: "90",
+      maxplaytime: "150",
+      bggrecplayers: '"3,4,5"',
+      bggbestplayers: "4",
+      bggrecagerange: "12+",
+      bgglanguagedependence: "Some necessary text - easily memorized or small crib sheet",
+      version_publishers: "Test Publisher; Other",
+      ...over,
+    };
+    return parseCollectionCsv(`${Object.keys(row).join(",")}\n${Object.values(row).join(",")}\n`);
+  };
+  const db = emptyDb();
+  mergeCollection(db, facts(), "csv");
+  const it = db.items["3076"];
+  assert.deepEqual([it.minPlayers, it.maxPlayers, it.minPlayTime, it.maxPlayTime], [3, 5, 90, 150]);
+  assert.deepEqual(it.polls, { best: ["4"], recommended: ["3", "4", "5"], age: 12, language: 2 });
+  assert.deepEqual(it.publishers, ["Test Publisher", "Other"]);
+  // BGG's 0 and empty mean it doesn't know: what's there stays, and nothing made up is added
+  mergeCollection(
+    db,
+    facts({ minplayers: "0", bggrecplayers: "", bggbestplayers: "", bggrecagerange: "", bgglanguagedependence: "" }),
+    "csv",
+  );
+  assert.equal(it.minPlayers, 3);
+  assert.deepEqual(it.polls.best, ["4"]);
+  // the API's details know more: a later import doesn't change them
+  mergeDetails(db, parseThingXml(THING));
+  const read = structuredClone(it);
+  mergeCollection(db, facts({ maxplayers: "9" }), "csv");
+  assert.equal(it.maxPlayers, read.maxPlayers);
+  assert.deepEqual(it.publishers, read.publishers);
+});
+
 test("years: the collection's (your edition's) stays, details add the first release's – also after a re-sync", () => {
   const db = emptyDb();
   const games = parseCollectionXml(COLLECTION_GAMES.replace("<yearpublished>2002", "<yearpublished>2020"));

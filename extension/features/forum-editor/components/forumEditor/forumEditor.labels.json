@@ -1,6 +1,8 @@
 {
     "en": {
         "none": "There's no message box to edit here.",
+        "close": "Close",
+        "closeUnknown": "Close: these stay as written",
         "unknown": "Not recognised: {tags} – kept as written.",
         "teach": "Teach these",
         "teaching": "Trying them on the forum…",
@@ -16,6 +18,8 @@
     },
     "pl": {
         "none": "Nie ma tu pola wiadomości do edycji.",
+        "close": "Zamknij",
+        "closeUnknown": "Zamknij: zostają tak, jak są napisane",
         "unknown": "Nierozpoznane: {tags} – zostają tak, jak są napisane.",
         "teach": "Naucz te",
         "teaching": "Sprawdzam je na forum…",

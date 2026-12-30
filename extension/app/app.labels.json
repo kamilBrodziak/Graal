@@ -8,7 +8,7 @@
     "merged": "{path} was changed elsewhere too: merged",
     "mergedBoth": "{path} was changed elsewhere too: merged (values changed in both places: {n}, this tab's kept)",
     "portalTaught": "Taught: {portals} (Settings › Portals)",
-    "listed": "Recorded {n} listing(s) on the portals (Sell)"
+    "listed": "Recorded {n} {n|listing|listings} on the portals (Sell)"
   },
   "pl": {
     "updateAvailable": "Jest Graal {version}: Ustawienia › Aktualizuj do {version}",

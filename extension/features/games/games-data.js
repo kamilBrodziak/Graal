@@ -257,7 +257,8 @@ export const tabStats = () =>
             here: gameHere,
             pieces: piecesHere,
         });
-        return { ...st, games: games.length };
+        // as the tab's own count: a game put under another one too
+        return { ...st, games: tabAllGames().length };
     });
 
 /**

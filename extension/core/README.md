@@ -6,6 +6,8 @@ Knows no feature (features import core, never the other way round).
 lang.js, md.js, bbcode.js, text.js   languages, markdown subset, BBCode, names / titles / part files
 search.js       searching by name in any language (norm, searchByName)
 async.js        debounceAsync; busy(obj, key, fn): a busy / loading flag on while fn runs, off however it ends
+link-name.js    a link's name from its page's title, on a click (page-title.js: the title read from the HTML, or a name
+                made from the address; pure)
 net.js          fetchTimeout: every network request (Sync, BGG, NBP, imports) fails after 30 s instead of hanging
 filters.js      a list page's filters: their kinds, choices and presets, which rows pass, saved sets read back (Filters below)
 id.js           newId(prefix): ids for new records (time + random: two pages never collide)
@@ -34,6 +36,8 @@ ui/             dom (toast, confirmModal, debounce, fmtDate), tabs (flash: show 
                 list, undo / redo); the forum editor and the template editor each hold one
   rich-blocks.js  its blocks (useBlocks: a quote, a spoiler, a box): selected whole by a click on their heading, the
                 caret beside them (gap) with no line added; both looks: rich-surface.css (`static sheets`)
+  rich-links.js  its links: the one at the caret, changed or taken away (`<g-link-bubble>`, extension/components, uses them)
+  beside.js     besideStyle: where a small box goes beside a line (under it, above when there's no room, scrolling with it)
   theme.js      light / dark / system (Settings › Look) on <html data-theme>: a classic script first in every page's
                 <head>; app/tokens.css's colours are light-dark(), so they follow it (in shadow roots too)
   edit-history.js  EditHistory: undo / redo steps as in a word processor (a word typed, deleting in a row, any

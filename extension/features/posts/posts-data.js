@@ -5,6 +5,7 @@ import { reactive } from "../../core/vendor/reactivity.js";
 import { LANGS, BASE } from "../../core/lang.js";
 import { state, saveSettings, gameNames, siteLang, priceConverter } from "../../app/state.js";
 import { rs, dataVersion, features } from "../../app/reactive-state.js";
+import { bggSync } from "../../app/bgg-sync.js";
 import { indexed } from "../games/lookup.js";
 import { playList } from "../stats/play-figures.js";
 import { figures, currency } from "../stats/stats-data.js";
@@ -41,8 +42,13 @@ export const period = () => view.picked[view.kind] || usualPeriod(view.kind);
 
 /* ---------- what's in it ---------- */
 
-/** A part whose data is in a part of Graal that's off isn't offered. */
-const PART_ON = { bought: (f) => f.orders, sold: (f) => f.sell, played: () => true, waiting: () => true };
+/** A part whose data is in a part of Graal that's off isn't offered, nor plays that can't be read. */
+const PART_ON = {
+  bought: (f) => f.orders,
+  sold: (f) => f.sell,
+  played: () => !playsUnread() || bggSync(),
+  waiting: () => true,
+};
 
 /** The parts the period can have, each ticked or not: [{ id, on, only }] (only: there's nothing else to tick). */
 export function parts() {

@@ -10,6 +10,7 @@ import { tabOf, view, niceDate } from '../../view.js';
 import { gameResults } from '../../play-results.js';
 import { raw, costOf, money, playPeople } from '../../games-data.js';
 import { rs } from '../../../../app/reactive-state.js';
+import { syncNote } from '../../../../app/bgg-sync.js';
 
 const one = n => (n === null || n === undefined ? '' : Number(n).toFixed(n % 1 ? 2 : 0));
 const count = n => (n === null || n === undefined ? '' : Number(n).toLocaleString());
@@ -32,11 +33,11 @@ export class GameStats extends Component {
         const L = this.labels;
         const rows = [
             ['yours', it.rating ? `★ ${it.rating}` : L.notRated],
-            ['average', r.average ? format(L.ofVotes, { n: one(r.average), votes: count(r.usersRated) }) : ''],
+            ['average', this.withVotes(L.ofVotes, r.average, r.usersRated)],
             ['bayes', one(r.bayes)],
             ['rank', r.rank ? `#${count(r.rank)}` : ''],
             ...(r.ranks || []).map(x => [`rank:${x.id}`, `#${count(x.rank)}`, x.name]),
-            ['weight', r.weight ? format(L.weightOf, { n: one(r.weight), votes: count(r.weightVotes) }) : ''],
+            ['weight', r.weightVotes ? this.withVotes(L.weightOf, r.weight, r.weightVotes) : r.weight ? `${one(r.weight)} / 5` : ''],
             ['owned', count(r.owned)],
             ['wishing', count(r.wishing)],
             ['wanting', count(r.wanting)],
@@ -47,6 +48,10 @@ export class GameStats extends Component {
 
     get hasRatings() {
         return this.ratings.length > 1 || !!this.item.rating;
+    }
+
+    get noRatings() {
+        return syncNote('ratings', this.labels.noRatings);
     }
 
     /** The game's plays from Sync, in numbers (null before any were read). */
@@ -110,8 +115,9 @@ export class GameStats extends Component {
         return costOf(this.item).total;
     }
 
+    /** Said while only the plays' number is known. */
     get noPlaysRead() {
-        return !raw().plays;
+        return raw().plays ? '' : syncNote('plays', this.labels.noPlaysRead);
     }
 
     /** Stats › Plays with this game's plays. */
@@ -196,6 +202,12 @@ export class GameStats extends Component {
 
     get hasCharts() {
         return this.gamePlays.length > 0;
+    }
+
+    /** "8.09 (1,234 ratings)"; the number alone when how many voted isn't known (the CSV export doesn't say). */
+    withVotes(label, n, votes) {
+        if (!n) return '';
+        return votes ? format(label, { n: one(n), votes: count(votes) }) : one(n);
     }
 
     /** "2 h 34 min" */

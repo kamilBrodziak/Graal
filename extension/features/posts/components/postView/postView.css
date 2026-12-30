@@ -10,5 +10,6 @@
     margin-bottom: var(--space-3);
 }
 .places {
+    --gTabBarGap: 0;
     flex: 0 1 auto;
 }

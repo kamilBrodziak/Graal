@@ -14,6 +14,10 @@
             <template g:if={left}>
                 <p class="small muted">{labels.how}</p>
                 <p class="small muted">{labels.pace}</p>
+                <div class="note small">
+                    <span>{labels.risk}</span>
+                    <g-help-tip text={labels.riskMore}></g-help-tip>
+                </div>
                 <button class="primary startcards" data-close onclick={start}>{labels.start}</button>
             </template>
         </div>

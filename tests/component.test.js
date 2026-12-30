@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHtml, compile, planOf, parseExpr, parseParts, evaluate, textOf, valueOf, decode } from '../extension/core/ui/component/template.js';
+import { format } from '../extension/core/ui/component/labels.js';
 
 test('parseHtml: elements, attributes (quoted or not, case kept), void elements, comments, entities', () => {
     const t = parseHtml(`<div class="a" onclick={go} g:for="{xs}"><br><img src=x.png /><!-- c -->a &amp; b&nbsp;&#215;</div>`);
@@ -229,4 +230,13 @@ test("a bare attribute on a component sets its prop to true (<g-item-picker row>
     // written with a value, it's that text
     assert.deepEqual(compile(parseHtml('<g-x row=""></g-x>'))[0].attrs, [['row', '']]);
     assert.deepEqual(compile(parseHtml('<input disabled>'))[0].attrs, [['disabled', '']]);
+});
+
+test('format: a value in its place, one or many by its number, a name without a value as it is', () => {
+    const plays = '{n} {n|play|plays}';
+    assert.equal(format(plays, { n: 1 }), '1 play');
+    assert.equal(format(plays, { n: '1' }), '1 play');
+    assert.equal(format(plays, { n: 0 }), '0 plays');
+    assert.equal(format(plays, { n: '1,021' }), '1,021 plays');
+    assert.equal(format('{a} of {b}', { a: 2 }), '2 of {b}');
 });

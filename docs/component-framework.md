@@ -195,7 +195,8 @@ export class GameRow extends Component {
 - The template reads `{labels.importCsv}`, the class `this.labels.importCsv`. The engine loads the file when either
   does – nothing to declare. Text with values: `format(this.labels.info, { shown, total })` for
   `"{shown} of {total} games"` (a getter); text around elements is a label per piece. A missing key shows as
-  "[key]" (and warns): for a label only some cases have, ask first – `` `field_${f}_${kind}` in this.labels ``.
+  "[key]" (and warns). One or many: `{n|play|plays}` in a label is the word for that number (`"{n} {n|play|plays}"`
+  -> "1 play"), so it needs no second label. For a label only some cases have, ask first – `` `field_${f}_${kind}` in this.labels ``.
 - The language is Settings › App language (`settings.uiLanguage`, `setLanguage()` in core/ui/component/labels.js,
   `UI_LANGUAGES` lists the offered ones); changing it re-renders every component showing labels.
 - Labels belong to their component (no global keys): two components showing the same words each have them.

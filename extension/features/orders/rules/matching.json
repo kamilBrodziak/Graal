@@ -1,4 +1,8 @@
 {
+  "plainEdition": {
+    "$comment": "A bundle's product called just the game's name and one of these ('Tinctura - Standard Edition') is the game itself.",
+    "words": ["standard edition", "retail edition", "core game", "core box", "edycja standardowa", "wersja podstawowa"]
+  },
   "$comment": "How sure a match must be (0..1) for the capture panel to pick it. Scores: an exact word match is 1 (0.9 without a 'Big Box' / deluxe suffix); a fuzzy one is the share of words in common; 'similar' is 1 − edit distance / length (typos). Changing one changes how every shop's lines are matched: run `npm test` (tests/orders/matching) and look at what moved.",
   "sure": {
     "$comment": "A match is picked for a line at this score (not when the line looks like an upgrade and the match isn't one) or at `exact` whatever it looks like.",

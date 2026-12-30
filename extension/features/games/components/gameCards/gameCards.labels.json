@@ -1,6 +1,6 @@
 {
     "en": {
-        "cards": "{n} cards",
+        "cards": "{n} {n|card|cards}",
         "skip": "don't sleeve",
         "unskip": "sleeve these too",
         "skipTitle": "Leave these cards out of what there is to sleeve",

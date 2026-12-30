@@ -1,7 +1,7 @@
 {
     "en": {
         "products": "Products",
-        "linesOf": "{kept} of {n} lines",
+        "linesOf": "{kept} of {n} {n|line|lines}",
         "discount": "Order discount",
         "shipping": "Shipping",
         "shippingTitle": "What you paid for delivery (before tax when the tax box is ticked); saved with the order and split equally over its items",

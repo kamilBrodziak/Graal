@@ -1,14 +1,25 @@
 <div class="tb">
     <button g:for={buttons} g:item="b" key={b.id} type="button" class="tbtn {b.cls}" title={b.title} onmousedown={keep}
             onclick={press}>{b.text}</button>
+    <span class="pop">
+        <g-popup>
+            <button slot="trigger" type="button" class="tbtn b-more" title={labels.moreHint} onmousedown={keep}>{labels.more}</button>
+            <div class="menu items">
+                <button g:for={more} g:item="b" key={b.id} type="button" class={b.cls} title={b.title} data-close onmousedown={keep}
+                        onclick={press}>{b.text}</button>
+            </div>
+        </g-popup>
+    </span>
     <select g:if={hasSizes} class="size" title={labels.hint_size} onchange={pickSize}>
         <option value="">{labels.size}</option>
         <option g:for={sizes} g:item="z" key={z.value} value={z.value}>{z.text}</option>
     </select>
     <span class="pop" g:if={canColor}>
         <g-popup>
-            <button slot="trigger" type="button" class="tbtn b-color" title={labels.hint_color}
-                    onmousedown={keep}>{labels.btn_color}</button>
+            <button slot="trigger" type="button" class="tbtn b-color" title={labels.hint_color} aria-label={labels.hint_color}
+                    onmousedown={keep}>
+                <g-icon name="palette"></g-icon>
+            </button>
             <div class="menu swatches">
                 <button g:for={swatches} g:item="s" key={s.c} type="button" class="sw" style={s.style} title={s.c} data-close
                         onmousedown={keep} onclick={pickColor}></button>
@@ -34,9 +45,13 @@
                 onclick={refresh}>{labels.refresh}</button>
     </span>
 </div>
-<div class="ask" g:if={fe.asking} style={askStyle}>
+<div class="ask" g:if={fe.asking} g:ref="ask" style={askStyle}>
     <input type="url" class={addressCls} g:focus value={address} placeholder={askHint} oninput={typeAddress} onkeydown={addressKey} />
     <button type="button" class="small primary" onclick={putAddress}>{labels.put}</button>
     <button type="button" class="small link" onclick={cancelAddress}>{labels.cancel}</button>
     <span class="hint" g:if={bad}>{labels.badAddress}</span>
+    <span class="files" g:if={canUpload}>
+        <button type="button" class="small upload" title={labels.uploadTitle} onclick={upload}>{labels.upload}</button>
+        <span class="hint">{labels.uploadHint}</span>
+    </span>
 </div>

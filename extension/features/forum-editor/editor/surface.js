@@ -2,6 +2,7 @@
 // (core/ui/rich-surface.js: the selection kept while you use the toolbar, the browser's commands, an element put around
 // the selection) with the forum's own parts – render.js's look for a tag, @mentions, a member's tag, smilies.
 import { editorHtml } from "../render.js";
+import { slashQuery } from "../slash.js";
 import { RichSurface, element } from "../../../core/ui/rich-surface.js";
 
 const s = new RichSurface();
@@ -11,20 +12,24 @@ s.useBlocks("blockquote, pre, .bbtag");
 /** The area, once drawn. @param {HTMLElement} el */
 export const useSurface = (el) => s.attach(el);
 export const surface = () => s.el;
+/** The area itself, for what works on any rich text (<g-link-bubble>). */
+export const richSurface = s;
 export const caretRect = () => s.caretRect();
 export const range = () => s.range();
 export const restore = () => s.restore();
+/** You had the caret in the text (it's kept while something else has the focus). */
+export const hadCaret = () => !!s.saved && !!s.el?.contains(s.saved.commonAncestorContainer);
 export const inList = () => s.inList();
 /** A browser command (bold, insertUnorderedList…) on the selection. @param {string} cmd @param {string} [value] */
 export const command = (cmd, value) => s.command(cmd, value);
 export const wordAtCaret = () => s.wordAtCaret();
 /** HTML at the caret (replacing the selection). @param {string} html */
 export const insert = (html) => s.insert(html);
-/** The same for what you paste: blocks (a quote, code, a spoiler) keep their tag. @param {string} html */
+/** The same for what you paste: blocks (a quote, code, a spoiler) and pictures keep their tag. @param {string} html */
 export function insertPasted(html) {
   const t = document.createElement("template");
   t.innerHTML = html;
-  if (t.content.querySelector("blockquote, pre, .bbtag.block")) s.insertElement(t.content);
+  if (t.content.querySelector("blockquote, pre, .bbtag.block, img[data-bb]")) s.insertElement(t.content);
   else s.insert(html);
 }
 export const listMarkBeforeCaret = () => s.listMarkBeforeCaret();
@@ -73,6 +78,37 @@ export function mentionAtCaret() {
   over.setStart(r.startContainer, r.startOffset - m[1].length - 1);
   over.setEnd(r.startContainer, r.startOffset);
   return { query: m[1], range: over, rect: over.getBoundingClientRect() };
+}
+
+/** What starts a line of its own in the area. */
+const LINES = "li, blockquote, pre, div, .bbtag.block, [data-ui]";
+
+/** The text before a node on its line ("" when it starts the line). @param {Node} node */
+function lineBefore(node) {
+  let n = /** @type {Node | null} */ (node);
+  let text = "";
+  while (n && n !== s.el && !(n.nodeType === 1 && /** @type {Element} */ (n).matches(LINES))) {
+    for (let p = n.previousSibling; p; p = p.previousSibling) {
+      if (p.nodeName === "BR" || (p.nodeType === 1 && /** @type {Element} */ (p).matches(LINES))) return text;
+      text = (p.textContent || (p.nodeType === 1 ? " " : "")) + text;
+    }
+    n = n.parentNode;
+  }
+  return text;
+}
+
+/** A "/" being typed for the list of commands (not in code or a link): its letters and a range over it all. */
+export function slashAtCaret() {
+  const r = s.range();
+  if (!r || !r.collapsed || r.startContainer.nodeType !== 3) return null;
+  if (r.startContainer.parentElement?.closest("pre, a")) return null;
+  const typed = String(r.startContainer.nodeValue || "").slice(0, r.startOffset);
+  const query = slashQuery(lineBefore(r.startContainer) + typed);
+  if (query === null || typed.length <= query.length) return null;
+  const over = document.createRange();
+  over.setStart(r.startContainer, r.startOffset - query.length - 1);
+  over.setEnd(r.startContainer, r.startOffset);
+  return { query, range: over };
 }
 
 /**

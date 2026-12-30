@@ -361,7 +361,7 @@ export class Catalog {
     // when its name says so ("BoTSE Premium Health": an upgrade), named without the game
     const forGame = game && !it.bundle && (!m.baseGuess || m.baseGuess.id === game);
     let gameName = "";
-    if (forGame && picked.startsWith("new:") && picked !== "new:universal") {
+    if (forGame && (picked === "skip" || (picked.startsWith("new:") && picked !== "new:universal"))) {
       const fresh = this.newItem(it.name, game);
       [picked, gameName] = [fresh.choice, fresh.name];
     }
@@ -452,6 +452,20 @@ export class Catalog {
     return close && close.s >= M.orderGame.score ? close.f : null;
   }
 
+  /** A bundle's product that is the game itself by its edition: "Tinctura - Standard Edition" (nothing else in its name). */
+  isPlainEdition(text, baseId) {
+    const g = this.byId.get(baseId);
+    if (!g) return false;
+    const plain = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+    const t = plain(text);
+    const own = [g.name, ...Object.values(g.names || {})].map(plain).find((n) => n && t.startsWith(`${n} `));
+    return !!own && M.plainEdition.words.includes(t.slice(own.length).trim());
+  }
+
   /**
    * A product of a bundle: what you have (matched), else a new upgrade / expansion of the bundle's game. A bundle is
    * for one game: a match that's another game's expansion / entry gives way to the bundle game's own, or a new one.
@@ -459,7 +473,7 @@ export class Catalog {
   contentRow(text, baseId) {
     const m = this.match(text);
     const best = m.matches[0];
-    const isGame = /\bbase game\b|\bgra podstawowa\b/i.test(text);
+    const isGame = /\bbase game\b|\bgra podstawowa\b/i.test(text) || this.isPlainEdition(text, baseId);
     let sure = !!best && best.score >= M.sure.score && !(m.upgrade && best.type !== "upgrade");
     if (sure && baseId && best.kind !== "bundle") {
       const g = best.kind === "bgg" && best.type !== "expansion" ? best.id : this.gameOf(best.kind, best.id);

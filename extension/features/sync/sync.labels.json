@@ -7,7 +7,7 @@
     "namesMatch": "All match BGG.",
     "sites": "Printables and MakerWorld",
     "sitesSkipped": "Skipped – no Printables user id or MakerWorld handle in Settings.",
-    "sitesRead": "{listings} listings read, {updated} models updated",
+    "sitesRead": "{listings} {listings|listing|listings} read, {updated} {updated|model|models} updated",
     "sitesCounted": ", numbers for {counted}",
     "sitesUnmatched": ", {unmatched} not matched",
     "autoFailed": "Automatic sync: {steps}",

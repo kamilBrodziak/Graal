@@ -110,6 +110,43 @@ test("a pledge page's project (its title) is the order's game: a bundle's, a new
   assert.equal(s.lines.at(-1).baseId, "k");
 });
 
+test("a pledge's lines nothing in the collection is like are new items of its game, kept; its bundle needs no fixing before it's opened", () => {
+  const cat = new Catalog(index);
+  const s = new Session({
+    cat,
+    order: {
+      items: [
+        { name: "Zzz Shiny Thing", qty: 1, price: 10, tax: 0 },
+        {
+          name: "Deluxe Pledge",
+          qty: 1,
+          price: 70,
+          tax: 0,
+          bundle: true,
+          members: ["Nucleum- Standard Edition", "Token Bags"],
+        },
+      ],
+      summary: {},
+      project: "Nucleum",
+    },
+    href: "https://gamefound.com/x",
+  });
+  const [thing, pledge] = s.lines;
+  assert.deepEqual(
+    [thing.keep, thing.choice, thing.baseId, thing.newName],
+    [true, "new:upgrade", "k", "Zzz Shiny Thing"],
+  );
+  assert.equal(pledge.contents, undefined);
+  assert.deepEqual(issuesOfLine(pledge, s.lines, cat), []);
+  // the standard edition is the game itself, not an upgrade beside it
+  assert.deepEqual(
+    pledge.contents.map((r) => r.choice),
+    ["bgg:k", "new:upgrade"],
+  );
+  // without an order's game nothing says what it is: skipped
+  assert.equal(cat.lineFrom({ name: "Zzz Shiny Thing", qty: 1, price: 10, tax: 0 }).keep, false);
+});
+
 test("a generic line ('Playmat') is for the order's game, not another game's upgrade of that name", () => {
   const idx = {
     ...index,

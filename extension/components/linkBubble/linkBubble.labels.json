@@ -1,0 +1,40 @@
+{
+    "en": {
+        "name": "Name the link after its page (its title; Chrome may ask whether Graal may read that site)",
+        "reading": "Reading the page's title…",
+        "edit": "Change the link",
+        "unlink": "Remove the link (its text stays)",
+        "editPicture": "Change the picture's address and link",
+        "removePicture": "Remove the picture",
+        "swap": "Replace it with a file from your computer (Postimages' upload window)",
+        "text": "Text shown",
+        "address": "Address (https://…)",
+        "capPicture": "Picture",
+        "capLink": "Link to",
+        "pictureAddress": "The picture's address (https://…)",
+        "pictureLink": "Where a click on it goes (optional)",
+        "save": "Save (Enter)",
+        "cancel": "Cancel (Esc)",
+        "badAddress": "This isn't a web address (such as https://example.com or example.com)",
+        "fromAddress": "The page couldn't be read, so this name is made from its address."
+    },
+    "pl": {
+        "name": "Nazwij link jak jego stronę (jej tytułem; Chrome może zapytać, czy Graal może czytać tę stronę)",
+        "reading": "Odczytuję tytuł strony…",
+        "edit": "Zmień link",
+        "unlink": "Usuń link (tekst zostaje)",
+        "editPicture": "Zmień adres i link obrazka",
+        "removePicture": "Usuń obrazek",
+        "swap": "Zastąp plikiem z komputera (okno Postimages)",
+        "text": "Wyświetlany tekst",
+        "address": "Adres (https://…)",
+        "capPicture": "Obrazek",
+        "capLink": "Link do",
+        "pictureAddress": "Adres obrazka (https://…)",
+        "pictureLink": "Dokąd prowadzi kliknięcie (opcjonalnie)",
+        "save": "Zapisz (Enter)",
+        "cancel": "Anuluj (Esc)",
+        "badAddress": "To nie jest adres strony (np. https://example.com albo example.com)",
+        "fromAddress": "Nie udało się odczytać strony, więc nazwa pochodzi z jej adresu."
+    }
+}

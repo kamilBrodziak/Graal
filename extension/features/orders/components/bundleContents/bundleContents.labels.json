@@ -1,8 +1,8 @@
 {
     "en": {
-        "inBundle": "In the bundle · {n} items",
-        "newExpansions": "{n} new expansion(s)",
-        "newUpgrades": "{n} new upgrade(s)",
+        "inBundle": "In the bundle · {n} {n|item|items}",
+        "newExpansions": "{n} new {n|expansion|expansions}",
+        "newUpgrades": "{n} new {n|upgrade|upgrades}",
         "noList": "No product list found on the page – on Gamefound click “show products” first and capture again, or add the items here.",
         "namePlaceholder": "Name (English)",
         "pickTitle": "Pick it on the page: click this, then click the value (Esc cancels)",

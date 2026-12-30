@@ -20,9 +20,9 @@
         "noDates": "No game has a purchase date: type them on the Games page, or capture your orders.",
         "fit": "Player counts",
         "fitHint": "How many of your games BGG's voters find best (and recommended) at each player count, next to your plays at it",
-        "playersN": "{n} players",
+        "playersN": "{n} {n|player|players}",
         "playersMore": "{n}+ players",
-        "youPlayAt": "You play most often with {n} players.",
+        "youPlayAt": "You play most often with {n} {n|player|players}.",
         "best": "{n} best",
         "recommended": "{n} recommended",
         "yourPlays": "your plays: {n}",
@@ -32,7 +32,7 @@
         "ratingsHint": "The games you rated on BGG, against BGG's average",
         "noRatings": "You haven't rated an owned game on BGG yet.",
         "yourAverage": "Your average",
-        "rated": "{n} games rated",
+        "rated": "{n} {n|game|games} rated",
         "bggAverage": "BGG's average",
         "apart": "Where you disagree most",
         "vsBgg": "you {mine}, BGG {bgg}",
@@ -42,7 +42,7 @@
         "makeup_mechanics": "Mechanics",
         "makeup_designers": "Designers",
         "makeup_publishers": "Publishers",
-        "gamesN": "{n} games",
+        "gamesN": "{n} {n|game|games}",
         "decades": "Release decades",
         "decadesHint": "Your games by the year they first came out",
         "playTime": "Playing time",
@@ -59,10 +59,11 @@
         "inserts": "Inserts",
         "insertsHint": "Your games with an insert (your models or other people's)",
         "withInsert": "With an insert",
-        "ofGames": "of {n} games",
+        "ofGames": "of {n} {n|game|games}",
         "share": "Share",
         "missingHead": "Most played without an insert",
-        "playsN": "{n} plays"
+        "playsN": "{n} {n|play|plays}",
+        "noRanksCsv": "None of your games has a BGG rank."
     },
     "pl": {
         "noneShown": "Wszystkie statystyki tej zakładki są wyłączone: ⚙ Dostosuj je przywróci.",
@@ -127,6 +128,7 @@
         "ofGames": "z {n} gier",
         "share": "Udział",
         "missingHead": "Najczęściej grane bez insertu",
-        "playsN": "rozgrywki: {n}"
+        "playsN": "rozgrywki: {n}",
+        "noRanksCsv": "Żadna gra nie ma miejsca w rankingu BGG."
     }
 }

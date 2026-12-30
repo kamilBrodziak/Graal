@@ -22,7 +22,7 @@
         "forumEditorHint": "On a forum's page, right-click and choose Graal: use the rich editor on this forum (or right-click Graal's icon). From then on every message box there – new topics, replies, private messages, your signature – gets the editor, with the forum's look in a preview beside it. Graal never posts anything.",
         "phpbbOnly": "Only phpBB forums are supported for now.",
         "forums": "Forums it works on",
-        "taught": "{n} tags taught",
+        "taught": "{n} {n|tag|tags} taught",
         "takeOff": "Take off",
         "takeOffHint": "Stop using the rich editor on this forum (its pages get the forum's own editor back)",
         "noForums": "No forum yet.",

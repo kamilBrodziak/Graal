@@ -72,7 +72,8 @@ currency? }] }` (orders.json; the two currencies only for what was paid in anoth
    – matched to another game's upgrade goes to the order's game: the game its other lines name, or that only one
    game's upgrades are named like; with no order game and several games' upgrades alike, you choose; threshold
    rules/matching.json `orderGame`; a bundle line listing ≥2 products stays a bundle even when its name matches
-   the game), a known order preselected (`Catalog.knownOrder`), the
+   the game; an order whose page names its game – a pledge – makes a line like nothing you have a new item of that
+   game, and `plainEdition` says which of a bundle's products are the game itself), a known order preselected (`Catalog.knownOrder`), the
    totals check, the purchase.
 4. Save: `saveDirect` (direct-save.js) opens the config folder from the panel (IndexedDB handle, permission asked
    with the click), applies the purchase to bgg.json under the `mg-apply-purchases` lock, logs it, refreshes

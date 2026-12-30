@@ -1,14 +1,15 @@
 // <g-forum-editor-toolbar>: the rich editor's buttons – only what this forum's page offers: bold, italic…, quote,
-// code, lists, the forum's own tags (spoiler, user… each wraps what you select), a link, a picture or media from an
-// address you type in, a colour, a size, a smiley – Forum editor (the forum's own box), and the preview's tabs (As you
+// spoiler, a link, More (a picture or media from an address you type in, lists, code, the forum's own tags: each wraps
+// what you select), a size, a colour, a smiley – Forum editor (the forum's own box), and the preview's tabs (As you
 // type, As on the forum) with ↻. The buttons keep the selection in the text (they don't take the focus).
 import { Component, format } from '../../../../core/ui/component/component.js';
-import { fe, forumPreview, forumBox } from '../../editor/editor-data.js';
-import { command, wrap, insert, restore, caretRect } from '../../editor/surface.js';
-import { editorHtml, safeUrl } from '../../render.js';
+import { fe, forumPreview, forumBox, uploadPictures } from '../../editor/editor-data.js';
+import { commandList, commandName, runCommand } from '../../editor/commands.js';
+import { wrap, insert, restore, caretRect, surface } from '../../editor/surface.js';
+import { editorHtml } from '../../render.js';
+import { linkAddress } from '../../../../core/ui/rich-links.js';
+import { besideStyle, whenMoved } from '../../../../core/ui/beside.js';
 
-/** The forum's tags the toolbar has a button of its own for (the rest get a [tag] button). */
-const OWN = new Set(['b', 'i', 'u', 's', 'quote', 'code', 'list', 'img', 'url', 'media', 'flash', 'size', 'color', 'email', 'spoiler']);
 /** phpBB's colour palette, a row of it. */
 const COLOURS = [
     '#000000',
@@ -34,40 +35,41 @@ const COLOURS = [
 ];
 /** The first button of each group (a little space before it). */
 const GROUP_START = new Set(['quote', 'url']);
+/** Always in the toolbar; the rest is in the More menu. */
+const MAIN = new Set(['b', 'i', 'u', 's', 'quote', 'spoiler', 'url']);
 const TABS = ['local', 'forum'];
-const BROWSER = { b: 'bold', i: 'italic', u: 'underline', s: 'strikeThrough', list: 'insertUnorderedList', olist: 'insertOrderedList' };
 
 export class ForumEditorToolbar extends Component {
     fe = fe;
     address = '';
     bad = false;
+    askStyle = '';
 
     get page() {
         return fe.page || {};
     }
 
-    get tags() {
-        return new Set(this.page.tags || []);
+    get buttons() {
+        return commandList()
+            .filter(c => MAIN.has(c.id))
+            .map(c => ({ ...c, text: this.labels[`btn_${c.id}`], title: this.labels[`hint_${c.id}`], cls: `b-${c.id}${GROUP_START.has(c.id) ? ' gs' : ''}` }));
     }
 
-    get buttons() {
-        const has = t => this.tags.has(t);
-        const ids = ['b', 'i', 'u'];
-        if (has('s')) ids.push('s');
-        ids.push('quote', 'code', 'list', 'olist');
-        if (has('spoiler')) ids.push('spoiler');
-        if (this.page.url !== false) ids.push('url');
-        if (this.page.img !== false) ids.push('img');
-        if (has('media')) ids.push('media');
-        const own = ids.map(id => ({ id, text: this.labels[`btn_${id}`], title: this.labels[`hint_${id}`], cls: `b-${id}${GROUP_START.has(id) ? ' gs' : ''}`, tag: '' }));
-        const custom = [...this.tags]
-            .filter(t => !OWN.has(t))
-            .map((t, i) => ({ id: `tag:${t}`, text: `[${t}]`, title: format(this.labels.hint_tag, { tag: t }), cls: i ? 'b-tag' : 'b-tag gs', tag: t }));
-        return [...own, ...custom];
+    /** What's used less, by name in the More menu ("/" lists it too). */
+    get more() {
+        return commandList()
+            .filter(c => !MAIN.has(c.id))
+            .map(c => ({
+                ...c,
+                text: commandName(c),
+                title: c.tag ? format(this.labels.hint_tag, { tag: c.tag }) : this.labels[`hint_${c.id}`],
+                cls: c.tag ? 'item b-tag' : `item b-${c.id}`,
+            }));
     }
 
     get sizes() {
-        return this.page.sizes || [];
+        // phpBB's own sizes in the app's language; one the forum added, as the forum names it
+        return (this.page.sizes || []).map(z => ({ ...z, text: this.labels[`size_${z.value}`] || z.text }));
     }
 
     get hasSizes() {
@@ -94,12 +96,9 @@ export class ForumEditorToolbar extends Component {
         return this.labels[`ask_${fe.asking}`] || '';
     }
 
-    /** The address field opens where the caret is in the text (where the link or picture goes). */
-    get askStyle() {
-        void fe.asking;
-        const r = caretRect();
-        const left = Math.max(8, Math.min(r.left, window.innerWidth - 440));
-        return `left:${Math.round(left)}px;top:${Math.round(r.bottom + 6)}px`;
+    /** A picture can also be a file: uploaded in Postimages' window. */
+    get canUpload() {
+        return fe.asking === 'img' && fe.uploads;
     }
 
     get addressCls() {
@@ -114,18 +113,26 @@ export class ForumEditorToolbar extends Component {
         return fe.tab === 'forum';
     }
 
+    connectedCallback() {
+        this.line = null;
+        this.placed = () => this.placeAsk();
+    }
+
+    renderedCallback() {
+        this.placeAsk();
+    }
+
+    disconnectedCallback() {
+        this.unmoved?.();
+    }
+
     /** A button's press keeps the caret in the text. */
     keep(e) {
         e.preventDefault();
     }
 
     press(e, { b }) {
-        if (b.tag) return wrap(b.tag);
-        if (BROWSER[b.id]) return command(BROWSER[b.id]);
-        if (b.id === 'quote' || b.id === 'code' || b.id === 'spoiler') return wrap(b.id);
-        fe.asking = b.id;
-        this.address = '';
-        this.bad = false;
+        runCommand(b);
     }
 
     pickSize(e) {
@@ -159,7 +166,7 @@ export class ForumEditorToolbar extends Component {
     }
 
     putAddress() {
-        const u = safeUrl(this.address);
+        const u = linkAddress(this.address);
         if (!u) {
             this.bad = true;
             return;
@@ -170,13 +177,23 @@ export class ForumEditorToolbar extends Component {
         if (kind === 'url') {
             const picked = restore()?.toString() || '';
             if (picked.trim()) wrap('url', `=${u}`);
-            else insert(editorHtml([{ t: 'tag', name: 'url', arg: '', kids: [text] }]));
+            else {
+                // typed without https://: the link shows it as you typed it
+                const typed = this.address.trim();
+                const own = u.endsWith(typed) && u !== typed;
+                insert(editorHtml([{ t: 'tag', name: 'url', arg: own ? `=${u}` : '', kids: [own ? { t: 'text', v: typed } : text] }]));
+            }
         } else insert(editorHtml([{ t: 'tag', name: kind, arg: '', kids: [text] }]));
     }
 
     cancelAddress() {
         fe.asking = '';
         restore();
+    }
+
+    upload() {
+        fe.asking = '';
+        uploadPictures();
     }
 
     toForum() {
@@ -191,5 +208,31 @@ export class ForumEditorToolbar extends Component {
 
     refresh() {
         forumPreview(true);
+    }
+
+    /** The address field stays at the line the caret is in (where the link or picture goes), scrolling with it. */
+    placeAsk() {
+        const area = surface();
+        if (!fe.asking || !area) {
+            this.line = null;
+            this.unmoved?.();
+            this.unmoved = null;
+            return;
+        }
+        // a field just opened (a button, Ctrl+K, "/") starts empty
+        if (this.line?.kind !== fe.asking) {
+            this.address = '';
+            this.bad = false;
+        }
+        // the caret's line is measured once for each field opened: measuring touches the text
+        // (again when the editor's width changed: the lines wrap elsewhere)
+        if (this.line?.kind !== fe.asking || this.line.width !== area.clientWidth) this.line = { kind: fe.asking, at: caretRect(), scroll: area.scrollTop, width: area.clientWidth };
+        this.unmoved ||= whenMoved(area, this.placed);
+        const moved = this.line.scroll - area.scrollTop;
+        const { left, top, bottom } = this.line.at;
+        const box = this.refs.ask?.getBoundingClientRect() || { width: 0, height: 0 };
+        const win = { width: window.innerWidth, height: window.innerHeight };
+        const style = besideStyle({ left, top: top + moved, bottom: bottom + moved }, box, area.getBoundingClientRect(), win);
+        if (style !== this.askStyle) this.askStyle = style;
     }
 }

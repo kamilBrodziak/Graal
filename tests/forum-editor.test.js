@@ -6,6 +6,7 @@ import { parse, serialize, unknownTags, openingTags, knownTags } from "../extens
 import { editorHtml, previewHtml, argValue, youtubeId } from "../extension/features/forum-editor/render.js";
 import { spoilerLongQuotes } from "../extension/features/forum-editor/quote-reply.js";
 import { fromDom, hexColor } from "../extension/features/forum-editor/from-dom.js";
+import { samePieces } from "../extension/features/forum-editor/editor/preview-scroll.js";
 import { dom } from "./helpers/tiny-dom.js";
 import {
   previewBody,
@@ -375,4 +376,24 @@ test("a quote's first and last line break (the forum leaves them out) aren't emp
     "[quote]q[/quote]",
   ])
     assert.equal(serialize(fromDom(dom(editorHtml(parse(bb, { known }))))), bb);
+});
+
+test("the preview's scrolling: the same pieces found in order, repeated ones with the nearest, others passed over", () => {
+  const editor = ["One", "More:", "a", "b", "Two", "More:", "a", "[odd]", "End"];
+  // the forum's own words (a spoiler's title), and a tag it draws otherwise
+  const preview = ["One", "More:", "Spoiler:", "a", "b", "Two", "More:", "Spoiler:", "a", "drawn", "End"];
+  assert.deepEqual(
+    samePieces(editor, preview).map(([i, j]) => [editor[i], j]),
+    [
+      ["One", 0],
+      ["More:", 1],
+      ["a", 3],
+      ["b", 4],
+      ["Two", 5],
+      ["More:", 6],
+      ["a", 8],
+      ["End", 10],
+    ],
+  );
+  assert.deepEqual(samePieces(["x"], []), []);
 });

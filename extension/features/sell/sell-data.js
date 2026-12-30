@@ -24,14 +24,13 @@ import { askPortalAccess, storeFillFiles, sendFill } from "./fill-sync.js";
 import { teachStatus } from "./teaching.js";
 import { rs, dataVersion, features, priv } from "../../app/reactive-state.js";
 import { search as searchItems, expansionsOf } from "../games/bgg.js";
-import { itemsCost } from "../games/costs.js";
+import { itemsCost, formatMoney } from "../games/costs.js";
 import { leftOf } from "../games/pieces.js";
 import { allItems } from "../games/games-data.js";
 import {
   newOffer,
   offersList,
   offerFor,
-  money,
   localNames,
   aboutGame,
   suggestPrice,
@@ -241,8 +240,8 @@ export const mainCurrency = () => state.settings.currency || "PLN";
 export const currencies = () => state.settings.currencies || [mainCurrency()];
 
 /** An amount in the app's words ("250 zł"), or "". @param {any} amount @param {string} currency @param {string} lang */
-export const moneyText = (amount, currency, lang) =>
-  amount === null || amount === undefined || amount === "" ? "" : money(Number(amount), currency, lang);
+export const moneyText = (amount, currency) =>
+  amount === null || amount === undefined || amount === "" ? "" : formatMoney(Number(amount), currency);
 
 /**
  * What the offer cost you, in its currency, or null (nothing priced): what you paid for what it has from your
@@ -266,9 +265,9 @@ export function filamentOf(offer, currency) {
   return filament ? priceConverter()(filament, mainCurrency(), currency).value : 0;
 }
 
-/** What you paid, in words ("2 344 zł": a hint beside the price), or "". */
-export const paidHint = (offer, lang) =>
-  features().orders ? priv(moneyText(paidAmount(offer), offer?.price?.currency || mainCurrency(), lang)) : "";
+/** What you paid, in words ("2 344 PLN": a hint beside the price), or "". */
+export const paidHint = (offer) =>
+  features().orders ? priv(moneyText(paidAmount(offer), offer?.price?.currency || mainCurrency())) : "";
 
 /** The price to ask: Settings › Prices' share of what you paid (null without a price paid). */
 export const suggestedPrice = (offer) => {

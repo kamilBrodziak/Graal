@@ -6,6 +6,7 @@ import { features } from '../../../../app/reactive-state.js';
 import { collectionCounts, playerFit, byWeight, ratingsVsBgg, topOf, byDecade, byPlayTime, bggRanks, insertCoverage } from '../../collection.js';
 import { byPlayers } from '../../play-figures.js';
 import { perYear } from '../../tally.js';
+import { bggSync, syncNote } from '../../../../app/bgg-sync.js';
 import { figures, count, columnsOf, modeOf, isShown, view, gameLink, boughtOn } from '../../stats-data.js';
 
 const TOP = 10;
@@ -30,9 +31,13 @@ export class StatsCollection extends Component {
         return figures().owned;
     }
 
-    /** Some owned games' BGG details (weight, polls, categories…) weren't read yet. */
+    get lacksDetails() {
+        return this.owned.some(g => !g.detailsAt);
+    }
+
+    /** Some owned games' weight, polls and time weren't read yet (without BGG sync the CSV export has them all). */
     get noDetails() {
-        return this.owned.some(g => !g.detailsAt) ? this.labels.noDetails : '';
+        return this.lacksDetails && bggSync() ? this.labels.noDetails : '';
     }
 
     get noOwned() {
@@ -161,7 +166,10 @@ export class StatsCollection extends Component {
 
     get makeup() {
         const L = this.labels;
-        const modes = ['categories', 'mechanics', 'designers', 'publishers'];
+        const all = ['categories', 'mechanics', 'designers', 'publishers'];
+        // the CSV export has only the publishers: the others aren't offered while there's nothing in them
+        const some = bggSync() ? all : all.filter(m => topOf(this.owned, m, 1).length);
+        const modes = some.length ? some : all;
         const mode = modeOf('coll_makeup', modes);
         const rows = topOf(this.owned, mode, TOP);
         return {
@@ -170,7 +178,8 @@ export class StatsCollection extends Component {
             hint: L.makeupHint,
             modes: modes.map(id => ({ id, label: L[`makeup_${id}`] })),
             mode,
-            empty: this.noOwned || (rows.length ? '' : L.noDetailsYet),
+            note: rows.length && this.lacksDetails && !bggSync() ? syncNote('makeup', '') : '',
+            empty: this.noOwned || (rows.length ? '' : syncNote('details', L.noDetailsYet)),
             lists: [{ id: mode, rows: rows.map(r => ({ key: r.key, name: r.key, value: r.value, text: format(L.gamesN, { n: count(r.value) }) })) }],
         };
     }
@@ -182,6 +191,7 @@ export class StatsCollection extends Component {
             id: 'coll_decades',
             heading: L.decades,
             hint: L.decadesHint,
+            note: this.owned.some(g => !g.yearFirst && !g.detailsAt) ? syncNote('decades', L.noDetails) : '',
             empty: this.noOwned,
             columns: rows.map(r => ({ key: r.key, label: `${r.key}s`, value: r.value, short: count(r.value), text: `${r.key}s: ${count(r.value)}` })),
         };
@@ -216,7 +226,7 @@ export class StatsCollection extends Component {
             id: 'coll_ranks',
             heading: L.ranks,
             hint: L.ranksHint,
-            empty: r.ranked ? '' : L.noRanks,
+            empty: r.ranked ? '' : bggSync() ? L.noRanks : L.noRanksCsv,
             tiles: [tile('top100', L.top100, count(r.top100)), tile('top500', L.top500, count(r.top500)), tile('top1000', L.top1000, count(r.top1000))],
             lists: [
                 {

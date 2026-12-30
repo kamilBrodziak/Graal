@@ -8,6 +8,7 @@
 // (detail: the template's text).
 import { Component } from '../../../../core/ui/component/component.js';
 import { RichSurface, element } from '../../../../core/ui/rich-surface.js';
+import { linkAddress } from '../../../../core/ui/rich-links.js';
 import { fromDom } from '../../../forum-editor/from-dom.js';
 import { templateHtml, pillHtml, newBoxHtml, elsePart, readBack } from '../../engine/editor-html.js';
 import { eachArgs, eachArg, ifArg, itemName } from '../../engine/syntax.js';
@@ -160,10 +161,11 @@ export class TemplateEditor extends Component {
     }
 
     putLink() {
-        const url = this.address.trim();
+        const typed = this.address.trim();
+        const url = linkAddress(typed);
         this.address = '';
-        if (!/^https?:\/\//i.test(url)) return;
-        this.linkTo(url, url.replace(/</g, '&lt;'));
+        if (!url) return;
+        this.linkTo(url, typed.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
     }
 
     putLinkVar(e, { c }) {

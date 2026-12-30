@@ -3,7 +3,6 @@
 // the outline of its sections (the one you're on marked, the ones off for this offer struck through – pick one to
 // bring it up in the form).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
-import { currentLanguage } from '../../../../core/ui/component/labels.js';
 import { sv, OFFER_TABS, moneyText, coverOf } from '../../sell-data.js';
 import { offerState } from '../../offers.js';
 import { recordShows, ownSection, templateChanged } from '../../../templates/sections.js';
@@ -51,7 +50,7 @@ export class SellOfferRail extends Component {
         const st = offerState(o);
         const counts = {
             contents: String((o.items || []).length + (o.inserts || []).length),
-            price: moneyText(o.price?.amount, o.price?.currency, currentLanguage()),
+            price: moneyText(o.price?.amount, o.price?.currency),
             listings: st.sold ? this.labels.sold : st.listed ? String(st.listed) : '',
         };
         return OFFER_TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id] || '', warn: id === 'price' && !counts.price }));

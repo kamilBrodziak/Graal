@@ -31,8 +31,17 @@ it's done; add notes under it as decisions are made. Only things to build belong
 
 - Copies bought to resell, first: a mark and a number of copies on an order's line; an offer made from it carries the
   cost and takes copies out as they sell; profit per batch. Kept out of the collection's totals and statistics.
-- Then sleeves: packs in from orders, out when a game is marked sleeved, and **what to buy**: the cards still without
-  sleeves, by size, less the packs you have, in packs and money.
+- Then sleeves: packs in from orders, out when a game is marked sleeved. A **Sleeves** view of its own (maybe a tab in Stock)
+  shows, from the card counts and the sleeves in Settings › Materials:
+  - **What needs sleeving**: the games, expansions and promos with cards not sleeved yet, or only partly, by card size, and
+    whether the sleeves you have are enough for each. Games marked No sleeves needed and sizes you don't sleeve are left out;
+    ones whose cards aren't counted yet are listed apart, so the totals don't look complete when they aren't.
+  - **What's missing**: the sleeves to buy for those games, by size: the cards less the sleeves you have, in packs and money.
+  - **What's running low**: the sleeves you have little of, with a switch **before / after sleeving**: what you have now, or
+    what would be left once everything that needs sleeving is sleeved.
+  - **Preordered games too** (a tick): whether what you have is enough for them as well, and what to buy before they come.
+  - To decide: what counts as low (one number, or one per size), and which games get the sleeves first when there aren't
+    enough for all.
 - Then printed inserts (a count per model). No filament stock: failed and test prints make it wrong.
 
 ### Other people's inserts: what your own have
