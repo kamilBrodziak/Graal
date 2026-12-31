@@ -3,10 +3,11 @@
 // side builds them from your picks (../page/shop.js: pickEl, itemRule, memberRule, fieldRule, applyLayout).
 // It's drawn by <g-profile-editor> (../components/profileEditor): a compact table of the values, and a test of the
 // layout on this page that runs again after every pick.
-import { readWithProfile, newProfile, newLayout } from "../profiles.js";
+import { readWithProfile, newProfile, newLayout, excludedBy } from "../profiles.js";
 import { reactive, markRaw } from "../../../core/vendor/reactivity.js";
 import { load } from "../../../core/ui/component/component.js";
 import { send } from "./bridge.js";
+import { exclusions } from "./exclusions.js";
 
 const EDITOR = new URL("../components/profileEditor/profileEditor.js", import.meta.url);
 
@@ -19,7 +20,7 @@ export const ORDER_KEYS = ["total", "shipping", "tax", "discount", "date"];
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
 export async function editProfile(
-  { host, langs, snap, base, $main, profileOf, saveProfile, deleteProfile, onDone },
+  { host, langs, read, headings, forgetHeading, addHeading, $main, profileOf, saveProfile, deleteProfile, onDone },
   startAt = 0,
 ) {
   await load(EDITOR);
@@ -35,15 +36,27 @@ export async function editProfile(
     tested: null,
     confirmDelete: false,
     existing: Boolean(profileOf()),
+    exclusions: null,
     hooks: null,
   });
   const layout = () => ed.prof.layouts[ed.li];
   const picksOf = () => (ed.picks[layout().id] ??= {});
 
+  // the page as read without what's left out (capture.js readPage)
+  let page = await read(prof);
   async function test() {
     const l = plain(layout());
-    ed.tested = markRaw(readWithProfile(await send("applyLayout", l), l, snap, base));
+    const exclude = excludedBy(plain(ed.prof));
+    ed.tested = markRaw(readWithProfile(await send("applyLayout", { ...l, exclude }), l, page.snap, page.base));
   }
+  const readAgain = async () => ((page = await read(plain(ed.prof))), test());
+  ed.exclusions = exclusions({
+    blocks: () => plain(ed.prof.exclude || []),
+    setBlocks: (list) => ((ed.prof.exclude = list), readAgain()),
+    headings,
+    forgetHeading: async (h) => (await forgetHeading(h), readAgain()),
+    addHeading: async (text) => (await addHeading(text), readAgain()),
+  });
 
   async function itemPicked() {
     const l = layout();
@@ -106,7 +119,8 @@ export async function editProfile(
   ed.hooks = markRaw({
     pick,
     forget,
-    test,
+    // ↻: the page may have changed
+    test: readAgain,
     selectLayout: (k) => ((ed.li = k), test()),
     addLayout: () => (
       ed.prof.layouts.push(newLayout(ed.prof.layouts.length + 1)), (ed.li = ed.prof.layouts.length - 1), test()
@@ -127,7 +141,7 @@ export async function editProfile(
       await deleteProfile();
       onDone();
     },
-    cancel: () => onDone(),
+    cancel: () => (send("outline", null), onDone()),
   });
   $main.replaceChildren(Object.assign(document.createElement("g-profile-editor"), { ed }));
   await test();

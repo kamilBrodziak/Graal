@@ -11,7 +11,13 @@ here, so supporting a new shop or language is usually a matter of adding phrases
 | `sections.json` | headings / lines of things that aren't the order: recommendations, installments, offers              |
 | `lines.json`    | lines of a product block that aren't its name, quantity patterns, the seller line, bundle toggles    |
 | `names.json`    | words removed from product names, marketplace title parts, publishers, upgrade / expansion words     |
-| `sites.json`    | per shop: extra phrases and fixups turned off (matched by host)                                      |
+| `matching.json` | how sure a match must be, words that say nothing (`stopWords`), a game's name inside a line          |
+| `sites.json`    | per shop: extra phrases, fixups turned off, `dateOrder`, `lineItems` (matched by host)               |
+
+Some that aren't plain label lists: `dates.lateLabels` (dates taken only when nothing else is there: "wysłano"),
+`summary.notLabels` (lines that look like a label but aren't), `sections.otherOrders` (your other orders, skipped only under
+this order's products), `names.conditions` / `names.languages` (taken off a name; the language becomes the variant),
+`sites.<shop>.lineItems` (a shop whose products are read line by line: ../reader/line-items.js).
 
 ## Phrase notation
 

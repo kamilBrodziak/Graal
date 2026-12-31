@@ -56,7 +56,11 @@
         "issue_bundleName": "give the bundle a name",
         "issue_bundleItems": "add its items",
         "issue_bundleItem": "one of its items needs a look",
-        "issue_bundleGame": "its items belong to no game"
+        "issue_bundleGame": "its items belong to no game",
+        "lessOwn": "− {amount} its own discount",
+        "maybe": "Maybe:",
+        "split": "Split: {parts}",
+        "splitTitle": "Two things sold as one: a line for each, the price in equal parts to correct"
     },
     "pl": {
         "keepTitle": "Zapisz tę pozycję",
@@ -115,6 +119,10 @@
         "issue_bundleName": "nadaj zestawowi nazwę",
         "issue_bundleItems": "dodaj jego pozycje",
         "issue_bundleItem": "jedna z jego pozycji wymaga uwagi",
-        "issue_bundleGame": "jego pozycje nie należą do żadnej gry"
+        "issue_bundleGame": "jego pozycje nie należą do żadnej gry",
+        "lessOwn": "− {amount} własnego rabatu",
+        "maybe": "Może:",
+        "split": "Podziel: {parts}",
+        "splitTitle": "Kilka rzeczy sprzedanych razem: osobna pozycja dla każdej, cena w równych częściach do poprawienia"
     }
 }

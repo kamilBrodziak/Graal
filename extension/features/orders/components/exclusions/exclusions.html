@@ -1,0 +1,21 @@
+<div class="found" g:if={ex.picking}>{labels.clickOnPage}</div>
+<div class="found" g:if={found}>
+    <span class="grow">{foundText}</span>
+    <span class="acts">
+        <button class="small wider" title={labels.widerTitle} disabled={!canWiden} onclick={widen}>{labels.wider}</button>
+        <button class="small narrower" title={labels.narrowerTitle} disabled={!canNarrow} onclick={narrow}>{labels.narrower}</button>
+        <button class="small primary accept" onclick={accept}>{labels.exclude}</button>
+        <button class="small byheading" g:if={found.heading} title={labels.byHeadingTitle} onclick={acceptHeading}>{headingText}</button>
+        <button class="small" onclick={cancel}>{labels.cancel}</button>
+    </span>
+</div>
+<template g:if={list}>
+    <div class="xrow" g:for={rows} g:item="r" key={r.key}>
+        <div class="xname"><strong title={r.name}>{r.name}</strong><span class="muted">{r.kind}</span><span class="warn"
+                  g:if={r.missing}>{labels.notHere}</span></div>
+        <button type="button" class="pk" title={labels.locateTitle} onclick={locate}>⌖</button>
+        <button type="button" class="x" title={labels.removeTitle} onclick={removeRow}>×</button>
+    </div>
+    <div class="xadd" g:if={idle}><button type="button" class="small" title={labels.addTitle} onclick={pickBlock}>{labels.add}</button>
+    </div>
+</template>

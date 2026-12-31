@@ -93,6 +93,24 @@
       "saves": "Playmat (your upgrade · The Castles of Burgundy: Special Edition)"
     }
   ],
+  "gamefound-addons": [
+    {
+      "line": "All-In Bundle",
+      "saves": "All-In Bundle (your bundle)"
+    },
+    {
+      "line": "The Elder Scrolls: BoTSE Premium Health",
+      "saves": "New expansion · The Elder Scrolls: Betrayal of the Second Era"
+    },
+    {
+      "line": "The Elder Scrolls: BotSE Deluxe Adventurer Inventory (Four Pack)",
+      "saves": "Deluxe Adventurer Inventory (Four Pack) (your upgrade · The Elder Scrolls: Betrayal of the Second Era)"
+    },
+    {
+      "line": "The Elder Scrolls: BoTSE Blacksmith Pack",
+      "saves": "New expansion · The Elder Scrolls: Betrayal of the Second Era"
+    }
+  ],
   "gamefound-brass": [
     {
       "line": "Iron Coins 100",
@@ -100,11 +118,11 @@
     },
     {
       "line": "POLISH Localized Edition of Brass: Pittsburgh Collector's Edition",
-      "saves": "skipped"
+      "saves": "Brass: Pittsburgh"
     },
     {
       "line": "Artfolio",
-      "saves": "skipped"
+      "saves": "Artfolio (your upgrade · Brass: Pittsburgh)"
     }
   ],
   "gamefound-closed": [
@@ -171,6 +189,16 @@
       "saves": "Mini Metal Cocktail Glasses (your upgrade · Distilled)"
     }
   ],
+  "gamefound-free-gift": [
+    {
+      "line": "All-in Bundle",
+      "saves": "All-in Bundle (your bundle)"
+    },
+    {
+      "line": "Free Gift: Loot of Future Past Promo Pack",
+      "saves": "Loot of Future Past Promo Pack (your expansion · Too Little Time)"
+    }
+  ],
   "gamefound-installments": [
     {
       "line": "Gothic - A Shadow´s Quest -- Deluxe \"Old Camp Edition\"",
@@ -216,7 +244,7 @@
     },
     {
       "line": "Elementy zamienne do Karczmy pod Pękatym Kuflem",
-      "saves": "skipped"
+      "saves": "New upgrade · The Taverns of Tiefenthal"
     },
     {
       "line": "Sakiewka welurowa Pathfinder",
@@ -252,7 +280,7 @@
   "portalgames": [
     {
       "line": "Spirit Island Znaczniki Premium 2",
-      "saves": "New upgrade · no game yet"
+      "saves": "Premium Tokens 2 (your upgrade · Spirit Island)"
     },
     {
       "line": "Barrage: Dyrektor Wykonawczy Zestaw C (PL)",

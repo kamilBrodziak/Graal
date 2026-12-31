@@ -590,7 +590,7 @@ export async function reloadBgg() {
 
 export const saveBgg = async () => {
   // items keep copies of their order's link, date and currency: the orders decide
-  syncPaid(state.bgg);
+  syncPaid(state.bgg, state.settings?.rates);
   // merges in what changed the file since this tab read it (state.bgg is updated in place)
   const r = await state.store.saveBgg(state.bgg);
   writeGamesIndex();

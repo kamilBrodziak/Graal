@@ -12,11 +12,13 @@ capture/           the panel (an iframe), capture.js wires:
   bridge.js          messages to page/shop.js (core/messages.js CAPTURE_PANEL)
   catalog.js         your collection (`gamesIndex`) and what a line is in it (pure)
   session.js         one review: lines, the order's values, the totals check, the purchase (pure)
+  exclusions.js      ⊘ Exclude: picking a part of the page to leave out, the list of what is left out
   teach.js           suggestions from your corrections, practice pages (pure)
   direct-save.js     saving into the config folder from the panel (fallback: the queue)
   profile-editor.js  the site profile editor (`ed`, picks, the live test; drawn by components/profileEditor)
 reader/            the order reader: stages (reader/order.js), match.js (names -> your items)
 rules/             the reader's vocabulary and matching thresholds (JSON), see rules/README.md
+split.js           splitting an amount over lines (by cost; pure)
 profiles.js        site profiles taught in the panel (selectors), shops.json
 data.js            orders (orders.json; `db.orders` in memory): orderKey, orderFor, addToOrder, fillPaid, shippingShare, split / migrate
 purchases.js       gamesIndex for the panel, applying a purchase, resolving bundles' "new" items (pure)
@@ -41,11 +43,17 @@ recheck-data.js    ↻ Recheck (the Recheck tab, <g-order-recheck>): reading the
 
 ## Orders are the one place for a purchase
 
-- `db.orders[id] = { id, url, shop, name?, date, currency, shipping, shippingCurrency?, total?, items: [{ kind, id,
-currency? }] }` (orders.json; the two currencies only for what was paid in another than the order's). An
+- `db.orders[id] = { id, url, shop, name?, date, currency, shipping, shippingCurrency?, total?, discount?,
+discountCurrency?, unfinished?, unfinishedNote?, items: [{ kind, id, currency? }] }` (orders.json; the currencies only for what was paid in another than the order's). An
   item's `paid` keeps its price, discount, variant, and copies of its order's url / date / currency / orderId:
   `syncPaid(db)` rewrites them from the orders before every save (state.saveBgg, applyPurchase). Two orders may
   share a link (a pledge paid on two dates); `orderFor` then takes the one of that date.
+- **The order's discount is on the order**: items keep their full price; `discountShares` gives each saved line its part
+  by what it costs (never below 0) and `syncPaid` writes it as `paid.orderDiscount`, which `effectivePrice` takes off.
+  A line's own `paid.discount` is only that item's. Equal parts saved before are put back on the order by the migration
+  `2026-12-31-order-discounts` (`discountsToOrders`).
+- **Not completed** (`unfinished`, `unfinishedNote`): something is still to be paid or added. What's paid so far
+  counts; a shipping not set or a sum that differs isn't a problem of it.
 - **Bought more than once**: the item's `paid` is its newest purchase; the ones before are on their orders' lines
   (`items[].paid`: price, discount, qty, variant). `purchasesOf` lists them all, `paidIn` says what a line cost in its order, `buyAgain`
   adds one ("bought once more" on a line), `dropLine` / `moveLine` take one out or to another order (the purchase before
@@ -102,6 +110,14 @@ off per shop) → `dates.js`. Every decision goes into `order.trace` ("Why?" in 
   the shop says "expansion"; a "Big Box" suffix dropped when nothing matches exactly. A bundle you have matches by
   spelling or by shared words (`Catalog.lineFrom`).
 
+- **Forms** (planszove): `snapshot.js formValues` reads only how many of a priced product (label "Boss Pledge (369 USD)")
+  and amounts ("177 EUR"), never another field's text.
+- **The order's own address**: BackerKit's order pages have the same address for every order; `snapshot.js orderUrl`
+  takes the order's id from the page's data, and a new order is saved with the "View order" link.
+- **Dates** (`dates.js readDateWhy`): a date that can only be read one way on the page says which order it uses, then
+  sites.json `dateOrder`, then Settings › Prices (day first); a guess is said in the panel (`dateOr`). Dates to come are
+  ignored; one without a year is the last such day. A "shipped" date only when nothing else is there (`lateLabels`).
+
 ## Teaching (capture/teach.js)
 
 The panel learns from your corrections; nothing is learned without your click.
@@ -109,7 +125,10 @@ The panel learns from your corrections; nothing is learned without your click.
 - A value picked with ⌖ (total / shipping / discount / date) whose label the rules don't read that way → "Add
   '<label>' as the shipping label?".
 - A section whose every line you skipped / removed yourself (not ones it just couldn't match), while the order is
-  elsewhere → "Skip '<heading>'?". "⊘ Not the order…" picks a heading on the page directly.
+  elsewhere → "Skip '<heading>'?". "⊘ Exclude…" does it on
+  the page: a click takes the block repeating what you clicked, with its heading (+ Wider / − Narrower change it), kept in
+  the site profile (`exclude`: selectors) or as a heading in your rules. The profile editor lists them: ⌖ outlines one
+  on the page, × takes it back (<g-exclusions>).
 - **This shop** / **All shops** → `ruleChange` into your rules (`rules/orders.json`; written by the panel, or queued
   `ruleChange:<time>` for the app), the page is read again.
 - Each save writes a **practice page** (`training/<host>/<time>.json` in the config folder; personal details removed
@@ -152,7 +171,7 @@ and a drop zone; a line dragged onto it keeps its price hidden in `from` for ↥
 "+ Add a line" / "+ Add a bundle" under the rows. The
 totals with dotted leaders; the total paid only checks: a stamp (✓ Matches / Off by …) with what would make it match
 (tax on shipping, the difference as a discount). The header: "Graal Capture", the reader (a site with a profile)
-and ⋯ (Why?, ⊘ Exclude, the site profile, Mixed currencies, ↺ Reset); "Teach the reader" suggestions above the
+, ↻ (the page read again; lines you added stay) and ⋯ (Why?, ⊘ Exclude, the site profile, Mixed currencies, ↺ Reset); "Teach the reader" suggestions above the
 receipt. The receipt is the panel itself (no card; `--gOrderReceipt*` hooks in capture.css), its save bar sticky
 with a soft shadow. Mixed currencies (Session `mixed`, `curOf`): a currency per line (`l.cur`), for the shipping
 (`o.shipCur`) and the discount (`o.discCur`); `totals()` converts to the order's currency at Settings' rates and

@@ -6,15 +6,17 @@
 //   catalog.js         your collection (`gamesIndex`) and what a line is in it (pure)
 //   session.js         one review: its lines, the order's values, the totals check, the purchase (pure)
 //   teach.js           suggestions from your corrections, practice pages (pure)
+//   exclusions.js      what isn't the order on a site's pages (⊘ Exclude…)
 //   profile-editor.js  teaching a site where its values are (../profiles.js)
 // The review on screen is components (../components): <g-capture-panel> (teaching, "Why?", the receipt) and
-// <g-capture-tools> in the header (the reader; ⋯: Why?, Exclude, the site profile, Reset); ../editor.js holds its state.
+// <g-capture-tools> in the header (the reader; ↻; ⋯: Why?, Exclude, the site profile, Reset); ../editor.js holds its state.
 import { readOrder, rulesFor } from "../reader/index.js";
-import { hostOf, readWithProfile } from "../profiles.js";
+import { hostOf, readWithProfile, newProfile, excludedBy, profileTaught } from "../profiles.js";
 import { send, tell, snapshot, wireFrame } from "./bridge.js";
 import { Catalog } from "./catalog.js";
 import { Session } from "./session.js";
 import { editProfile } from "./profile-editor.js";
+import { exclusions } from "./exclusions.js";
 import { saveDirect, openConfigStore } from "./direct-save.js";
 import { makeEditor } from "../editor.js";
 import { load, setLanguage } from "../../../core/ui/component/component.js";
@@ -24,13 +26,15 @@ import {
   sectionSuggestions,
   excludeSuggestion,
   ruleChange,
-  addToRules,
+  applyRuleChange,
+  skippedHeadings,
   practicePage,
 } from "./teach.js";
+import { orderKey } from "../data.js";
 import { busy } from "../../../core/async.js";
 
 const params = new URLSearchParams(location.search);
-const href = params.get("href") || "";
+let href = params.get("href") || "";
 const $main = document.getElementById("main");
 const $tools = document.getElementById("tools");
 wireFrame();
@@ -52,23 +56,29 @@ async function main() {
     );
     return;
   }
-  const snap = await snapshot({ sym: rulesFor(href, userRules).money.sym });
+  // the default reader, with the shop's rules and yours (config folder rules/orders.json)
+  let rules = userRules || null; // yours (rules/orders.json); teaching adds to it
+  const host = hostOf(href);
+  let profiles = shopProfiles || {};
+  const profileOf = () => (profiles[host] && !profiles[host].deleted ? profiles[host] : null);
+  const saveProfiles = async (p) => ((profiles = p), chrome.storage.local.set({ shopProfiles: p }));
+  const readBase = (s) =>
+    readOrder({ ...(s || {}), url: href }, { userRules: rules, dateOrder: index.dateOrder || "" });
+  /** The page read without what this profile leaves out. -> { snap, base } */
+  const readPage = async (prof) => {
+    const s = await snapshot({ sym: rulesFor(href, rules).money.sym, exclude: excludedBy(prof) });
+    return { snap: s, base: readBase(s) };
+  };
+  let { snap, base } = await readPage(profileOf());
   if (snap?.__error) {
     $main.replaceChildren(
       Object.assign(document.createElement("g-capture-panel"), { panel: reactive({ error: snap.__error }) }),
     );
     return;
   }
-  // the default reader, with the shop's rules and yours (config folder rules/orders.json)
-  let rules = userRules || null; // yours (rules/orders.json); teaching adds to it
-  let base = readOrder({ ...(snap || {}), url: href }, { userRules: rules });
   const cat = new Catalog(index);
-  const host = hostOf(href);
   // the shop in the header, next to the panel's name (the receipt then starts with the order's date)
   document.getElementById("shopname").textContent = host ? `· ${host}` : "";
-  let profiles = shopProfiles || {};
-  const profileOf = () => (profiles[host] && !profiles[host].deleted ? profiles[host] : null);
-  const saveProfiles = async (p) => ((profiles = p), chrome.storage.local.set({ shopProfiles: p }));
 
   // what the components show around the receipt: the reader, its teaching, "Why?" (reactive: they re-render)
   const panel = reactive({
@@ -84,7 +94,10 @@ async function main() {
     why: false,
     trace: null,
     // teaching (teach.js): suggestions from your corrections, kept while the panel is open
-    teach: { picked: new Map(), excluded: new Map(), dismissed: new Set() },
+    teach: { picked: new Map(), dismissed: new Set() },
+    // ⊘ (exclusions.js), and ↻ while the page is read again
+    exclusions: null,
+    reading: false,
     hooks: null,
   });
   panel.sugs = computed(() => {
@@ -93,11 +106,7 @@ async function main() {
     const t = panel.teach;
     // lines you skipped or removed yourself count (not ones it just couldn't match)
     const lines = ed.s.lines.map((l) => ({ section: l.section, keep: l.keep || !l.userSkipped }));
-    const all = [
-      ...t.picked.values(),
-      ...t.excluded.values(),
-      ...sectionSuggestions(lines, [...ed.s.removedSections], rulesFor(href, rules)),
-    ];
+    const all = [...t.picked.values(), ...sectionSuggestions(lines, [...ed.s.removedSections], rulesFor(href, rules))];
     return [...new Map(all.map((x) => [x.id, x])).values()].filter((x) => !t.dismissed.has(x.id));
   });
 
@@ -107,16 +116,50 @@ async function main() {
    * marked "Not the order…" takes its lines out. Readings from now on (another layout) use the rule.
    */
   async function learn(sug, shopOnly) {
-    const change = ruleChange(sug, shopOnly ? host : "");
-    rules = addToRules(rules, change);
-    await chrome.storage.local.set({ orderRules: rules });
-    const opened = await openConfigStore().catch((e) => ({ store: null, why: e.message }));
-    if (opened.store) await opened.store.file("rules/orders.json").update((f) => addToRules(f, change));
-    else await chrome.storage.local.set({ [`ruleChange:${Date.now()}`]: change });
+    await changeRules(ruleChange(sug, shopOnly ? host : ""));
     panel.teach.dismissed.add(sug.id);
-    base = readOrder({ ...(snap || {}), url: href }, { userRules: rules });
     if (sug.kind === "section") panel.editor?.s.dropSection(sug.phrase);
   }
+  /** A change of your rules: here, for the next capture, and in the config folder (now, or through the app). */
+  async function changeRules(change) {
+    rules = applyRuleChange(rules, change);
+    await chrome.storage.local.set({ orderRules: rules });
+    const opened = await openConfigStore().catch((e) => ({ store: null, why: e.message }));
+    if (opened.store) await opened.store.file("rules/orders.json").update((f) => applyRuleChange(f, change));
+    else await chrome.storage.local.set({ [`ruleChange:${Date.now()}`]: change });
+    base = readBase(snap);
+  }
+  /** The page read again (↻, something left out or back in), and reviewed anew; lines you added stay. */
+  const readAgain = () =>
+    busy(panel, "reading", async () => {
+      const page = await readPage(profileOf());
+      if (page.snap?.__error) return (panel.editor.status = { kind: "error", text: page.snap.__error });
+      ({ snap, base } = page);
+      // a shop's page can go to another order without loading (its address is the page's now)
+      if (snap.url && hostOf(snap.url) === host) href = snap.url;
+      await showReview();
+    });
+  // the headings your rules skip here
+  const headings = {
+    headings: () => skippedHeadings(rules, host),
+    forgetHeading: ({ phrase, everywhere }) =>
+      changeRules({ forget: ruleChange({ kind: "section", phrase }, everywhere ? "" : host) }),
+    addHeading: (text) => {
+      const sug = excludeSuggestion(text);
+      return sug && changeRules(ruleChange(sug, host));
+    },
+  };
+  panel.exclusions = exclusions({
+    ...headings,
+    addHeading: async (text) => (await headings.addHeading(text), readAgain()),
+    blocks: () => profileOf()?.exclude || [],
+    setBlocks: async (exclude) => {
+      const prof = { ...(profileOf() || newProfile(host)), exclude, updated: new Date().toISOString() };
+      await saveProfiles({ ...profiles, [host]: prof });
+      await readAgain();
+    },
+  });
+
   /** A practice page into training/<host>/ (directly, or queued for the app). */
   async function savePractice(page, direct) {
     const name = `training/${page.host || "page"}/${new Date().toISOString().slice(0, 19).replaceAll(":", "-")}.json`;
@@ -128,12 +171,17 @@ async function main() {
   /** The order as the chosen reader sees it. -> { order, info: { i (layout), used } | null } */
   async function readNow() {
     const prof = profileOf();
-    if (!prof || panel.mode === "default") return { order: base, info: null };
+    if (!profileTaught(prof) || panel.mode === "default") return { order: base, info: null };
     const tries = panel.mode === "auto" ? prof.layouts.map((_, k) => k) : [Number(panel.mode)];
     for (const k of tries) {
       const layout = prof.layouts[k];
       if (!layout) continue;
-      const r = readWithProfile(await send("applyLayout", layout), layout, snap, base);
+      const r = readWithProfile(
+        await send("applyLayout", { ...layout, exclude: excludedBy(prof) }),
+        layout,
+        snap,
+        base,
+      );
       if (r.found) return { order: r.order, info: { i: k, used: r.used } };
     }
     return { order: base, info: null };
@@ -148,14 +196,19 @@ async function main() {
       {
         host,
         langs: cat.langs,
-        snap,
-        base,
+        read: readPage,
+        ...headings,
         $main,
         profileOf,
         saveProfile: (prof) => saveProfiles({ ...profiles, [host]: prof }),
         deleteProfile: () =>
           saveProfiles({ ...profiles, [host]: { host, deleted: true, updated: new Date().toISOString() } }),
-        onDone: () => ((panel.mode = "auto"), showReview()),
+        onDone: async () => {
+          panel.mode = "auto";
+          ({ snap, base } = await readPage(profileOf()));
+          panel.exclusions.hooks.refresh();
+          await showReview();
+        },
       },
       startAt,
     );
@@ -163,10 +216,8 @@ async function main() {
 
   panel.hooks = markRaw({
     setMode: (v) => ((panel.mode = v), showReview()),
-    exclude: async () => {
-      const sug = excludeSuggestion((await send("pick")) || "");
-      if (sug) panel.teach.excluded.set(sug.id, sug);
-    },
+    refresh: readAgain,
+    exclude: () => panel.exclusions.hooks.pick(),
     editProfile: () => openEditor(panel.layoutIndex ?? 0),
     // the panel's size and place back to the default (page/shop.js)
     resetRect: () => tell("resetRect"),
@@ -174,10 +225,16 @@ async function main() {
     dismiss: (id) => panel.teach.dismissed.add(id),
   });
 
+  /** The order's link: its own address when the page's isn't one (BackerKit), unless it's saved with the page's. */
+  const linkOf = () => {
+    const saved = (index.bought || []).some((b) => orderKey(b.url) === orderKey(href));
+    return snap.orderUrl && !saved ? snap.orderUrl : href;
+  };
+
   /** The review of one reading: a Session in the order editor (../editor.js), saved straight or queued. */
   function review(order, info) {
-    const prof = profileOf();
-    const s = new Session({ cat, order, href });
+    const prof = profileTaught(profileOf()) ? profileOf() : null;
+    const s = new Session({ cat, order, href: linkOf() });
     // the lines you added stay when the page is read again (a rule taught, another layout)
     if (panel.editor) s.keepAdded(toRaw(panel.editor.s));
     const ed = makeEditor({

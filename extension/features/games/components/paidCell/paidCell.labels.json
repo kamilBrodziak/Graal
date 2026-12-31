@@ -8,7 +8,8 @@
         "noDate": "no date",
         "order": "Order",
         "orderTitle": "Its order on the Orders page: edit the price, date, link and shipping there",
-        "shop": "shop"
+        "shop": "shop",
+        "fullPrice": "Its price before the discount"
     },
     "pl": {
         "addToOrder": "+ dodaj do zamówienia…",
@@ -19,6 +20,7 @@
         "noDate": "bez daty",
         "order": "Zamówienie",
         "orderTitle": "Jego zamówienie na stronie Orders: tam zmienisz cenę, datę, link i wysyłkę",
-        "shop": "sklep"
+        "shop": "sklep",
+        "fullPrice": "Cena przed rabatem"
     }
 }

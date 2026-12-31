@@ -7,18 +7,21 @@ import { allMoney, withoutMoney, isAmountLine, round2 } from "./money.js";
 /** The kind of summary line ("shipping", "total"…) or null. Lines over 60 characters are never labels. */
 export function labelOf(line, rules = defaultRules()) {
   const t = String(line || "").trim();
-  if (!t || t.length > 60) return null;
+  if (!t || t.length > 60 || rules.notLabel.test(t)) return null;
   for (const k of rules.labelOrder) if (rules.labels[k].test(t)) return k;
   return null;
 }
 
 const labelOfLine = (line, rules) =>
-  labelOf(
+  // (the whole line: its amount may be what says it's no label)
+  !rules.notLabel.test(line) &&
+  (labelOf(
     withoutMoney(line, rules)
       .replace(/[:\s]*$/, "")
       .trim(),
     rules,
-  ) || labelOf(line, rules);
+  ) ||
+    labelOf(line, rules));
 
 /**
  * The lines the summary is read from: up to a payment schedule (its lines repeat "Total paid" per installment),
@@ -38,11 +41,17 @@ export function summaryLines(allLines, rules = defaultRules(), trace = null) {
   return (cut > 0 ? allLines.slice(0, cut) : allLines).filter((l) => {
     const t = String(l || "").trim();
     if (labelOf(t.replace(/[:\s]*$/, ""), rules) === "total") totalSeen = true;
-    if (!inRec && totalSeen && t.length <= 100 && !/\d/.test(t) && rules.recommendations.test(t)) {
+    if (
+      !inRec &&
+      totalSeen &&
+      t.length <= 100 &&
+      !/\d/.test(t) &&
+      (rules.recommendations.test(t) || rules.otherOrders.test(t))
+    ) {
       inRec = true;
       trace?.add("summary", "skips a recommendations section", {
         rule: "sections.recommendations",
-        phrase: rules.recommendations.which(t),
+        phrase: rules.recommendations.which(t) || rules.otherOrders.which(t),
         text: t,
       });
     } else if (inRec && t.length <= 40 && !/\d/.test(t) && rules.summaryHeadings.test(t)) inRec = false;
@@ -50,8 +59,11 @@ export function summaryLines(allLines, rules = defaultRules(), trace = null) {
   });
 }
 
-/** -> { subtotal, shipping, fee, discount, tax, remaining, total }: each { amount, currency, label }. The last of each wins. */
-export function readSummary(lines, rules = defaultRules(), trace = null) {
+/**
+ * -> { subtotal, shipping, fee, discount, tax, remaining, prepaid, shippingTax, pledge, total }: each { amount,
+ * currency, label }. The last of each wins; a total in `currency` (the products') over one in another.
+ */
+export function readSummary(lines, rules = defaultRules(), trace = null, currency = "") {
   /** @type {Record<string, any>} */
   const out = {};
   const totals = [];
@@ -71,6 +83,9 @@ export function readSummary(lines, rules = defaultRules(), trace = null) {
       isAmountLine(lines[i + 2], rules)
     )
       money = lastMoney(lines[i + 2]);
+    // "Original price", "£9.00", "Discounted price", "£5.00": the last is what it cost
+    if (rules.originalPrice.test(lines[i + 1]) && rules.discountedPrice.test(lines[i + 3]))
+      money = lastMoney(lines[i + 4]) || money;
     const why = {
       rule: `summary.labels.${kind}`,
       phrase: rules.labels[kind].which(withoutMoney(label, rules)) || rules.labels[kind].which(label),
@@ -99,7 +114,8 @@ export function readSummary(lines, rules = defaultRules(), trace = null) {
     }
   }
   // the total: a paid one over a generic one, a non-zero one over 0 ("Do zapłaty: 0,00 zł" once it's paid); the last of those
-  const nonZero = totals.filter((t) => t.amount > 0);
+  const own = totals.filter((t) => t.currency === currency);
+  const nonZero = (own.length ? own : totals).filter((t) => t.amount > 0);
   const pool = nonZero.length ? nonZero : totals;
   const paid = pool.filter((t) => rules.paidTotal.test(t.label));
   const isPaid = paid.length > 0;

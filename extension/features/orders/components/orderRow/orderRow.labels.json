@@ -21,7 +21,11 @@
         "together": "Bought together with another order?",
         "edit": "✎ Edit",
         "editingHint": "✎ Editing this order · removing a line removes its price · Esc cancels · Ctrl+Enter saves",
-        "item": "1 item: {names}"
+        "item": "1 item: {names}",
+        "notCompleted": "Not completed",
+        "notCompletedTitle": "Something is still to be paid or added",
+        "complete": "✓ Mark as completed",
+        "completeTitle": "Nothing is left to pay or add. To add the last payment first, edit the order."
     },
     "pl": {
         "noDate": "bez daty",
@@ -45,6 +49,10 @@
         "together": "Kupione razem z innym zamówieniem?",
         "edit": "✎ Edytuj",
         "editingHint": "✎ Edytujesz to zamówienie · usunięcie pozycji usuwa jej cenę · Esc anuluje · Ctrl+Enter zapisuje",
-        "item": "1 pozycja: {names}"
+        "item": "1 pozycja: {names}",
+        "notCompleted": "Niezakończone",
+        "notCompletedTitle": "Coś jest jeszcze do zapłaty lub dodania",
+        "complete": "✓ Oznacz jako zakończone",
+        "completeTitle": "Nic nie zostało do zapłaty ani dodania. Aby najpierw dodać ostatnią płatność, edytuj zamówienie."
     }
 }

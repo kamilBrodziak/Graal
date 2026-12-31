@@ -123,7 +123,7 @@ export function compileRules(raw, { site = null } = {}) {
   const N = raw.names;
   return {
     site: site?.id || null,
-    fixupsOff: new Set(site?.fixups?.off || []),
+    fixupsOff: new Set(/** @type {any} */ (site)?.fixups?.off || []),
     /** the page title's pattern naming the order's project (sites.json `project`), or null */
     project: site?.project ? new RegExp(site.project, "iu") : null,
     money: {
@@ -134,13 +134,28 @@ export function compileRules(raw, { site = null } = {}) {
     },
     months: Object.entries(raw.dates.months).sort((a, b) => b[0].length - a[0].length),
     dateLabel: r("dates.labels", raw.dates.labels),
+    lateDateLabel: r("dates.lateLabels", raw.dates.lateLabels),
+    /** the shop's numeric dates are month first (sites.json `dateOrder`) */
+    monthFirst: site?.dateOrder === "mdy",
+    /** the shop's products are read from its lines (sites.json `lineItems`, line-items.js), or null */
+    lineItems: site?.lineItems
+      ? {
+          end: r("lineItems.end", site.lineItems.end),
+          each: r("lineItems.each", site.lineItems.each),
+          nameAbove: !!site.lineItems.nameAbove,
+        }
+      : null,
     labelOrder: S.order,
     labels: Object.fromEntries(S.order.map((k) => [k, r(`summary.labels.${k}`, S.labels[k])])),
     paidTotal: r("summary.paidTotal", S.paidTotal),
+    notLabel: r("summary.notLabels", S.notLabels),
+    originalPrice: r("summary.originalPrice", S.originalPrice),
+    discountedPrice: r("summary.discountedPrice", S.discountedPrice),
     discountTotal: r("summary.discountTotal", S.discountTotal),
     freeShipping: r("summary.freeShipping", S.freeShipping),
     summaryHeadings: r("summary.summaryHeadings", S.summaryHeadings),
     recommendations: r("sections.recommendations", raw.sections.recommendations),
+    otherOrders: r("sections.otherOrders", raw.sections.otherOrders),
     installments: r("sections.installments", raw.sections.installments),
     offers: r("sections.offers", raw.sections.offers),
     meta: r("lines.meta", L.meta),
@@ -158,9 +173,10 @@ export function compileRules(raw, { site = null } = {}) {
     descriptors: r("names.descriptors", N.descriptors),
     publishers: r("names.publishers", N.publishers),
     gameKinds: new RegExp(
-      String.raw`^(?:\S+(?:\s+\S+){0,2}\s+)?gra\s+(?:${N.gameKinds.words.map(escapeRe).join("|")})\s+(?=\S)`,
+      String.raw`^(?:\S+(?:\s+\S+){0,2}\s+)?gra\s+(?:${N.gameKinds.words.map(escapeRe).join("|")})\s+(?=[^\s(])`,
       "iu",
     ),
+    conditions: r("names.conditions", N.conditions),
     editionSuffixes: r("names.editionSuffixes", N.editionSuffixes),
     trailingShop: r("names.trailingShop", N.trailingShop),
     upgrade: r("names.upgrade", N.upgrade),
@@ -194,7 +210,8 @@ export function rulesFor(url = "", user = null) {
       raw = mergeRules(raw, rest);
       for (const s of mine) if (s.add) raw = mergeRules(raw, s.add);
     }
-    const off = [...(site?.fixups?.off || []), ...mine.flatMap((s) => s.fixups?.off || [])];
+    const own = /** @type {{ fixups?: { off?: string[] } } | null} */ (site);
+    const off = [...(own?.fixups?.off || []), ...mine.flatMap((s) => s.fixups?.off || [])];
     const named = site || (mine.length ? { id: host } : null);
     cache.set(k, compileRules(raw, { site: named && { ...named, fixups: { off } } }));
   }

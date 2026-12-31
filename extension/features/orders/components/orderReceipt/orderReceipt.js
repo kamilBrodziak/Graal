@@ -9,7 +9,7 @@ import { toRaw } from '../../../../core/vendor/reactivity.js';
 import { formatMoney } from '../../../games/costs.js';
 import { parseDate } from '../../reader/index.js';
 import { variantOf, isBundle } from '../../capture/catalog.js';
-import { targetInfo, lineStatus, amountOf } from '../../review.js';
+import { targetInfo, lineStatus, amountOf, offOf } from '../../review.js';
 import { keyOf, isOpen, toggleLine, reading, onShop, pickOnPage, allocOf } from '../../editor.js';
 import { shortDate, targetWords } from '../../words.js';
 
@@ -76,6 +76,12 @@ export class OrderReceipt extends Component {
         return this.isApp && this.editing;
     }
 
+    /** "04/11/25" could be March or October: the other date, until you pick one */
+    get dateOr() {
+        const { dateOr, order, o } = this.s;
+        return this.editing && dateOr && o.date === order.date ? format(this.labels.dateOr, { date: shortDate(o.date), other: shortDate(dateOr) }) : '';
+    }
+
     get note() {
         if (this.isApp || this.isReading) return '';
         const known = this.s.lines.filter(l => l.known).length;
@@ -105,9 +111,17 @@ export class OrderReceipt extends Component {
                 qty: Number(l.qty) || 1,
                 name: l.removed ? L.removedItem : l.name || (bundle && l.newName) || L.unnamed,
                 target: [targetWords(targetInfo(this.s.cat, l), L), variantOf(l)].filter(Boolean).join(' · '),
+                // its full price, when something is off it
+                full: offOf(l) ? formatMoney(l.alloc.price, this.s.curOf(l)) : '',
                 amount: l.unpriced && !Number(l.price) ? '–' : amount === null ? '–' : formatMoney(amount, this.s.curOf(l)),
             };
         });
+    }
+
+    /** still to be paid or added: what you noted (reading) */
+    get unfinishedText() {
+        const o = this.s.o;
+        return o.unfinished ? [this.labels.unfinished, o.unfinishedNote].filter(Boolean).join(': ') : '';
     }
 
     get noLines() {
@@ -207,6 +221,18 @@ export class OrderReceipt extends Component {
 
     setName(e) {
         this.s.o.name = e.currentTarget.value;
+    }
+
+    useOtherDate() {
+        this.s.o.date = this.s.dateOr;
+    }
+
+    setUnfinished(e) {
+        this.s.o.unfinished = e.currentTarget.checked;
+    }
+
+    setUnfinishedNote(e) {
+        this.s.o.unfinishedNote = e.currentTarget.value;
     }
 
     async addLine() {

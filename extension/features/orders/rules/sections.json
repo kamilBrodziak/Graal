@@ -10,6 +10,9 @@
       "customers who bought",
       "you may also like",
       "recommended",
+      { "re": "^top .{2,60} for you$", "why": "Amazon: 'Top smart home products for you'" },
+      { "re": "^najlepsze .{2,60} dla ciebie$" },
+      "rekomendacje",
       "related products",
       "related to items",
       "similar products",
@@ -36,6 +39,10 @@
       "często kupowane",
       "sponsorowane"
     ]
+  },
+  "otherOrders": {
+    "$comment": "Headings over your other orders. Skipped only once this order's products were found: taniaksiazka has the order itself under one.",
+    "phrases": ["histori* zamówień", "order history", "previous orders", "past orders", "poprzednie zamówienia"]
   },
   "installments": {
     "$comment": "A payment schedule (Gamefound Stretch Pay): its 'Amount to pay' / 'Total paid' lines are installments. Rows under it are skipped and the summary stops there.",

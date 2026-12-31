@@ -39,6 +39,12 @@ export class CapturePanel extends Component {
         return `${p.layout}: ${parts.join(' · ')}`;
     }
 
+    /** "2 parts of this page are left out" */
+    get leftOut() {
+        const n = (this.panel.exclusions?.list || []).filter(x => x.block).length;
+        return n ? format(this.labels.leftOut, { n }) : '';
+    }
+
     get groups() {
         const steps = this.panel.trace?.steps || [];
         const L = this.labels;
@@ -65,6 +71,10 @@ export class CapturePanel extends Component {
 
     dismiss(e, { x }) {
         this.panel.hooks.dismiss(x.id);
+    }
+
+    showLeftOut() {
+        this.panel.hooks.editProfile();
     }
 
     closeWhy() {

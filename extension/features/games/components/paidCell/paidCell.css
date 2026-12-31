@@ -1,6 +1,9 @@
 :host {
     display: inline;
 }
+.full {
+    margin-right: var(--space-1);
+}
 .conv {
     margin-top: var(--space-half);
 }

@@ -2,16 +2,18 @@
 // One product block (a row with a price) -> { name, qty, price (unit), tax (unit, on top), currency, variant?,
 // bundle? }. Which lines are names, details, quantities: rules/lines.json.
 import { defaultRules } from "./rules.js";
-import { parseMoney, allMoney, withoutMoney } from "./money.js";
+import { parseMoney, allMoney, withoutMoney, isAmountLine } from "./money.js";
 import { parseDate } from "./dates.js";
 import { labelOf } from "./summary.js";
 
 /** A line that can be a product's name: has words, isn't a detail, label, amount, date, toggle or notice. */
 export function isNameLine(line, rules = defaultRules()) {
   const l = String(line || "");
+  // (a detail in brackets doesn't make it one: "Kostka K6 (Wybierz ilość w zestawie: 1)")
+  const plain = l.replace(/\s\([^()]*\)/g, "");
   return (
     /[A-Za-zÀ-ž]{3}/.test(l) &&
-    !rules.meta.test(l) &&
+    !rules.meta.test(plain) &&
     !labelOf(l, rules) &&
     !parseMoney(l, rules) &&
     !/^\(\d+\)/.test(l) &&
@@ -52,6 +54,16 @@ export function memberCards(lines, rules = defaultRules()) {
 
 /** The products listed in a bundle: their names. */
 export const memberNames = (lines, rules = defaultRules()) => memberCards(lines, rules).map((c) => c.name);
+
+/**
+ * "Boss Pledge (369 USD)", "Barrage - New Lands - 22 EUR": a name with its price at the end of the same line (order
+ * forms) -> the name, or "".
+ */
+function nameWithPrice(line, rules) {
+  const m = String(line).match(/^(.*\p{L}.*?)\s*(?:\(([^()]+)\)|\s[-–]\s([^()]+?))\s*\*?\s*$/u);
+  if (!m || !isAmountLine((m[2] || m[3]).replace(/\*$/, ""), rules) || !parseMoney(m[2] || m[3], rules)) return "";
+  return isNameLine(m[1], rules) ? m[1].trim() : "";
+}
 
 function quantityOf(lines, rules) {
   let qty = 1;
@@ -107,7 +119,8 @@ export function readItemWhy(row, rules = defaultRules()) {
   const name = lines.find(
     (l, k) => isNameLine(l, rules) && !(k > 0 && rules.seller.test(lines[k - 1])) && !rules.sellerLine.test(l),
   );
-  if (!name) return { item: null, why: "no line looks like a name", text: lines.join(" | ") };
+  const named = name || lines.map((l) => nameWithPrice(l, rules)).find(Boolean);
+  if (!named) return { item: null, why: "no line looks like a name", text: lines.join(" | ") };
   let tax = 0;
   const prices = [];
   for (const l of lines) {
@@ -130,7 +143,7 @@ export function readItemWhy(row, rules = defaultRules()) {
       : "";
   // a table row has the unit price, then the line total: the first amount is the unit price
   const item = {
-    name,
+    name: named,
     qty: quantityOf(lines, rules),
     price: prices[0].amount,
     tax,

@@ -1,5 +1,5 @@
 {
-  "$comment": "Month names (a word starting with the key is that month; longer keys are tried first) and the labels in front of the order date. Without a labelled date, the earliest date on the page is used.",
+  "$comment": "Month names (a word starting with the key is that month; longer keys are tried first) and the labels in front of the order date. Without a labelled date, one after a `lateLabels` label (when it was sent) is used, else the earliest date on the page. A labelled date may have no year ('Paid · Dec 30'): the latest one that has been.",
   "months": {
     "stycz": 1,
     "luty": 2,
@@ -52,6 +52,11 @@
     "^ordered",
     "pledge date",
     { "re": "^paid with\\b.*\\bon\\b", "why": "Kickstarter / BackerKit: 'Paid with Credit Card on 02/18/26'" },
-    { "re": "^(paid|charged|pledged) on\\b" }
-  ]
+    { "re": "^(paid|charged|pledged) on\\b" },
+    { "re": "^paid with .{2,30} on\\b", "why": "BackerKit: 'Paid with Credit Card on 04/11/25'" },
+    { "re": "\\bcharged\\b.*\\bon\\b", "why": "BackerKit: 'Your card was successfully charged $80.00 on 04/11/25.'" },
+    { "re": "·\\s*paid\\s*·", "why": "Shopify: '£25.00 GBP·Paid·Dec 30'" },
+    { "re": "^confirmed \\p{L}{3,9} \\d{1,2}$", "why": "Shopify: 'Confirmed Dec 9'" }
+  ],
+  "lateLabels": ["^wysłano", "^nadano", "^shipped", "^sent", "^dispatched"]
 }

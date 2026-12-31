@@ -9,7 +9,7 @@ import { toRaw } from '../../../../core/vendor/reactivity.js';
 import { formatMoney } from '../../../games/costs.js';
 import { parseMoney, cleanName } from '../../reader/index.js';
 import { isBundle, splitChoice } from '../../capture/catalog.js';
-import { targetInfo, issuesOfLine, shipShare, addExtra } from '../../review.js';
+import { targetInfo, issuesOfLine, amountOf, chooseAs, shipShare, addExtra } from '../../review.js';
 import { reading, onShop, pickOnPage, allocOf } from '../../editor.js';
 import { targetWords, issueWords } from '../../words.js';
 
@@ -140,6 +140,21 @@ export class LineEditor extends Component {
         return { text: info.name, kind: info.game ? format(this.labels.typeOfGame, { type, game: info.game }) : type, link: !!this.editor.hooks.showItem };
     }
 
+    /** what it may be ("TMB: 40 waves"), for you to pick */
+    get hints() {
+        return this.cat.hintsOf(this.l).map(h => ({ ...h, kind: this.labels[`type_${h.type}`] || h.type }));
+    }
+
+    /** "Split: Undertow + Unbreakable", when each part is something of yours */
+    get splitText() {
+        const parts = this.cat.partsOf(this.l);
+        return parts ? format(this.labels.split, { parts: parts.join(' + ') }) : '';
+    }
+
+    get hasHints() {
+        return this.editing && (this.hints.length > 0 || !!this.splitText);
+    }
+
     get twin() {
         const l = this.l;
         if (!l.keep || !/^(bgg|extra):/.test(l.choice)) return '';
@@ -192,7 +207,7 @@ export class LineEditor extends Component {
     get lineTotal() {
         const a = this.alloc;
         if (!a || (this.l.unpriced && !Number(this.l.price))) return '–';
-        return formatMoney(a.price - a.discount, this.lineCur);
+        return formatMoney(amountOf(this.l), this.lineCur);
     }
 
     /** how the line total is made: "2 × €20.00 − €1.20 order discount" (nothing when it's just the price) */
@@ -202,6 +217,7 @@ export class LineEditor extends Component {
         const cur = this.lineCur;
         return [
             a.qty > 1 ? format(this.labels.qtyTimes, { qty: a.qty, unit: formatMoney(a.unit, cur) }) : '',
+            a.off ? format(this.labels.lessOwn, { amount: formatMoney(a.off, cur) }) : '',
             a.discount ? format(this.labels.lessDiscount, { amount: formatMoney(a.discount, cur) }) : '',
         ]
             .filter(Boolean)
@@ -265,6 +281,15 @@ export class LineEditor extends Component {
 
     addVariant() {
         addExtra(this.l, this.cat.langs);
+    }
+
+    takeHint(e, { h }) {
+        chooseAs(this.cat, this.l, h.value);
+        this.l.keep = true;
+    }
+
+    splitLine() {
+        this.s.splitLine(this.index);
     }
 
     removeLine() {

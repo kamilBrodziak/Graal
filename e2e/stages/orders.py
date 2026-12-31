@@ -274,6 +274,39 @@ def run(T, v):
     page.screenshot(path=str(out / "09e-order-edit.png"))
     page.locator(".order.editing .savebar button", has_text="Cancel").click()
     page.wait_for_selector(".order.editing", state="detached", timeout=5000)
+    # an order's discount: its items show their full price crossed out; "Not completed", its tab, and completed again
+    row0 = page.locator("g-order-row").first
+    order_id = row0.locator(".order").get_attribute("data-order")
+    before = page.evaluate("async id => { const { state } = await import('/app/state.js'); return JSON.stringify(state.bgg.orders[id]); }", order_id)
+    row0.locator(".oacts button", has_text="✎").click()
+    editing = page.locator(".order.editing")
+    editing.locator(".rows .row").first.wait_for(timeout=10000)
+    editing.locator("g-receipt-totals .rl", has_text="Order discount").locator("input[type=number]").fill("5")
+    editing.locator(".unfin input[type=checkbox]").check()
+    editing.locator(".unfin input[type=text]").fill("shipping to pay")
+    assert editing.locator(".rows .amt s").count() > 0, "the full price is crossed out"
+    page.screenshot(path=str(out / "09e2-order-discount.png"))
+    editing.locator(".savebar button.save").click()
+    page.wait_for_selector(".order.editing", state="detached", timeout=10000)
+    tabs = page.locator("g-orders-page g-tab-bar").first
+    tabs.locator("button", has_text="Not completed").click()
+    page.wait_for_timeout(300)
+    assert page.locator("g-order-row").count() == 1
+    saved = page.evaluate("async id => { const { state } = await import('/app/state.js'); const o = state.bgg.orders[id]; return [o.discount, o.unfinishedNote]; }", order_id)
+    assert saved == [5, "shipping to pay"], saved
+    page.screenshot(path=str(out / "09e3-not-completed.png"))
+    page.locator("g-order-row button.done").click()
+    page.wait_for_timeout(500)
+    assert page.locator("g-order-row").count() == 0 and "Every order is completed" in deep_text(page.locator(".olist"))
+    tabs.locator("button", has_text="All orders").click()
+    page.evaluate("""async ([id, was]) => {
+        const { state, saveBgg } = await import('/app/state.js');
+        const o = state.bgg.orders[id];
+        for (const k of Object.keys(o)) delete o[k];
+        Object.assign(o, JSON.parse(was));
+        await saveBgg();
+    }""", [order_id, before])
+    page.wait_for_timeout(500)
     # + New order with text pasted from a PDF invoice: the reader fills the lines; left without saving
     page.locator(".toolbar button", has_text="New order").click()
     page.locator(".newcard .nhead button", has_text="Paste text").click()
@@ -322,6 +355,23 @@ def run(T, v):
     page.wait_for_timeout(900)
     assert page.evaluate(GAME) == first, (first, page.evaluate(GAME))
 
+    # ---- the page reader alone: a form's fields (never a personal one), and BackerKit's order link ----
+    reader = ctx.new_page()
+    reader.route("**/*", lambda r: r.fulfill(status=200, body=STUB_BACKERKIT if "backerkit" in r.request.url else STUB_FORM, content_type="text/html; charset=utf-8"))
+    code = (Path(__file__).resolve().parents[2] / "extension/features/orders/page/snapshot.js").read_text(encoding="utf-8")
+    snaps = []
+    for url in ("https://form.test/answer/1", "https://a-game.backerkit.com/hosted_preorders/final_review"):
+        reader.goto(url)
+        reader.evaluate(code)
+        snaps.append(reader.evaluate("async () => JSON.parse(JSON.stringify(await __mgSnapshot()))"))
+    form, bk = snaps
+    texts = json.dumps(form, ensure_ascii=False)
+    assert "Kowalski" not in texts and "Total to pay (USD) 444 USD" in form["lines"], texts[:900]
+    rows = [r["lines"] for r in form["rows"]]
+    assert any("Quantity: 2" in r and any("Premium dice" in x for x in r) for r in rows), rows
+    assert not any("Playmat" in x for r in rows for x in r), rows
+    assert form["orderUrl"] == "" and bk["orderUrl"].endswith("login_account?backer_id=12345678"), bk["orderUrl"]
+    reader.close()
     # ---- a site profile: pick where the site shows each value, then the order is read with it ----
     shop = ctx.new_page()
     shop.route("**/*", lambda r: r.fulfill(status=200, body=STUB_PROFILE, content_type="text/html; charset=utf-8") if r.request.url.startswith("https://www.printables.com/") else (r.abort() if r.request.url.startswith("http") else r.continue_()))
@@ -381,6 +431,53 @@ def run(T, v):
         shop.wait_for_timeout(200)
         prof["variantGone"] = le.locator(".xline").count() == 0
         shop.screenshot(path=str(out / "06l-profile-read.png"))
+        # ⊘ Exclude: a click on a recommended product takes the whole block with its heading; what's left out is
+        # listed in the site profile, shown on the page (⌖) and taken back (×)
+        tools = pframe.locator("g-capture-tools")
+        names = lambda: deep_text(pframe.locator(".rows"))
+        tools.locator("select").select_option("default")
+        shop.wait_for_timeout(600)
+        assert "Azul Mini" in names() and "Wingspan Asia" in names(), names()
+        tools.locator(".mb button[slot=trigger]").click()
+        tools.locator(".menu button", has_text="Exclude").click()
+        shop.wait_for_timeout(300)
+        shop.locator(".card b").first.click()
+        shop.wait_for_timeout(400)
+        found = pframe.locator("g-exclusions .found")
+        assert "Dobierz do tego" in deep_text(found), deep_text(found)
+        assert shop.locator("[data-mg-ui][style*=dashed]").count() == 1, "the block isn't outlined"
+        shop.screenshot(path=str(out / "06m-exclude.png"))
+        found.locator("button.narrower").click()
+        shop.wait_for_timeout(200)
+        found.locator("button.wider").click()
+        shop.wait_for_timeout(200)
+        found.locator("button.accept").click()
+        shop.wait_for_timeout(1000)
+        assert "Azul Mini" not in names() and "Wingspan Asia" not in names(), names()
+        # ↻: the page as it is now, a line added by hand stays
+        pframe.locator(".addline", has_text="line").first.click()
+        added = pframe.locator(".rows .row").count()
+        shop.evaluate("document.querySelector('.items').insertAdjacentHTML('beforeend', '<div class=item><div class=t>Cascadia</div><div class=p>99,00 zł</div></div>')")
+        tools.locator("button.refresh").click()
+        shop.wait_for_timeout(1000)
+        assert "Cascadia" in names() and pframe.locator(".rows .row").count() == added + 1, names()
+        tools.locator(".mb button[slot=trigger]").click()
+        tools.locator(".menu button").nth(2).click()
+        shop.wait_for_timeout(600)
+        row = pframe.locator("g-exclusions .xrow")
+        assert row.count() == 1 and "Dobierz do tego" in deep_text(row), deep_text(row)
+        row.locator("button.pk").click()
+        shop.wait_for_timeout(300)
+        assert shop.locator("[data-mg-ui][style*=dashed]").count() == 1, "⌖ shows it on the page"
+        shop.screenshot(path=str(out / "06n-exclusions.png"))
+        row.locator("button.x").click()
+        shop.wait_for_timeout(500)
+        assert row.count() == 0
+        pframe.locator(".foot button", has_text="Save profile").click()
+        shop.wait_for_timeout(1000)
+        tools.locator("select").select_option("default")
+        shop.wait_for_timeout(600)
+        assert "Azul Mini" in names(), names()
     shop.close()
     page.wait_for_timeout(1500)
     prof["file"] = page.evaluate("""async () => {

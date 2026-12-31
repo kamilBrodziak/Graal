@@ -34,6 +34,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.hints {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    flex-wrap: wrap;
+    padding-top: var(--space-1);
+}
 .moving {
     font-size: var(--font-size-sm);
     color: var(--color-info);

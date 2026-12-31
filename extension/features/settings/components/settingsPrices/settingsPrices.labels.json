@@ -13,7 +13,11 @@
         "ratesHint": "A price is converted with the rate of its purchase date (weekends and holidays use the last working day before); without a date, today's rate. Until a rate is fetched (or with fetching off), these rates are used – how many PLN one unit costs:",
         "oneIn": "1 {c} in PLN",
         "sellShare": "Sell price (% of what you paid)",
-        "sellShareHint": "A sell offer suggests this share of what you paid for what it sells, rounded"
+        "sellShareHint": "A sell offer suggests this share of what you paid for what it sells, rounded",
+        "dateOrder": "Dates like 04/11/25",
+        "dateOrderHint": "How a shop's date is read when nothing on its page says which number is the month",
+        "dateDmy": "Day first: 3 October",
+        "dateMdy": "Month first: April 11"
     },
     "pl": {
         "currencies": "Waluty",
@@ -29,6 +33,10 @@
         "ratesHint": "Cena jest przeliczana po kursie z dnia zakupu (weekendy i święta biorą ostatni dzień roboczy przed); bez daty – po dzisiejszym. Dopóki kurs nie zostanie pobrany (lub gdy pobieranie jest wyłączone), używane są te kursy – ile PLN kosztuje jedna jednostka:",
         "oneIn": "1 {c} w PLN",
         "sellShare": "Cena sprzedaży (% tego, ile zapłacono)",
-        "sellShareHint": "Oferta sprzedaży proponuje taką część tego, ile zapłacono za to, co sprzedaje, zaokrągloną"
+        "sellShareHint": "Oferta sprzedaży proponuje taką część tego, ile zapłacono za to, co sprzedaje, zaokrągloną",
+        "dateOrder": "Daty takie jak 04/11/25",
+        "dateOrderHint": "Jak czytać datę ze strony sklepu, gdy nic na niej nie mówi, która liczba to miesiąc",
+        "dateDmy": "Najpierw dzień: 3 października",
+        "dateMdy": "Najpierw miesiąc: 10 marca"
     }
 }

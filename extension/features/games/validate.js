@@ -75,6 +75,8 @@ export function checkBgg(db) {
     }
     if (o.shipping !== undefined && o.shipping !== null && !num(o.shipping))
       errors.push(`orders.${id}.shipping is not a number`);
+    if (o.discount !== undefined && o.discount !== null && !num(o.discount))
+      errors.push(`orders.${id}.discount is not a number`);
     if (o.total !== undefined && o.total !== null && !num(o.total)) errors.push(`orders.${id}.total is not a number`);
     for (const m of o.items) {
       const key = `${m.kind}:${m.id}`;

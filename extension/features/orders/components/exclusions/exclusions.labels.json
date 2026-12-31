@@ -1,0 +1,42 @@
+{
+    "en": {
+        "clickOnPage": "Click something on the page that isn't your order (Esc cancels)…",
+        "found": "Leave out the outlined part of the page: “{name}”?",
+        "wider": "＋ Wider",
+        "widerTitle": "Outline the block around it",
+        "narrower": "− Narrower",
+        "narrowerTitle": "Outline a smaller block",
+        "exclude": "⊘ Exclude it",
+        "byHeading": "All under “{name}”",
+        "byHeadingTitle": "Skip whatever is under a heading with these words, wherever it is on this site's pages",
+        "cancel": "Cancel",
+        "kindBlock": "a part of the page",
+        "kindHeading": "everything under this heading",
+        "kindHeadingAll": "everything under this heading, in all shops",
+        "notHere": "Not on this page",
+        "locateTitle": "Show it on the page",
+        "removeTitle": "Read it again as part of the order",
+        "add": "⊘ Exclude something…",
+        "addTitle": "Click a part of the page that isn't your order (recommendations, your other orders)"
+    },
+    "pl": {
+        "clickOnPage": "Kliknij na stronie coś, co nie jest twoim zamówieniem (Esc anuluje)…",
+        "found": "Pominąć zaznaczoną część strony: „{name}”?",
+        "wider": "＋ Szerzej",
+        "widerTitle": "Zaznacz blok wokół niego",
+        "narrower": "− Węziej",
+        "narrowerTitle": "Zaznacz mniejszy blok",
+        "exclude": "⊘ Wyklucz",
+        "byHeading": "Wszystko pod „{name}”",
+        "byHeadingTitle": "Pomijaj wszystko pod nagłówkiem z tymi słowami, gdziekolwiek jest na stronach tego sklepu",
+        "cancel": "Anuluj",
+        "kindBlock": "część strony",
+        "kindHeading": "wszystko pod tym nagłówkiem",
+        "kindHeadingAll": "wszystko pod tym nagłówkiem, we wszystkich sklepach",
+        "notHere": "Nie ma tego na tej stronie",
+        "locateTitle": "Pokaż to na stronie",
+        "removeTitle": "Czytaj to znowu jako część zamówienia",
+        "add": "⊘ Wyklucz coś…",
+        "addTitle": "Kliknij część strony, która nie jest twoim zamówieniem (polecane, inne zamówienia)"
+    }
+}

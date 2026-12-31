@@ -153,9 +153,15 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Capture an order:** on a shop's order page, right-click → **Graal: capture this order** (or Alt+Shift+M).
   A panel reads the products and prices and matches them to your collection; check them and save.
 - Bundles, discounts, shipping, tax on top and mixed currencies are handled.
+- **Order discount:** items keep their full price, crossed out next to what each really cost (the discount is shared by price).
+- **⊘ Exclude…** (the panel's **⋯** menu) leaves out a part of the page that isn't your order; the site profile lists what's
+  left out, to show or take back. **↻** reads the page again.
+- **Not completed:** tick it when something is still to be paid or added, with a note; the order waits in the **Not
+  completed** tab until you **Mark as completed**.
 - **Teach the reader** when a shop isn't read right, or teach a whole site's layout.
 - Bought the same thing again? Tick **bought once more** on its line and both purchases are kept.
 - The **Orders** page lists your orders: edit, merge, move items, paste an invoice's text, recheck all orders.
+- **Settings › Prices** says how to read dates like 04/11/25 (day or month first) when a shop's page doesn't show it.
 
 ### Market: Buy
 

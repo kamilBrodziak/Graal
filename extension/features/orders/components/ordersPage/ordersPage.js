@@ -1,5 +1,5 @@
 // <g-orders-page>: the Orders page (#/orders) – the toolbar ("Totals in", + New order), the tabs (All orders /
-// Problems), what the shown orders add up to (tiles), search, the filters (<g-filter-panel>), the new order being typed
+// Problems / Not completed), what the shown orders add up to (tiles), search, the filters (<g-filter-panel>), the new order being typed
 // (<g-order-new>), the column headers (sort; filter by date and shop) and a row per order (<g-order-row>); the
 // Recheck tab is <g-order-recheck>. While privacy is on (Settings › Features) the page shows none of it, only the way to
 // turn privacy off. What the components share is in ../../orders-data.js.
@@ -45,6 +45,7 @@ export class OrdersPage extends Component {
         return [
             { id: 'all', label: L.tab_all, count: this.all.length, title: L.tab_allTitle },
             { id: 'problems', label: L.tab_problems, count: n, warn: n > 0, title: L.tab_problemsTitle },
+            { id: 'unfinished', label: L.tab_unfinished, count: this.all.filter(o => o.unfinished).length, title: L.tab_unfinishedTitle },
             { id: 'recheck', label: L.tab_recheck, count: this.recheckCount, warn: !!this.recheckCount, title: L.tab_recheckTitle },
         ];
     }
@@ -161,7 +162,8 @@ export class OrdersPage extends Component {
     }
 
     get emptyText() {
-        return ordersOf(raw()).length ? this.labels.noMatch : this.labels.noOrders;
+        if (!ordersOf(raw()).length) return this.labels.noOrders;
+        return view.tab === 'unfinished' && !this.all.some(o => o.unfinished) ? this.labels.allCompleted : this.labels.noMatch;
     }
 
     constructor() {

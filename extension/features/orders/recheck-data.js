@@ -63,9 +63,13 @@ async function readPage(url) {
 async function check({ url, saved }) {
   try {
     const { snap, finalUrl } = await readPage(url);
-    const r = compareOrder(readOrder(snap, { userRules: state.orderRules }), saved, {
-      shippingTaxRate: Number(state.settings.shippingTax ?? 23),
-    });
+    const r = compareOrder(
+      readOrder(snap, { userRules: state.orderRules, dateOrder: state.settings.dateOrder }),
+      saved,
+      {
+        shippingTaxRate: Number(state.settings.shippingTax ?? 23),
+      },
+    );
     return { url, saved, ...r, reason: r.readable ? null : unreadableReason(snap, url, finalUrl) };
   } catch (e) {
     return {

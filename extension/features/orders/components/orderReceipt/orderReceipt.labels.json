@@ -54,7 +54,13 @@
         "addBundle": "+ Add a bundle",
         "addBundleTitle": "One price for several of your items: add them in it, or drag lines onto it",
         "mixed": "Mixed currencies",
-        "mixedTitle": "A currency per line, for the shipping and the discount (the totals convert them at your rates)"
+        "mixedTitle": "A currency per line, for the shipping and the discount (the totals convert them at your rates)",
+        "fullPrice": "Its price before the discount",
+        "unfinished": "Not completed",
+        "unfinishedTitle": "Something is still to be paid or added (shipping, a late item): the order is in the Not completed tab until you mark it as completed",
+        "unfinishedPlaceholder": "What's left, e.g. shipping to pay",
+        "dateOr": "Is it {date} or {other}? The page doesn't say which number is the month.",
+        "useOther": "Use the other one"
     },
     "pl": {
         "newOrder": "Nowe zamówienie",
@@ -111,6 +117,12 @@
         "addBundle": "+ Dodaj zestaw",
         "addBundleTitle": "Jedna cena za kilka twoich pozycji: dodaj je w nim albo przeciągnij na niego pozycje",
         "mixed": "Różne waluty",
-        "mixedTitle": "Waluta dla każdej pozycji, wysyłki i rabatu (sumy przeliczają je po twoich kursach)"
+        "mixedTitle": "Waluta dla każdej pozycji, wysyłki i rabatu (sumy przeliczają je po twoich kursach)",
+        "fullPrice": "Cena przed rabatem",
+        "unfinished": "Niezakończone",
+        "unfinishedTitle": "Coś jest jeszcze do zapłaty lub dodania (wysyłka, brakująca pozycja): zamówienie jest w zakładce Niezakończone, dopóki nie oznaczysz go jako zakończone",
+        "unfinishedPlaceholder": "Co zostało, np. wysyłka do zapłaty",
+        "dateOr": "{date} czy {other}? Strona nie mówi, która liczba to miesiąc.",
+        "useOther": "Użyj drugiej"
     }
 }

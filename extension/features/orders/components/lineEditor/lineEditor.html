@@ -22,6 +22,11 @@
         <div g:if={editing}>
             <g-item-picker g:if={!bundle} editor={editor} item={l} ctx={ctxGame}></g-item-picker>
             <div class="rv" g:else>{saved.text} <span class="muted small">{saved.kind}</span></div>
+            <div class="hints" g:if={hasHints}>
+                <span class="muted small" g:if={hints.length}>{labels.maybe}</span>
+                <button g:for={hints} g:item="h" key={h.value} class="small hint" title={h.kind} onclick={takeHint}>{h.name}</button>
+                <button g:if={splitText} class="small split" title={labels.splitTitle} onclick={splitLine}>{splitText}</button>
+            </div>
             <div class="dup" g:if={twin}>{twin}</div>
             <label class="chk warn replace" g:if={had}><input type="checkbox" checked={l.replace} onchange={setReplace} /> {had}</label>
             <label class="chk again" g:if={canAgain}><input type="checkbox" checked={l.again} onchange={setAgain} /> {labels.again}</label>

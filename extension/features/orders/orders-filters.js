@@ -122,7 +122,11 @@ const SORTS = {
 /** The shown orders (the tab's), sorted by the column you picked; then the newest first. */
 export function shown() {
   const all = filtered();
-  const list = view.tab === "problems" ? all.filter((o) => (o.items || []).length && problemsOf(o).length) : all;
+  const inTab = {
+    problems: (o) => (o.items || []).length && problemsOf(o).length,
+    unfinished: (o) => o.unfinished,
+  }[view.tab];
+  const list = inTab ? all.filter(inTab) : all;
   const f = SORTS[view.sort] || SORTS.date;
   const dir = view.desc ? -1 : 1;
   return list

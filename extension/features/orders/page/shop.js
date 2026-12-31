@@ -108,10 +108,102 @@
     return "";
   }
 
+  /* ---------- what isn't the order (../capture/exclusions.js) ---------- */
+  /**
+   * The block to leave out for a clicked element: the one holding everything like it (other products of the same
+   * list, with their heading), or `up` steps wider / narrower. It's outlined.
+   * -> { up, max, sel, label (its heading or first words), heading (the clicked heading's text, else "") }
+   */
+  function excludeRule({ token, up = null }) {
+    const el = elOf(token);
+    if (!el) return null;
+    const chain = [];
+    for (let e = el; e && e !== document.body && e !== document.documentElement; e = e.parentElement) chain.push(e);
+    if (!chain.length) return null;
+    const alike = (e) =>
+      !!e.parentElement &&
+      [...e.parentElement.children].some((c) => c !== e && c.tagName === e.tagName && c.className === e.className);
+    const isHead = (e) => /^H[1-6]$/.test(e.tagName) || e.getAttribute("role") === "heading";
+    let at = up;
+    if (at == null) {
+      // the outermost repeated block that still fits in a part of the page, then the list around it
+      const big = (e) => e.getBoundingClientRect().height > document.documentElement.scrollHeight * 0.6;
+      const k = chain.findIndex((e) => alike(e) && linesOf(e).length > 1);
+      at = k >= 0 && k + 1 < chain.length ? k + 1 : 0;
+      // the list with the heading over it
+      const over = chain[at + 1];
+      if (
+        over &&
+        !big(over) &&
+        [...over.children].some((c) => isHead(c) || (c !== chain[at] && c.querySelector("h1,h2,h3,h4,h5,h6")))
+      )
+        at++;
+      if (at > 0 && big(chain[at])) at--;
+    }
+    at = Math.max(0, Math.min(at, chain.length - 1));
+    const block = chain[at];
+    outline({ el: block });
+    const head = block.querySelector("h1,h2,h3,h4,h5,h6,[role=heading]");
+    const clicked = el.closest("h1,h2,h3,h4,h5,h6,[role=heading]");
+    return {
+      up: at,
+      max: chain.length - 1,
+      sel: pathOf(block, document.body),
+      label: (textOf(head) || linesOf(block)[0] || "").split("\n")[0].slice(0, 60),
+      heading: clicked ? textOf(clicked).split("\n")[0].slice(0, 60) : "",
+    };
+  }
+
+  let lines = [];
+  let fade = 0;
+  /**
+   * Outlines a block on the page (null: none), scrolled to: `el`, the ones a selector finds, or a heading with a
+   * text. `briefly`: only for a moment. -> how many
+   */
+  function outline(at) {
+    clearTimeout(fade);
+    lines.forEach((l) => l.remove());
+    lines = [];
+    if (!at) return 0;
+    const has = (h) => (h.innerText || "").toLowerCase().includes(String(at.text).toLowerCase());
+    const els = at.el
+      ? [at.el]
+      : at.sel
+        ? query(document.body, at.sel, true)
+        : [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter(has);
+    const shown = els.filter((e) => !ours(e) && visible(e));
+    lines = shown.map((e) => {
+      const r = e.getBoundingClientRect();
+      const o = document.createElement("div");
+      o.dataset.mgUi = "1";
+      Object.assign(o.style, {
+        position: "absolute",
+        pointerEvents: "none",
+        border: "3px dashed #b45309",
+        background: "rgba(180,83,9,.12)",
+        borderRadius: "4px",
+        boxSizing: "border-box",
+        zIndex: "2147483645",
+        left: `${r.left + scrollX}px`,
+        top: `${r.top + scrollY}px`,
+        width: `${r.width}px`,
+        height: `${r.height}px`,
+      });
+      document.documentElement.appendChild(o);
+      return o;
+    });
+    const r = shown[0]?.getBoundingClientRect();
+    if (r && (r.bottom < 0 || r.top > innerHeight)) shown[0].scrollIntoView({ block: "center" });
+    if (at.briefly) fade = setTimeout(() => outline(null), 4000);
+    return shown.length;
+  }
+
   /** A layout applied to this page: the raw texts (lib/profile.js readWithProfile parses them). */
-  function applyLayout(layout) {
-    const it = layout?.item || {};
+  function applyLayout({ exclude = [], ...layout }) {
+    const it = layout.item || {};
+    const out = exclude.flatMap((sel) => query(document.body, sel, true));
     let boxes = it.container ? query(document.body, it.container, true).filter((b) => !ours(b) && visible(b)) : [];
+    boxes = boxes.filter((b) => !out.some((o) => o.contains(b)));
     boxes = boxes.filter((b) => !boxes.some((o) => o !== b && o.contains(b))); // nested matches: the outer one
     const part = (b, p) => (it[p] ? textOf(query(b, it[p])) : null);
     const items = boxes.map((b) => ({
@@ -139,7 +231,7 @@
         }
     }
     const fields = {};
-    for (const [f, r] of Object.entries(layout?.fields || {}))
+    for (const [f, r] of Object.entries(layout.fields || {}))
       fields[f] = r?.sel ? textOf(query(document.body, r.sel)) : null;
     return { items, fields };
   }
@@ -159,6 +251,8 @@
     memberRule,
     fieldRule,
     applyLayout,
+    excludeRule,
+    outline: (a) => outline(a),
   };
   function show() {
     if (panel?.frame() && document.documentElement.contains(panel.frame())) return;
@@ -168,7 +262,7 @@
       name: "shop",
       rectKey: "shopPanelRect",
       onCommand: (cmd, a) => (COMMANDS[cmd] ? COMMANDS[cmd](a) : null),
-      onClose: () => P.stop(),
+      onClose: () => (P.stop(), outline(null)),
     });
   }
 
@@ -178,6 +272,7 @@
     ok: () => !!chrome.runtime?.id,
     dispose: () => {
       P.stop();
+      outline(null);
       panel?.close();
       panel = null;
     },

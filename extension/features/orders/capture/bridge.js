@@ -4,6 +4,7 @@
 //   pick                           -> the text of the element you click (Esc: null)
 //   pickEl                         -> { token, text } of the element you click (kept while the page is open)
 //   itemRule / memberRule / fieldRule / applyLayout   site profiles (../profiles.js)
+//   excludeRule, outline           a block to leave out of the page, shown on it (exclusions.js)
 //   close, resetRect, dragStart / dragMove / dragEnd    the panel's frame (no answer)
 
 import { moduleLabels } from "../../../core/ui/component/labels.js";
@@ -33,7 +34,7 @@ export function send(cmd, args = undefined) {
 export const tell = (cmd, args = undefined) => parent.postMessage({ modelMakerShop: true, cmd, args }, parentOrigin);
 
 /** The page's reading, or { __error } when it doesn't answer in time (an extension updated but not reloaded). */
-/** @param {{ sym?: string }} [args] sym: the currency signs (rules/money.json) */
+/** @param {{ sym?: string, exclude?: string[] }} [args] sym: the currency signs (rules/money.json); exclude: what to leave out */
 export const snapshot = (args = {}) =>
   Promise.race([
     send("snapshot", args),

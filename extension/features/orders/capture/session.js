@@ -6,10 +6,14 @@
 // the order's at your rates (Settings › Currencies). No DOM: the components (features/orders/components) draw it.
 import { allocate, taxOnTop } from "../reader/index.js";
 import { variantOf, isBundle } from "./catalog.js";
+import { split } from "../split.js";
 import { sectionPhrase } from "./teach.js";
 import { convert } from "../../games/costs.js";
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
+
+/** How far a shop's exchange rate can be from yours. */
+const RATE_MARGIN = 0.15;
 
 export class Session {
   /**
@@ -36,10 +40,20 @@ export class Session {
       // mixed currencies: the shipping's and the discount's own ("" = the order's)
       shipCur: "",
       discCur: "",
+      // something is still to be paid or added (the Orders page's Not completed tab), and what
+      unfinished: false,
+      unfinishedNote: "",
     };
     /** mixed currencies: a currency per line (`l.cur`), for the shipping and the discount */
     this.mixed = false;
+    // the page has the shipping in another currency than the products (a group buy in EUR, delivery in zł)
+    if (s.shipping?.currency && s.shipping.amount && s.shipping.currency !== this.o.currency) {
+      this.mixed = true;
+      this.o.shipCur = s.shipping.currency;
+    }
     this.pageShipping = this.o.shipping;
+    /** the other way to read a date like 04/11/25, when the page doesn't say which it is ("" otherwise) */
+    this.dateOr = order.dateOr || "";
     /** the order's game when the page names it (a pledge page's project), else "" */
     this.game = cat.gameOfProject(order.project);
     this.lines = cat.inOrder(
@@ -86,6 +100,13 @@ export class Session {
   inOrder(amount, cur) {
     return cur === this.o.currency ? Number(amount) || 0 : convert(amount, cur, this.o.currency, this.cat.index.rates);
   }
+  /** A line's own discount (typed for it, not the order's), as an amount: it stays the line's when the order is edited. */
+  ownOff(l) {
+    const d = l.ownDiscount;
+    if (!d) return 0;
+    if (d.kind !== "%") return Number(d.value) || 0;
+    return r2(((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1) * Number(d.value)) / 100);
+  }
   /** Mixed currencies on or off; off, everything is in the order's currency again. */
   setMixed(on) {
     this.mixed = !!on;
@@ -106,6 +127,7 @@ export class Session {
       ...l,
       price: Number(l.price) * rate[i],
       tax: Number(l.tax || 0) * rate[i],
+      off: this.ownOff(l) * rate[i],
     }));
     const discount = this.inOrder(this.discGross(), this.discCurrency());
     const a = allocate(inOrderCur, { discount, shipping: 0, total: null });
@@ -118,16 +140,23 @@ export class Session {
         ...x,
         price: r2(x.price / rate[i]),
         unit: r2(x.unit / rate[i]),
+        off: r2(x.off / rate[i]),
         discount: r2(x.discount / rate[i]),
       };
-      if (x) (kept += 1), (sumKept += x.price - x.discount);
+      if (x) (kept += 1), (sumKept += x.price - x.off - x.discount);
       else skipped += r2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1) * rate[i]);
     });
     const ship = r2(this.inOrder(this.shipGross(), this.shipCurrency()));
     const counted = r2(sumKept + ship);
     const plain = this.o.total != null ? r2(Number(this.o.total)) : null;
     const less = plain != null ? r2(plain - skipped) : null;
-    const matchesPlain = plain != null && Math.abs(counted - plain) <= 0.05;
+    // paid in another currency: the shop's own rate, not Settings'
+    const foreign = this.lines.reduce(
+      (sum, l) => sum + (l.alloc && this.curOf(l) !== this.o.currency ? this.inOrder(l.alloc.price, this.curOf(l)) : 0),
+      this.shipCurrency() !== this.o.currency ? ship : 0,
+    );
+    const near = 0.05 + foreign * RATE_MARGIN;
+    const matchesPlain = plain != null && Math.abs(counted - plain) <= near;
     const expected = plain == null ? null : matchesPlain || !skipped || less < 0 ? plain : less;
     return {
       kept,
@@ -136,7 +165,7 @@ export class Session {
       counted,
       expected,
       lessSkipped: expected !== plain,
-      ok: expected != null && Math.abs(counted - expected) <= 0.05,
+      ok: expected != null && Math.abs(counted - expected) <= near,
       /** something in another currency than the order's: the totals are converted */
       converted:
         this.mixed &&
@@ -151,6 +180,23 @@ export class Session {
     this.removedSections.push(this.lines[i]?.section || "");
     this.lines.splice(i, 1);
     this.sel = Math.max(0, Math.min(this.sel, this.lines.length - 1));
+  }
+
+  /** Line i as its parts (catalog.js partsOf), its price in equal ones: the page has only their sum. */
+  splitLine(i) {
+    const l = this.lines[i];
+    const names = l && this.cat.partsOf(l);
+    if (!names) return;
+    const prices = split(Number(l.price), names.length);
+    const taxes = split(Number(l.tax || 0), names.length);
+    const { name: _n, variant: _v, choice: _c, match: _m, newName: _w, alloc: _a, ...page } = l;
+    const parts = names.map((name, k) =>
+      Object.assign(
+        this.cat.lineFrom({ ...page, name, price: prices[k], tax: taxes[k], bundle: false }, { game: this.game }),
+        { keep: true, added: l.added },
+      ),
+    );
+    this.lines.splice(i, 1, ...parts);
   }
 
   /** A section taught as not part of the order: its lines go (your other changes stay). */
@@ -237,10 +283,11 @@ export class Session {
 
   /**
    * The purchase to queue for the app (`purchase:<time>`), or { error, line } when a kept line can't be saved yet.
-   * Its order's shipping (tax included) is the order's; items get their price with their share of the discount.
+   * Its order's shipping (tax included) and discount are the order's; items get their full price (each one's share
+   * of the discount is worked out from the order: data.js syncPaid).
    */
   purchase() {
-    this.totals();
+    const t = this.totals();
     const out = [];
     for (const l of this.lines) {
       if (!l.keep || !l.alloc) continue;
@@ -264,7 +311,7 @@ export class Session {
           date: this.o.date || "",
           url: this.o.url,
           ...(variantOf(l) ? { variant: variantOf(l) } : {}),
-          ...(a.discount ? { discount: { kind: "amount", value: a.discount } } : {}),
+          ...(l.ownDiscount ? { discount: { ...l.ownDiscount } } : {}),
           ...(a.qty > 1 ? { qty: a.qty, unit: a.unit } : {}),
         },
       });
@@ -283,7 +330,12 @@ export class Session {
           shipping: o.shipping == null ? null : this.shipGross(),
           // paid in another currency than the order's (mixed currencies)
           ...(this.shipCurrency() !== o.currency ? { shippingCurrency: this.shipCurrency() } : {}),
-          total: o.total,
+          discount: this.discGross(),
+          ...(this.discCurrency() !== o.currency ? { discountCurrency: this.discCurrency() } : {}),
+          unfinished: !!o.unfinished,
+          unfinishedNote: o.unfinished ? String(o.unfinishedNote || "").trim() : "",
+          // what's saved adds up: without the products you skipped
+          total: t.lessSkipped && t.ok ? t.expected : o.total,
         },
         lines: out,
       },

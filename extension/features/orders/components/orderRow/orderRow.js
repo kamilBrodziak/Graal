@@ -4,7 +4,7 @@
 // after ✎; reading, "Merge into…" under it.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { formatMoney } from '../../../games/costs.js';
-import { view, productsOf, paidOf, shippingOf, shopOf, problemsOf, namesOf, readerOf, startEdit, deleteOrder, mergeOrders, otherOrders, orderLabel } from '../../orders-data.js';
+import { view, productsOf, paidOf, shippingOf, shopOf, problemsOf, namesOf, readerOf, startEdit, markFinished, deleteOrder, mergeOrders, otherOrders, orderLabel } from '../../orders-data.js';
 import { shortDate } from '../../words.js';
 
 export class OrderRow extends Component {
@@ -103,6 +103,10 @@ export class OrderRow extends Component {
         return this.issues.length ? `⚠ ${this.issues.length}` : '';
     }
 
+    get openTitle() {
+        return this.o.unfinishedNote || this.labels.notCompletedTitle;
+    }
+
     get askingDelete() {
         return view.confirm?.kind === 'delete' && view.confirm.id === this.o.id;
     }
@@ -136,6 +140,10 @@ export class OrderRow extends Component {
 
     edit() {
         startEdit(this.o);
+    }
+
+    complete() {
+        markFinished(this.o);
     }
 
     askDelete() {

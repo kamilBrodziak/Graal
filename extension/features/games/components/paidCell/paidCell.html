@@ -1,6 +1,7 @@
 <template g:if={is.price}>
     <a g:if={addHref} class="small" href={addHref} title={labels.addToOrderTitle}>{labels.addToOrder}</a>
     <template g:elseif={isPriced}>
+        <s class="num small muted full" g:if={full} title={labels.fullPrice}>{full}</s>
         <strong class="num">{amount}</strong>
         <div class="small muted conv" g:if={conv}>{conv.amount}<span class="muted"> ({conv.note})</span></div>
     </template>

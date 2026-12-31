@@ -1,7 +1,8 @@
 // @ts-check
 // What each kept line cost: tax added on top folded into the price, the order's discount (and shipping, when asked)
-// split over the kept lines, cent-exact.
+// split over the kept lines, cent-exact (the discount by what each line cost: ../split.js).
 import { round2 } from "./money.js";
+import { split, splitByCost } from "../split.js";
 
 /**
  * Tax added on top (Gamefound shows net prices, shipping and discount): the products' rate, and the shipping's tax
@@ -25,19 +26,11 @@ export function taxOnTop(order) {
   return { rate, shippingTax };
 }
 
-/** amount split into n parts that add up exactly (the first ones get the leftover grosz / cent). */
-export function split(amount, n) {
-  if (!n) return [];
-  const cents = Math.round(Number(amount || 0) * 100);
-  const base = Math.floor(cents / n);
-  return Array.from({ length: n }, (_, i) => (base + (i < cents - base * n ? 1 : 0)) / 100);
-}
-
 /**
- * lines: [{ price (unit), tax (unit, on top), qty, keep }]; summary: { discount, shipping, fee, total } amounts.
+ * lines: [{ price (unit), tax (unit, on top), qty, keep, off (the line's own discount) }]; summary: { discount, shipping, fee, total } amounts.
  * With tax on top (Gamefound) the page's shipping is net, so shipping = total − items + discount; otherwise the
- * summary's shipping. Shipping and discount are split equally over the kept lines.
- * -> per line { price (line total, tax included), unit, qty, shipping, discount } (null for skipped lines)
+ * summary's shipping. Shipping is split equally over the kept lines, the discount by what each cost.
+ * -> per line { price (line total, tax included), unit, qty, off, shipping, discount } (null for skipped lines)
  */
 export function allocate(lines, summary = {}) {
   const gross = lines.map((l) => round2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1)));
@@ -50,7 +43,11 @@ export function allocate(lines, summary = {}) {
     shipping = Math.max(0, round2(Number(summary.total) - itemsTotal + discount));
   const keptIdx = lines.map((l, i) => (l.keep === false ? -1 : i)).filter((i) => i >= 0);
   const ship = split(shipping, keptIdx.length);
-  const disc = split(discount, keptIdx.length);
+  const off = lines.map((l, i) => Math.min(gross[i], Math.max(0, Number(l.off) || 0)));
+  const disc = splitByCost(
+    discount,
+    keptIdx.map((i) => gross[i] - off[i]),
+  );
   return lines.map((l, i) => {
     const k = keptIdx.indexOf(i);
     return k < 0
@@ -59,6 +56,7 @@ export function allocate(lines, summary = {}) {
           price: gross[i],
           unit: round2(Number(l.price) + Number(l.tax || 0)),
           qty: Number(l.qty) || 1,
+          off: off[i],
           shipping: ship[k],
           discount: disc[k],
         };

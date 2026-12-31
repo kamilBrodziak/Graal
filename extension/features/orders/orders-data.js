@@ -19,7 +19,7 @@ import {
   paidIn,
   pricedKinds,
   earlierOf,
-  syncPaid,
+  setUnfinished,
 } from "./data.js";
 import { Catalog } from "./capture/catalog.js";
 import { readOrder, rulesFor, textSnapshot } from "./reader/index.js";
@@ -211,7 +211,7 @@ export function startNew(add = "") {
 export async function readPasted(text) {
   const { orderRules } = globalThis.chrome?.storage?.local ? await chrome.storage.local.get("orderRules") : {};
   const R = rulesFor("", orderRules || state.orderRules || null);
-  const reading = readOrder(textSnapshot(text, R), { rules: R });
+  const reading = readOrder(textSnapshot(text, R), { rules: R, dateOrder: state.settings.dateOrder });
   const keep = view.fresh ? { url: view.fresh.s.o.url, name: view.fresh.s.o.name } : { url: "", name: "" };
   let ed = null;
   ed = makeEditor({
@@ -257,7 +257,7 @@ export async function saveEditor(ed) {
   const apply = async () => {
     db.orders ||= {};
     const before = new Set(Object.keys(db.orders));
-    applyPurchase(db, r.record);
+    applyPurchase(db, r.record, 0, state.settings.rates);
     made = id || Object.keys(db.orders).find((k) => !before.has(k)) || null;
     for (const [line, to] of toRaw(ed.moves)) {
       const t = s.cat.targetOf(line);
@@ -273,7 +273,6 @@ export async function saveEditor(ed) {
         view.open.add(dest.id);
       }
     }
-    syncPaid(db);
     await saveBgg();
   };
   await busy(ed, "busy", async () => {
@@ -287,6 +286,13 @@ export async function saveEditor(ed) {
   if (id) delete view.edit[id];
   else (view.fresh = null), (view.paste = false);
   if (made) view.open.add(made);
+}
+
+/** "Mark as completed" (nothing is left to pay or add), or not completed again. */
+export async function markFinished(o) {
+  setUnfinished(state.bgg.orders[o.id], false);
+  await saveBgg();
+  bumpData();
 }
 
 /* ---------- regrouping, deleting ---------- */
@@ -311,6 +317,8 @@ export async function mergeOrders(o, toId) {
   for (const m of [...(from.items || [])]) moveLine(db, from, to, m);
   to.shipping = Math.round(((Number(to.shipping) || 0) + (Number(from.shipping) || 0)) * 100) / 100;
   if (from.total != null) to.total = Math.round(((Number(to.total) || 0) + Number(from.total)) * 100) / 100;
+  if (from.discount) to.discount = Math.round(((Number(to.discount) || 0) + Number(from.discount)) * 100) / 100;
+  if (from.unfinished && !to.unfinished) setUnfinished(to, true, from.unfinishedNote);
   delete db.orders[from.id];
   view.open.delete(from.id);
   view.open.add(to.id);

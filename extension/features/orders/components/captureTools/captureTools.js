@@ -1,6 +1,6 @@
 // <g-capture-tools panel={p}>: the reader's tools in the capture panel's header – what reads the page when the site has
-// a profile (it, else the default reader; or one of its layouts only), and ⋯ (<g-menu-button>): Why? (how the page was
-// read), ⊘ Exclude (pick a heading on the page whose products aren't the order's), the site profile (✎ Edit profile /
+// a profile (it, else the default reader; or one of its layouts only), ↻ (read the page again), and ⋯ (<g-menu-button>): Why? (how the page was
+// read), ⊘ Exclude (click a part of the page that isn't the order), the site profile (✎ Edit profile /
 // ＋ Teach this site), Mixed currencies (a currency per line, for the shipping and the discount) and ↺ Reset (the
 // panel's size and place).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
@@ -37,6 +37,10 @@ export class CaptureTools extends Component {
 
     setMode(e) {
         this.panel.hooks.setMode(e.currentTarget.value);
+    }
+
+    refresh() {
+        this.panel.hooks.refresh();
     }
 
     act(e) {

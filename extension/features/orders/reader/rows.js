@@ -15,11 +15,13 @@ export function readRows(rows, rules = defaultRules(), trace = null) {
   for (const r of rows || []) {
     const section = r.section || "";
     const first = (r.lines || [])[0] || "";
-    if (rules.recommendations.test(section)) {
+    // your other orders, once this one's products were found
+    const other = items.length > 0 && rules.otherOrders.test(section);
+    if (other || rules.recommendations.test(section)) {
       if (!recommended)
-        trace?.add("rows", "recommendations: rows skipped", {
-          rule: "sections.recommendations",
-          phrase: rules.recommendations.which(section),
+        trace?.add("rows", other ? "your other orders: rows skipped" : "recommendations: rows skipped", {
+          rule: other ? "sections.otherOrders" : "sections.recommendations",
+          phrase: (other ? rules.otherOrders : rules.recommendations).which(section),
           text: section,
         });
       recommended = true;

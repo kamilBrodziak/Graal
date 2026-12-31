@@ -21,6 +21,10 @@
         </div>
     </template>
 </div>
+<div class="ptable">
+    <div class="sec-h">{labels.secExcluded}</div>
+    <g-exclusions ex={ed.exclusions} list></g-exclusions>
+</div>
 <div class="warn small" g:if={msgText}>{msgText}</div>
 <div class={testCls} g:if={hasTest}>
     <div class="th">

@@ -10,6 +10,7 @@
         <div class="small num r"><span class="lbl muted">{labels.paid}</span><strong>{paid}</strong><span class="says warn"
                   g:if={shopSays}>{shopSays}</span></div>
         <span class="oacts">
+            <span class="badge accent" g:if={o.unfinished} title={openTitle}>{labels.notCompleted}</span>
             <span class="badge warn" g:if={badge} title={issueTitle}>{badge}</span>
             <span class="badge accent" g:if={editing}>{labels.editingBadge}</span>
             <button g:else class="icon" title={labels.editTitle} onclick={edit}>✎</button>
@@ -32,6 +33,7 @@
                 <option g:for={mergeOpts} g:item="m" key={m.id} value={m.id}>{m.label}</option>
             </select>
             <span class="grow"></span>
+            <button class="small done" g:if={o.unfinished} title={labels.completeTitle} onclick={complete}>{labels.complete}</button>
             <button class="small" onclick={edit}>{labels.edit}</button>
         </div>
     </div>

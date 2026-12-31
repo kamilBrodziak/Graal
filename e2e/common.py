@@ -204,7 +204,26 @@ STUB_PROFILE = """<html><body><main>
 </div>
 <div class=d><span>Dostawa z</span> <s>14,99 zł</s> <span class=ship>0,00 zł</span></div>
 <div class=tot><span>Razem</span> <span class=total>109,95 zł</span></div></div>
+<section class=more><h3>Dobierz do tego</h3><div class=cards>
+<div class=card><div>Azul Mini</div><b>120,00 zł</b></div>
+<div class=card><div>Wingspan Asia</div><b>130,00 zł</b></div>
+</div></section>
 </main></body></html>"""
+
+
+# A group buy's form: what was ordered and the total are in fields (made up).
+STUB_FORM = """<html><head><title>Group buy</title></head><body><main><h1>Group buy</h1>
+<div class=form-group><div><label for=who>Name</label><input type=text id=who value="Jan Kowalski"></div></div>
+<div class=form-group><div><label for=a>Boss Pledge (369 USD)</label><input type=number id=a value=1 disabled></div></div>
+<div class=form-group><div><label for=b>Premium dice set (37.5 USD)</label><input type=number id=b value=2 disabled></div></div>
+<div class=form-group><div><label for=c>Playmat (20 USD)</label><input type=number id=c value=0 disabled></div></div>
+<div class=form-group><div><label for=t>Total to pay (USD)</label><input type=text id=t value="444 USD"></div></div>
+</main></body></html>"""
+
+# BackerKit's review page: the same address for every order, the order's id in the page's data (made up).
+STUB_BACKERKIT = """<html><head><title>final-review</title></head><body><main><h1>Review your order</h1>
+<div class=item><span>Playmat</span> <b>€18.00</b></div></main>
+<script>window.preorder = {"order": {"id": 777, "backer_id": 12345678, "state": "paid"}};</script></body></html>"""
 
 
 # A small BGG collection, as the Refresh / CSV import would leave it in bgg.json.

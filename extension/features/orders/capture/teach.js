@@ -126,6 +126,32 @@ export function addToRules(rules, change) {
   return merge(rules || {}, change);
 }
 
+/** A taught rule taken back: a change of your rules (ruleChange) whose phrases go. */
+export function dropFromRules(rules, change) {
+  const cut = (a, b) => {
+    if (Array.isArray(b)) return Array.isArray(a) ? a.filter((x) => !b.includes(x)) : a;
+    if (!b || typeof b !== "object" || !a || typeof a !== "object") return a;
+    const out = { ...a };
+    // (a shop's `hosts` stay: they only say where its other rules apply)
+    for (const [k, v] of Object.entries(b)) if (k !== "hosts" && k in out) out[k] = cut(out[k], v);
+    return out;
+  };
+  return cut(rules || {}, change);
+}
+
+/** A change from the panel's queue: a rule to add, or `{ forget: <change> }` to take back. */
+export const applyRuleChange = (rules, change) =>
+  change?.forget ? dropFromRules(rules, change.forget) : addToRules(rules, change);
+
+/** The headings your rules skip on a shop's pages: [{ phrase, everywhere (taught for all shops) }]. */
+export function skippedHeadings(rules, host) {
+  const texts = (list) => (list?.phrases || list || []).filter((p) => typeof p === "string" && !p.startsWith("!"));
+  return [
+    ...texts(rules?.sites?.[host]?.add?.sections?.recommendations).map((phrase) => ({ phrase, everywhere: false })),
+    ...texts(rules?.sections?.recommendations).map((phrase) => ({ phrase, everywhere: true })),
+  ];
+}
+
 /**
  * A practice page from a saved capture: the page's reading without personal details, and what you saved (your
  * corrections). tests/orders/training.mjs turns these into test pages.

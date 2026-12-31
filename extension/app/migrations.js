@@ -5,7 +5,7 @@
 // `always` (one whose rules keep improving). To run one again (an old backup copied back), delete its id there.
 import { foldVat } from "../features/games/costs.js";
 import { linkByName } from "../features/games/bgg.js";
-import { migrateOrders, splitOrders, ownOrders } from "../features/orders/data.js";
+import { migrateOrders, splitOrders, ownOrders, discountsToOrders } from "../features/orders/data.js";
 import { resolveBundleNewItems, bundleVariantsToItems, bundlesToYourGames } from "../features/orders/purchases.js";
 
 /** @type {{ id: string, file: "bgg", why: string, always?: boolean, run: (bgg: any) => any }[]} run -> false, or true / what it changed */
@@ -73,6 +73,12 @@ export const MIGRATIONS = [
     file: "bgg",
     why: "Bundles saved with a game you don't have (the original of a newer edition that's yours) weren't listed or counted: they're with your game now.",
     run: (bgg) => bundlesToYourGames(bgg),
+  },
+  {
+    id: "2026-12-31-order-discounts",
+    file: "bgg",
+    why: "An order's discount was divided equally over its items (a cheap one could end up free); it's on the order now, and each item's share is by its price.",
+    run: (bgg) => discountsToOrders(bgg),
   },
 ];
 

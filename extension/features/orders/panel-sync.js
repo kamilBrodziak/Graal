@@ -6,7 +6,7 @@ import { BASE, setLanguages } from "../../core/lang.js";
 import { gamesIndex, applyPurchase } from "./purchases.js";
 import { mergeProfiles } from "./profiles.js";
 import { debounceAsync } from "../../core/async.js";
-import { addToRules } from "./capture/teach.js";
+import { applyRuleChange } from "./capture/teach.js";
 import { entriesWithPrefix } from "../../core/storage.js";
 
 /**
@@ -55,7 +55,7 @@ export async function syncOrderRules(store) {
  * Purchases queued by the capture panel (`purchase:<time>` in chrome.storage) -> bgg.json. -> lines applied
  * Under the `mg-apply-purchases` lock (other app tabs, the capture panel's direct save), applied to the file as it
  * is on disk, and taken off the queue only once written: a save that fails leaves them queued for next time.
- * @param {{ store: any, reloadBgg: () => Promise<void> }} app
+ * @param {{ store: any, state?: any, reloadBgg: () => Promise<void> }} app
  */
 export async function applyPurchases(app) {
   if (!globalThis.chrome?.storage?.local || !app.store) return 0;
@@ -69,7 +69,7 @@ export async function applyPurchases(app) {
       d.extras ||= {};
       d.bundles ||= {};
       d.orders ||= {};
-      for (const k of keys) n += applyPurchase(d, all[k], n);
+      for (const k of keys) n += applyPurchase(d, all[k], n, app.state?.settings?.rates);
     });
     await chrome.storage.local.remove(keys);
     // the file now has them: the app's copy (and the pages holding it) too
@@ -90,8 +90,11 @@ export async function applyQueued(store) {
   let n = 0;
   for (const [k, v] of Object.entries(all)) {
     if (k.startsWith("ruleChange:")) {
-      await store.file("rules/orders.json").update((f) => addToRules(f, v));
-      await store.log("rules", "A reading rule taught in the capture panel was added to rules/orders.json", v);
+      await store.file("rules/orders.json").update((f) => applyRuleChange(f, v));
+      const what = v.forget
+        ? "taken back in the capture panel was removed from"
+        : "taught in the capture panel was added to";
+      await store.log("rules", `A reading rule ${what} rules/orders.json`, v);
     } else if (k.startsWith("training:") && v?.name) await store.file(v.name).save(v.page);
     else continue;
     await chrome.storage.local.remove(k);

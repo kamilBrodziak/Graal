@@ -3,7 +3,8 @@
 // A profile has layouts (fallbacks: an order page may look different, e.g. one seller vs several); the first
 // layout that finds products is used, and anything it can't find comes from the default reader (lib/order.js).
 //
-// profile = { host, name, updated, layouts: [layout] }
+// profile = { host, name, updated, layouts: [layout], exclude?: [{ sel, label }] (blocks of the page that aren't the
+//   order: capture/exclusions.js) }
 // layout  = { id, name,
 //   item:   { container, name, local (the name in your other language), bundleName, price, qty, tax, members: { unit, name, inside } }   (CSS selectors; the parts are
 //           relative to the container, written with ":scope"),
@@ -116,6 +117,7 @@ export function readWithProfile(raw, layout, snapshot, base) {
   if (!found) items = base.items;
   const summary = { ...base.summary };
   let date = base.date;
+  let dateOr = base.dateOr ?? null;
   for (const f of FIELDS) {
     const rule = layout?.fields?.[f];
     if (!rule) {
@@ -129,7 +131,7 @@ export function readWithProfile(raw, layout, snapshot, base) {
       if (v) used[f] = "label";
     }
     if (!v) continue;
-    if (f === "date") date = v;
+    if (f === "date") [date, dateOr] = [v, null];
     else summary[f] = v;
   }
   // an order-wide tax added on top (no tax per product): spread over the products by their price
@@ -144,11 +146,17 @@ export function readWithProfile(raw, layout, snapshot, base) {
   const currency = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] || base.currency;
   // the project (a pledge page's title) is the page's, not a layout's
   return {
-    order: { items, summary, date, currency, project: base.project ?? null },
+    order: { items, summary, date, dateOr, currency, project: base.project ?? null },
     found: found || FIELDS.some((f) => used[f] !== "default"),
     used,
   };
 }
+
+/** What a profile leaves out of the page: the blocks' selectors. */
+export const excludedBy = (prof) => (prof?.exclude || []).map((x) => x.sel);
+
+/** Does a profile say where values are (not only what to leave out)? */
+export const profileTaught = (prof) => !!prof?.layouts?.some(layoutTaught);
 
 /** Does a layout know anything yet (products or a value)? */
 export const layoutTaught = (l) => !!(l?.item?.container || FIELDS.some((f) => l?.fields?.[f]));

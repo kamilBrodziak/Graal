@@ -4,6 +4,48 @@
     "words": ["standard edition", "retail edition", "core game", "core box", "edycja standardowa", "wersja podstawowa"]
   },
   "$comment": "How sure a match must be (0..1) for the capture panel to pick it. Scores: an exact word match is 1 (0.9 without a 'Big Box' / deluxe suffix); a fuzzy one is the share of words in common; 'similar' is 1 − edit distance / length (typos). Changing one changes how every shop's lines are matched: run `npm test` (tests/orders/matching) and look at what moved.",
+  "stopWords": {
+    "$comment": "Words that say nothing about which game it is: not counted when two names are compared ('Tree of the Damned' isn't 'The Taverns of Tiefenthal').",
+    "words": [
+      "of",
+      "the",
+      "and",
+      "an",
+      "in",
+      "on",
+      "to",
+      "for",
+      "with",
+      "do",
+      "na",
+      "za",
+      "od",
+      "dla",
+      "gry",
+      "gra",
+      "game",
+      "der",
+      "die",
+      "das",
+      "und",
+      "mit",
+      "le",
+      "la",
+      "les",
+      "de",
+      "du",
+      "et"
+    ]
+  },
+  "nameInLine": {
+    "$comment": "A game's whole name in a line links the line to that game (the longest one found). A one-word name counts at the start of an upgrade's line when it's this long ('Distilled Metal Cubes'), else only after one of these ('monety do gry Heat').",
+    "oneWordLength": 5,
+    "before": ["do gry", "for", "dla gry"]
+  },
+  "hint": {
+    "$comment": "Suggested on a line, never picked: a game's short name ('TMB: 40 waves') or a name misspelt this little ('Nucluem').",
+    "similar": 0.7
+  },
   "sure": {
     "$comment": "A match is picked for a line at this score (not when the line looks like an upgrade and the match isn't one) or at `exact` whatever it looks like.",
     "score": 0.75,

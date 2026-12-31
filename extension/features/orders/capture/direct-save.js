@@ -54,7 +54,7 @@ export async function saveDirect(record, index) {
       d.extras ||= {};
       d.bundles ||= {};
       d.orders ||= {};
-      applied = applyPurchase(d, record);
+      applied = applyPurchase(d, record, 0, index.rates);
     });
   };
   // the same lock as the app's applying (panel-sync.js): one at a time

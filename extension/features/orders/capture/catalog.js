@@ -1,7 +1,7 @@
 // @ts-check
 // Your collection as the capture panel sees it (chrome.storage `gamesIndex`, written by the app), and what a page
 // line is in it: a match, a new upgrade / expansion / bundle, or one you saved from this order before. Pure (no DOM).
-import { matchLine, cleanName } from "../reader/index.js";
+import { matchLine, cleanName, variantName, languageInName } from "../reader/index.js";
 import { orderKey } from "../data.js";
 import M from "../rules/matching.json" with { type: "json" };
 
@@ -49,6 +49,8 @@ export function overlapScore(a, b) {
   return n / Math.min(A.size, B.size);
 }
 
+/** What a line costs in all. */
+const grossOf = (l) => r2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1));
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
 const firstLocal = (it) => Object.values(it.myNames || {})[0] || Object.values(it.names || {})[0] || "";
 export const splitChoice = (c) => [c.slice(0, c.indexOf(":")), c.slice(c.indexOf(":") + 1)];
@@ -290,6 +292,13 @@ export class Catalog {
     return `${it.name}${kind === "extra" ? ` (${this.kindLabel({ kind, id: it.id, type: it.kind })})` : it.type === "expansion" ? " (expansion)" : ""}`;
   }
 
+  /** A line with a game's name somewhere in it: what it's most like, else the game (an edition of it) or its upgrade. */
+  insideChoice(m) {
+    const best = m.matches[0];
+    if (best) return `${best.kind}:${best.id}`;
+    return m.edition ? `bgg:${m.baseGuess.id}` : "new:upgrade";
+  }
+
   /**
    * A page line -> a review line: what it most likely is (a sure match, else a new upgrade / expansion of the
    * guessed game, a bundle you have, a close expansion of that game…), its new name, its extra lines.
@@ -303,18 +312,20 @@ export class Catalog {
       ? `${best.kind}:${best.id}`
       : m.upgrade && !/(dodatek|rozszerzenie|expansion)/i.test(it.name)
         ? "new:upgrade"
-        : m.baseGuess
-          ? "new:expansion"
-          : best
-            ? `${best.kind}:${best.id}`
-            : "skip";
+        : m.baseGuess && m.inside
+          ? this.insideChoice(m)
+          : m.baseGuess
+            ? "new:expansion"
+            : best
+              ? `${best.kind}:${best.id}`
+              : "skip";
     // a new item of a recognised game: its name without the game ("Puerto Rico - metalowe monety" -> "metalowe monety")
     const rest = m.baseGuess
       ? m.clean
           .split(/\s+[-–—]\s+|:\s*/)
           .slice(1)
           .join(" - ")
-          .trim()
+          .trim() || m.rest
       : "";
     // a bundle line stays a bundle even when its name matches one game surely ("Kings of Ruin Excalibur Pledge"),
     // as long as the page lists what's in it: the game is then the bundle's game and one of its contents
@@ -325,9 +336,11 @@ export class Catalog {
     // the bundle's game: the order's project, else the one its listed products belong to. A bundle you have of
     // another game isn't this one, however alike its name ("All-in Bundle" of Too Little Time vs your "All-In!")
     const productsGame = it.bundle ? game || this.gameOfProducts(scanned) : "";
+    // (nor when the line names another game: "Brass: Pittsburgh Collector's Edition" vs your "Collector's Edition")
+    const lineGame = productsGame || game || (m.inside ? m.baseGuess?.id : "") || "";
     // a bundle you already have (a pledge captured before): save to it, not a new one
     const sameBundle = this.bundles
-      .filter((b) => !productsGame || !b.baseId || b.baseId === productsGame)
+      .filter((b) => !lineGame || !b.baseId || b.baseId === lineGame)
       .map((b) => ({
         b,
         s: Math.max(
@@ -365,10 +378,12 @@ export class Catalog {
       const fresh = this.newItem(it.name, game);
       [picked, gameName] = [fresh.choice, fresh.name];
     }
+    // one name for a language, however the shop writes it ("ENG", "edycja angielska")
+    const variant = variantName(it.variant) || (picked === "skip" ? "" : languageInName(it.name));
     return {
       ...it,
       members: undefined,
-      variants: it.variants || [],
+      variants: (it.variants || []).map(variantName),
       scanned,
       keep: picked !== "skip",
       choice: picked,
@@ -380,11 +395,60 @@ export class Catalog {
         "",
       newName: it.bundle && it.bundleName ? cleanName(it.bundleName) : gameName || rest || m.clean,
       extras: [
-        ...(it.variant ? [{ kind: "variant", text: it.variant }] : []),
+        ...(variant ? [{ kind: "variant", text: variant }] : []),
         ...(it.local && this.langs[0] ? [{ kind: `name:${this.langs[0].id}`, text: cleanName(it.local) }] : []),
       ],
       replace: false,
     };
+  }
+
+  /**
+   * What a line may be, for you to pick (never picked by itself): a game's short name ("TMB: 40 waves") or a misspelt
+   * one ("Nucluem"). -> up to three of your items: [{ value, name, type }]
+   */
+  hintsOf(l) {
+    if (/^(bgg|extra|bundle):/.test(l.choice) || !l.name) return [];
+    const clean = cleanName(l.name);
+    const first = clean.split(/[\s:+–-]+/)[0].toLowerCase();
+    const rest = clean.slice(first.length);
+    const near = this.games.filter(
+      (g) =>
+        initialsOf(g.name).includes(first) ||
+        [g.name, firstLocal(g)].some((n) => first.length > 4 && similar(first, n) >= M.hint.similar),
+    );
+    return near
+      .flatMap((g) => {
+        const own = this.familyOf(g.id)
+          .map((f) => ({ f, s: Math.max(...[f.name, f.local].filter(Boolean).map((n) => overlapScore(rest, n))) }))
+          .filter((x) => x.s >= M.fuzzy.score)
+          .sort((a, b) => b.s - a.s);
+        return [
+          ...own.map(({ f }) => ({ value: `${f.kind}:${f.id}`, name: f.name, type: f.type })),
+          ...(initialsOf(g.name).includes(first) ? [] : [{ value: `bgg:${g.id}`, name: g.name, type: "game" }]),
+        ];
+      })
+      .slice(0, 3);
+  }
+
+  /**
+   * "Too Many Bones - Undertow + Unbreakable": two or more things you have sold as one -> their names, or null when a
+   * part matches nothing of yours surely. Only offered (session.js splitLine).
+   */
+  partsOf(l) {
+    if (isBundle(l)) return null;
+    const parts = cleanName(l.name).split(/\s+\+\s+/);
+    if (parts.length < 2) return null;
+    const game = l.match?.baseGuess?.name || "";
+    const found = parts.map((p) => {
+      for (const name of [p, game && `${game}: ${p}`].filter(Boolean)) {
+        const best = this.match(name).matches[0];
+        if (best && best.score >= M.sure.score) return { name, choice: `${best.kind}:${best.id}` };
+      }
+      return null;
+    });
+    if (found.some((x) => !x)) return null;
+    const names = /** @type {{ name: string, choice: string }[]} */ (found);
+    return new Set(names.map((x) => x.choice)).size === names.length ? names.map((x) => x.name) : null;
   }
 
   /**
@@ -398,12 +462,14 @@ export class Catalog {
     const key = (b) => `${b.kind}:${b.id}`;
     const used = new Set(lines.map((l) => l.choice).filter((c) => saved.some((b) => key(b) === c)));
     lines.forEach((l) => saved.some((b) => key(b) === l.choice) && (l.known = true));
-    for (const l of lines) {
-      if (l.known) continue;
-      const free = saved.filter((b) => !used.has(key(b)));
-      if (!free.length) break;
-      const gross = r2((Number(l.price) + Number(l.tax || 0)) * (Number(l.qty) || 1));
-      const byName = free
+    const take = (l, b) => {
+      Object.assign(l, { choice: key(b), keep: true, known: true });
+      used.add(key(b));
+    };
+    const free = () => saved.filter((b) => !used.has(key(b)));
+    const left = () => lines.filter((l) => !l.known);
+    for (const l of left()) {
+      const byName = free()
         .map((b) => ({
           b,
           s: Math.max(
@@ -412,12 +478,15 @@ export class Catalog {
               .map((n) => Math.max(similar(cleanName(l.name), n), overlapScore(l.name, n))),
           ),
         }))
-        .sort((a, b) => b.s - a.s)[0];
-      const byPrice = free.filter((b) => Math.abs(Number(b.price) - gross) <= M.knownOrder.priceTolerance);
-      const b = byName && byName.s >= M.knownOrder.score ? byName.b : byPrice.length === 1 ? byPrice[0] : null;
-      if (!b) continue;
-      Object.assign(l, { choice: key(b), keep: true, known: true });
-      used.add(key(b));
+        .sort((x, y) => y.s - x.s)[0];
+      if (byName && byName.s >= M.knownOrder.score) take(l, byName.b);
+    }
+    // then by price, once every name that says something is taken: two things at 50,00 aren't told apart by it
+    for (const l of left()) {
+      const gross = grossOf(l);
+      const same = free().filter((b) => Math.abs(Number(b.price) - gross) <= M.knownOrder.priceTolerance);
+      const alike = left().filter((x) => Math.abs(grossOf(x) - gross) <= M.knownOrder.priceTolerance);
+      if (same.length === 1 && alike.length === 1) take(l, same[0]);
     }
     return saved;
   }

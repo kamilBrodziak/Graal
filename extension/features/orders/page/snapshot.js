@@ -39,6 +39,39 @@
     return n;
   }
 
+  /**
+   * Order forms keep what you ordered in fields ("Boss Pledge (369 USD)" | 1, "Do zapłaty (EUR)" | 177 EUR). Read only:
+   * how many of something with a price in its label, and amounts of money – never another field's text.
+   * -> { qty: Map(label element -> number), sums: Map(label text -> amount) }
+   */
+  function formValues() {
+    const qty = new Map();
+    const sums = new Map();
+    for (const f of document.querySelectorAll('input[type="number"], input[type="text"]')) {
+      const label = f.labels?.[0] || (f.previousElementSibling?.tagName === "LABEL" ? f.previousElementSibling : null);
+      const value = f.value.trim();
+      if (!label || ours(f) || !visible(f)) continue;
+      const name = (label.innerText || "").trim();
+      if (f.type === "number" && MONEY.test(name)) qty.set(label, Number(value) || 0);
+      // the whole value is an amount: "177 EUR"
+      else if (value.length <= 16 && MONEY.test(value) && !/\p{L}{4}/u.test(value)) sums.set(name, value);
+    }
+    return { qty, sums };
+  }
+
+  /**
+   * The order's own address, where the page's says only the project: BackerKit's "/hosted_preorders/final_review" is
+   * whichever order you opened last; its data has the id of BackerKit's "View order" link. -> the address, or ""
+   */
+  function orderUrl() {
+    if (!/(^|\.)backerkit\.com$/.test(location.hostname)) return "";
+    const ids = new Set();
+    for (const s of document.scripts)
+      for (const m of s.textContent.matchAll(/\bbacker_id["']?\s*:\s*["']?(\d{4,})/g)) ids.add(m[1]);
+    if (ids.size !== 1) return "";
+    return `https://www.backerkit.com/backer_accounts/profile/login_account?backer_id=${[...ids][0]}`;
+  }
+
   function rowOf(el) {
     for (let e = el; e && e !== document.body; e = e.parentElement) {
       if (e.tagName === "TR" || e.tagName === "LI") return e;
@@ -54,13 +87,21 @@
     return el.parentElement || el;
   }
 
-  globalThis.__mgSnapshot = async ({ expand = true, sym = null } = {}) => {
+  globalThis.__mgSnapshot = async ({ expand = true, sym = null, exclude = [] } = {}) => {
     if (sym) MONEY = moneyRe(sym);
     let expanded = 0;
     if (expand) {
       expanded = expandBundles();
       if (expanded) await wait(900);
     }
+    // what you left out of this site's pages (the panel's ⊘ Exclude…)
+    const out = exclude.flatMap((sel) => {
+      try {
+        return [...document.body.querySelectorAll(sel)];
+      } catch {
+        return [];
+      }
+    });
     // the heading a block sits under ("Other users added", "Order summary"…): the nearest one before it
     const heads = [...document.querySelectorAll("h1,h2,h3,h4,h5,[role=heading]")].filter((h) => !ours(h) && visible(h));
     const sectionOf = (row) => {
@@ -70,6 +111,7 @@
           best = (h.innerText || "").trim().slice(0, 80);
       return best;
     };
+    const form = formValues();
     const rows = [];
     const seen = new Set();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -90,27 +132,40 @@
         near(/(show|hide|pokaż|ukryj)\s+(products?|produkty?)\s*\(\d+\)/i);
       if (!MONEY.test(text) && !qtyOnly && !mark) continue;
       const leaf = n.parentElement;
-      if (!leaf || ours(leaf) || !visible(leaf)) continue;
+      if (!leaf || ours(leaf) || !visible(leaf) || out.some((o) => o.contains(leaf))) continue;
       if (mark) {
         rows.push({ lines: [text.trim()], mark: true });
         continue;
       }
+      // a form's product you ordered none of
+      const label = leaf.closest("label");
+      if (label && form.qty.get(label) === 0) continue;
       const row = rowOf(leaf);
       if (!row || seen.has(row)) continue;
       if (qtyOnly && MONEY.test(row.innerText || "")) continue; // part of a priced block: read with it
       seen.add(row);
       rows.push({
-        lines: linesOf(row).slice(0, 80),
+        lines: [
+          ...linesOf(row).slice(0, 80),
+          ...(label && form.qty.has(label) ? [`Quantity: ${form.qty.get(label)}`] : []),
+        ],
         img: !!row.querySelector("img"),
         section: sectionOf(row),
         ...(qtyOnly ? { member: true } : {}),
       });
     }
-    const lines = (document.body.innerText || "")
+    // the text without them: hidden while it's read (put back before the page is drawn again)
+    const was = out.map((o) => [o, o.style.getPropertyValue("display"), o.style.getPropertyPriority("display")]);
+    for (const [o] of was) o.style.setProperty("display", "none", "important");
+    const text = document.body.innerText || "";
+    for (const [o, value, priority] of was)
+      value ? o.style.setProperty("display", value, priority) : o.style.removeProperty("display");
+    const lines = text
       .split(/\n+/)
       .map((x) => x.trim())
       .filter(Boolean)
+      .map((x) => (form.sums.has(x) ? `${x} ${form.sums.get(x)}` : x))
       .slice(0, 4000);
-    return { rows, lines, url: location.href, title: document.title, expanded };
+    return { rows, lines, orderUrl: orderUrl(), url: location.href, title: document.title, expanded };
   };
 })();

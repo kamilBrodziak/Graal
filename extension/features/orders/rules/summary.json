@@ -1,6 +1,6 @@
 {
   "$comment": "Labels of the order's summary lines ('Label: 12,00 zł' or the label with the amount on the next line). A line gets the first kind (in `order`) whose phrases match; lines over 60 characters are never labels.",
-  "order": ["remaining", "fee", "discount", "shipping", "tax", "subtotal", "total"],
+  "order": ["remaining", "prepaid", "shippingTax", "pledge", "fee", "discount", "shipping", "tax", "subtotal", "total"],
   "labels": {
     "subtotal": [
       "^produkty",
@@ -30,6 +30,9 @@
       "^pozostał* kwota",
       "^pozostał* do zapłaty"
     ],
+    "prepaid": ["^pledged on kickstarter"],
+    "shippingTax": ["^vat shipping", "^shipping vat"],
+    "pledge": ["^pledge level"],
     "fee": [
       "^pakiet ochronny",
       "^buyer protection",
@@ -73,6 +76,27 @@
       "łączna kwota"
     ]
   },
+  "notLabels": {
+    "$comment": "Lines with these are never a summary line, whatever else they say: an offer with a limit ('Darmowa dostawa dla zamówień powyżej 299 zł'), what you saved, tax already inside, an exchange rate.",
+    "phrases": [
+      "powyżej",
+      "od kwoty",
+      "orders over",
+      "orders above",
+      "total savings",
+      "you saved",
+      "you save",
+      "zaoszczędz*",
+      "oszczędzasz",
+      "^including",
+      "przyjęty kurs"
+    ]
+  },
+  "originalPrice": {
+    "$comment": "A price before its discount, then the one really paid (Shopify: 'Shipping', 'Original price', '£9.00', 'Discounted price', '£5.00').",
+    "phrases": ["^original price$", "^cena regularna$", "^cena początkowa$"]
+  },
+  "discountedPrice": ["^discounted price$", "^cena po rabacie$"],
   "paidTotal": {
     "$comment": "The total that was really paid wins over a generic 'Razem' / 'Total' (Shoper's 'Razem' is the products, 'Do zapłaty: 0,00' what's left).",
     "phrases": [

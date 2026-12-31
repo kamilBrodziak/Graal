@@ -37,7 +37,10 @@
         "noOrders": "No orders yet. Capture one on a shop's order page (right-click › Graal: capture this order), or + New order.",
         "privacyOn": "Privacy is on: your orders are hidden.",
         "showOrders": "Turn privacy off",
-        "filtersTitle": "Filter your orders: date, shop, amounts, what's in them…"
+        "filtersTitle": "Filter your orders: date, shop, amounts, what's in them…",
+        "tab_unfinished": "Not completed",
+        "tab_unfinishedTitle": "Orders with something still to be paid or added (tick it when you edit an order)",
+        "allCompleted": "Every order is completed."
     },
     "pl": {
         "orders": "Zamówienia",
@@ -77,6 +80,9 @@
         "noOrders": "Jeszcze brak zamówień. Przechwyć je na stronie zamówienia w sklepie (prawy przycisk › Graal: przechwyć to zamówienie) albo + Nowe zamówienie.",
         "privacyOn": "Prywatność jest włączona: Twoje zamówienia są ukryte.",
         "showOrders": "Wyłącz prywatność",
-        "filtersTitle": "Filtruj zamówienia: data, sklep, kwoty, zawartość…"
+        "filtersTitle": "Filtruj zamówienia: data, sklep, kwoty, zawartość…",
+        "tab_unfinished": "Niezakończone",
+        "tab_unfinishedTitle": "Zamówienia, w których coś jest jeszcze do zapłaty lub dodania (zaznaczysz to, edytując zamówienie)",
+        "allCompleted": "Wszystkie zamówienia są zakończone."
     }
 }

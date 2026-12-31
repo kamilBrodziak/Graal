@@ -28,7 +28,9 @@
         "stage_item": "Products",
         "stage_summary": "Summary",
         "stage_fixup": "Corrections",
-        "stage_date": "Date"
+        "stage_date": "Date",
+        "leftOut": "{n} {n|part|parts} of this site's pages left out.",
+        "showLeftOut": "Show"
     },
     "pl": {
         "couldNotRead": "Nie udało się odczytać zamówienia: {error}",
@@ -59,6 +61,8 @@
         "stage_item": "Produkty",
         "stage_summary": "Podsumowanie",
         "stage_fixup": "Poprawki",
-        "stage_date": "Data"
+        "stage_date": "Data",
+        "leftOut": "Pominięte części stron tego sklepu: {n}.",
+        "showLeftOut": "Pokaż"
     }
 }

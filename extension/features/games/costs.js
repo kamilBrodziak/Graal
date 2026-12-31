@@ -200,7 +200,8 @@ export function costStats(db, games, currency, conv, materials = null, opts = {}
 /* ---------- what a purchase really cost: discount and shipping ---------- */
 
 /**
- * paid = { price, currency, date, url, discount: { value, kind: "amount" | "%" }, shipping }
+ * paid = { price, currency, date, url, discount: { value, kind: "amount" | "%" }, orderDiscount, shipping }
+ * orderDiscount: its share of its order's discount (a copy: orders/data.js syncPaid works it out).
  * The price is what you paid for it, tax included (a shop that adds tax on top: add it to the price).
  * -> { total, price, discount, shipping, extras: bool } in the price's currency; the discount comes off the price.
  */
@@ -208,7 +209,8 @@ export function effectivePrice(paid) {
   const num = (v) => (v === null || v === undefined || v === "" || !isFinite(Number(v)) ? 0 : Number(v));
   const price = num(paid?.price);
   const d = paid?.discount;
-  const discount = Math.min(price, Math.max(0, d?.kind === "%" ? (price * num(d.value)) / 100 : num(d?.value)));
+  const own = Math.max(0, d?.kind === "%" ? (price * num(d.value)) / 100 : num(d?.value));
+  const discount = Math.min(price, own + Math.max(0, num(paid?.orderDiscount)));
   const shipping = Math.max(0, num(paid?.shipping));
   const total = Math.round((price - discount + shipping) * 100) / 100;
   return { total, price, discount, shipping, extras: !!(discount || shipping) };

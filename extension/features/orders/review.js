@@ -6,14 +6,14 @@
 import { Session } from "./capture/session.js";
 import { splitChoice, isBundle } from "./capture/catalog.js";
 import { searchByName } from "../../core/search.js";
-import { priced, effectivePrice } from "../games/costs.js";
+import { priced } from "../games/costs.js";
 import { paidIn } from "./data.js";
 
 const r2 = (x) => Math.round(Number(x || 0) * 100) / 100;
 
 /**
- * A saved order as a page reading: its items with what they cost (tax included; each `preset` to what it is), its
- * shipping and total. -> { reading, url, name }
+ * A saved order as a page reading: its items with their full prices (tax included; each `preset` to what it is), its
+ * discount, shipping and total. -> { reading, url, name, … }
  * @param {any} db bgg.json (with orders) @param {any} o the order @param {string} [currency] when the order has none
  */
 export function readingOfOrder(db, o, currency = "PLN") {
@@ -24,15 +24,15 @@ export function readingOfOrder(db, o, currency = "PLN") {
     const p = paidIn(o, m, it) || {};
     const qty = Number(p.qty) || 1;
     const has = priced(p);
-    const total = has ? effectivePrice(p).total : 0;
     return {
       name: it?.name || "",
       qty,
-      price: r2(total / qty),
+      price: has ? r2(Number(p.price) / qty) : 0,
       tax: 0,
       currency: cur,
       // paid in another currency than the order's (mixed currencies)
       ...(has && p.currency && p.currency !== cur ? { ownCurrency: p.currency } : {}),
+      ...(p.discount ? { ownDiscount: { ...p.discount } } : {}),
       ...(has ? {} : { unpriced: true }),
       ...(p.variant ? { variant: p.variant } : {}),
       ...(it ? { preset: `${m.kind}:${m.id}` } : { removed: true }),
@@ -40,6 +40,7 @@ export function readingOfOrder(db, o, currency = "PLN") {
   });
   const summary = {
     shipping: { amount: Number(o.shipping) || 0 },
+    ...(o.discount ? { discount: { amount: Number(o.discount) } } : {}),
     ...(o.total != null ? { total: { amount: Number(o.total) } } : {}),
   };
   return {
@@ -47,6 +48,9 @@ export function readingOfOrder(db, o, currency = "PLN") {
     url: o.url || "",
     name: o.name || "",
     shipCur: o.shippingCurrency || "",
+    discCur: o.discountCurrency || "",
+    unfinished: !!o.unfinished,
+    unfinishedNote: o.unfinishedNote || "",
   };
 }
 
@@ -70,12 +74,16 @@ export function readingWithItem(index, add, currency) {
 /**
  * The Session of an order in the app (saved, new or read from pasted text): its lines are what they were saved as
  * (no "saved before" guessing), each keeping its price.
- * @param {import("./capture/catalog.js").Catalog} cat @param {{ reading: any, url: string, name: string, shipCur?: string }} from
+ * @param {import("./capture/catalog.js").Catalog} cat @param {{ reading: any, url: string, name: string, shipCur?: string,
+ *   discCur?: string, unfinished?: boolean, unfinishedNote?: string }} from
  */
-export function appSession(cat, { reading, url, name, shipCur = "" }) {
+export function appSession(
+  cat,
+  { reading, url, name, shipCur = "", discCur = "", unfinished = false, unfinishedNote = "" },
+) {
   const s = new Session({ cat, order: reading, href: url });
   s.known = [];
-  s.o.name = name;
+  Object.assign(s.o, { name, unfinished, unfinishedNote });
   for (const l of s.lines) {
     l.known = false;
     if (l.preset) Object.assign(l, { choice: l.preset, keep: true, replace: true, fromOrder: true });
@@ -84,15 +92,17 @@ export function appSession(cat, { reading, url, name, shipCur = "" }) {
     if (isBundle(l)) cat.contentsOf(l);
   }
   // an order with something paid in another currency opens with mixed currencies on
-  if (shipCur || s.lines.some((l) => l.cur)) {
+  if (shipCur || discCur || s.lines.some((l) => l.cur)) {
     s.mixed = true;
-    s.o.shipCur = shipCur;
+    Object.assign(s.o, { shipCur, discCur });
   }
   return s;
 }
 
-/** A kept line's amount: its price less its share of the order's discount (after `s.totals()`), or null. */
-export const amountOf = (l) => (l.alloc ? r2(l.alloc.price - l.alloc.discount) : null);
+/** What's off a kept line's price: its own discount and its share of the order's (after `s.totals()`). */
+export const offOf = (l) => (l.alloc ? r2((l.alloc.off || 0) + l.alloc.discount) : 0);
+/** A kept line's amount: its price less what's off it, or null. */
+export const amountOf = (l) => (l.alloc ? r2(l.alloc.price - offOf(l)) : null);
 
 /** Each kept line's share of the shipping (split equally, as the Games page counts it). */
 export const shipShare = (t) => (t.kept && t.ship ? r2(t.ship / t.kept) : 0);

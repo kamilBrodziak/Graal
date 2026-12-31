@@ -71,6 +71,11 @@ export class SettingsPrices extends Component {
         persist();
     }
 
+    setDateOrder(e) {
+        this.s.dateOrder = e.currentTarget.value;
+        persist();
+    }
+
     setSellShare(e) {
         const v = Number(e.currentTarget.value);
         this.s.sellShare = v > 0 ? v : 60;

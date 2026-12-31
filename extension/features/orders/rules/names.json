@@ -91,6 +91,70 @@
       "wydanie deluxe"
     ]
   },
+  "conditions": {
+    "$comment": "What a second-hand or pledge title adds to a game's name without making it another product: with nothing else beside the game's name, the line is the game.",
+    "phrases": [
+      "deluxe",
+      "special",
+      "collector's",
+      "collectors",
+      "edition",
+      "localized",
+      "polish",
+      "english",
+      "edycja",
+      "kickstarter",
+      "ks",
+      "gamefound",
+      "englisch",
+      "deutsch",
+      "polska",
+      "angielska",
+      "now*",
+      "neu",
+      "new",
+      "sealed",
+      "folia",
+      "w folii",
+      "używan*",
+      "ideał",
+      "stan idealny",
+      "stan bardzo dobry",
+      "stan dobry",
+      "jak now*"
+    ]
+  },
+  "languages": {
+    "$comment": "A language written one way or another, by its one name: 'ENG', 'angielski' and '🇬🇧 English' are all the variant 'English'.",
+    "English": [
+      "english",
+      "eng",
+      "en",
+      "englisch",
+      "angielski",
+      "angielska",
+      "wersja angielska",
+      "edycja angielska",
+      "english edition",
+      "english version"
+    ],
+    "Polish": [
+      "polish",
+      "pol",
+      "pl",
+      "polski",
+      "polska",
+      "wersja polska",
+      "edycja polska",
+      "polska edycja",
+      "polish edition",
+      "polish version"
+    ],
+    "German": ["german", "deutsch", "ger", "de", "niemiecki", "niemiecka", "wersja niemiecka"],
+    "French": ["french", "français", "francais", "fr", "francuski", "francuska"],
+    "Spanish": ["spanish", "español", "espanol", "es", "hiszpański", "hiszpańska"],
+    "Italian": ["italian", "italiano", "it", "włoski", "włoska"]
+  },
   "trailingShop": {
     "$comment": "A shop or publisher name after the product's name (taniaksiazka: 'Nemesis lautapelit.fi').",
     "phrases": [{ "re": "\\s+(lautapelit\\.fi|wydawnictwo\\s+\\S+)$" }]
@@ -105,6 +169,7 @@
       "playmat*",
       "mata",
       "ulepsz*",
+      "zamienn*",
       "upgrade*",
       "komponent*",
       "sleeve*",

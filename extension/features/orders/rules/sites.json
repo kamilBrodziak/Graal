@@ -1,5 +1,5 @@
 {
-  "$comment": "Per shop (matched by the page's host; '*' matches any part, 'amazon.*' is amazon.pl, amazon.co.uk…): `project` is a pattern on the page's title whose first group names the game the whole order is for (a crowdfunding project); `add` has the same shape as the other rule files and adds phrases for that shop only; `fixups.off` turns fixups off there (ids in ../reader/fixups.js). Shop profiles you teach in the capture panel (selectors) are kept in shops.json and apply on top.",
+  "$comment": "Per shop (matched by the page's host; '*' matches any part, 'amazon.*' is amazon.pl, amazon.co.uk…): `project` is a pattern on the page's title whose first group names the game the whole order is for (a crowdfunding project); `dateOrder` 'mdy': 04/11/25 is April 11; `lineItems`: products read from the page's lines (a phrase list each: `each` the line that starts one, `end` what comes after them, `nameAbove`: its name is over that line; ../reader/line-items.js); `add` has the same shape as the other rule files and adds phrases for that shop only; `fixups.off` turns fixups off there (ids in ../reader/fixups.js). Shop profiles you teach in the capture panel (selectors) are kept in shops.json and apply on top.",
   "sites": {
     "amazon": {
       "hosts": ["amazon.*", "*.amazon.*"],
@@ -13,6 +13,45 @@
       "project": "^(.+?)\\s+(?:by|od|von|par)\\s+.+?\\s+[-–]\\s+.+[-–]\\s*Gamefound\\s*$",
       "add": {},
       "fixups": { "off": [] }
+    },
+    "backerkit": {
+      "hosts": ["backerkit.com", "*.backerkit.com"],
+      "notes": "A pledge paid on Kickstarter is a 'Pledge Level' line taken off again ('Pledged on Kickstarter'); VAT and the shipping's VAT are lines of their own. Dates are month first. The page's title names the project: 'Review | Luthier | BackerKit'.",
+      "project": "^Review\\s*\\|\\s*(.+?)\\s*\\|\\s*BackerKit",
+      "dateOrder": "mdy",
+      "add": {}
+    },
+    "pledgemanager": {
+      "hosts": ["pledgemanager.com", "*.pledgemanager.com"],
+      "notes": "The receipt is two columns: 'Reward:', 'Add-Ons:', 'Shipping:', 'Pledge:' (paid on Kickstarter), 'Paid:' (paid here), then their amounts. No date. The title: 'ORDER COMPLETE :: TOOTHEAD by TOOTHEAD Games'.",
+      "project": "^ORDER COMPLETE\\s*::\\s*(.+?)\\s+by\\s+",
+      "dateOrder": "mdy",
+      "add": {
+        "summary": {
+          "labels": { "pledge": ["^reward"], "prepaid": ["^pledge$"], "total": ["^paid$"] },
+          "paidTotal": ["^paid"]
+        }
+      }
+    },
+    "shopify": {
+      "hosts": ["shopify.com"],
+      "notes": "Each product: 'Quantity', its number, the name, its discounts '(-£2.00)', 'Original price' and 'Discounted price' (each in a block of its own). '£25.00 GBP·Paid·Dec 30' is the date, without a year.",
+      "lineItems": { "each": ["^quantity$"], "end": ["^order totals$"] },
+      "add": {}
+    },
+    "rebel": {
+      "hosts": ["rebel.pl", "*.rebel.pl"],
+      "notes": "An amount is split over elements (59 / ,95 / zł), so no price block is found: read from the lines 'name', 'Dodaj recenzję', 'Cena za 1 szt.', '59,95 zł', 'Ilość', '1 szt.', 'Suma'. 'Wartość' is what the order cost.",
+      "lineItems": { "each": ["^cena za # szt*"], "end": ["^razem"], "nameAbove": true },
+      "add": { "summary": { "labels": { "total": ["^wartość$"] }, "paidTotal": ["^wartość"] } }
+    },
+    "planszove": {
+      "hosts": ["planszove.pl", "*.planszove.pl"],
+      "notes": "A group buy's sign-up form: what you ordered as '[SUNDROP] Boss Pledge (369 USD)', the delivery in zł ('Wybrano: - (5) Wysyłka kurierem (30 zł)'), 'Do zapłaty (USD)' in a field, then your payments (Rozliczenia).",
+      "add": {
+        "sections": { "installments": ["^rozliczenia"] },
+        "lines": { "notName": ["^wybrano"], "orderInfo": ["sposób odbioru"] }
+      }
     }
   }
 }

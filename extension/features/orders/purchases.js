@@ -17,6 +17,7 @@ import {
   purchasesOf,
   buyAgain,
   dropLine,
+  setUnfinished,
   together,
 } from "./data.js";
 import { newId } from "../../core/id.js";
@@ -95,6 +96,7 @@ export function gamesIndex(db, settings, langs) {
     rates: settings.rates || {},
     langs,
     shippingTax: Number(settings.shippingTax ?? 23),
+    dateOrder: settings.dateOrder || "",
     // the app's language (Settings › App language): the panel shows its text in it
     uiLanguage: settings.uiLanguage || "en",
   };
@@ -178,13 +180,22 @@ function joined(lines) {
   return out;
 }
 
+/** The order's discount as the purchase has it (0: none). */
+function setDiscount(order, { discount, discountCurrency }) {
+  delete order.discount;
+  delete order.discountCurrency;
+  if (!(Number(discount) > 0)) return;
+  order.discount = Number(discount);
+  if (discountCurrency && discountCurrency !== order.currency) order.discountCurrency = discountCurrency;
+}
+
 /**
  * One purchase from the panel: its order (link, date, shipping, total) and lines, each with a target and `paid`.
  * A price that's already there is only replaced when the line says so ("replace"); otherwise the item keeps its
  * price but gets what it lacks (date, link, variant) and joins the order. "again": bought once more, both purchases
- * are kept (data.js buyAgain). -> how many lines changed something.
+ * are kept (data.js buyAgain). `rates`: Settings' (a discount in mixed currencies). -> how many lines changed something.
  */
-export function applyPurchase(db, p, n0 = 0) {
+export function applyPurchase(db, p, n0 = 0, rates = undefined) {
   let n = n0;
   // the Orders page's editor: an order edited (p.order.id: it becomes exactly its lines) or made new (p.order.fresh)
   const editing = p.order?.id ? db.orders?.[p.order.id] || null : null;
@@ -197,6 +208,7 @@ export function applyPurchase(db, p, n0 = 0) {
         ? orderFor(db, fields)
         : null;
   const before = editing ? [...(editing.items || [])] : [];
+  const captured = !editing && order ? [...(order.items || [])] : [];
   const saved = new Set();
   if (editing) setOrderFields(editing, { url: p.order.url ?? "", name: p.order.name ?? "", date: p.order.date ?? "" });
   if (order) {
@@ -208,7 +220,12 @@ export function applyPurchase(db, p, n0 = 0) {
     if (p.order.total != null) order.total = Number(p.order.total);
     else if (editing) delete order.total; // cleared in the editor
     if (p.order.currency) order.currency = p.order.currency;
+    // the panel's box only marks an order; the editor can also take the mark off
+    if (p.order.unfinished) setUnfinished(order, true, p.order.unfinishedNote);
+    else if (editing) setUnfinished(order, false);
   }
+  /** the lines whose price is this purchase's */
+  const written = new Set();
   for (const line of joined(p.lines || [])) {
     const target = targetOf(db, line.target || {});
     if (!target) continue;
@@ -222,12 +239,13 @@ export function applyPurchase(db, p, n0 = 0) {
         mine.paid = own;
         if (currency && currency !== order.currency) mine.currency = currency;
         else delete mine.currency;
+        written.add(`${kind}:${it.id}`);
         n++;
       }
       continue;
     }
     if (it.paid?.price != null && !line.replace && (!editing || line.again)) {
-      if (line.again && order && !mine) buyAgain(db, order, kind, it, line.paid), n++;
+      if (line.again && order && !mine) buyAgain(db, order, kind, it, line.paid), written.add(`${kind}:${it.id}`), n++;
       else if (fillPaid(db, kind, it, line.paid, order)) n++;
       continue;
     }
@@ -241,6 +259,7 @@ export function applyPurchase(db, p, n0 = 0) {
       if (line.paid?.currency && line.paid.currency !== order.currency) m.currency = line.paid.currency;
       else delete m.currency;
     }
+    written.add(`${kind}:${it.id}`);
     n++;
   }
   // an edited order's lines you removed: out of the order, and their price goes with it (the variant stays)
@@ -249,7 +268,11 @@ export function applyPurchase(db, p, n0 = 0) {
     dropLine(db, order, m);
     n++;
   }
-  syncPaid(db);
+  // an order captured again: its items kept the prices they had, so its discount stays as it was too (they may be
+  // saved with it already off)
+  const kept = captured.some((m) => !written.has(`${m.kind}:${m.id}`));
+  if (order && p.order.discount != null && !kept) setDiscount(order, p.order);
+  syncPaid(db, rates);
   return n - n0;
 }
 

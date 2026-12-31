@@ -57,7 +57,8 @@
         "deleteProfile": "Delete profile",
         "deleteAgain": "Click again to delete",
         "cancel": "Cancel",
-        "save": "Save profile"
+        "save": "Save profile",
+        "secExcluded": "Not part of the order"
     },
     "pl": {
         "heading": "Profil strony · {host}",
@@ -117,6 +118,7 @@
         "deleteProfile": "Usuń profil",
         "deleteAgain": "Kliknij ponownie, by usunąć",
         "cancel": "Anuluj",
-        "save": "Zapisz profil"
+        "save": "Zapisz profil",
+        "secExcluded": "To nie część zamówienia"
     }
 }

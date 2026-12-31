@@ -69,14 +69,14 @@ test("a table shop (status history, products with unit and final price, summary 
   assert.equal(o.summary.total.amount, 599.31);
   assert.equal(o.date, "2023-02-04");
   assert.equal(o.currency, "PLN");
-  // discount split equally over the three
+  // discount split over the three by what they cost
   const a = allocate(o.items, { discount: 18.54, shipping: 0, total: 599.31 });
   assert.deepEqual(
     a.map((x) => [x.price, x.discount, x.shipping]),
     [
-      [382.95, 6.18, 0],
-      [76.95, 6.18, 0],
-      [157.95, 6.18, 0],
+      [382.95, 11.49, 0],
+      [76.95, 2.31, 0],
+      [157.95, 4.74, 0],
     ],
   );
 });

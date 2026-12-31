@@ -16,7 +16,7 @@ const nameScore = (line, s) =>
   );
 
 /**
- * order: readOrder's result. saved: [{ kind, id, name, names, price (what was saved: tax included, after its discount),
+ * order: readOrder's result. saved: [{ kind, id, name, names, price (what was saved: tax included, its discount not off),
  * currency, date }] saved with this order link. opts.shippingTaxRate: % for net shipping when the page has no VAT line.
  * -> { readable, check: { counted, total, ok } | null, pairs: [{ line, saved, gross, priceDiff }], newOnPage: [lines],
  *      notOnPage: [saved], missingDates: [saved] (no date saved, the page has one), date }
@@ -31,7 +31,11 @@ export function compareOrder(order, saved, opts = {}) {
   const disc = Math.abs(Number(order?.summary?.discount?.amount) || 0) * (tt ? 1 + tt.rate : 1);
   const total = order?.summary?.total?.amount;
   const counted = r2(gross - disc + shipT);
-  const check = total != null && items.length ? { counted, total, ok: Math.abs(counted - total) <= 0.05 } : null;
+  // (delivery in another currency than the products: not a plain sum)
+  const shipCur = order?.summary?.shipping?.currency;
+  const mixed = !!(ship && shipCur && order.currency && shipCur !== order.currency);
+  const check =
+    total != null && items.length && !mixed ? { counted, total, ok: Math.abs(counted - total) <= 0.05 } : null;
 
   // pair page lines with saved items: by name (any language), else a unique equal price
   const free = [...saved];
@@ -47,7 +51,7 @@ export function compareOrder(order, saved, opts = {}) {
       continue;
     }
     free.splice(free.indexOf(s), 1);
-    // the saved price is after the item's share of the order discount; compare before it when there's none
+    // both are full prices: the order's discount is on the order
     pairs.push({ line, saved: s, gross: g, priceDiff: s.price == null ? null : r2(Number(s.price) - g) });
   }
   const date = order?.date || "";

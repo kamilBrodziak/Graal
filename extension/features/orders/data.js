@@ -3,9 +3,13 @@
 // `paid` (with `orderId`); the order's shipping is split equally over its items.
 import { newId } from "../../core/id.js";
 import { lookup } from "../games/lookup.js";
+import { convert, effectivePrice, priced } from "../games/costs.js";
+import { splitByCost } from "./split.js";
 
 // db.orders[id] = { id, url, shop, date, currency, shipping (what you paid for delivery, tax included), total?,
 //   shippingCurrency? (shipping paid in another currency: mixed currencies),
+//   discount? (off the whole order; each item's share is by its price: syncPaid), discountCurrency?,
+//   unfinished? (something is still to be paid or added: the Not completed tab), unfinishedNote?,
 //   items: [{ kind: "bgg" | "extra" | "bundle", id, currency? (paid in another currency than the order's),
 //   paid? (bought again since: what it cost in this order – { price, discount, qty, unit, variant }) }] }. An item's own price stays in its `paid` (with `orderId`);
 // one bought again has its newest purchase there, the ones before on their orders' lines. The order's shipping is split equally over its items, and only counted when the Games page's Shipping switch is on.
@@ -127,6 +131,15 @@ export function setOrderFields(o, { url, name, date, currency } = {}) {
   if (currency) o.currency = currency;
 }
 
+/** An order marked as not completed (something is still to be paid or added: `note` says what), or completed. */
+export function setUnfinished(o, on, note = "") {
+  delete o.unfinished;
+  delete o.unfinishedNote;
+  if (!on) return;
+  o.unfinished = true;
+  if (String(note || "").trim()) o.unfinishedNote = String(note).trim();
+}
+
 /** Put an item in an order (and out of any other one, but for the times it was bought before). */
 export function addToOrder(db, order, kind, id) {
   for (const o of ordersOf(db))
@@ -135,13 +148,13 @@ export function addToOrder(db, order, kind, id) {
 }
 
 /** What a purchase cost, without what its order says (the date, link, currency): an order line's `paid`. */
-const ownPart = ({ date: _d, url: _u, currency: _c, orderId: _o, ...paid }) => paid;
+const ownPart = ({ date: _d, url: _u, currency: _c, orderId: _o, orderDiscount: _od, ...paid }) => paid;
 const r2 = (x) => Math.round(x * 100) / 100;
 
 /** Bought twice in one order: one purchase of both, so a piece costs their average. */
 export function together(a, b) {
   const [x, y] = [a, b].map((p) => ({ price: Number(p?.price) || 0, qty: Number(p?.qty) || 1, off: offOf(p) }));
-  const { unit: _unit, discount: _discount, ...rest } = { ...b, ...a };
+  const { unit: _unit, discount: _discount, orderDiscount: _share, ...rest } = { ...b, ...a };
   const off = r2(x.off + y.off);
   return {
     ...rest,
@@ -324,22 +337,55 @@ export function itemOf(db, kind, id) {
   return kind === "bundle" ? db.bundles?.[id] : kind === "extra" ? db.extras?.[id] : db.items?.[id];
 }
 
+/** An item's price keeps this share of its order's discount (0: none). -> did it change */
+function setShare(paid, share) {
+  if ((paid.orderDiscount || 0) === share) return false;
+  if (share) paid.orderDiscount = share;
+  else delete paid.orderDiscount;
+  return true;
+}
+
 /**
- * An item's `paid` keeps copies of its order's link, date and currency (and `orderId`) for the code that reads one
- * item; the order is the one you edit. Rewrites the copies from the orders; an `orderId` of an order the item isn't
- * in goes. Run before every save. -> how many items changed
- * @param {any} db
+ * Each line's share of its order's discount, in the line's currency: by what the lines cost, their own discounts off.
+ * @param {any} db @param {any} o the order @param {any} [rates] Settings' rates (mixed currencies)
+ * @returns {number[]} one per line of o.items
  */
-export function syncPaid(db) {
+export function discountShares(db, o, rates) {
+  const items = o.items || [];
+  const cur = o.currency || "PLN";
+  const each = items.map((m) => {
+    const paid = m.paid || itemOf(db, m.kind, m.id)?.paid;
+    const from = m.currency || cur;
+    const cost = priced(paid) ? effectivePrice({ ...paid, orderDiscount: 0 }).total : 0;
+    return { from, cost: from === cur ? cost : convert(cost, from, cur, rates) };
+  });
+  const from = o.discountCurrency || cur;
+  const amount = from === cur ? Number(o.discount) || 0 : convert(o.discount, from, cur, rates);
+  const shares = splitByCost(
+    amount,
+    each.map((x) => x.cost),
+  );
+  return shares.map((s, i) => (each[i].from === cur ? s : r2(convert(s, cur, each[i].from, rates))));
+}
+
+/**
+ * An item's `paid` keeps copies of its order's link, date and currency (and `orderId`), and its share of the order's
+ * discount, for the code that reads one item; the order is the one you edit. Rewrites the copies from the orders; an
+ * `orderId` of an order the item isn't in goes. Run before every save. -> how many items changed
+ * @param {any} db @param {any} [rates] Settings' rates (a discount in mixed currencies)
+ */
+export function syncPaid(db, rates = undefined) {
   let n = 0;
   const inOrder = new Map();
-  for (const o of ordersOf(db))
-    for (const m of o.items || []) {
+  for (const o of ordersOf(db)) {
+    const shares = discountShares(db, o, rates);
+    for (const [i, m] of (o.items || []).entries()) {
       const it = itemOf(db, m.kind, m.id);
+      if (m.paid) setShare(m.paid, shares[i]);
       if (!it || m.paid) continue;
       inOrder.set(itemKey(m.kind, m.id), o.id);
       const p = (it.paid ||= {});
-      let changed = false;
+      let changed = setShare(p, shares[i]);
       for (const [k, v] of [
         ["orderId", o.id],
         ["url", o.url || ""],
@@ -350,12 +396,41 @@ export function syncPaid(db) {
         if (p[k] !== v) (p[k] = v), (changed = true);
       if (changed) n++;
     }
-  for (const [kind, it] of pricedKinds(db))
-    if (it.paid?.orderId && inOrder.get(itemKey(kind, it.id)) !== it.paid.orderId) {
-      delete it.paid.orderId;
-      n++;
-    }
+  }
+  for (const [kind, it] of pricedKinds(db)) {
+    if (!it.paid || (it.paid.orderId && inOrder.get(itemKey(kind, it.id)) === it.paid.orderId)) continue;
+    // in no order: no order's copies
+    const share = setShare(it.paid, 0);
+    if (!it.paid.orderId && !share) continue;
+    delete it.paid.orderId;
+    n++;
+  }
   return n;
+}
+
+/**
+ * Orders captured before a discount was the order's: every line had an equal part of it. One order's equal parts are
+ * its discount again, so each item's share is by its price. A discount only some lines have, or of different sizes,
+ * is those items' own and stays. -> what moved ("shop.pl 2026-01-02: 10 PLN off"), or false
+ * @param {any} db
+ */
+export function discountsToOrders(db) {
+  const out = [];
+  for (const o of ordersOf(db)) {
+    if (o.discount) continue;
+    const cur = o.currency || "PLN";
+    const paids = (o.items || []).map((m) => m.paid || itemOf(db, m.kind, m.id)?.paid).filter(priced);
+    const parts = paids.map((p) => (p.discount?.kind === "amount" ? Number(p.discount.value) || 0 : 0));
+    const mixed = (o.items || []).some((m) => m.currency && m.currency !== cur);
+    // (a cent apart: the leftover of an equal split)
+    if (mixed || !parts.length || Math.min(...parts) <= 0 || Math.max(...parts) - Math.min(...parts) > 0.011) continue;
+    o.discount = r2(parts.reduce((a, b) => a + b, 0));
+    for (const p of paids) delete p.discount;
+    out.push(`${o.shop || o.name || "Order"} ${o.date || ""}: ${o.discount} ${cur} off`);
+  }
+  if (!out.length) return false;
+  syncPaid(db);
+  return out;
 }
 
 /** An item that's gone (removed in the app): out of every order. -> the orders it was in */

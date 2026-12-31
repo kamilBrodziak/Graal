@@ -70,6 +70,18 @@
     color: var(--color-text-muted);
     padding: var(--space-2) 0 0;
 }
+/* "Not completed", and what's left */
+.unfin {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-2) 0 0;
+    font-size: var(--font-size-sm);
+}
+.unfin input[type='text'] {
+    flex: 1;
+    min-width: 0;
+}
 .rows {
     padding-top: var(--space-2);
 }
@@ -148,6 +160,11 @@
     font-variant-numeric: tabular-nums;
     font-weight: var(--font-weight-semibold);
     white-space: nowrap;
+}
+.row .amt s {
+    margin-right: var(--space-2);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
 }
 /* an open line's editor, under its row: the row's accent goes on down its left */
 .lopen {

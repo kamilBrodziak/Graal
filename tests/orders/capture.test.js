@@ -215,9 +215,10 @@ test("the review: the discount comes off the kept lines, the check against the t
       ["extra", "x", 50],
     ],
   );
+  assert.equal(record.order.discount, 10); // the order's: its items keep their full price
   assert.deepEqual(
-    record.lines.map((l) => l.paid.discount?.value),
-    [5, 5],
+    record.lines.map((l) => l.paid.discount),
+    [undefined, undefined],
   );
 });
 
@@ -301,10 +302,10 @@ test("mixed currencies: each line, the shipping and the discount in their own; t
     ["PLN", "EUR"],
   );
   assert.deepEqual([record.order.shipping, record.order.shippingCurrency], [5, "EUR"]);
-  // the discount in euro: split equally, each line's share in its own currency
+  // the discount in euro: split by what each cost, each line's share in its own currency
   Object.assign(s.o, { discCur: "EUR", discount: 10 });
   s.totals();
-  assert.deepEqual([s.lines[0].alloc.discount, s.lines[1].alloc.discount], [20, 5]);
+  assert.deepEqual([s.lines[0].alloc.discount, s.lines[1].alloc.discount], [13.33, 6.67]);
   s.setMixed(false);
   assert.deepEqual([s.lines[1].cur, s.o.shipCur, s.totals().converted], [undefined, "", false]);
 });

@@ -28,6 +28,8 @@ export const DEFAULT_SETTINGS = {
   currency: "PLN",
   // tax added to shipping shown without it (Gamefound): your country's rate (it depends on where it's delivered)
   shippingTax: 23,
+  // 04/11/25 on a shop's page, when nothing there says which number is the month: "dmy" (3 October) or "mdy" (April 11)
+  dateOrder: "dmy",
   // a sell offer's suggested price: this share (%) of what you paid for what it sells (Sell › an offer › Price)
   sellShare: 60,
   // Sell › Consider selling: how much each factor counts, the games never suggested (features/sell/consider.js

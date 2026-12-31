@@ -166,7 +166,8 @@ note? }`. `sets: []`: no cards; no `cards`: not counted. `skip`: a size you don'
 - `item.paid = { price, currency, date, url?, discount?, orderId?, variant? }` on BGG items, your own entries
   `db.extras[id] = { id, baseId, name, kind: expansion | upgrade, paid }` and bundles
   `db.bundles[id] = { id, baseId, name, names, items: [{ kind, id }], paid }`. Prices are tax included.
-  `effectivePrice(paid)` = price − discount. Shipping is the order's (features/orders/README.md).
+  `effectivePrice(paid)` = price − discount − `orderDiscount` (its share of the order's discount, written by
+  `syncPaid`); the Paid cell shows the full price crossed out. Shipping is the order's (features/orders/README.md).
 - Tabs (`view.js TABS`): Owned / Preordered / Previously owned (exclusive; prices editable, tiles), Wishlist,
   Want to sell (overlaps Owned), Other, Universal upgrades (`extras` with `baseId: null`). Every item counts once, in
   its own status's tab; an expansion whose game is in another tab is "loose" (in the total, not the average).

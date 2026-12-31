@@ -15,7 +15,8 @@
         "uk": "Abalone GO"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "34635",
@@ -25,7 +26,8 @@
         "pl": "Epoka Kamienia"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "62219",
@@ -35,7 +37,8 @@
         "pl": "Dominant Species: Władcy Ziemi"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "68448",
@@ -45,14 +48,16 @@
         "pl": "7 Cudów Świata"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "125153",
       "name": "The Gallerist",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "126163",
@@ -62,7 +67,8 @@
         "pl": "Tzolk'in: Kalendarz Majów"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "128671",
@@ -72,14 +78,16 @@
         "pl": "Spartakus: Krew i Zdrada"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "132531",
       "name": "Roll for the Galaxy",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "134380",
@@ -89,7 +97,8 @@
         "pl": "Tzolkin: Kalendarz Majów – Spichlerz i Cysterna (żółty monument)"
       },
       "inCollection": true,
-      "baseIds": ["126163"]
+      "baseIds": ["126163"],
+      "ordered": true
     },
     {
       "id": "140620",
@@ -99,7 +108,8 @@
         "pl": "Lewis & Clark"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "142580",
@@ -109,42 +119,48 @@
         "pl": "Tzolkin: Kalendarz Majów – Święto Jedzenia (niebieski monument)"
       },
       "inCollection": true,
-      "baseIds": ["126163"]
+      "baseIds": ["126163"],
+      "ordered": true
     },
     {
       "id": "143065",
       "name": "Tzolk'in: The Mayan Calendar – Tribes & Prophecies",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["126163"]
+      "baseIds": ["126163"],
+      "ordered": false
     },
     {
       "id": "148228",
       "name": "Splendor",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "155987",
       "name": "Abyss",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "162886",
       "name": "Spirit Island",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "167355",
       "name": "Nemesis",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "167791",
@@ -154,21 +170,24 @@
         "pl": "Terraformacja Marsa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "169426",
       "name": "Roll Player",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "169786",
       "name": "Scythe",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "171623",
@@ -179,7 +198,8 @@
         "pl": "Marco Polo"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "173346",
@@ -189,7 +209,8 @@
         "pl": "7 Cudów Świata: Pojedynek"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "177736",
@@ -199,14 +220,16 @@
         "pl": "Uczta dla Odyna"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "180341",
       "name": "Abyss: Kraken",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["155987"]
+      "baseIds": ["155987", "232197"],
+      "ordered": false
     },
     {
       "id": "185343",
@@ -216,7 +239,8 @@
         "pl": "Anachrony Essential Edition"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "186554",
@@ -226,7 +250,8 @@
         "de": "Auf den Spuren von Marco Polo: Die neuen Charaktere"
       },
       "inCollection": true,
-      "baseIds": ["171623"]
+      "baseIds": ["171623"],
+      "ordered": false
     },
     {
       "id": "188920",
@@ -236,7 +261,8 @@
         "pl": "This War of Mine: Gra planszowa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "191051",
@@ -246,14 +272,16 @@
         "pl": "Ocaleni"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "192135",
       "name": "Too Many Bones",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "193065",
@@ -263,21 +291,24 @@
         "pl": "Spirit Island: Zarośla i Szpony"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886"],
+      "ordered": true
     },
     {
       "id": "193148",
       "name": "The Gallerist: KS Stretch Goal Pack #2",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["125153"]
+      "baseIds": ["125153"],
+      "ordered": true
     },
     {
       "id": "193738",
       "name": "Great Western Trail",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "199727",
@@ -287,7 +318,8 @@
         "pl": "Scythe: Najeźdzcy z dalekich krain"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "202976",
@@ -297,7 +329,8 @@
         "pl": "7 Cudów Świata: Pojedynek – Panteon"
       },
       "inCollection": true,
-      "baseIds": ["173346"]
+      "baseIds": ["173346"],
+      "ordered": true
     },
     {
       "id": "204984",
@@ -307,7 +340,8 @@
         "pl": "Scythe: Pakiet Promocyjny #7 – Karta spotkań 38"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "205121",
@@ -317,7 +351,8 @@
         "pl": "Scythe: Pakiet Promocyjny #2 – Karty spotkań 33-36"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "205398",
@@ -327,7 +362,8 @@
         "pl": "Cytadela"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "209484",
@@ -337,28 +373,32 @@
         "pl": "Roll Player: Ropuch"
       },
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "210296",
       "name": "DinoGenics",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "211717",
       "name": "This War of Mine: TV Set Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["188920", "440146"],
+      "ordered": true
     },
     {
       "id": "211731",
       "name": "Scythe: Promo Pack #1 – Encounter Cards 29-32",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "211732",
@@ -368,7 +408,8 @@
         "pl": "Scythe: Pakiet Promocyjny #3 – Karty celów 24-27"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "211733",
@@ -378,7 +419,8 @@
         "pl": "Scythe: Pakiet Promocyjny #4 – Karty fabryki 13-18"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "212879",
@@ -388,7 +430,8 @@
         "pl": "Scythe: Pakiet Promocyjny #6 – Karta spotkań 37"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "213360",
@@ -398,7 +441,8 @@
         "pl": "Roll Player: Potwory i Sługusy"
       },
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "214327",
@@ -408,7 +452,8 @@
         "pl": "Roll Player: Przeklęty Pierścień"
       },
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "216788",
@@ -418,14 +463,16 @@
         "pl": "Uczta dla Odyna: Norwegowie"
       },
       "inCollection": true,
-      "baseIds": ["177736"]
+      "baseIds": ["177736"],
+      "ordered": true
     },
     {
       "id": "219650",
       "name": "Arydia: The Paths We Dare Tread",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "221033",
@@ -435,7 +482,8 @@
         "pl": "Scythe: Pakiet Promocyjny #11 – Karta spotkań 39"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "223555",
@@ -445,35 +493,40 @@
         "pl": "Scythe: Igrając z Wiatrem"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786", "199727"],
+      "ordered": true
     },
     {
       "id": "224517",
       "name": "Brass: Birmingham",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "224897",
       "name": "Too Many Bones: Nugget",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "224898",
       "name": "Too Many Bones: Tink",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "224899",
       "name": "Too Many Bones: Ghillie",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "227935",
@@ -483,7 +536,8 @@
         "pl": "Wojna w Krainie Czarów"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "230267",
@@ -493,7 +547,8 @@
         "pl": "Dice Settlers: Osadnicy z krwi i kości"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "232087",
@@ -503,7 +558,8 @@
         "pl": "Scythe: Pakiet Promocyjny #13 – Karta spotkań 39"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "232176",
@@ -513,7 +569,8 @@
         "pl": "Scythe: Pakiet Promocyjny #12 – Karta spotkań 40"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "232197",
@@ -523,7 +580,8 @@
         "pl": "Abyss: Lewiatan"
       },
       "inCollection": true,
-      "baseIds": ["155987"]
+      "baseIds": ["155987"],
+      "ordered": false
     },
     {
       "id": "232394",
@@ -533,14 +591,16 @@
         "pl": "Spirit Island: Promocyjne Duchy Pakiet 1"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886"],
+      "ordered": true
     },
     {
       "id": "235802",
       "name": "Too Many Bones: Undertow",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["192135"],
+      "ordered": true
     },
     {
       "id": "236457",
@@ -550,14 +610,16 @@
         "pl": "Architekci Zachodniego Królestwa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "237182",
       "name": "Root",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "237663",
@@ -567,7 +629,8 @@
         "pl": "Scythe: Pakiet Promocyjny #14 – Karta spotkań 42"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "238391",
@@ -577,28 +640,32 @@
         "pl": "Robinson Crusoe: Opowieści Niesamowite"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "239290",
       "name": "Too Many Bones: Gasket",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "239291",
       "name": "Too Many Bones: Age of Tyranny",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135"],
+      "ordered": true
     },
     {
       "id": "239292",
       "name": "Too Many Bones: 40 Days in Daelore",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135"],
+      "ordered": true
     },
     {
       "id": "242067",
@@ -608,7 +675,8 @@
         "pl": "This War of Mine: Kostka Gruzowa"
       },
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["188920", "440146"],
+      "ordered": true
     },
     {
       "id": "242277",
@@ -618,7 +686,8 @@
         "pl": "Scythe: Fenris Powstaje"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "246900",
@@ -628,7 +697,8 @@
         "pl": "Eclipse: Drugi Świt Galaktyki"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "247665",
@@ -638,28 +708,32 @@
         "pl": "This War of Mine: Gra planszowa – Opowieści ze zniszczonego miasta"
       },
       "inCollection": true,
-      "baseIds": ["188920"]
+      "baseIds": ["188920"],
+      "ordered": true
     },
     {
       "id": "248562",
       "name": "Mage Knight: Ultimate Edition",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "249086",
       "name": "The Voyages of Marco Polo: The Secret Path of Marco Polo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["171623"]
+      "baseIds": ["171623"],
+      "ordered": false
     },
     {
       "id": "249259",
       "name": "War Chest",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "249277",
@@ -669,14 +743,16 @@
         "pl": "Brazil: Świt Imperium"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "251247",
       "name": "Barrage",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "255601",
@@ -686,7 +762,8 @@
         "pl": "Roll Player: Chochliki i Chowańce BIG BOX"
       },
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426", "213360"],
+      "ordered": true
     },
     {
       "id": "255668",
@@ -696,21 +773,24 @@
         "pl": "Trickerion: Legendy iluzji"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "256676",
       "name": "The Gallerist: Scoring Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["125153"]
+      "baseIds": ["125153"],
+      "ordered": true
     },
     {
       "id": "260180",
       "name": "Project L",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "262151",
@@ -720,14 +800,16 @@
         "pl": "Scythe: Spotkania"
       },
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "262211",
       "name": "Cloudspire",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "262722",
@@ -737,7 +819,8 @@
         "pl": "Spirit Island: Rozdarta Ziemia"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886"],
+      "ordered": true
     },
     {
       "id": "263711",
@@ -747,7 +830,8 @@
         "pl": "Barrage: Projekt Leeghwatera"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "263778",
@@ -757,14 +841,16 @@
         "pl": "Spirit Island: Promocyjne Duchy Pakiet 2"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886"],
+      "ordered": true
     },
     {
       "id": "263895",
       "name": "City of the Great Machine",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "265402",
@@ -774,7 +860,8 @@
         "pl": "W grocie Króla Gór"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "265736",
@@ -784,14 +871,16 @@
         "pl": "Miasteczka"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "267894",
       "name": "This War of Mine: Boardgame Room",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["188920", "440146"],
+      "ordered": true
     },
     {
       "id": "269207",
@@ -801,7 +890,8 @@
         "pl": "Karczma pod pękatym kuflem"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "269385",
@@ -811,35 +901,51 @@
         "pl": "Władca Pierścieni: Podróże przez Śródziemie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "269415",
       "name": "Cloudspire: Griege – Faction Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "269416",
       "name": "Cloudspire: Portal Seekers – Content Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
+    },
+    {
+      "id": "269572",
+      "name": "Roll Player: Minotaur Promo Punchboard",
+      "type": "expansion",
+      "names": {
+        "pl": "Roll Player: Minotaur"
+      },
+      "inCollection": true,
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "270624",
       "name": "Dice Settlers: Western Sea",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["230267"]
+      "baseIds": ["230267"],
+      "ordered": true
     },
     {
       "id": "270971",
       "name": "Era: Medieval Age",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "271320",
@@ -849,14 +955,16 @@
         "pl": "Zamki Burgundii"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "271601",
       "name": "Feed the Kraken",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "272644",
@@ -866,7 +974,8 @@
         "pl": "Robinson Crusoe: Przygoda na przeklętej wyspie – Kafel Wulkanu"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "275277",
@@ -876,14 +985,16 @@
         "pl": "Nemesis: Nieznane Historie #1"
       },
       "inCollection": true,
-      "baseIds": ["167355"]
+      "baseIds": ["167355"],
+      "ordered": true
     },
     {
       "id": "276229",
       "name": "Scythe: Bonus Promo Pack – 6 Promo Encounter Cards numbers 37-42",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "277700",
@@ -893,21 +1004,24 @@
         "pl": "Zatoka kupców"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "279304",
       "name": "Scythe: Modular Board",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["169786"]
+      "baseIds": ["169786"],
+      "ordered": true
     },
     {
       "id": "281285",
       "name": "Too Many Bones: Splice & Dice",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "281549",
@@ -917,35 +1031,40 @@
         "pl": "Bestia"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "281756",
       "name": "DinoGenics: Controlled Chaos",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["210296"]
+      "baseIds": ["210296"],
+      "ordered": true
     },
     {
       "id": "283393",
       "name": "Aquatica",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "283861",
       "name": "Too Many Bones: Dart",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "283862",
       "name": "Too Many Bones: Lab Rats",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "284444",
@@ -955,14 +1074,16 @@
         "pl": "War Chest: Szlachta"
       },
       "inCollection": true,
-      "baseIds": ["249259"]
+      "baseIds": ["249259"],
+      "ordered": true
     },
     {
       "id": "285967",
       "name": "Ankh: Gods of Egypt",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "286649",
@@ -972,7 +1093,8 @@
         "pl": "Robinson Crusoe: Żetony Odkryć zestaw II"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "286985",
@@ -982,7 +1104,8 @@
         "pl": "Zatoka kupców: Oberżysta"
       },
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
     },
     {
       "id": "286986",
@@ -992,7 +1115,19 @@
         "pl": "Zatoka kupców: Wyrocznia"
       },
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
+    },
+    {
+      "id": "287567",
+      "name": "Roll Player: Cartographer Backstory Promo Card",
+      "type": "expansion",
+      "names": {
+        "pl": "Roll Player: Kartograf – Karta Historii"
+      },
+      "inCollection": true,
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "288901",
@@ -1002,14 +1137,16 @@
         "pl": "This War of Mine: Czas Oblężenia"
       },
       "inCollection": true,
-      "baseIds": ["188920"]
+      "baseIds": ["188920"],
+      "ordered": true
     },
     {
       "id": "293014",
       "name": "Nidavellir",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "294635",
@@ -1019,7 +1156,8 @@
         "pl": "Zatoka kupców: Sekretna skrytka"
       },
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
     },
     {
       "id": "295361",
@@ -1029,14 +1167,16 @@
         "pl": "Zatoka kupców: Hodowca smoków"
       },
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
     },
     {
       "id": "295785",
       "name": "Euthia: Torment of Resurrection",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "295895",
@@ -1046,7 +1186,8 @@
         "pl": "Destylaty"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "298069",
@@ -1056,7 +1197,8 @@
         "pl": "Cubitos: Ryzykowny Wyścig"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "299121",
@@ -1066,7 +1208,8 @@
         "pl": "Machina Arcana (Third Edition)"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "299441",
@@ -1076,7 +1219,8 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Księga Przygód"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "299659",
@@ -1086,14 +1230,16 @@
         "pl": "Clash of Cultures: Monumentalna Edycja Polska"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "299712",
       "name": "Era: Medieval Age – Rivers & Roads Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["270971"]
+      "baseIds": ["270971"],
+      "ordered": true
     },
     {
       "id": "300872",
@@ -1103,7 +1249,8 @@
         "pl": "Aquatica: Mroźne Wody"
       },
       "inCollection": true,
-      "baseIds": ["283393"]
+      "baseIds": ["283393"],
+      "ordered": true
     },
     {
       "id": "304337",
@@ -1113,7 +1260,8 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Skrzynia Skarbów"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "304453",
@@ -1123,7 +1271,8 @@
         "pl": "Barrage: Rozszerzenie dla 5. gracza"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "304458",
@@ -1133,7 +1282,8 @@
         "pl": "Barrage: Dyrektorzy Wykonawczy Zestaw B"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "305096",
@@ -1143,7 +1293,8 @@
         "pl": "Wieczna Zima: Paleoamerykanie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "305950",
@@ -1153,7 +1304,8 @@
         "de": "Eclipse: Das zweite galaktische Zeitalter – Aufstrebende Spezies"
       },
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "305954",
@@ -1163,7 +1315,8 @@
         "de": "Eclipse: Das zweite galaktische Zeitalter – Galaktische Ereignisse"
       },
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "305955",
@@ -1173,21 +1326,24 @@
         "de": "Eclipse: Das zweite galaktische Zeitalter – Risskanone"
       },
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "306621",
       "name": "Cloudspire: Horizon's Wrath – Faction Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "306623",
       "name": "Cloudspire: The Uprising – Faction/Content Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "306735",
@@ -1197,63 +1353,72 @@
         "pl": "Pod wrogim niebem"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "307232",
       "name": "DinoGenics: Breaking News Promo Cards",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["210296"]
+      "baseIds": ["210296", "449149"],
+      "ordered": true
     },
     {
       "id": "307612",
       "name": "Too Many Bones: The Gearloc Child Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "307729",
       "name": "Cloudspire: Hero's Bounty Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "307731",
       "name": "Cloudspire: Ankar's Plunder – Bonus Scenarios & Skirmishes",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211", "306621", "306623"],
+      "ordered": true
     },
     {
       "id": "307807",
       "name": "Ankh: Gods of Egypt – Pantheon",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["285967"]
+      "baseIds": ["285967"],
+      "ordered": true
     },
     {
       "id": "308321",
       "name": "Ankh: Gods of Egypt – Guardians Set",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["285967"]
+      "baseIds": ["285967"],
+      "ordered": true
     },
     {
       "id": "308505",
       "name": "Ankh: Gods of Egypt – Pharaoh",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["285967"]
+      "baseIds": ["285967"],
+      "ordered": true
     },
     {
       "id": "308966",
       "name": "Ankh: Gods of Egypt – Tomb of Wonders",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["285967"]
+      "baseIds": ["285967"],
+      "ordered": true
     },
     {
       "id": "309116",
@@ -1263,7 +1428,8 @@
         "pl": "7 Cudów Świata: Pojedynek – Agora"
       },
       "inCollection": true,
-      "baseIds": ["173346"]
+      "baseIds": ["173346"],
+      "ordered": true
     },
     {
       "id": "310118",
@@ -1273,14 +1439,16 @@
         "pl": "Nemesis: Nieznane Historie #2"
       },
       "inCollection": true,
-      "baseIds": ["167355"]
+      "baseIds": ["167355"],
+      "ordered": true
     },
     {
       "id": "310873",
       "name": "Carnegie",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "311988",
@@ -1290,7 +1458,8 @@
         "pl": "Frostpunk: Gra planszowa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "312484",
@@ -1300,7 +1469,8 @@
         "pl": "Zaginiona wyspa Arnak"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "313054",
@@ -1310,7 +1480,8 @@
         "pl": "Roll Player: Pierścień Hojności – Karta Promo"
       },
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426"],
+      "ordered": true
     },
     {
       "id": "318010",
@@ -1320,7 +1491,8 @@
         "pl": "Barrage: Dyrektorzy Wykonawczy Zestaw A"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "321608",
@@ -1330,7 +1502,8 @@
         "pl": "Hegemony: Poprowadź Swoją Klasę do Zwycięstwa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "323056",
@@ -1340,7 +1513,8 @@
         "pl": "Wieczna Zima: Wielki Spływ"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "323058",
@@ -1350,7 +1524,8 @@
         "pl": "Wieczna Zima: Malowidła Naskalne"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "323060",
@@ -1360,7 +1535,8 @@
         "pl": "Wieczna zima: Przodkowie"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "323382",
@@ -1370,7 +1546,8 @@
         "pl": "Frostpunk: Gra planszowa – Pionierzy"
       },
       "inCollection": true,
-      "baseIds": ["311988"]
+      "baseIds": ["311988"],
+      "ordered": true
     },
     {
       "id": "324656",
@@ -1380,21 +1557,24 @@
         "pl": "War Chest: Oblężenie"
       },
       "inCollection": true,
-      "baseIds": ["249259"]
+      "baseIds": ["249259"],
+      "ordered": true
     },
     {
       "id": "325494",
       "name": "ISS Vanguard",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "326984",
       "name": "Nidavellir: Thingvellir",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["293014"]
+      "baseIds": ["293014"],
+      "ordered": true
     },
     {
       "id": "328290",
@@ -1404,7 +1584,8 @@
         "pl": "Karczma pod Pękatym kuflem: Pokoje gościnne"
       },
       "inCollection": true,
-      "baseIds": ["269207"]
+      "baseIds": ["269207"],
+      "ordered": true
     },
     {
       "id": "329226",
@@ -1414,7 +1595,8 @@
         "pl": "Circadians: Ład Chaosu"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "330592",
@@ -1424,7 +1606,8 @@
         "pl": "Listy z Zaświatów"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "330950",
@@ -1434,14 +1617,16 @@
         "pl": "Era galaktyki"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "332772",
       "name": "Revive",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "334931",
@@ -1451,21 +1636,24 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Edycja Kolekcjonerska (Gamefound)"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "336301",
       "name": "Robinson Crusoe: Adventures on the Cursed Island – Companion App Pack #01: Loury Totems",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "336302",
       "name": "Robinson Crusoe: Adventures on the Cursed Island – Companion App Pack #02: Pirate's Map",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "336303",
@@ -1475,21 +1663,24 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Kafle Specjalnego Dachu"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "336304",
       "name": "Robinson Crusoe: Adventures on the Cursed Island – Companion App Pack #03: Rotten Wounds",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "336347",
       "name": "Robinson Crusoe: Adventures on the Cursed Island – Sailor & Gamer Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "336650",
@@ -1499,28 +1690,32 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Księga Przygód (Gamefound Edition)"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "337797",
       "name": "Merchants Cove: Backer-built Rogue Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
     },
     {
       "id": "339958",
       "name": "Gutenberg",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "340233",
       "name": "ISS Vanguard: The Lost Fleet",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["325494"]
+      "baseIds": ["325494"],
+      "ordered": true
     },
     {
       "id": "340234",
@@ -1530,14 +1725,16 @@
         "pl": "ISS Vanguard: Akta personalne"
       },
       "inCollection": true,
-      "baseIds": ["325494"]
+      "baseIds": ["325494", "340235", "340233"],
+      "ordered": true
     },
     {
       "id": "340235",
       "name": "ISS Vanguard: Deadly Frontier",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["325494"]
+      "baseIds": ["325494"],
+      "ordered": true
     },
     {
       "id": "341254",
@@ -1547,7 +1744,8 @@
         "pl": "Zaginiona wyspa Arnak: Przywódcy ekspedycji"
       },
       "inCollection": true,
-      "baseIds": ["312484"]
+      "baseIds": ["312484"],
+      "ordered": true
     },
     {
       "id": "342219",
@@ -1557,7 +1755,8 @@
         "pl": "Destylaty: Afryka i Bliski Wschód"
       },
       "inCollection": true,
-      "baseIds": ["295895"]
+      "baseIds": ["295895"],
+      "ordered": true
     },
     {
       "id": "342444",
@@ -1567,28 +1766,32 @@
         "pl": "Black Rose Wars: Odrodzenie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "342942",
       "name": "Ark Nova",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "344086",
       "name": "Arydia: The Paths We Dare Tread – Epic Hunt",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["219650"]
+      "baseIds": ["219650"],
+      "ordered": true
     },
     {
       "id": "344105",
       "name": "Anunnaki: Dawn of the Gods",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "346071",
@@ -1598,63 +1801,72 @@
         "pl": "Barrage: Dyrektorzy Wykonawczy Zestaw C"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "347811",
       "name": "Too Many Bones: Unbreakable",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["192135"],
+      "ordered": true
     },
     {
       "id": "349578",
       "name": "Too Many Bones: Rage of Tyranny",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "235802"],
+      "ordered": true
     },
     {
       "id": "349579",
       "name": "Too Many Bones: Polaris",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "349580",
       "name": "Too Many Bones: Static",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "349581",
       "name": "Too Many Bones: Carcass",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "349582",
       "name": "Too Many Bones: 40 Waves in Daelore",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["235802"],
+      "ordered": true
     },
     {
       "id": "349753",
       "name": "Chip Theory Games: Promo Pack 2021",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135"],
+      "ordered": true
     },
     {
       "id": "349916",
       "name": "Too Many Bones: The Automaton of Shale",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "350197",
@@ -1664,14 +1876,16 @@
         "pl": "Robinson Crusoe: Przygoda na Przeklętej Wyspie – Karty Specjalnej Broni"
       },
       "inCollection": true,
-      "baseIds": ["334931"]
+      "baseIds": ["334931", "121921"],
+      "ordered": true
     },
     {
       "id": "350692",
       "name": "Too Many Bones: Unbreakable – 40 Caves in Daelore",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["347811"]
+      "baseIds": ["347811"],
+      "ordered": true
     },
     {
       "id": "350921",
@@ -1681,7 +1895,8 @@
         "de": "Eclipse: Das zweite galaktische Zeitalter – Neue Ordnung"
       },
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "351040",
@@ -1691,21 +1906,24 @@
         "pl": "Poszły konie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "351928",
       "name": "Roll Player: 3 Card Promo Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["169426"]
+      "baseIds": ["169426", "255601", "213360"],
+      "ordered": true
     },
     {
       "id": "356080",
       "name": "The Elder Scrolls: Betrayal of the Second Era",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "356510",
@@ -1715,21 +1933,24 @@
         "pl": "Spirit Island: Pióra i płomienie"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886"],
+      "ordered": true
     },
     {
       "id": "357218",
       "name": "Too Many Bones: Crossover Loot Promo Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "357220",
       "name": "Euthia: Torment of Resurrection – Fierce Powers / Crawling Shadows",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["295785"]
+      "baseIds": ["295785"],
+      "ordered": true
     },
     {
       "id": "357873",
@@ -1739,7 +1960,16 @@
         "pl": "Korona Starego Króla"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
+    },
+    {
+      "id": "360366",
+      "name": "Tainted Grail: Kings of Ruin",
+      "type": "game",
+      "inCollection": true,
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "360896",
@@ -1749,7 +1979,8 @@
         "pl": "Mali Epiccy Wikingowie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "360899",
@@ -1759,14 +1990,16 @@
         "pl": "Hrabstwo Harrow"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "361257",
       "name": "Endless Winter: BigFoot Promo Card",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "363533",
@@ -1776,7 +2009,8 @@
         "pl": "Barrage: Dyrektorzy Wykonawczy Zestaw D"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "363622",
@@ -1786,7 +2020,8 @@
         "pl": "Zamki Burgundii: Edycja Specjalna"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "364073",
@@ -1796,14 +2031,16 @@
         "pl": "Splendor: Pojedynek"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "364640",
       "name": "Merchants Cove: Master Craft",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["277700"]
+      "baseIds": ["277700"],
+      "ordered": true
     },
     {
       "id": "365137",
@@ -1813,7 +2050,8 @@
         "pl": "Spirit Island: Inkarnacja Natury"
       },
       "inCollection": true,
-      "baseIds": ["162886"]
+      "baseIds": ["162886", "262722"],
+      "ordered": true
     },
     {
       "id": "365717",
@@ -1823,7 +2061,8 @@
         "pl": "Brzdęk!: Katakumby"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "366013",
@@ -1833,14 +2072,16 @@
         "pl": "Turbo"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "366202",
       "name": "Eclipse: Second Dawn for the Galaxy – Remnants of Worlds Afar",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "366258",
@@ -1850,7 +2091,8 @@
         "pl": "City of the Great Machine: Eskalacje"
       },
       "inCollection": true,
-      "baseIds": ["263895"]
+      "baseIds": ["263895"],
+      "ordered": true
     },
     {
       "id": "366469",
@@ -1860,7 +2102,8 @@
         "pl": "Barrage: Afera na Nilu"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "367667",
@@ -1870,35 +2113,40 @@
         "pl": "Władca Kości"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "368377",
       "name": "Eclipse: Second Dawn for the Galaxy – Seekers",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "368378",
       "name": "Eclipse: Second Dawn for the Galaxy – Outcasts",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "370174",
       "name": "Euthia: Torment of Resurrection – Necromancer Hero",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["295785"]
+      "baseIds": ["295785", "357220"],
+      "ordered": true
     },
     {
       "id": "370264",
       "name": "Too Many Bones: Riffle",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "371163",
@@ -1908,7 +2156,8 @@
         "pl": "Wieczna Zima: Miejsca Rytuałów"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "371330",
@@ -1918,28 +2167,24 @@
         "pl": "Lutnik"
       },
       "inCollection": true,
-      "baseIds": []
-    },
-    {
-      "id": "371486",
-      "name": "Tainted Grail: Kings of Ruin (Gamefound Edition)",
-      "type": "game",
-      "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "371622",
       "name": "Tainted Grail: Kings of Ruin – Black Goat of the Moors",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["371486"]
+      "baseIds": ["360366"],
+      "ordered": true
     },
     {
       "id": "372118",
       "name": "Harrow County: The Fair Folk Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["360899"]
+      "baseIds": ["360899"],
+      "ordered": true
     },
     {
       "id": "372345",
@@ -1949,7 +2194,8 @@
         "pl": "Wieczna Zima: Psi Sprzymierzeńcy"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "372346",
@@ -1959,35 +2205,40 @@
         "pl": "Wieczna Zima: Zorza Polarna"
       },
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "372347",
       "name": "Endless Winter: Mammoth Module",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "372349",
       "name": "Endless Winter: Yeti Promo Card",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "372350",
       "name": "Endless Winter: Squirrel & Nut Promo Cards",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["305096"]
+      "baseIds": ["305096"],
+      "ordered": true
     },
     {
       "id": "372608",
       "name": "Tainted Grail: Modular Campsite",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["371486"]
+      "baseIds": ["360366"],
+      "ordered": true
     },
     {
       "id": "373061",
@@ -1997,35 +2248,40 @@
         "pl": "Circadians: Ład Chaosu – Heroldowie"
       },
       "inCollection": true,
-      "baseIds": ["329226"]
+      "baseIds": ["329226"],
+      "ordered": true
     },
     {
       "id": "373167",
       "name": "20 Strong",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "373168",
       "name": "20 Strong: Too Many Bones",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "373169",
       "name": "20 Strong: Hoplomachus Victorum",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "374199",
       "name": "Micro Architects",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "374250",
@@ -2035,21 +2291,24 @@
         "pl": "Hegemony: Poprowadź Swoją Klasę do Zwycięstwa – Kryzys i Kontrola"
       },
       "inCollection": true,
-      "baseIds": ["321608"]
+      "baseIds": ["321608"],
+      "ordered": true
     },
     {
       "id": "374502",
       "name": "Stranger Things: Upside Down",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "376295",
       "name": "Distilled: Promo Pack 1",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["295895"]
+      "baseIds": ["295895"],
+      "ordered": true
     },
     {
       "id": "380607",
@@ -2059,14 +2318,16 @@
         "pl": "Great Western Trail: Nowa Zelandia"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "381603",
       "name": "Eclipse: Second Dawn for the Galaxy – Expanded Galaxy",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["246900"]
+      "baseIds": ["246900"],
+      "ordered": true
     },
     {
       "id": "382350",
@@ -2076,21 +2337,24 @@
         "pl": "Zaginiona wyspa Arnak: Poszukiwania ekspedycji"
       },
       "inCollection": true,
-      "baseIds": ["312484"]
+      "baseIds": ["312484"],
+      "ordered": true
     },
     {
       "id": "382894",
       "name": "The Hunters A.D. 1492",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "383173",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Valenwood",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "383179",
@@ -2100,14 +2364,24 @@
         "pl": "Era Innowacji"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "386774",
       "name": "ISS Vanguard: Story Dice Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["325494"]
+      "baseIds": ["325494"],
+      "ordered": true
+    },
+    {
+      "id": "386803",
+      "name": "Tainted Grail: Story Dice Expansion",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["360366", "264220"],
+      "ordered": true
     },
     {
       "id": "388565",
@@ -2117,7 +2391,8 @@
         "pl": "War Chest: Zmrok"
       },
       "inCollection": true,
-      "baseIds": ["249259"]
+      "baseIds": ["249259"],
+      "ordered": true
     },
     {
       "id": "388973",
@@ -2127,35 +2402,40 @@
         "pl": "Barrage: Czynnik Geologiczny"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "391137",
       "name": "Galactic Cruise",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "393179",
       "name": "Shipyard (Second Edition)",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "394897",
       "name": "Horror on the Orient Express: The Board Game",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "396790",
       "name": "Nucleum",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "397434",
@@ -2165,84 +2445,104 @@
         "pl": "Barrage: Dyrektorzy Wykonawczy Zestaw E"
       },
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247", "388973"],
+      "ordered": true
     },
     {
       "id": "397437",
       "name": "Barrage: The Colorado Connection",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "397438",
       "name": "Barrage: Duel",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247", "263711"],
+      "ordered": true
     },
     {
       "id": "397784",
       "name": "Anunnaki: Trade with Atlantis",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["344105"]
+      "baseIds": ["344105"],
+      "ordered": true
     },
     {
       "id": "400314",
       "name": "Apiary",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "400823",
       "name": "Nucleum: Acrylic Nucleums Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "400825",
       "name": "Nucleum: Nucleum Half Tiles Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "402428",
       "name": "Cloudspire: Crosspire Landmark",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "404385",
       "name": "The Old King's Crown: Waking Kingdom",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["357873"]
+      "baseIds": ["357873"],
+      "ordered": true
     },
     {
       "id": "405719",
       "name": "Tabletop Inc.",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "406959",
       "name": "20 Strong: Tanglewoods Promo Cards",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "430683", "373169", "432950", "450869", "424849", "424848", "424850", "373168"],
+      "ordered": true
     },
     {
       "id": "408223",
       "name": "Nucleum: Australia",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
+    },
+    {
+      "id": "409161",
+      "name": "Toothead",
+      "type": "game",
+      "inCollection": true,
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "410381",
@@ -2252,14 +2552,101 @@
         "pl": "Destylaty: Moc Beczki"
       },
       "inCollection": true,
-      "baseIds": ["295895"]
+      "baseIds": ["295895"],
+      "ordered": true
+    },
+    {
+      "id": "412687",
+      "name": "Black Rose Wars: Rebirth – Apocalypse",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Apokalipsa"
+      },
+      "inCollection": true,
+      "baseIds": ["342444"],
+      "ordered": true
+    },
+    {
+      "id": "412689",
+      "name": "Black Rose Wars: Rebirth – Gaea Reborn",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Odrodzenie Gai"
+      },
+      "inCollection": true,
+      "baseIds": ["342444", "311823"],
+      "ordered": true
+    },
+    {
+      "id": "412735",
+      "name": "Black Rose Wars: Rebirth – Rotas Box",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Rotas Box"
+      },
+      "inCollection": true,
+      "baseIds": ["342444"],
+      "ordered": true
     },
     {
       "id": "413469",
       "name": "Ada's Dream",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
+    },
+    {
+      "id": "413560",
+      "name": "Black Rose Wars: Rebirth – Seal of Fire",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Pieczęć Ognia"
+      },
+      "inCollection": true,
+      "baseIds": ["342444", "239942"],
+      "ordered": true
+    },
+    {
+      "id": "413564",
+      "name": "Black Rose Wars: Rebirth – Jukas",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Avatar Jukas"
+      },
+      "inCollection": true,
+      "baseIds": ["342444"],
+      "ordered": true
+    },
+    {
+      "id": "413565",
+      "name": "Black Rose Wars: Rebirth – Irene",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["342444", "447670"],
+      "ordered": true
+    },
+    {
+      "id": "414160",
+      "name": "Black Rose Wars: Rebirth – Dread Forge",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Kuźnia Grozy"
+      },
+      "inCollection": true,
+      "baseIds": ["342444", "311823"],
+      "ordered": true
+    },
+    {
+      "id": "414161",
+      "name": "Black Rose Wars: Rebirth – Deadly Mask",
+      "type": "expansion",
+      "names": {
+        "pl": "Black Rose Wars: Odrodzenie – Śmiertelne Maski"
+      },
+      "inCollection": true,
+      "baseIds": ["342444"],
+      "ordered": true
     },
     {
       "id": "414317",
@@ -2269,21 +2656,24 @@
         "pl": "Ostoja"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "414974",
       "name": "Galactic Cruise: Advancements",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["391137"]
+      "baseIds": ["391137"],
+      "ordered": true
     },
     {
       "id": "414976",
       "name": "Galactic Cruise: Accommodations",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["391137"]
+      "baseIds": ["391137"],
+      "ordered": true
     },
     {
       "id": "415774",
@@ -2293,28 +2683,32 @@
         "pl": "Kości w Krainie Czarów"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "415843",
       "name": "Puerto Rico 1897: Special Edition",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "415845",
       "name": "Grimcoven",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "416403",
       "name": "Mage Knight: The Apocalypse Dragon",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["248562", "96848"],
+      "ordered": false
     },
     {
       "id": "418059",
@@ -2324,49 +2718,72 @@
         "pl": "SETI: Poszukiwania pozaziemskich cywilizacji"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "418598",
       "name": "Horror on the Orient Express: The Board Game – Investigators Unveiled Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["394897"]
+      "baseIds": ["394897"],
+      "ordered": true
     },
     {
       "id": "418826",
       "name": "Dark Blood",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "419059",
       "name": "Horror on the Orient Express: The Board Game – Consumed by the Void Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["394897"]
+      "baseIds": ["394897"],
+      "ordered": true
     },
     {
       "id": "419295",
       "name": "Horror on the Orient Express: The Board Game – New Monstrosities Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["394897"]
+      "baseIds": ["394897"],
+      "ordered": true
+    },
+    {
+      "id": "420043",
+      "name": "Tainted Grail: Kings of Ruin – Lost Chapters",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["360366"],
+      "ordered": true
+    },
+    {
+      "id": "420045",
+      "name": "Tainted Grail: Kings of Ruin – Into the Mists",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["360366"],
+      "ordered": true
     },
     {
       "id": "420493",
       "name": "Euthia: Cruel Frost",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["295785"]
+      "baseIds": ["295785"],
+      "ordered": true
     },
     {
       "id": "420914",
       "name": "Iliad",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "421006",
@@ -2376,77 +2793,88 @@
         "pl": "Władca Pierścieni: Pojedynek o Śródziemie"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "421387",
       "name": "The Hunters A. D. 1492: Wasserburg Dockers",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["382894"]
+      "baseIds": ["382894"],
+      "ordered": true
     },
     {
       "id": "421388",
       "name": "The Hunters A.D. 1492: Heroes Set 1",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["382894"]
+      "baseIds": ["382894"],
+      "ordered": true
     },
     {
       "id": "421390",
       "name": "The Hunters A.D. 1492: Heroes Set 2",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["382894"]
+      "baseIds": ["382894"],
+      "ordered": true
     },
     {
       "id": "423059",
       "name": "Grimcoven: Personal Stories",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["415845"]
+      "baseIds": ["415845"],
+      "ordered": true
     },
     {
       "id": "423061",
       "name": "Grimcoven: The Renegade Hunter mini-expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["415845"]
+      "baseIds": ["415845"],
+      "ordered": true
     },
     {
       "id": "423519",
       "name": "Nucleum: Court of Progress",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "423742",
       "name": "Dark Blood: Inquisitor Module",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["418826"]
+      "baseIds": ["418826"],
+      "ordered": true
     },
     {
       "id": "424848",
       "name": "20 Strong: Tanglewoods Red",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167"],
+      "ordered": true
     },
     {
       "id": "424849",
       "name": "20 Strong: Tanglewoods Gold",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "424850",
       "name": "20 Strong: Tanglewoods White",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "424995",
@@ -2456,21 +2884,24 @@
         "pl": "Odkrywcy Nocnego Nieba"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "425063",
       "name": "Nucleum: Patrons Set",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "425315",
       "name": "Nucleum: Neons Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "425316",
@@ -2480,21 +2911,32 @@
         "pl": "Nowe Kontrakty"
       },
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "427705",
       "name": "Apiary: Expanding the Hive",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["400314"]
+      "baseIds": ["400314"],
+      "ordered": false
     },
     {
       "id": "429029",
       "name": "DinoGenics: New Arrivals",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["210296"]
+      "baseIds": ["210296"],
+      "ordered": true
+    },
+    {
+      "id": "429405",
+      "name": "Orloj: The Prague Astronomical Clock",
+      "type": "game",
+      "inCollection": true,
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "430027",
@@ -2504,56 +2946,64 @@
         "pl": "SETI: Poszukiwania pozaziemskich cywilizacji ‐ karta promocyjna Pluton"
       },
       "inCollection": true,
-      "baseIds": ["418059"]
+      "baseIds": ["418059"],
+      "ordered": true
     },
     {
       "id": "430306",
       "name": "Cloudspire: Harbinger",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "430436",
       "name": "Barrage: The Far Companies",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "430680",
       "name": "Cloudspire: The Graft – Faction Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "430681",
       "name": "Cloudspire: Keel – Faction Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "430682",
       "name": "Cloudspire: Shada – Faction Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "430683",
       "name": "20 Strong: Cloudspire",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "430990",
-      "name": "Deep Shelf - DinoGenics Crossover Expansion",
+      "name": "Deep Shelf: DinoGenics Crossover Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": ["210296", "313835", "393512", "449149"],
+      "ordered": true
     },
     {
       "id": "431123",
@@ -2563,7 +3013,8 @@
         "pl": "Destylaty: Koktajle"
       },
       "inCollection": true,
-      "baseIds": ["295895"]
+      "baseIds": ["295895"],
+      "ordered": false
     },
     {
       "id": "436059",
@@ -2573,35 +3024,40 @@
         "pl": "Nucleum: Instytut Badań nad Energią"
       },
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790", "408223", "423519", "425063"],
+      "ordered": true
     },
     {
       "id": "436864",
       "name": "Nucleum: Railway-only Action tiles Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "437555",
       "name": "Nucleum: Dice Tower Promo 2025",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "439740",
       "name": "Nucleum: New Starting Contract Tiles",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "439741",
       "name": "Nucleum: Neutral Buildings Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "439816",
@@ -2611,21 +3067,24 @@
         "pl": "Zaginiona wyspa Arnak: Skrzynia przygód"
       },
       "inCollection": true,
-      "baseIds": ["312484"]
+      "baseIds": ["312484"],
+      "ordered": true
     },
     {
       "id": "440111",
       "name": "Tabletop Inc: Golden Pear Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["405719"]
+      "baseIds": ["405719"],
+      "ordered": true
     },
     {
       "id": "440146",
       "name": "This War of Mine: The Board Game – Second Edition",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "440147",
@@ -2635,7 +3094,8 @@
         "pl": "Agricola: Edycja Specjalna"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "441341",
@@ -2645,14 +3105,24 @@
         "pl": "Trickerion: Sztuki Tajemne"
       },
       "inCollection": true,
-      "baseIds": ["255668"]
+      "baseIds": ["255668", "163068"],
+      "ordered": true
+    },
+    {
+      "id": "441706",
+      "name": "Quacks: All-In Edition",
+      "type": "game",
+      "inCollection": true,
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "444941",
       "name": "Gothic: A Shadow's Quest",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "445048",
@@ -2662,63 +3132,96 @@
         "pl": "SETI: Agencje Kosmiczne"
       },
       "inCollection": true,
-      "baseIds": ["418059"]
+      "baseIds": ["418059"],
+      "ordered": true
     },
     {
       "id": "445166",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Cheeses of Tamriel",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "445633",
       "name": "Mesopotamia",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "446779",
       "name": "This War of Mine: The Board Game – Second Edition: Companions Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["440146"],
+      "ordered": true
     },
     {
       "id": "446780",
       "name": "This War of Mine: The Board Game – Second Edition: Expanded Incidents",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["440146"],
+      "ordered": true
     },
     {
       "id": "446781",
       "name": "This War of Mine: The Board Game – Second Edition: Memories from the Past",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["440146"],
+      "ordered": true
     },
     {
       "id": "446783",
       "name": "This War of Mine: The Board Game – Second Edition: Forlorn Hope War Campaign",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["440146"],
+      "ordered": true
     },
     {
       "id": "448698",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Chef Class",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
+    },
+    {
+      "id": "448816",
+      "name": "Toothead: Trash Booster",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["409161"],
+      "ordered": true
+    },
+    {
+      "id": "448817",
+      "name": "Toothead: Gluttons Invasion",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["409161"],
+      "ordered": true
+    },
+    {
+      "id": "448818",
+      "name": "Toothead: Heroes",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["409161"],
+      "ordered": true
     },
     {
       "id": "450301",
       "name": "Tabletop Inc: Crowdfunding Revolution",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["405719"]
+      "baseIds": ["405719"],
+      "ordered": true
     },
     {
       "id": "450429",
@@ -2728,196 +3231,240 @@
         "pl": "Władca Pierścieni: Pojedynek o Śródziemie – Sojusznicy"
       },
       "inCollection": true,
-      "baseIds": ["421006"]
+      "baseIds": ["421006"],
+      "ordered": true
     },
     {
       "id": "450859",
       "name": "20 Strong: Tanglewoods Promo Cards, Vol. 2",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "430683", "373169", "432950", "424849", "424850", "373168"],
+      "ordered": true
     },
     {
       "id": "450869",
       "name": "20 Strong: Tanglewoods Baba Yaga",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950", "424849", "424848", "424850"],
+      "ordered": true
     },
     {
       "id": "451767",
       "name": "Nucleum: Turbine Development Tiles Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "452264",
       "name": "Brass: Pittsburgh",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "452783",
       "name": "War Chest: Shock Tactics",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["249259"]
+      "baseIds": ["249259"],
+      "ordered": false
     },
     {
       "id": "454585",
       "name": "20 Strong: Tanglewoods Promo Cards, Vol. 3",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "430683", "373169", "432950", "373168"],
+      "ordered": true
     },
     {
       "id": "455455",
       "name": "Barrage: The China Challenge",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["251247"]
+      "baseIds": ["251247"],
+      "ordered": true
     },
     {
       "id": "455953",
       "name": "Nucleum: Gibraltar",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": true
     },
     {
       "id": "456400",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Summerset",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456401",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Elsweyr",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456402",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Heroes of Tamriel",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456404",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Fur and Fang",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456405",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Shadows of Oblivion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456406",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Adventurer's Cache",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "456407",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Luxury Wear",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
+    },
+    {
+      "id": "458299",
+      "name": "Grimcoven: Hunters Expansion",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["415845"],
+      "ordered": true
+    },
+    {
+      "id": "458300",
+      "name": "Grimcoven: Forgotten Entities",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["415845"],
+      "ordered": true
     },
     {
       "id": "458320",
       "name": "Tinctura",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "458636",
       "name": "Arydia: The Paths We Dare Tread – Fabled Fishing",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["219650"]
+      "baseIds": ["219650"],
+      "ordered": true
     },
     {
       "id": "458648",
       "name": "Cloudspire: Bonus Bounty Promo Cards",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["262211"]
+      "baseIds": ["262211"],
+      "ordered": true
     },
     {
       "id": "459063",
       "name": "20 Strong: Tanglewoods Rose",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "463981",
       "name": "The Old King's Crown: Songs of Home",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["357873"]
+      "baseIds": ["357873"],
+      "ordered": true
     },
     {
       "id": "465819",
       "name": "Concordia: Special Edition",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "466042",
       "name": "Mage Knight: Emergence – The Portal to Power",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "466596",
       "name": "20 Strong: Tainted Grail",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "466598",
       "name": "20 Strong: Etherfields",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "468137",
       "name": "Too Many Bones: Trover",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["192135"]
+      "baseIds": ["192135", "347811", "235802"],
+      "ordered": true
     },
     {
       "id": "468319",
       "name": "Nucleum: New Military Technologies Promo",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790", "455953"],
+      "ordered": true
     },
     {
       "id": "469078",
       "name": "Distilled: Year One Promo Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["295895"]
+      "baseIds": ["295895"],
+      "ordered": true
     },
     {
       "id": "469189",
@@ -2927,14 +3474,16 @@
         "pl": "Trickerion: Zestaw Rozszerzeń Jubileuszowych"
       },
       "inCollection": true,
-      "baseIds": ["255668"]
+      "baseIds": ["255668"],
+      "ordered": true
     },
     {
       "id": "469482",
       "name": "Alexandria",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "469494",
@@ -2944,21 +3493,32 @@
         "pl": "Era Innowacji: Przeszłość i Przyszłość"
       },
       "inCollection": true,
-      "baseIds": ["383179"]
+      "baseIds": ["383179"],
+      "ordered": true
     },
     {
       "id": "469577",
       "name": "Nucleum: Plutonium Mines Expansion",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["396790"]
+      "baseIds": ["396790"],
+      "ordered": false
     },
     {
       "id": "470991",
       "name": "Feed the Kraken: Sea of Shadows",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["271601"]
+      "baseIds": ["271601"],
+      "ordered": false
+    },
+    {
+      "id": "472084",
+      "name": "20 Strong: Solar Sentinels",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "473061",
@@ -2968,7 +3528,8 @@
         "pl": "Scythe: Pojedynek Melocha"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
     },
     {
       "id": "473897",
@@ -2978,14 +3539,16 @@
         "pl": "Kingdom Come: Deliverance – Gra Planszowa"
       },
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "474125",
       "name": "-60°",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "475207",
@@ -2995,49 +3558,72 @@
         "pl": "Zaginiona wyspa Arnak: Niespodziewana przesyłka"
       },
       "inCollection": true,
-      "baseIds": ["312484"]
+      "baseIds": ["312484"],
+      "ordered": true
     },
     {
       "id": "476160",
       "name": "20 Strong: Awaken Realms Universal Heroes Promo Pack",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "466598", "466594", "466596"],
+      "ordered": true
     },
     {
       "id": "477082",
       "name": "The Elder Scrolls: Betrayal of the Second Era – Scribe Class",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["356080"]
+      "baseIds": ["356080"],
+      "ordered": true
     },
     {
       "id": "478662",
       "name": "Satisfactory: The Board Game",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": false
     },
     {
       "id": "479178",
       "name": "Too Little Time",
       "type": "game",
       "inCollection": true,
-      "baseIds": []
+      "baseIds": [],
+      "ordered": true
+    },
+    {
+      "id": "479179",
+      "name": "20 Strong: burncycle",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["373167"],
+      "ordered": false
+    },
+    {
+      "id": "480347",
+      "name": "The Hunters A.D. 1492: Borderlands",
+      "type": "expansion",
+      "inCollection": true,
+      "baseIds": ["382894"],
+      "ordered": true
     },
     {
       "id": "482653",
       "name": "20 Strong: Nemesis Deck",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["373167"]
+      "baseIds": ["373167", "432950"],
+      "ordered": true
     },
     {
       "id": "484410",
       "name": "This War of Mine: The Board Game – Second Edition: TV Set and Boardgame Room Promo Cards",
       "type": "expansion",
       "inCollection": true,
-      "baseIds": ["440146"]
+      "baseIds": ["188920", "440146"],
+      "ordered": true
     }
   ],
   "extras": [
@@ -3124,7 +3710,7 @@
     },
     {
       "id": "xmwy89htd1",
-      "name": "The Board Game - Metal Coin Set",
+      "name": "Metal Coin Set",
       "kind": "upgrade",
       "baseId": "473897"
     },
@@ -3189,12 +3775,6 @@
       "baseId": "363622"
     },
     {
-      "id": "xmwy98fds1",
-      "name": "Tainted Grail dice",
-      "kind": "upgrade",
-      "baseId": "360366"
-    },
-    {
       "id": "xmwy9db041",
       "name": "Wooden Trick Marker Set",
       "kind": "expansion",
@@ -3205,12 +3785,6 @@
       "name": "Victory Medal",
       "kind": "upgrade",
       "baseId": "405719"
-    },
-    {
-      "id": "xmwy9nxby0",
-      "name": "A Shadow´s Quest -- Deluxe \"Old Camp Edition\"",
-      "kind": "upgrade",
-      "baseId": "444941"
     },
     {
       "id": "xmwy9nxby1",
@@ -3378,12 +3952,6 @@
       "baseId": "356080"
     },
     {
-      "id": "xmwyenjmu5",
-      "name": "Free Gift: Luxury Wear",
-      "kind": "expansion",
-      "baseId": "356080"
-    },
-    {
       "id": "xmwyenjmu6",
       "name": "Magnetic Bookmark Set",
       "kind": "upgrade",
@@ -3535,43 +4103,917 @@
       "name": "Deluxe Wooden Gaming Tables",
       "kind": "upgrade",
       "baseId": "405719"
+    },
+    {
+      "id": "xmx35qb6c0m",
+      "name": "Miniatures with Ink Wash",
+      "kind": "upgrade",
+      "baseId": "469482"
+    },
+    {
+      "id": "xmx35qb6c1m",
+      "name": "Philosophers and Priests",
+      "kind": "expansion",
+      "baseId": "469482"
+    },
+    {
+      "id": "xmx35qb6c2m",
+      "name": "Seafarers and Merchants",
+      "kind": "expansion",
+      "baseId": "469482"
+    },
+    {
+      "id": "xmx35qb6c3m",
+      "name": "Errata Sticker Set",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmx35qb6c4m",
+      "name": "Assyrians and Hittites",
+      "kind": "expansion",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c5m",
+      "name": "Mari and Eblaite",
+      "kind": "expansion",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c6m",
+      "name": "In the Ancient Times",
+      "kind": "upgrade",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c7m",
+      "name": "The Cradle of Civilization",
+      "kind": "upgrade",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c8m",
+      "name": "Mesopotamia Sleeves",
+      "kind": "upgrade",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c9m",
+      "name": "Assyrians and Hittites Sleeves",
+      "kind": "expansion",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx35qb6c10m",
+      "name": "Mari and Eblaite Sleeves",
+      "kind": "expansion",
+      "baseId": "445633"
+    },
+    {
+      "id": "xmx3m4sajsklx5g",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "360366"
+    },
+    {
+      "id": "xmx3m4sajo8v3vc",
+      "name": "Kings of Ruin Deluxe Journal/Artbook",
+      "kind": "upgrade",
+      "baseId": "360366"
+    },
+    {
+      "id": "xmx3m4sajw078fn",
+      "name": "Upgraded Resources",
+      "kind": "expansion",
+      "baseId": "360366"
+    },
+    {
+      "id": "xmx3m4saklzeu8f",
+      "name": "Wyrd Encounters",
+      "kind": "upgrade",
+      "baseId": "360366"
+    },
+    {
+      "id": "xmx5im50wo3cxj1",
+      "name": "Board Extensions Dual layer upgrade",
+      "kind": "upgrade",
+      "baseId": "251247"
+    },
+    {
+      "id": "xmxje7d3c1yswzq",
+      "name": "Metal coins",
+      "kind": "upgrade",
+      "baseId": "382894",
+      "names": {
+        "pl": "Metalowe monety"
+      }
+    },
+    {
+      "id": "xmxje7d3cklctij",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "382894",
+      "names": {
+        "pl": "Mata do gry"
+      }
+    },
+    {
+      "id": "xmxje7d3cztys8u",
+      "name": "Additional dice set",
+      "kind": "upgrade",
+      "baseId": "382894",
+      "names": {
+        "pl": "Dodatkowy zestaw kości"
+      }
+    },
+    {
+      "id": "xmxject9l6gf139",
+      "name": "Wooden Wheels",
+      "kind": "upgrade",
+      "baseId": "251247"
+    },
+    {
+      "id": "xmxjef72ir2toz3",
+      "name": "Stickers",
+      "kind": "upgrade",
+      "baseId": "363622",
+      "names": {
+        "pl": "Naklejki"
+      }
+    },
+    {
+      "id": "xmxjeoyun38ql4j",
+      "name": "Acrylic Tiles",
+      "kind": "upgrade",
+      "baseId": "415843",
+      "names": {
+        "pl": "Akrylowe kafle"
+      }
+    },
+    {
+      "id": "xmxjeoyun7bxldp",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "415843",
+      "names": {
+        "pl": "Playmata"
+      }
+    },
+    {
+      "id": "xmxjeww1ugejt3j",
+      "name": "Acrylic tokens",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Akrylowe żetony"
+      }
+    },
+    {
+      "id": "xmxjeww1ughzk1e",
+      "name": "Terrain miniatures",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Miniaturki terenu"
+      }
+    },
+    {
+      "id": "xmxjeww1udh2yzg",
+      "name": "Playmats",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Playmaty"
+      }
+    },
+    {
+      "id": "xmxjeww1uyn0row",
+      "name": "Companion Miniatures",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Miniaturki towarzyszy"
+      }
+    },
+    {
+      "id": "xmxjeww1u1293r0",
+      "name": "Artbook",
+      "kind": "upgrade",
+      "baseId": "415845"
+    },
+    {
+      "id": "xmxjeww1un1owd8",
+      "name": "Campaign Sleeves",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Kampanijne koszulki"
+      }
+    },
+    {
+      "id": "xmxjeww1u6n7hgf",
+      "name": "Premium dice set",
+      "kind": "upgrade",
+      "baseId": "415845",
+      "names": {
+        "pl": "Kości premium"
+      }
+    },
+    {
+      "id": "xmxjf84fwf2h1nc",
+      "name": "Acrylic Pack",
+      "kind": "upgrade",
+      "baseId": "440147",
+      "names": {
+        "pl": "Akryle"
+      }
+    },
+    {
+      "id": "xmxjf84fwqsfesc",
+      "name": "5&6 player expansion",
+      "kind": "upgrade",
+      "baseId": "440147"
+    },
+    {
+      "id": "xmxjf84fwtuep04",
+      "name": "Acrylic Pack = 5&6th Player Set",
+      "kind": "upgrade",
+      "baseId": "440147",
+      "names": {
+        "pl": "Akryle dla 5 i 6 gracza"
+      }
+    },
+    {
+      "id": "xmxjfn0hedgvc30",
+      "name": "Acrylic tiles",
+      "kind": "expansion",
+      "baseId": "465819",
+      "names": {
+        "pl": "Akryle"
+      }
+    },
+    {
+      "id": "xmxjfn0hej4y6z1",
+      "name": "Metal coins",
+      "kind": "upgrade",
+      "baseId": "465819",
+      "names": {
+        "pl": "Metalowe monety"
+      }
+    },
+    {
+      "id": "xmxjhvp2p1b0jx0",
+      "name": "Core Planets Playmats",
+      "kind": "upgrade",
+      "baseId": "344105"
+    },
+    {
+      "id": "xmxjk2e9tv8m5z2",
+      "name": "ALL-in Upgrade Pack",
+      "kind": "upgrade",
+      "baseId": "382894"
+    },
+    {
+      "id": "xmy5wjjajqura1m",
+      "name": "Metal Coins",
+      "kind": "upgrade",
+      "baseId": "295895"
+    },
+    {
+      "id": "xmy5wjjajjszb8k",
+      "name": "Distilled Metal Recipe Cubes",
+      "kind": "upgrade",
+      "baseId": "295895"
+    },
+    {
+      "id": "xmy5wjjaj86i9qw",
+      "name": "Distilled Metal First Player Token",
+      "kind": "upgrade",
+      "baseId": "295895"
+    },
+    {
+      "id": "xmy5wjjajjd4og8",
+      "name": "Engraved Worker Chips",
+      "kind": "upgrade",
+      "baseId": "371330"
+    },
+    {
+      "id": "xmy5wjjajormrdo",
+      "name": "Enamel Inspiration Tokens",
+      "kind": "upgrade",
+      "baseId": "371330"
+    },
+    {
+      "id": "xmy5wjjajcgksm1",
+      "name": "Realistic resources",
+      "kind": "upgrade",
+      "baseId": "371330"
+    },
+    {
+      "id": "xmy5wsou8390f2b",
+      "name": "The Great Exhibition Expansion Pack",
+      "kind": "expansion",
+      "baseId": "413469"
+    },
+    {
+      "id": "xmy5wsou842l3n5",
+      "name": "Deluxe Components",
+      "kind": "upgrade",
+      "baseId": "413469"
+    },
+    {
+      "id": "xmy5wsou85gr0p8",
+      "name": "Neoprene Mat",
+      "kind": "upgrade",
+      "baseId": "413469"
+    },
+    {
+      "id": "xmy5wsou8fxk8wz",
+      "name": "Metal coins",
+      "kind": "upgrade",
+      "baseId": "413469"
+    },
+    {
+      "id": "xmy5wzwnbpub8cz",
+      "name": "Trash Booster",
+      "kind": "expansion",
+      "baseId": "409161"
+    },
+    {
+      "id": "xmy5wzwnba0fk63",
+      "name": "Super surprise gift",
+      "kind": "upgrade",
+      "baseId": "409161"
+    },
+    {
+      "id": "xmy5y4dphfzkyxz",
+      "name": "TEMP Armory",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphkdimhn",
+      "name": "Rift Booster 1",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dph4r6gx5",
+      "name": "Deadlock Bay - Locale",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphdm403h",
+      "name": "BoneApart - Recruit",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphqj4da3",
+      "name": "Big Val & Crunch - Recruit",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphx5fqe7",
+      "name": "Hazard - Recruit",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphf7pu06",
+      "name": "The Reliquary Premium Dice Collection",
+      "kind": "upgrade",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dph2jjocp",
+      "name": "Deluxe Dice Tray",
+      "kind": "upgrade",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphnsxb38",
+      "name": "Premium Health",
+      "kind": "upgrade",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphwcffmm",
+      "name": "Time Capsule Save Trays",
+      "kind": "upgrade",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphqd551e",
+      "name": "Deluxe Draw Bags",
+      "kind": "upgrade",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5y4dphl4kj0v",
+      "name": "Loot of Future Past Promo Pack",
+      "kind": "expansion",
+      "baseId": "479178"
+    },
+    {
+      "id": "xmy5zf55ig30w0f",
+      "name": "Premium Health",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55i0pcuix",
+      "name": "Premium Battle Mat",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55icwj9fg",
+      "name": "Limited Edition Art and Lore Book",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55i952lz3",
+      "name": "Premium Dice Tray",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55iwz47x9",
+      "name": "Deluxe Draw Bags",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55ig5yd0f",
+      "name": "Blacksmith Pack",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55ixlg5wt",
+      "name": "Thieves Trove Item and Relic Add-on",
+      "kind": "expansion",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55j7qrdfz",
+      "name": "Premium Health",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55jngx4ho",
+      "name": "Deluxe Adventurer Inventory (Four Pack)",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zf55jkjq6fn",
+      "name": "Blacksmith Pack",
+      "kind": "upgrade",
+      "baseId": "356080"
+    },
+    {
+      "id": "xmy5zppfq9kelkj",
+      "name": "Deluxe Bits",
+      "kind": "upgrade",
+      "baseId": "391137"
+    },
+    {
+      "id": "xmy5zyi9fbphv7s",
+      "name": "Mega Box",
+      "kind": "upgrade",
+      "baseId": "277700"
+    },
+    {
+      "id": "xmy5zyi9fykir7n",
+      "name": "Alchemist Decanter",
+      "kind": "upgrade",
+      "baseId": "277700"
+    },
+    {
+      "id": "xmy608z5nz9fa01",
+      "name": "Section pets",
+      "kind": "upgrade",
+      "baseId": "325494"
+    },
+    {
+      "id": "xmy608z5njc65im",
+      "name": "Section Boxes",
+      "kind": "upgrade",
+      "baseId": "325494"
+    },
+    {
+      "id": "xmy608z5nf2n8ht",
+      "name": "Playmats",
+      "kind": "upgrade",
+      "baseId": "325494"
+    },
+    {
+      "id": "xmy608z5ne2lmqd",
+      "name": "Dice Upgrade",
+      "kind": "upgrade",
+      "baseId": "325494",
+      "names": {
+        "pl": "Ulepszone kości"
+      }
+    },
+    {
+      "id": "xmy60dhwmiaisar",
+      "name": "Taste of Luxury",
+      "kind": "upgrade",
+      "baseId": "394897"
+    },
+    {
+      "id": "xmy60dhwmpukx4g",
+      "name": "Fortune Tokens",
+      "kind": "upgrade",
+      "baseId": "394897"
+    },
+    {
+      "id": "xmy60dhwmofe1h8",
+      "name": "Nightmarish Orient Express promo mini",
+      "kind": "upgrade",
+      "baseId": "394897"
+    },
+    {
+      "id": "xmy61n7evfe0jys",
+      "name": "Upgraded encounter, albion & togawa tokens",
+      "kind": "upgrade",
+      "baseId": "169786",
+      "names": {
+        "pl": "Ulepszone żetony spotkań, albionu i togawy"
+      }
+    },
+    {
+      "id": "xmy61woun8ek9cp",
+      "name": "Horror dice",
+      "kind": "upgrade",
+      "baseId": "334931"
+    },
+    {
+      "id": "xmy61wounm8i9zz",
+      "name": "Painted resin tokens",
+      "kind": "upgrade",
+      "baseId": "334931"
+    },
+    {
+      "id": "xmy61wounp28u76",
+      "name": "Spyglass Set",
+      "kind": "upgrade",
+      "baseId": "334931"
+    },
+    {
+      "id": "xmy61wounpzj6ta",
+      "name": "Neopreme Mat",
+      "kind": "upgrade",
+      "baseId": "334931"
+    },
+    {
+      "id": "xmy656vli5kdod4",
+      "name": "Trove Chest",
+      "kind": "upgrade",
+      "baseId": "192135"
+    },
+    {
+      "id": "xmy65q8bmjqsiyj",
+      "name": "Ally pack",
+      "kind": "upgrade",
+      "baseId": "192135"
+    },
+    {
+      "id": "xmy65q8bmqq6fn8",
+      "name": "The Break Adventure Mat",
+      "kind": "upgrade",
+      "baseId": "192135"
+    },
+    {
+      "id": "xmy65q8bmtm34y6",
+      "name": "The Joining War - Hardcover Vol 1",
+      "kind": "upgrade",
+      "baseId": "262211"
+    },
+    {
+      "id": "xmy65q8bmwckmpt",
+      "name": "Ankar's Plunder - Hardcover Vol 2",
+      "kind": "upgrade",
+      "baseId": "262211"
+    },
+    {
+      "id": "xmy66gzurg6c4mq",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "271601"
+    },
+    {
+      "id": "xmy68l5zq0wtvf1",
+      "name": "Rubble Die",
+      "kind": "upgrade",
+      "baseId": "188920",
+      "names": {
+        "pl": "Kostka gruzowa 1ed"
+      }
+    },
+    {
+      "id": "xmy68psv3kmkd71",
+      "name": "Big book of rules",
+      "kind": "upgrade",
+      "baseId": "169786",
+      "names": {
+        "pl": "Wielka księga zasad"
+      }
+    },
+    {
+      "id": "xmy69fm3pwwldp8",
+      "name": "Metal coins x125",
+      "kind": "upgrade",
+      "baseId": "177736",
+      "names": {
+        "pl": "Metalowe monety x125"
+      }
+    },
+    {
+      "id": "xmy69q8c6u5jrmi",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "374199"
+    },
+    {
+      "id": "xmy9cc8jqfqd57s",
+      "name": "Close Encounters",
+      "kind": "upgrade",
+      "baseId": "325494"
+    },
+    {
+      "id": "xmy9d6ivvn9srsm",
+      "name": "Playmat",
+      "kind": "upgrade",
+      "baseId": "342444",
+      "names": {
+        "pl": "Playmata"
+      }
+    },
+    {
+      "id": "xmyaspihprhv5jj",
+      "name": "Silicone Base Snaps for Scythe Metal Mechs",
+      "kind": "upgrade",
+      "baseId": "169786"
+    },
+    {
+      "id": "xmyaspihp9pym0r",
+      "name": "Scythe Metal Mechs",
+      "kind": "upgrade",
+      "baseId": "169786"
+    },
+    {
+      "id": "xmyaspihpneqz60",
+      "name": "Duel of Meloch Metal Mechs",
+      "kind": "upgrade",
+      "baseId": "473061"
+    },
+    {
+      "id": "xmyaspihpzp0nug",
+      "name": "Duel of Meloch Updated Playmat and Character Miniature",
+      "kind": "upgrade",
+      "baseId": "473061"
+    },
+    {
+      "id": "xmyaspihpttmmbt",
+      "name": "Scythe Constantinople Airship",
+      "kind": "upgrade",
+      "baseId": "473061"
+    },
+    {
+      "id": "xmmyay0g0osqyo15",
+      "name": "Sculpted attack dice (6)",
+      "kind": "upgrade",
+      "baseId": "382894"
+    },
+    {
+      "id": "xmmyay0g0ost44oh",
+      "name": "Metal coins",
+      "kind": "upgrade",
+      "baseId": "251247"
+    },
+    {
+      "id": "xmmyay0g0ofkt3u3",
+      "name": "Upgrade Pack",
+      "kind": "upgrade",
+      "baseId": "219650"
+    },
+    {
+      "id": "xmmyay0g0o04btyj",
+      "name": "Meeple Inc Pin",
+      "kind": "upgrade",
+      "baseId": "405719"
+    },
+    {
+      "id": "xmmyay0g0o0f7qhr",
+      "name": "Tree of the Damned",
+      "kind": "upgrade",
+      "baseId": "418826"
+    },
+    {
+      "id": "xmmyay0g0oro6e3h",
+      "name": "Artfolio",
+      "kind": "upgrade",
+      "baseId": "452264"
     }
   ],
   "bundles": [
     {
       "id": "bmwye9n562",
       "name": "Harbinger Gameplay Bundle",
-      "baseId": "262211"
+      "baseId": "262211",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "430306"
+        },
+        {
+          "kind": "bgg",
+          "id": "430680"
+        },
+        {
+          "kind": "bgg",
+          "id": "430682"
+        },
+        {
+          "kind": "bgg",
+          "id": "430681"
+        },
+        {
+          "kind": "bgg",
+          "id": "458648"
+        }
+      ]
     },
     {
       "id": "bmwyefn820",
       "name": "Metropolis of the World",
-      "baseId": "469482"
+      "baseId": "469482",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "469482"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c0m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c1m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c2m"
+        }
+      ]
     },
     {
       "id": "bmwyenjmu0",
       "name": "New Gameplay Bundle",
-      "baseId": "356080"
+      "baseId": "356080",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "456400"
+        },
+        {
+          "kind": "bgg",
+          "id": "456401"
+        },
+        {
+          "kind": "bgg",
+          "id": "456402"
+        },
+        {
+          "kind": "bgg",
+          "id": "456404"
+        },
+        {
+          "kind": "bgg",
+          "id": "456405"
+        },
+        {
+          "kind": "bgg",
+          "id": "456406"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c3m"
+        }
+      ]
     },
     {
       "id": "bmwyexmgk0",
       "name": "Gilgamesh Pledge",
-      "baseId": "445633"
+      "baseId": "445633",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "445633"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c4m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c5m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c6m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c7m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c8m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c9m"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx35qb6c10m"
+        }
+      ]
     },
     {
       "id": "bmwyfl2940",
       "name": "Euthia Kickstarter All in PLedge",
-      "baseId": "295785"
+      "baseId": "295785",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "295785"
+        },
+        {
+          "kind": "bgg",
+          "id": "357220"
+        },
+        {
+          "kind": "bgg",
+          "id": "370174"
+        },
+        {
+          "kind": "extra",
+          "id": "xmwyfl2940b3"
+        }
+      ]
     },
     {
       "id": "bmwyfmkdn0",
       "name": "Nucluem + N: Australia",
-      "baseId": "396790"
+      "baseId": "396790",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "396790"
+        },
+        {
+          "kind": "bgg",
+          "id": "408223"
+        }
+      ]
     },
     {
       "id": "bmwyfo1bu0",
       "name": "Ankh bogowie Egiptu KS",
-      "baseId": "285967"
+      "baseId": "285967",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "285967"
+        },
+        {
+          "kind": "bgg",
+          "id": "307807"
+        },
+        {
+          "kind": "bgg",
+          "id": "308321"
+        },
+        {
+          "kind": "bgg",
+          "id": "308505"
+        },
+        {
+          "kind": "bgg",
+          "id": "308966"
+        }
+      ]
     },
     {
       "id": "bmwyfyp7f0",
@@ -3579,63 +5021,1243 @@
       "names": {
         "pl": "Destylaty (gra podstawowa) + Afryka i Bliski Wschód + Moc beczki"
       },
-      "baseId": "295895"
+      "baseId": "295895",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "295895"
+        },
+        {
+          "kind": "bgg",
+          "id": "342219"
+        },
+        {
+          "kind": "bgg",
+          "id": "376295"
+        },
+        {
+          "kind": "bgg",
+          "id": "410381"
+        }
+      ]
     },
     {
       "id": "bmwyyorxw0",
       "name": "The Awaken Realms Bundle - Decks Only",
-      "baseId": "373167"
+      "baseId": "373167",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "482653"
+        },
+        {
+          "kind": "bgg",
+          "id": "466598"
+        },
+        {
+          "kind": "bgg",
+          "id": "466596"
+        },
+        {
+          "kind": "bgg",
+          "id": "476160"
+        }
+      ]
     },
     {
       "id": "bmwyyqt7x0",
       "name": "Park Manager Edition - DinoGenics + Controlled Chaos + New Arrivals",
-      "baseId": "210296"
+      "baseId": "210296",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "210296"
+        },
+        {
+          "kind": "bgg",
+          "id": "429029"
+        },
+        {
+          "kind": "bgg",
+          "id": "281756"
+        },
+        {
+          "kind": "bgg",
+          "id": "307232"
+        },
+        {
+          "kind": "extra",
+          "id": "xmwyyqt7x0b4"
+        }
+      ]
     },
     {
       "id": "bmwyyzc6j0",
       "name": "Survivor Pledge",
-      "baseId": "440146"
+      "baseId": "440146",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "440146"
+        },
+        {
+          "kind": "bgg",
+          "id": "446780"
+        },
+        {
+          "kind": "bgg",
+          "id": "446781"
+        },
+        {
+          "kind": "bgg",
+          "id": "446783"
+        },
+        {
+          "kind": "bgg",
+          "id": "242067"
+        },
+        {
+          "kind": "bgg",
+          "id": "446779"
+        },
+        {
+          "kind": "bgg",
+          "id": "484410"
+        },
+        {
+          "kind": "extra",
+          "id": "xmwyyzc6j0b7"
+        },
+        {
+          "kind": "extra",
+          "id": "xmwyyzc6j0b8"
+        },
+        {
+          "kind": "bgg",
+          "id": "211717"
+        },
+        {
+          "kind": "bgg",
+          "id": "267894"
+        }
+      ]
     },
     {
       "id": "bmx269box1",
       "name": "Tanglewoods Core and Decks Bundle",
-      "baseId": "373167"
+      "baseId": "373167",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "373167"
+        },
+        {
+          "kind": "bgg",
+          "id": "424848"
+        },
+        {
+          "kind": "bgg",
+          "id": "424849"
+        },
+        {
+          "kind": "bgg",
+          "id": "424850"
+        },
+        {
+          "kind": "bgg",
+          "id": "450869"
+        },
+        {
+          "kind": "bgg",
+          "id": "459063"
+        },
+        {
+          "kind": "bgg",
+          "id": "454585"
+        },
+        {
+          "kind": "bgg",
+          "id": "450859"
+        }
+      ]
     },
     {
       "id": "bmx26cuo52",
       "name": "Tinctura Deluxe Edition- Gamefound Exclusive",
-      "baseId": "458320"
+      "baseId": "458320",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "458320"
+        }
+      ]
     },
     {
       "id": "bmx26ptt70",
       "name": "All-In!",
-      "baseId": "405719"
+      "baseId": "405719",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "405719"
+        },
+        {
+          "kind": "bgg",
+          "id": "440111"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx26ptt70b2"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx26ptt70b3"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx26ptt70b4"
+        }
+      ]
     },
     {
       "id": "bmx273mg90",
       "name": "Spirit Island ZESTAW",
-      "baseId": "162886"
+      "baseId": "162886",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "162886"
+        },
+        {
+          "kind": "bgg",
+          "id": "232394"
+        },
+        {
+          "kind": "bgg",
+          "id": "263778"
+        },
+        {
+          "kind": "bgg",
+          "id": "193065"
+        }
+      ]
     },
     {
       "id": "bmx28194o0",
       "name": "Karczma pod pękatym kuflem + Pokoje gościnne",
-      "baseId": "269207"
+      "baseId": "269207",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "269207"
+        },
+        {
+          "kind": "bgg",
+          "id": "328290"
+        }
+      ]
     },
     {
       "id": "bmx2903n40",
       "name": "Wieczna Zima Chief BIG BOX",
-      "baseId": "305096"
+      "baseId": "305096",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "305096"
+        },
+        {
+          "kind": "bgg",
+          "id": "323056"
+        },
+        {
+          "kind": "bgg",
+          "id": "323058"
+        },
+        {
+          "kind": "bgg",
+          "id": "323060"
+        },
+        {
+          "kind": "bgg",
+          "id": "361257"
+        },
+        {
+          "kind": "bgg",
+          "id": "371163"
+        },
+        {
+          "kind": "bgg",
+          "id": "372345"
+        },
+        {
+          "kind": "bgg",
+          "id": "372346"
+        },
+        {
+          "kind": "bgg",
+          "id": "372347"
+        },
+        {
+          "kind": "bgg",
+          "id": "372349"
+        },
+        {
+          "kind": "bgg",
+          "id": "372350"
+        }
+      ]
     },
     {
       "id": "bmx2bcsuu0",
       "name": "Dice Settlers + Western",
-      "baseId": "230267"
+      "baseId": "230267",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "230267"
+        },
+        {
+          "kind": "bgg",
+          "id": "270624"
+        }
+      ]
     },
     {
       "id": "b1a228d476b6",
       "name": "Arydia: The Paths We Dare Tread (Kickstarter bundle with Epic Hunt)",
       "names": {},
-      "baseId": "219650"
+      "baseId": "219650",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "219650"
+        },
+        {
+          "kind": "bgg",
+          "id": "344086"
+        }
+      ]
+    },
+    {
+      "id": "bmx3m4sajlnr76z",
+      "name": "Kings of Ruin Excalibur Pledge [SUNDROP]",
+      "baseId": "360366",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "360366"
+        },
+        {
+          "kind": "extra",
+          "id": "xmx3m4saklzeu8f"
+        },
+        {
+          "kind": "bgg",
+          "id": "420043"
+        },
+        {
+          "kind": "bgg",
+          "id": "420045"
+        }
+      ]
+    },
+    {
+      "id": "bmx5iom24gqvdwa",
+      "name": "Executive Officer Promo E",
+      "baseId": "251247",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "397434"
+        },
+        {
+          "kind": "bgg",
+          "id": "388973"
+        }
+      ]
+    },
+    {
+      "id": "bmxje7d3cl3hjkc",
+      "name": "[Sundrop] King Pledge",
+      "baseId": "382894",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "382894"
+        },
+        {
+          "kind": "bgg",
+          "id": "421387"
+        },
+        {
+          "kind": "bgg",
+          "id": "421388"
+        },
+        {
+          "kind": "bgg",
+          "id": "421390"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxje7d3c1yswzq"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxje7d3cklctij"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxje7d3cztys8u"
+        }
+      ]
+    },
+    {
+      "id": "bmxject9lngt5c3",
+      "name": "Barrage - New Lands",
+      "baseId": "251247",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "397437"
+        },
+        {
+          "kind": "bgg",
+          "id": "397438"
+        }
+      ]
+    },
+    {
+      "id": "bmxjeoyun4mt7s9",
+      "name": "[SUNDROP] Merchant's Pledge",
+      "baseId": "415843",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "415843"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeoyun38ql4j"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeoyun7bxldp"
+        }
+      ]
+    },
+    {
+      "id": "bmxjeww1uhu04qe",
+      "name": "[SUNDROP] Boss Pledge",
+      "baseId": "415845",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "415845"
+        },
+        {
+          "kind": "bgg",
+          "id": "423059"
+        },
+        {
+          "kind": "bgg",
+          "id": "423061"
+        },
+        {
+          "kind": "bgg",
+          "id": "458299"
+        },
+        {
+          "kind": "bgg",
+          "id": "458300"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1ugejt3j"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1ughzk1e"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1udh2yzg"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1uyn0row"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1u1293r0"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjeww1un1owd8"
+        }
+      ]
+    },
+    {
+      "id": "bmxjfn0he8x85ii",
+      "name": "Concordia Glory of Rome",
+      "baseId": "465819",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "465819"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjfn0hedgvc30"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjfn0hej4y6z1"
+        }
+      ]
+    },
+    {
+      "id": "bmxjgnlpn48ouew",
+      "name": "Scythe zestaw",
+      "baseId": "169786",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "169786"
+        },
+        {
+          "kind": "bgg",
+          "id": "199727"
+        },
+        {
+          "kind": "bgg",
+          "id": "223555"
+        },
+        {
+          "kind": "bgg",
+          "id": "204984"
+        },
+        {
+          "kind": "bgg",
+          "id": "205121"
+        },
+        {
+          "kind": "bgg",
+          "id": "211731"
+        },
+        {
+          "kind": "bgg",
+          "id": "211732"
+        },
+        {
+          "kind": "bgg",
+          "id": "211733"
+        },
+        {
+          "kind": "bgg",
+          "id": "212879"
+        },
+        {
+          "kind": "bgg",
+          "id": "221033"
+        },
+        {
+          "kind": "bgg",
+          "id": "232087"
+        },
+        {
+          "kind": "bgg",
+          "id": "232176"
+        },
+        {
+          "kind": "bgg",
+          "id": "237663"
+        },
+        {
+          "kind": "bgg",
+          "id": "276229"
+        }
+      ]
+    },
+    {
+      "id": "bmxjhvp2prknhwp",
+      "name": "Anunnaki dodatki",
+      "baseId": "344105",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "397784"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjhvp2p1b0jx0"
+        }
+      ]
+    },
+    {
+      "id": "bmxjk2e9tpg0oxl",
+      "name": "[SUNDROP] Upgrade bundle (all-in)",
+      "baseId": "382894",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "480347"
+        },
+        {
+          "kind": "extra",
+          "id": "xmxjk2e9tv8m5z2"
+        }
+      ]
+    },
+    {
+      "id": "bmy5wjjajz1ch4c",
+      "name": "Symphony",
+      "baseId": "371330",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "371330"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wjjajjd4og8"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wjjajormrdo"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wjjajcgksm1"
+        }
+      ]
+    },
+    {
+      "id": "bmy5wsou8xb3nr0",
+      "name": "Collector's Edition",
+      "baseId": "413469",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "413469"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wsou8390f2b"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wsou842l3n5"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wsou85gr0p8"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wsou8fxk8wz"
+        }
+      ]
+    },
+    {
+      "id": "bmy5wzwnbfy4679",
+      "name": "Early bird",
+      "baseId": "409161",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "409161"
+        },
+        {
+          "kind": "bgg",
+          "id": "448816"
+        },
+        {
+          "kind": "bgg",
+          "id": "448817"
+        },
+        {
+          "kind": "bgg",
+          "id": "448818"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wzwnbpub8cz"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5wzwnba0fk63"
+        }
+      ]
+    },
+    {
+      "id": "bmy5y4dphm55k9y",
+      "name": "All-in Bundle",
+      "baseId": "479178",
+      "items": [
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphfzkyxz"
+        },
+        {
+          "kind": "bgg",
+          "id": "479178"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphkdimhn"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dph4r6gx5"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphdm403h"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphqj4da3"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphx5fqe7"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphf7pu06"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dph2jjocp"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphnsxb38"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphwcffmm"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5y4dphqd551e"
+        }
+      ]
+    },
+    {
+      "id": "bmy5zf55idcrtci",
+      "name": "All-In Bundle",
+      "baseId": "356080",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "356080"
+        },
+        {
+          "kind": "bgg",
+          "id": "383173"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55ig30w0f"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55i0pcuix"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55icwj9fg"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55i952lz3"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55iwz47x9"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55ig5yd0f"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zf55ixlg5wt"
+        }
+      ]
+    },
+    {
+      "id": "bmy5zotz8i0cwnq",
+      "name": "Future CEO",
+      "baseId": "391137",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "391137"
+        },
+        {
+          "kind": "bgg",
+          "id": "414974"
+        },
+        {
+          "kind": "bgg",
+          "id": "414976"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zppfq9kelkj"
+        }
+      ]
+    },
+    {
+      "id": "bmy5zyi9f6vqldv",
+      "name": "Merchants Cove New",
+      "baseId": "277700",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "364640"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zyi9fbphv7s"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy5zyi9fykir7n"
+        },
+        {
+          "kind": "bgg",
+          "id": "337797"
+        }
+      ]
+    },
+    {
+      "id": "bmy608z5n2yqxpp",
+      "name": "Custom ALL IN",
+      "baseId": "325494",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "325494"
+        },
+        {
+          "kind": "bgg",
+          "id": "340233"
+        },
+        {
+          "kind": "bgg",
+          "id": "340234"
+        },
+        {
+          "kind": "bgg",
+          "id": "340235"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy608z5nz9fa01"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy608z5njc65im"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy608z5nf2n8ht"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy608z5ne2lmqd"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy9cc8jqfqd57s"
+        }
+      ]
+    },
+    {
+      "id": "bmy60dhwm32n99o",
+      "name": "All-Inclusive Golden Pass",
+      "baseId": "394897",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "394897"
+        },
+        {
+          "kind": "bgg",
+          "id": "418598"
+        },
+        {
+          "kind": "bgg",
+          "id": "419059"
+        },
+        {
+          "kind": "bgg",
+          "id": "419295"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy60dhwmiaisar"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy60dhwmpukx4g"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy60dhwmofe1h8"
+        }
+      ]
+    },
+    {
+      "id": "bmy61wouncp0vzr",
+      "name": "Robinson Crusoe Sundrop ALL IN",
+      "baseId": "334931",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "334931"
+        },
+        {
+          "kind": "bgg",
+          "id": "238391"
+        },
+        {
+          "kind": "bgg",
+          "id": "272644"
+        },
+        {
+          "kind": "bgg",
+          "id": "286649"
+        },
+        {
+          "kind": "bgg",
+          "id": "299441"
+        },
+        {
+          "kind": "bgg",
+          "id": "304337"
+        },
+        {
+          "kind": "bgg",
+          "id": "336301"
+        },
+        {
+          "kind": "bgg",
+          "id": "336302"
+        },
+        {
+          "kind": "bgg",
+          "id": "336303"
+        },
+        {
+          "kind": "bgg",
+          "id": "336304"
+        },
+        {
+          "kind": "bgg",
+          "id": "336347"
+        },
+        {
+          "kind": "bgg",
+          "id": "336650"
+        },
+        {
+          "kind": "bgg",
+          "id": "350197"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy61woun8ek9cp"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy61wounm8i9zz"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy61wounp28u76"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy61wounpzj6ta"
+        }
+      ]
+    },
+    {
+      "id": "bmy656vlhn4vfit",
+      "name": "Starter Bundle Pack",
+      "baseId": "192135",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "192135"
+        },
+        {
+          "kind": "bgg",
+          "id": "239291"
+        },
+        {
+          "kind": "bgg",
+          "id": "239292"
+        }
+      ]
+    },
+    {
+      "id": "bmy656vliy1sgi3",
+      "name": "Gearlock Bundle (9 gearlocks)",
+      "baseId": "192135",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "349581"
+        },
+        {
+          "kind": "bgg",
+          "id": "224898"
+        },
+        {
+          "kind": "bgg",
+          "id": "224899"
+        },
+        {
+          "kind": "bgg",
+          "id": "239290"
+        },
+        {
+          "kind": "bgg",
+          "id": "283861"
+        },
+        {
+          "kind": "bgg",
+          "id": "283862"
+        },
+        {
+          "kind": "bgg",
+          "id": "349579"
+        },
+        {
+          "kind": "bgg",
+          "id": "349580"
+        },
+        {
+          "kind": "bgg",
+          "id": "224897"
+        }
+      ]
+    },
+    {
+      "id": "bmy66gzurzh7ze2",
+      "name": "ALL IN",
+      "baseId": "271601",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "271601"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy66gzurg6c4mq"
+        }
+      ]
+    },
+    {
+      "id": "bmy66nhulhbn0j8",
+      "name": "Eclipse expansions",
+      "baseId": "246900",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "368378"
+        },
+        {
+          "kind": "bgg",
+          "id": "305950"
+        },
+        {
+          "kind": "bgg",
+          "id": "305954"
+        },
+        {
+          "kind": "bgg",
+          "id": "305955"
+        },
+        {
+          "kind": "bgg",
+          "id": "350921"
+        },
+        {
+          "kind": "bgg",
+          "id": "366202"
+        },
+        {
+          "kind": "bgg",
+          "id": "368377"
+        },
+        {
+          "kind": "bgg",
+          "id": "381603"
+        }
+      ]
+    },
+    {
+      "id": "bmy67uyrt2epjmw",
+      "name": "City of the great machine",
+      "baseId": "263895",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "263895"
+        },
+        {
+          "kind": "bgg",
+          "id": "366258"
+        }
+      ]
+    },
+    {
+      "id": "bmy67y1z9hv23mu",
+      "name": "Hrabstwo Harrow ALL IN",
+      "baseId": "360899",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "360899"
+        },
+        {
+          "kind": "bgg",
+          "id": "372118"
+        }
+      ]
+    },
+    {
+      "id": "bmy68yub9fpm495",
+      "name": "Upgrade pack",
+      "baseId": "255668",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "469189"
+        },
+        {
+          "kind": "bgg",
+          "id": "441341"
+        }
+      ]
+    },
+    {
+      "id": "bmy69lrrk4mhuo2",
+      "name": "ALL IN",
+      "baseId": "125153",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "125153"
+        },
+        {
+          "kind": "bgg",
+          "id": "193148"
+        },
+        {
+          "kind": "bgg",
+          "id": "256676"
+        }
+      ]
+    },
+    {
+      "id": "bmy69q8c6j2vl2q",
+      "name": "ALL IN",
+      "baseId": "374199",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "374199"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy69q8c6u5jrmi"
+        }
+      ]
+    },
+    {
+      "id": "bmy69seck3y71ln",
+      "name": "Promo pack 2021",
+      "baseId": "192135",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "349753"
+        },
+        {
+          "kind": "bgg",
+          "id": "402428"
+        }
+      ]
+    },
+    {
+      "id": "bmy9d5wlohnfgkp",
+      "name": "BRW ALL IN",
+      "baseId": "342444",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "342444"
+        },
+        {
+          "kind": "bgg",
+          "id": "412687"
+        },
+        {
+          "kind": "bgg",
+          "id": "412689"
+        },
+        {
+          "kind": "bgg",
+          "id": "412735"
+        },
+        {
+          "kind": "bgg",
+          "id": "413560"
+        },
+        {
+          "kind": "bgg",
+          "id": "413564"
+        },
+        {
+          "kind": "bgg",
+          "id": "413565"
+        },
+        {
+          "kind": "bgg",
+          "id": "414160"
+        },
+        {
+          "kind": "bgg",
+          "id": "414161"
+        },
+        {
+          "kind": "extra",
+          "id": "xmy9d6ivvn9srsm"
+        }
+      ]
+    },
+    {
+      "id": "bmmyay0g0o9zosjn",
+      "name": "Fishing + Upgrade",
+      "baseId": "219650",
+      "items": [
+        {
+          "kind": "bgg",
+          "id": "458636"
+        },
+        {
+          "kind": "extra",
+          "id": "xmmyay0g0ofkt3u3"
+        }
+      ]
     }
   ]
 }

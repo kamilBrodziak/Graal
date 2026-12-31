@@ -6,9 +6,51 @@ import { isNameLine } from "./items.js";
 
 const gross = (i) => (Number(i.price) + Number(i.tax || 0)) * (Number(i.qty) || 1);
 
-/** @typedef {{ items: any[], summary: Record<string, any>, lines: string[], rules: import("./rules.js").Rules }} Ctx */
+/** @typedef {{ items: any[], summary: Record<string, any>, lines: string[], rules: import("./rules.js").Rules, project?: string | null }} Ctx */
 /** @type {{ id: string, why: string, run: (ctx: Ctx) => boolean }[]} */
 export const FIXUPS = [
+  {
+    id: "pledge-line",
+    why: "The pledge is a line of the summary (paid on Kickstarter, then add-ons here): it's a product, named by the page's project.",
+    run(ctx) {
+      const { summary, lines, project } = ctx;
+      if (!(summary.pledge?.amount > 0) || !project) return false;
+      const { amount, currency } = summary.pledge;
+      // its edition when the page lists it ("Ada's Dream (Collector's Edition)")
+      const listed = lines
+        .map((l) => l.split("\t")[0].trim())
+        .find((l) => l.length > project.length && l.startsWith(project));
+      ctx.items.unshift({ name: listed || project, qty: 1, price: amount, tax: 0, currency });
+      return true;
+    },
+  },
+  {
+    id: "paid-before",
+    why: "What you had paid on Kickstarter is part of what the order cost.",
+    run({ summary }) {
+      if (!(summary.prepaid?.amount > 0)) return false;
+      const before = summary.prepaid;
+      const { amount, currency, label } = summary.total || { amount: 0, currency: before.currency, label: "" };
+      summary.total = { amount: round2(amount + before.amount), currency, label: `${label} + ${before.label}` };
+      return true;
+    },
+  },
+  {
+    id: "tax-on-top",
+    why: "The products, the shipping and the tax lines together make the total: the tax is on top of the products' prices, by what each cost.",
+    run(ctx) {
+      const { items, summary } = ctx;
+      const tax = summary.tax?.amount || 0;
+      if (!tax || !summary.total || !items.length || items.some((i) => i.tax)) return false;
+      const net = items.reduce((a, i) => a + gross(i), 0);
+      const shipTax = summary.shippingTax?.amount || 0;
+      const all = net + tax + shipTax + (summary.shipping?.amount || 0) - Math.abs(summary.discount?.amount || 0);
+      if (Math.abs(all - summary.total.amount) > 0.02) return false;
+      ctx.items = items.map((i) => ({ ...i, tax: round2((i.price * tax) / net) }));
+      summary.tax = { ...summary.tax, amount: round2(tax + shipTax) };
+      return true;
+    },
+  },
   {
     id: "subtotal-row",
     why: "A 'product' whose amount is the sum of the others is a subtotal (a pledge's total under the project's name).",

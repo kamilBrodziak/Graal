@@ -1,6 +1,8 @@
 <p class="problem" g:if={problem}>{problem}</p>
 <template g:else>
     <div class="cwarn" g:if={panel.nothing}>{labels.profileNothing}</div>
+    <g-exclusions g:if={panel.exclusions} ex={panel.exclusions}></g-exclusions>
+    <div class="left" g:if={leftOut}>{leftOut} <button class="link" onclick={showLeftOut}>{labels.showLeftOut}</button></div>
     <div class="teach" g:if={sugs.length}>
         <div class="sec-h">{labels.teach}</div>
         <div class="tsug" g:for={sugs} g:item="x" key={x.id}>
