@@ -306,5 +306,78 @@
         "pl": "Niedokończone rozgrywki nie liczą się już do wygranych"
       }
     ]
+  },
+  "2.1": {
+    "date": "2026-12-31",
+    "action": [
+      {
+        "text": {
+          "en": "Check the condition in the offers you have up: \"Complete, components counted\" is off until you tick it",
+          "pl": "Sprawdź stan w wystawionych ofertach: „Komplet, elementy przeliczone” jest wyłączone, dopóki tego nie zaznaczysz"
+        },
+        "link": "#/sell"
+      },
+      {
+        "text": {
+          "en": "Check Settings › Delivery: which carriers you use, and their prices",
+          "pl": "Sprawdź Ustawienia › Wysyłka: z których przewoźników korzystasz i ich ceny"
+        },
+        "link": "#/settings/delivery"
+      }
+    ],
+    "new": [
+      {
+        "en": "Settings › Delivery: carriers with their parcel sizes and prices, and your own; an offer gets the size its box needs",
+        "pl": "Ustawienia › Wysyłka: przewoźnicy z rozmiarami paczek i cenami oraz Twoi własni; oferta dostaje rozmiar pasujący do pudełka"
+      },
+      {
+        "en": "Orders: mark one as Not completed when something is still to be paid or added; it has its own tab",
+        "pl": "Zamówienia: oznacz zamówienie jako niezakończone, gdy coś jest jeszcze do zapłaty lub dodania; ma swoją zakładkę"
+      },
+      {
+        "en": "Capture panel: Exclude… leaves out a part of the page that isn't your order, and ↻ reads the page again",
+        "pl": "Panel zamówienia: Wyklucz… pomija część strony, która nie jest Twoim zamówieniem, a ↻ czyta stronę ponownie"
+      },
+      {
+        "en": "Settings › Currencies: how to read dates like 04/11/25, day or month first",
+        "pl": "Ustawienia › Waluty: jak czytać daty takie jak 04/11/25, najpierw dzień czy miesiąc"
+      }
+    ],
+    "changed": [
+      {
+        "en": "A simpler offer page with three tabs: Offer, Description (type straight in the finished text) and Photos",
+        "pl": "Prostsza strona oferty z trzema zakładkami: Oferta, Opis (piszesz od razu w gotowym tekście) i Zdjęcia"
+      },
+      {
+        "en": "Offers follow your collection until they sell: the game's facts, language, sleeves and number of plays; what you type yourself stays",
+        "pl": "Oferty podążają za kolekcją aż do sprzedaży: dane gry, język, koszulki i liczba rozgrywek; to, co wpiszesz, zostaje"
+      },
+      {
+        "en": "An order's discount belongs to the order: items keep their full price, and each one's share goes by what it cost",
+        "pl": "Rabat należy do zamówienia: pozycje zachowują pełną cenę, a udział każdej zależy od tego, ile kosztowała"
+      },
+      {
+        "en": "Powered by BGG is shown on the pages with BoardGameGeek's data, and an offer with its facts names it as the source",
+        "pl": "Na stronach z danymi z BoardGameGeek jest logo Powered by BGG, a oferta z tymi danymi podaje je jako źródło"
+      },
+      {
+        "en": "Sync asks BGG at a calmer pace, so it can take a little longer",
+        "pl": "Sync odpytuje BGG w spokojniejszym tempie, więc może potrwać trochę dłużej"
+      }
+    ],
+    "fixed": [
+      {
+        "en": "Orders from planszove.pl, Shopify shops, Rebel, Libristo, PledgeManager and BackerKit are read right: prices, discounts, delivery and dates",
+        "pl": "Zamówienia z planszove.pl, sklepów Shopify, Rebela, Libristo, PledgeManagera i BackerKita są czytane poprawnie: ceny, rabaty, dostawa i daty"
+      },
+      {
+        "en": "Order lines match your games better, and recommendations on a page aren't taken for products",
+        "pl": "Pozycje zamówień lepiej pasują do Twoich gier, a polecane produkty na stronie nie są brane za zakupy"
+      },
+      {
+        "en": "Sync waits and tries again when BGG is too busy (error 500) instead of stopping",
+        "pl": "Sync czeka i próbuje ponownie, gdy BGG jest przeciążone (błąd 500), zamiast się przerywać"
+      }
+    ]
   }
 }

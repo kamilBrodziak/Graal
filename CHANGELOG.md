@@ -2,6 +2,34 @@
 
 What changed in each version of Graal. Written from extension/releases.json (`npm run changelog`): edit that, not this.
 
+## 2.1 – 2026-12-31
+
+### ⚠ Action needed
+
+- Check the condition in the offers you have up: "Complete, components counted" is off until you tick it
+- Check Settings › Delivery: which carriers you use, and their prices
+
+### New
+
+- Settings › Delivery: carriers with their parcel sizes and prices, and your own; an offer gets the size its box needs
+- Orders: mark one as Not completed when something is still to be paid or added; it has its own tab
+- Capture panel: Exclude… leaves out a part of the page that isn't your order, and ↻ reads the page again
+- Settings › Currencies: how to read dates like 04/11/25, day or month first
+
+### Changed
+
+- A simpler offer page with three tabs: Offer, Description (type straight in the finished text) and Photos
+- Offers follow your collection until they sell: the game's facts, language, sleeves and number of plays; what you type yourself stays
+- An order's discount belongs to the order: items keep their full price, and each one's share goes by what it cost
+- Powered by BGG is shown on the pages with BoardGameGeek's data, and an offer with its facts names it as the source
+- Sync asks BGG at a calmer pace, so it can take a little longer
+
+### Fixed
+
+- Orders from planszove.pl, Shopify shops, Rebel, Libristo, PledgeManager and BackerKit are read right: prices, discounts, delivery and dates
+- Order lines match your games better, and recommendations on a page aren't taken for products
+- Sync waits and tries again when BGG is too busy (error 500) instead of stopping
+
 ## 2.0 – 2026-12-31
 
 ### ⚠ Action needed
