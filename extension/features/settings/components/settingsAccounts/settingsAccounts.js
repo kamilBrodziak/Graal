@@ -9,6 +9,7 @@ import { rs, features } from '../../../../app/reactive-state.js';
 import { persist } from '../../settings-data.js';
 
 export class SettingsAccounts extends Component {
+    static uses = { 'g-bgg-credit': '../../../../app/components/bggCredit/bggCredit.js' };
     token = '';
     tokenShown = false;
     tokenNote = '';

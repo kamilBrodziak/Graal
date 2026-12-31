@@ -1,8 +1,8 @@
 // @ts-check
 // BoardGameGeek's XML API (needs a token from https://boardgamegeek.com/using_the_xml_api): your collection, game
 // details and your plays. Read-only: the API can't change your collection. BGG queues collection requests (202) and
-// asks to slow down (429 / 503): every request waits and tries again. The fetch function is an argument, so tests
-// give a fake one.
+// asks to slow down (429, 500 or 503: too busy): every request waits and tries again, and starts at least 5 seconds
+// after the last one ended, as BGG suggests. The fetch function is an argument, so tests give a fake one.
 import { fetchTimeout } from "../../core/net.js";
 import { moduleLabels, format } from "../../core/ui/component/labels.js";
 import { parseCollectionXml, parseThingXml, parsePlaysXml, xmlError } from "./bgg-xml.js";
@@ -15,18 +15,37 @@ const DETAILS_BATCH = 20;
 /** Plays per /plays page (BGG's). */
 const PLAYS_PAGE = 100;
 
+/** The least time between two requests, whatever they read (ms). */
+const GAP = 5000;
+/** BGG's ways to say it's too busy. */
+const BUSY = [429, 500, 503];
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** when the last request ended */
+let lastAt = 0;
+
+/** A request, once GAP has passed since the last one. @param {string} url @param {RequestInit} init @param {typeof fetch} fetchFn */
+async function paced(url, init, fetchFn) {
+  const wait = lastAt + GAP - Date.now();
+  if (wait > 0) await sleep(wait);
+  try {
+    return await fetchFn(url, init);
+  } finally {
+    lastAt = Date.now();
+  }
+}
 
 async function getXml(url, token, report, fetchFn) {
   for (let attempt = 0; attempt < 10; attempt++) {
-    const res = await fetchFn(url, { headers: { Authorization: `Bearer ${token}` } });
+    const res = await paced(url, { headers: { Authorization: `Bearer ${token}` } }, fetchFn);
     if (res.status === 202) {
       // BGG queues collection requests and asks to come back later
       report(labels.preparing);
       await sleep(Math.min(3000 + attempt * 2000, 15000));
       continue;
     }
-    if (res.status === 429 || res.status === 503) {
+    if (BUSY.includes(res.status)) {
       report(labels.slowDown);
       await sleep(10000 + attempt * 5000);
       continue;
@@ -36,10 +55,7 @@ async function getXml(url, token, report, fetchFn) {
     const text = await res.text();
     const err = xmlError(text);
     if (err && !/<(item|play)\b/.test(text)) {
-      if (/try again later|accepted and will be processed/i.test(err)) {
-        await sleep(4000);
-        continue;
-      }
+      if (/try again later|accepted and will be processed/i.test(err)) continue;
       throw new Error(`BGG: ${err}`);
     }
     return text;
@@ -72,7 +88,6 @@ export async function fetchCollection(username, token, report = () => {}, fetchF
     ),
     "game",
   );
-  await sleep(2500);
   report(labels.fetchingExpansions);
   const exps = parseCollectionXml(
     await getXml(`${XML_API}/collection?username=${u}&subtype=boardgameexpansion${extra}`, token, report, fetchFn),
@@ -82,8 +97,7 @@ export async function fetchCollection(username, token, report = () => {}, fetchF
 }
 
 /**
- * Game details (with BGG's statistics and every edition) for ids, 20 per request with a pause between (BGG's rate
- * limit). onBatch(details) after each.
+ * Game details (with BGG's statistics and every edition) for ids, 20 per request. onBatch(details) after each.
  * @param {string[]} ids @param {string} token @param {(text: string) => void} [report]
  * @param {(items: any[]) => void} [onBatch] @param {typeof fetch} [fetchFn]
  */
@@ -93,7 +107,6 @@ export async function fetchDetails(ids, token, report = () => {}, onBatch = () =
     report(format(labels.readingDetails, { n: Math.min(i + DETAILS_BATCH, ids.length), total: ids.length }));
     const xml = await getXml(`${XML_API}/thing?id=${batch.join(",")}&stats=1&versions=1`, token, report, fetchFn);
     await onBatch(parseThingXml(xml));
-    if (i + DETAILS_BATCH < ids.length) await sleep(5000);
   }
 }
 
@@ -123,6 +136,5 @@ export async function fetchPlays(username, token, report = () => {}, opts = {}, 
       const fresh = plays.filter((p) => !known.has(p.id)).length;
       if (known.size + fresh === total) return { plays, total, complete: false };
     }
-    await sleep(2500);
   }
 }

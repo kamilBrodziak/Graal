@@ -91,14 +91,16 @@ export const hasBody = (nodes) =>
 /**
  * The sections a record shows on a site, filled: [{ id, nodes }]. A section left with nothing but its heading isn't
  * shown. @param {any} record @param {{ sections?: Section[] }} template @param {Record<string, any>} scope its variables
- * @param {{ site: string, lang?: string, keep?: (sec: Section) => boolean }} opts keep: a kind's own rule (an offer's type)
+ * @param {{ site: string, lang?: string, keep?: (sec: Section) => boolean, onVar?: (path: string) => void }} opts
+ *   keep: a kind's own rule (an offer's type); onVar: called with each variable whose value is written
  * @returns {{ id: string, nodes: OutNode[] }[]}
  */
-export function fillSections(record, template, scope, { site, lang = "", keep = () => true }) {
+export function fillSections(record, template, scope, { site, lang = "", keep = () => true, onVar }) {
   const out = [];
+  const opts = onVar ? { keep: (/** @type {string} */ path) => (onVar(path), false) } : {};
   for (const sec of template.sections || []) {
     if (!keep(sec) || !recordSectionOn(record, sec, site) || !recordShows(record, sec)) continue;
-    const nodes = fill(parse(recordSectionText(record, sec, site, lang)), scope);
+    const nodes = fill(parse(recordSectionText(record, sec, site, lang)), scope, opts);
     if (hasBody(nodes)) out.push({ id: sec.id, nodes });
   }
   return out;

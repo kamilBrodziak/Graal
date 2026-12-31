@@ -105,7 +105,12 @@ when what they read changes: a handler changes the data (through the proxies) an
   and rating edits, and removed games, only come with a complete sync (Sync's dialog: Normal / Complete;
   `merge…{ partial }` never removes). The automatic sync is a normal one. The first sync, and the first after
   `COLLECTION_VERSION` grows, is complete.
-- `fetchDetails`: 20 ids per request, 5 s apart, with `stats=1&versions=1`: weight, ranks, owners / wishing; the polls
+- Requests (`bgg-api.js` `paced`): one starts at least 5 s after the last one ended, whatever part of Sync they're from, as
+  BGG suggests; 429, 500 and 503 (too busy) wait and try again, up to ten times.
+- Credit, as BGG's API terms ask: its logo linked to it on the pages showing its data (app/components/bggCredit;
+  icons/powered-by-bgg.svg and -reversed.svg, for the dark theme, are BGG's own files, unchanged: a new logo of theirs is
+  put in by hand) and a line in sell offers with a fact BGG filled in (`credit.js`). Not in posts (the user's choice).
+- `fetchDetails`: 20 ids per request, with `stats=1&versions=1`: weight, ranks, owners / wishing; the polls
   (best / recommended player counts – a count is best when Best has the most votes, recommended when Best +
   Recommended beat Not recommended –, suggested age, language dependence); mechanics; every edition – only the ones in
   the app's languages and your copies' are kept (`versions`), with all their languages in `languages`. A complete sync

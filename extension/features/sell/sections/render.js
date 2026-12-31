@@ -4,12 +4,14 @@
 // section's version in it, else every language's), filled with the offer's variables (scope.js); in the portal's
 // format: plain text in the template's text style (the portal's own where it has one), BBCode or HTML. A section of
 // one line goes after its heading ("💰 Price: 250 zł"). A portal in several languages gets the description once per
-// language, the template's separator before each; the title is in the first one.
+// language, the template's separator before each; the title is in the first one. A text with the game's facts from BGG
+// ends with a line naming it (games/credit.js).
 import { BASE } from "../../../core/lang.js";
 import { escapeHtml } from "../../../core/md.js";
 import { fillSections } from "../../templates/sections.js";
 import { toBBCode, toHtml, toStyledText, splitIcon } from "../../templates/engine/output.js";
 import { offerScope, listScope } from "./scope.js";
+import { bggCredit } from "../../games/credit.js";
 import { DEFAULT_STYLE } from "../template/defaults.js";
 import { sellTitle, listTitle, langHeading } from "../template/render.js";
 
@@ -17,6 +19,9 @@ import { sellTitle, listTitle, langHeading } from "../template/render.js";
 
 /** The most a list of short items may take to go on one line ("Przelew, BLIK, Gotówka przy odbiorze"). */
 const INLINE_LIST = 60;
+
+/** The variables BGG fills in: a text with one of them, not typed by you, names BGG as its source. */
+const BGG_VARS = ["blurb", "players", "playtime", "age", "year", "designer", "publisher", "bggUrl"];
 
 /** The text style a portal gets (the template's, with the portal's own changes). @param {any} template @param {any} [portal] */
 export const styleFor = (template, portal) => ({
@@ -27,9 +32,10 @@ export const styleFor = (template, portal) => ({
 
 /**
  * The sections an offer (a list post, with a list template) shows on a portal, in a language: [{ id, nodes }].
- * @param {any} record @param {any} template @param {{ portal?: any, lang?: string, ctx?: any }} [opts]
+ * @param {any} record @param {any} template
+ * @param {{ portal?: any, lang?: string, ctx?: any, onVar?: (path: string) => void }} [opts] onVar: templates/sections.js
  */
-export function sellSections(record, template, { portal = null, lang = BASE, ctx = {} } = {}) {
+export function sellSections(record, template, { portal = null, lang = BASE, ctx = {}, onVar } = {}) {
   const list = template.kind === "list";
   const scope = list
     ? listScope(
@@ -48,6 +54,7 @@ export function sellSections(record, template, { portal = null, lang = BASE, ctx
     site: portal?.id || "",
     lang: lang === (template.lang || BASE) ? "" : lang,
     keep: (sec) => list || !sec.types?.length || sec.types.includes(type),
+    onVar,
   });
 }
 
@@ -128,6 +135,9 @@ export function formatSection(nodes, format, style) {
   return toStyledText(xs, style);
 }
 
+/** The line naming BGG, in the portal's format (a section of its own, without an id: there's none to open). @param {string} lang @param {string} format */
+const credit = (lang, format) => (format === "html" ? `<p>${escapeHtml(bggCredit(lang))}</p>` : bggCredit(lang));
+
 /** The heading between two languages of one description. @param {string} text @param {string} format */
 function separator(text, format) {
   if (format === "bbcode") return `[b]${text}[/b]`;
@@ -161,12 +171,15 @@ export function renderSell(record, template, portal, { lang = BASE, ctx = {} } =
   const at = (/** @type {string} */ l) => (ctx.inLang ? ctx.inLang(l, record) : { offer: record, ctx });
   const parts = langs.map((/** @type {string} */ l) => {
     const x = at(l);
-    return {
-      lang: l,
-      sections: sellSections(x.offer, template, { lang: l, portal, ctx: x.ctx })
-        .map((s) => ({ id: s.id, text: formatSection(s.nodes, format, style) }))
-        .filter((s) => s.text),
+    let fromBgg = false;
+    const onVar = (/** @type {string} */ v) => {
+      if (BGG_VARS.includes(v) && !x.offer.typed?.[v]) fromBgg = true;
     };
+    const sections = sellSections(x.offer, template, { lang: l, portal, ctx: x.ctx, onVar })
+      .map((s) => ({ id: s.id, text: formatSection(s.nodes, format, style) }))
+      .filter((s) => s.text);
+    if (fromBgg) sections.push({ id: "", text: credit(l, format) });
+    return { lang: l, sections };
   });
   const bodies = parts.map((p) => {
     const body = p.sections.map((s) => s.text).join(format === "html" ? "" : "\n\n");

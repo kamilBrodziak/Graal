@@ -1,0 +1,41 @@
+name: Something isn't working
+description: Graal does something wrong, or nothing at all
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public: leave out personal data (names, addresses, order numbers, your BGG token), in screenshots too.
+        A security problem goes to the **Security** tab › **Report a vulnerability** instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      placeholder: |
+        1. Open Games
+        2. Click …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Graal's version
+      description: Settings, top right
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Browser and system
+      placeholder: Chrome 143, Windows 11
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot, or what Settings › Log says about it

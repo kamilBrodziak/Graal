@@ -2,6 +2,7 @@
 // and the box size, the community's polls, plays.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { fakeClock } from "./helpers/fake-clock.js";
 import {
   parseCollectionXml,
   parseThingXml,
@@ -194,7 +195,8 @@ test("a partial sync changes only the copies in it and never removes a game", ()
   assert.equal(db.items["12"].inCollection, false);
 });
 
-test("the API asks for what changed since the last sync (a day earlier), with stats and editions", async () => {
+test("the API asks for what changed since the last sync (a day earlier), with stats and editions", async (t) => {
+  fakeClock(t);
   const urls = [];
   const fake = async (url) => (urls.push(url), { status: 200, ok: true, text: async () => "<items></items>" });
   await fetchCollection("someone", "tok", () => {}, fake, { since: "2026-03-10T12:00:00.000Z" });
@@ -307,7 +309,8 @@ test("plays: scores, colours, ratings and the comment; only what BGG has", () =>
   assert.ok(!lacksPlayers({ plays: { items: { 9: list[0] } } }));
 });
 
-test("plays: a normal sync stops at the first page of plays it knows, unless the count is off", async () => {
+test("plays: a normal sync stops at the first page of plays it knows, unless the count is off", async (t) => {
+  fakeClock(t);
   const pages = [];
   const fake = (n) => async (url) => {
     const page = Number(url.match(/page=(\d+)/)[1]);

@@ -51,7 +51,7 @@ extension/
               bgg-sync.js (BGG sync works: a username and token; else what needs it is hidden or says so),
               features.js (Settings › Features: which parts of Graal are on, privacy), page-filters.js (a page's filters and saved sets of them),
               workspace.js (reading the data; read-only for the site panel), settings.js (defaults), migrations.js, setup.js, prepare.js,
-              menu.js (the sidebar: narrow / wide, the page shown), tokens.css (the design tokens: every colour, size and space), app.css (what every page shares), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch)
+              menu.js (the sidebar: narrow / wide, the page shown), tokens.css (the design tokens: every colour, size and space), app.css (what every page shares), components/ (the app's own screens: prepare-screen; the sidebar's parts: appNav, menuFlip, saveStatus, privacyToggle, tipJar, syncButton, profileSwitch; bggCredit: Powered by BGG under the pages)
   core/       shared, knows no feature (core/README.md): lang, md, bbcode, text, search, filters, async, privacy, messages,
               data/ (store, json-file, merge, backups), page/ (page scripts: a panel's frame, the picker), ui/ (dom,
               tabs, component/: the component framework), vendor/ (@vue/reactivity)
@@ -112,7 +112,8 @@ tests/        unit tests; component.test.js (templates); tests/orders/ (pages + 
 e2e/          the browser test: smoke.py (setup, --only, the report), common.py (stubs, helpers), stages/ (an area
               each), areas.json (code -> stages, for test:changed)
 scripts/      release.mjs (versions, release notes, install.json), test-changed.mjs
-.github/      workflows: checks.yml (verify on develop and pull requests), release.yml (a release per new version on main)
+.github/      workflows: checks.yml (verify on develop and pull requests), release.yml (a release per new version on main);
+              CONTRIBUTING.md, SECURITY.md, ISSUE_TEMPLATE/ (forms: a bug, a shop read wrong, an idea)
 ```
 
 ## Branches, commits and releases

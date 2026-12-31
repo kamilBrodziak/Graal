@@ -39,8 +39,18 @@ import { afterUpdate, checkForUpdate, announceOnce } from "../features/update/up
 // the toasts' words (app.labels.json)
 const labels = await moduleLabels(import.meta.url);
 await load(new URL("./components/pageError/pageError.js", import.meta.url));
-// the sidebar's: narrow / wide, the pages, how the last save went (core/data/autosave.js), Privacy, Tip, ↻ Sync, the profile
-for (const name of ["menuFlip", "appNav", "saveStatus", "privacyToggle", "tipJar", "syncButton", "profileSwitch"])
+// the sidebar's: narrow / wide, the pages, how the last save went (core/data/autosave.js), Privacy, Tip, ↻ Sync, the profile;
+// under the pages: Powered by BGG
+for (const name of [
+  "menuFlip",
+  "appNav",
+  "saveStatus",
+  "privacyToggle",
+  "tipJar",
+  "syncButton",
+  "profileSwitch",
+  "bggCredit",
+])
   await load(new URL(`./components/${name}/${name}.js`, import.meta.url));
 
 export const $view = document.getElementById("view");

@@ -26,7 +26,12 @@ const likeOld = (t) =>
       .replaceAll(INSERT_LINE, "")
       .replace(/\[if=sleeves\]\[list\]\[\*\]\[b\][^[]*\[\/b\]\[\/list\]\[\/if\]/g, ""),
   );
-const norm = (s) => s.replace(/\n{2,}/g, "\n\n").trim();
+/** …and without the line naming BGG, which the old one didn't have. */
+const norm = (s) =>
+  s
+    .replace(/(<p>)?(Game data|Dane o grze): BoardGameGeek(<\/p>)?/g, "")
+    .replace(/\n{2,}/g, "\n\n")
+    .trim();
 
 test("moving to section templates: every sample offer and the list post read as before, on every portal", () => {
   const oldT = defaultSellTemplate();
@@ -105,4 +110,20 @@ test("an offer's ticks, prices, variables and own text move to its inputs and it
   const a = renderOffer(offer, oldT, olx, { ctx });
   const b = renderSell(moved, likeOld(template), olx, { ctx: { ...ctx, offerTemplate: template } });
   assert.equal(norm(b.text), norm(a.text));
+});
+
+test("an offer with facts from BGG names it at the end, in each language; without them, or typed by you, it doesn't", () => {
+  const template = convertSellTemplate(defaultSellTemplate(), { portals: ids });
+  const forum = { ...portals.find((p) => p.id === "gryPlanszowe"), langs: ["pl", "en"] };
+  const at = (offer) => renderSell(offer, template, forum, { ctx }).parts.map((p) => p.sections.at(-1).text);
+  const offer = { ...sampleOffer("game"), about: { players: "2–4", playtime: "60", age: "12" } };
+  assert.deepEqual(at(offer), ["Dane o grze: BoardGameGeek", "Game data: BoardGameGeek"]);
+  const without = [
+    { ...offer, about: {} },
+    { ...offer, typed: { players: true, playtime: true, age: true } },
+    { ...offer, sections: { about: { off: true } } },
+  ];
+  for (const o of without) assert.ok(at(o).every((t) => !t.includes("BoardGameGeek")));
+  const html = renderSell(offer, template, { ...forum, langs: ["en"], format: "html" }, { ctx }).text;
+  assert.ok(html.endsWith("<p>Game data: BoardGameGeek</p>"));
 });

@@ -1,0 +1,47 @@
+name: A shop is read wrong
+description: An order's products, prices or dates come out wrong, or the shop isn't read at all
+labels: [shop]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Don't attach the order page, and hide your details in screenshots**: name, address, email, phone, order and tracking
+        numbers, card digits. Issues are public.
+
+        You can often fix it yourself: correct the order in the capture panel and teach the reader.
+  - type: input
+    id: shop
+    attributes:
+      label: The shop's address
+      placeholder: https://example.com
+    validations:
+      required: true
+  - type: dropdown
+    id: wrong
+    attributes:
+      label: What's wrong?
+      multiple: true
+      options:
+        - Nothing is read
+        - Products missing or extra
+        - Prices or discounts
+        - Shipping
+        - The date
+        - The wrong game is matched
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: What the page says, and what Graal read
+      description: Only the lines it gets wrong (a product, its price), without your details. Why? in the capture panel shows how it read them.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Graal's version
+      description: Settings, top right
+    validations:
+      required: true

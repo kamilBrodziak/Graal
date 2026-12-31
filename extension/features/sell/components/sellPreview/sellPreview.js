@@ -101,7 +101,7 @@ export class SellPreview extends Component {
             .map(
                 x =>
                     (r.langs.length > 1 ? `<p class="pv-sep"><strong>${escapeHtml(langHeading(this.template, x.lang))}</strong></p>` : '') +
-                    x.sections.map(b => `<div class="blk${b.id === sv.sec ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${this.blockHtml(b.text, p.format)}</div>`).join('')
+                    x.sections.map(b => `<div class="blk${b.id && b.id === sv.sec ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${this.blockHtml(b.text, p.format)}</div>`).join('')
             )
             .join('');
         return `<p class="pv-title">${escapeHtml(r.title)}</p>${body}`;

@@ -8,20 +8,25 @@ it's done; add notes under it as decisions are made. Only things to build belong
 
 ### BGG updates
 
-- **Graal's own token, through a proxy**: BGG wants an app for non-programmers to have its own token, not to ask each user for
-  one. A new application on BGG for it (as commercial: tips count, though BGG says such a license will most likely be free),
-  and a small server of ours that holds the token, keeps answers for a while and limits requests. Until then: each user's
-  own token, if BGG agrees.
-  - To decide: where it runs, what it may keep and for how long, and how private data (`showprivate`) is read, if at all.
+- **Graal's own token, through a proxy**: nobody has to register an application on BGG and paste a token to use Graal. A small
+  server of ours holds one token for everyone, keeps answers for a while and limits requests. Wanted in the near future.
+  - Where: a **Cloudflare Worker** on its free plan (100,000 requests a day, then it stops rather than bills), the token its
+    secret. Not Vercel's free plan: non-commercial only, and tips may count. Not the token inside the extension: the repository
+    and the ZIP are public.
+  - **No domain for now** (decided 2026-12-31): a request the Worker refuses still counts, so a flood can pause Sync until
+    00:00 UTC. A domain lets Cloudflare stop it before the Worker: only if refused requests regularly take half of the day's.
+  - A pass, got by itself at the first Sync with a BGG username: Cloudflare's bot check (Turnstile) on a page of the Worker's,
+    shown inside Graal if that works, else in a tab that closes itself. Signed, renewed while it's used, for one username's
+    collection and plays and any game's details; a few new ones a day for an address.
+  - Limits, as the Worker's settings (changed without updating Graal): one request to BGG every 5 seconds for everyone together
+    and 15,000 a day to start with (BGG publishes no numbers: ask in the application), 300 a day for a pass. Sync says when it
+    waits its turn, or when it works again.
+  - Only Graal's three reads (`/collection`, `/thing`, `/plays`), no logs of them. Game details are kept for a week, someone's
+    collection or plays never. (Cloudflare's Cache API does nothing on a free workers.dev address.)
+  - Your own token stays as a choice, without the proxy. No BGG password or cookies go through it.
+  - Order: the application on BGG; a test Worker (the bot check inside Graal, the queue and counters on the free plan); the
+    Worker; Graal's side. Tested with a made-up BGG only.
   - README's "no server" and the token field in Settings › Accounts change with it.
-- **"Powered by BGG" logo**, linked to BGG and large enough to read, where BGG's data is shown (the sidebar or Games, Stats,
-  Settings › Accounts). Required for public-facing apps; BGG's own logo files.
-- **Credit in what Graal writes**: a line naming BoardGameGeek as the source in sell offers and posts that use its data, in the
-  text's language.
-- **Error 500 is "too busy" too**: `getXml` (features/games/bgg-api.js) waits and tries again only on 429 and 503; today a 500
-  stops that part of Sync.
-- **5 seconds between requests**, as BGG suggests: today 2.5 s between the two collection requests and between pages of plays,
-  and none from the collection to the details to the plays.
 
 ### Market: more automation in sales
 

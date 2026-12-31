@@ -223,6 +223,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Sell template** and **List post template**: what your sale offers say, and several offers in one post – sections
   of rich text like the model template's, each with a **Polish version** and a portal's own; **For offers** picks the
   kinds of offer (game, expansion, accessories, insert) a section is for; **Portals** sets their text style and titles.
+- An offer with the game's facts or description from BGG ends with a line naming BoardGameGeek as the source.
 - Delivery in both is the carriers of **Settings › Delivery**, so a new price needs no change in the template.
 - **Month summary**, **Year summary** and **Want to buy** templates: what those posts say, in each language.
 - Sell templates and offers from before were moved when Graal updated; a copy is in the profile's
@@ -309,6 +310,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - Graal backs up all your data by itself, a ZIP file each time: **Settings › Backups** lists them, **Restore** puts one
   back (what you have now is backed up first), **Back up now** makes one. Photos and 3D files aren't in them.
 - Changes made elsewhere (another tab, an edit by hand, a sync) are merged, never lost.
+- Game data comes from BoardGameGeek: **Powered by BGG** at the foot of the pages that show it.
 - Your BGG token stays in the browser (one per profile), never in the folder.
 - Updating Graal never touches your Graal folder.
 
@@ -345,10 +347,11 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Something in the forum editor doesn't work**: **Forum editor** gives you the forum's own box back for that post.
 - **Updating a git clone**: run `git pull` on `main` instead of **Update to…** (it would overwrite the clone's
   files).
+- **Something else is wrong, or you have an idea**: open an issue on GitHub (it's public: leave out personal details).
 
 ## For developers
 
-See [CLAUDE.md](CLAUDE.md) and the README in each `extension/features/<feature>/` folder.
+Pull requests are welcome: see [CONTRIBUTING.md](.github/CONTRIBUTING.md), [CLAUDE.md](CLAUDE.md) and the README in each `extension/features/<feature>/` folder.
 
 ## License
 

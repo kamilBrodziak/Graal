@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { fakeClock } from "./helpers/fake-clock.js";
 import {
   parseCollectionXml,
   parseThingXml,
@@ -314,7 +315,8 @@ test("generated titles follow the pattern", () => {
   );
 });
 
-test("API client retries queued collection requests and sends the token", async () => {
+test("API client retries queued collection requests and sends the token", async (t) => {
+  const waits = fakeClock(t);
   const calls = [];
   let n = 0;
   const fake = async (url, opts) => {
@@ -324,12 +326,11 @@ test("API client retries queued collection requests and sends the token", async 
     const body = url.includes("excludesubtype") ? COLLECTION_GAMES : COLLECTION_EXPANSIONS;
     return { status: 200, ok: true, text: async () => body };
   };
-  const t = Date.now();
   const items = await fetchCollection("someone", "tok", () => {}, fake);
   assert.equal(items.length, 3);
   assert.equal(calls.length, 3);
   assert.ok(calls.every(([, auth]) => auth === "Bearer tok"));
-  assert.ok(Date.now() - t >= 3000); // waited before retrying
+  assert.ok(waits.includes(3000)); // waited before retrying
   await assert.rejects(
     fetchCollection(
       "x",
@@ -338,6 +339,31 @@ test("API client retries queued collection requests and sends the token", async 
       async () => ({ status: 401, ok: false }),
     ),
     /rejected the API token/,
+  );
+});
+
+test("too busy (429, 500, 503) is tried again; requests are at least 5 seconds apart", async (t) => {
+  fakeClock(t);
+  const at = [];
+  const answers = [500, 429, 503, 200, 200];
+  const fake = async () => {
+    at.push(Date.now());
+    return { status: answers[at.length - 1], ok: answers[at.length - 1] === 200, text: async () => "<items></items>" };
+  };
+  await fetchCollection("someone", "tok", () => {}, fake);
+  assert.equal(at.length, 5);
+  assert.ok(at.slice(1).every((x, i) => x - at[i] >= 5000));
+  // an error that isn't about being busy still stops it
+  const gone = async () => ({ status: 404, ok: false });
+  await assert.rejects(
+    fetchCollection("x", "tok", () => {}, gone),
+    /404/,
+  );
+  // never better: it gives up
+  const down = async () => ({ status: 500, ok: false });
+  await assert.rejects(
+    fetchCollection("x", "tok", () => {}, down),
+    /didn't answer in time/,
   );
 });
 

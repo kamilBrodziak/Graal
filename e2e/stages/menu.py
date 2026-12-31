@@ -29,6 +29,27 @@ def run(T, v):
     assert items() == ["games", "library", "stats", "orders", "market", "templates", "settings"], items()
     page.screenshot(path=str(out / "menu-wide.png"))
 
+    # ---- Powered by BGG: BGG's logo linked to it, in the bottom right corner, on the pages with its data only ----
+    credit = page.locator(".page > g-bgg-credit a")
+    assert credit.get_attribute("href") == "https://boardgamegeek.com"
+    assert credit.locator("img").evaluate("i => i.complete && i.naturalWidth > 0 && i.alt") == "Powered by BGG"
+    box = credit.bounding_box()
+    assert box["y"] > 900 and box["x"] + box["width"] > 1440, box
+    assert credit.locator("img").get_attribute("src").endswith("powered-by-bgg.svg")
+    page.evaluate("document.documentElement.dataset.theme = 'dark'")
+    page.wait_for_timeout(200)
+    assert credit.locator("img").get_attribute("src").endswith("powered-by-bgg-reversed.svg")
+    page.screenshot(path=str(out / "menu-bgg-dark.png"))
+    page.evaluate("delete document.documentElement.dataset.theme")
+    page.goto(base + "#/templates")
+    page.wait_for_selector("g-templates-page", timeout=10000)
+    assert not credit.count(), "Powered by BGG on a page without BGG's data"
+    page.goto(base + "#/settings/accounts")
+    page.wait_for_selector("g-settings-accounts g-bgg-credit a", timeout=10000)
+    page.screenshot(path=str(out / "menu-bgg-accounts.png"), full_page=True)
+    page.goto(base + "#/games")
+    page.wait_for_selector("g-games-page", timeout=10000)
+
     # ---- narrow: icons with the name on hover, still so after a reload; wide again ----
     wide = width()
     page.locator("g-menu-flip button").click()

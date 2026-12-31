@@ -71,7 +71,9 @@ export class TemplatePreview extends Component {
         const as = (text, html) => html ?? (pv.format === 'bbcode' ? bbcodeToHtml(text) : pv.format === 'text' ? `<div class="txt">${escapeHtml(text)}</div>` : text);
         const blocks = pv.blocks
             .map(b =>
-                b.sep ? `<p class="pv-sep"><strong>${escapeHtml(b.text)}</strong></p>` : `<div class="blk${b.id === mt.sel ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${as(b.text, b.html)}</div>`
+                b.sep
+                    ? `<p class="pv-sep"><strong>${escapeHtml(b.text)}</strong></p>`
+                    : `<div class="blk${b.id && b.id === mt.sel ? ' cur' : ''}" data-sid="${escapeHtml(b.id)}">${as(b.text, b.html)}</div>`
             )
             .join('');
         return pv.format === 'bbcode' ? `<div class="bb">${blocks}</div>` : blocks;
