@@ -1,28 +1,38 @@
 {
     "en": {
-        "heading": "Listings",
-        "hint": "The address of the offer on each portal once it's up: the list post links them.",
+        "hint": "The list post links it. Put up on… notes it by itself.",
         "urlPlaceholder": "https://…",
         "since": "since {date}",
         "soldAt": "When",
         "salePaid": "Cost you",
         "soldPrice": "For",
-        "salesHeading": "Sales",
         "salesHint": "Correct one here, or remove it: its copy is for sale again. {left} left to sell.",
         "salesHintUnlimited": "Correct one here, or remove it. Unlimited: the offer stays for sale.",
-        "removeSale": "Remove this sale"
+        "removeSale": "Remove this sale",
+        "notListed": "not listed",
+        "listed": "listed",
+        "address": "The listing's address",
+        "correct": "Correct",
+        "done": "Done",
+        "soldFor": "Sold {date} for {price}",
+        "soldNoPrice": "Sold {date}"
     },
     "pl": {
-        "heading": "Ogłoszenia",
-        "hint": "Adres oferty na każdym portalu, gdy już jest wystawiona: post z listą je linkuje.",
+        "hint": "Linkuje go post z listą. Wystaw na… zapisuje go samo.",
         "urlPlaceholder": "https://…",
         "since": "od {date}",
         "soldAt": "Kiedy",
         "salePaid": "Kosztowało Cię",
         "soldPrice": "Za ile",
-        "salesHeading": "Sprzedaże",
         "salesHint": "Popraw ją tutaj albo usuń: sztuka znów będzie na sprzedaż. Zostało do sprzedania: {left}.",
         "salesHintUnlimited": "Popraw ją tutaj albo usuń. Bez limitu: oferta zostaje na sprzedaż.",
-        "removeSale": "Usuń tę sprzedaż"
+        "removeSale": "Usuń tę sprzedaż",
+        "notListed": "nie wystawiona",
+        "listed": "wystawiona",
+        "address": "Adres ogłoszenia",
+        "correct": "Popraw",
+        "done": "Gotowe",
+        "soldFor": "Sprzedana {date} za {price}",
+        "soldNoPrice": "Sprzedana {date}"
     }
 }

@@ -22,7 +22,10 @@
     "backupsNotConverted": "The old backups couldn't be turned into ZIP files (they're still there; Graal tries again next time): {error}",
     "restored": "Your data put back as it was in the backup {name}",
     "movedToSections": "The model template is a section template now: each section one text (variables, repeats and conditions), your models' settings moved with it. A section a model's template version wrote differently is that model's own text (its listing reads as before).",
-    "sellMovedToSections": "The sell offer and list post templates are section templates now: each section one rich text, with its Polish version. What your offers ticked and priced moved with them."
+    "sellMovedToSections": "The sell offer and list post templates are section templates now: each section one rich text, with its Polish version. What your offers ticked and priced moved with them.",
+    "deliveries": "How you send what you sell is in Settings › Delivery now: carriers with their parcel sizes and prices. Your offers take the ones you use there; what an offer ticked or priced itself stays.",
+    "offersFollow": "Your sell offers follow your collection now until they sell: the game's facts, its language, sleeves and the number of plays (what you typed yourself stays). Complete, components counted is off until you tick it, so check the Condition of the offers you have up.",
+    "ticksNamed": "The sell offer template's ticks named only \"…\" have their names back (About the game)."
   },
   "pl": {
     "configNotGranted": "Nie udzielono dostępu do folderu konfiguracji.",
@@ -47,6 +50,9 @@
     "backupsNotConverted": "Nie udało się zamienić starych kopii zapasowych na pliki ZIP (nadal tam są; Graal spróbuje ponownie następnym razem): {error}",
     "restored": "Dane przywrócone z kopii zapasowej {name}",
     "movedToSections": "Szablon modelu jest teraz szablonem sekcji: każda sekcja to jeden tekst (zmienne, powtórzenia i warunki), ustawienia modeli przeniesione razem z nim. Sekcja, którą wersja szablonu modelu pisała inaczej, jest własnym tekstem tego modelu (jego opis brzmi tak jak wcześniej).",
-    "sellMovedToSections": "Szablony ogłoszenia i listy sprzedaży są teraz szablonami sekcji: każda sekcja to jeden tekst, z wersją po polsku. Zaznaczenia i ceny z ogłoszeń przeszły razem z nimi."
+    "sellMovedToSections": "Szablony ogłoszenia i listy sprzedaży są teraz szablonami sekcji: każda sekcja to jeden tekst, z wersją po polsku. Zaznaczenia i ceny z ogłoszeń przeszły razem z nimi.",
+    "deliveries": "Sposoby wysyłki są teraz w Ustawieniach › Wysyłka: przewoźnicy z gabarytami i cenami. Ogłoszenia biorą tych, których tam używasz; to, co ogłoszenie zaznaczyło albo wyceniło samo, zostaje.",
+    "offersFollow": "Ogłoszenia sprzedaży podążają teraz za kolekcją, dopóki się nie sprzedadzą: informacje o grze, język, koszulki i liczba partii (to, co wpisano ręcznie, zostaje). Komplet, elementy przeliczone jest wyłączone, dopóki go nie zaznaczysz, więc sprawdź Stan w wystawionych ogłoszeniach.",
+    "ticksNamed": "Pola wyboru szablonu ogłoszenia nazwane tylko „…” mają znów swoje nazwy (O grze)."
   }
 }

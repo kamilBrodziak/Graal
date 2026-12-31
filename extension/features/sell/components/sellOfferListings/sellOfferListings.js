@@ -1,23 +1,35 @@
-// <g-sell-offer-listings offer={offer}>: where the offer is up – the address of its listing on each portal you sell on
-// (the list post links them) – and the sales recorded (Record a sale… is at the top of the page): each to correct – when,
-// for how much, what it cost you, what went with it – or to remove, which puts the copy back for sale.
+// <g-sell-offer-listings offer={offer}>: where the offer is up, on one line – each portal you sell on, a link to the
+// listing there and since when, or not listed; ✎ has the listing's address (the list post links it; a fill records it by
+// itself) – and under it the sales recorded, a line each; Correct opens one: when, for how much, what it cost you, what
+// went with it – or remove it, which puts the copy back for sale.
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
 import { fmtDate } from '../../../../core/ui/dom.js';
 import { priv } from '../../../../app/reactive-state.js';
 import { formatMoney } from '../../../games/costs.js';
-import { changed, portals } from '../../sell-data.js';
+import { changed, portals, moneyText } from '../../sell-data.js';
 import { saleLines, countsOf, saleCost, correctSale, removeSale, costShown } from '../../sale-data.js';
 import { copiesLeft, salesOf } from '../../stock.js';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
 export class SellOfferListings extends Component {
-    static sheets = ['../../../models/components/model.css', '../sell-editor.css'];
+    static sheets = ['../../../models/components/model.css'];
     offer = prop(null);
+    /** the sale corrected */
+    correcting = '';
 
     get rows() {
         const own = this.offer.listings || {};
-        return portals().map(p => ({ id: p.id, name: p.name, url: own[p.id]?.url || '', since: own[p.id]?.at ? format(this.labels.since, { date: fmtDate(own[p.id].at) }) : '' }));
+        return portals().map(p => {
+            const l = own[p.id];
+            return {
+                id: p.id,
+                name: p.name,
+                url: l?.url || '',
+                state: !l?.url ? this.labels.notListed : l.at ? format(this.labels.since, { date: fmtDate(l.at) }) : this.labels.listed,
+                cls: l?.url ? 'site on' : 'site',
+            };
+        });
     }
 
     get currency() {
@@ -29,12 +41,17 @@ export class SellOfferListings extends Component {
             // the one thing the offer sells: a line only when there's a number to correct
             const lines = saleLines(this.offer, countsOf(this.offer, s), { sale: s }).filter(l => !l.main || l.max > 1);
             const cost = costShown() ? saleCost(this.offer, s) : null;
-            return { s, lines, hasLines: lines.length > 0, cost: cost === null ? '' : priv(formatMoney(cost, this.currency)) };
+            const open = this.correcting === s.id;
+            return {
+                s,
+                lines,
+                hasLines: lines.length > 0,
+                open,
+                text: format(s.amount === null || s.amount === undefined ? this.labels.soldNoPrice : this.labels.soldFor, { date: fmtDate(s.at) || '–', price: moneyText(s.amount, this.currency) }),
+                openLabel: open ? this.labels.done : this.labels.correct,
+                cost: cost === null ? '' : priv(formatMoney(cost, this.currency)),
+            };
         });
-    }
-
-    get hasSales() {
-        return salesOf(this.offer).length > 0;
     }
 
     get salesHint() {
@@ -48,6 +65,10 @@ export class SellOfferListings extends Component {
         if (!url) delete own[r.id];
         else own[r.id] = { at: own[r.id]?.at || today(), ...own[r.id], url };
         changed(this.offer);
+    }
+
+    flipSale(e, { r }) {
+        this.correcting = r.open ? '' : r.s.id;
     }
 
     setSaleAmount(e, { r }) {

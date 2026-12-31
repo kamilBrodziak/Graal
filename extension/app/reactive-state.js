@@ -38,6 +38,10 @@ export const rs = {
     get portals() {
         return reactive(state.portals);
     },
+    /** delivery.json: your changes to the carriers (features/sell/delivery.js carrierList) */
+    get delivery() {
+        return reactive(state.delivery);
+    },
     /** sell.json: your sell offers (features/sell/offers.js) */
     get sell() {
         return reactive(state.sell);

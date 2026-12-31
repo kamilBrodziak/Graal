@@ -23,6 +23,7 @@ browser only: chrome.storage). The defaults and how a loaded settings.json is co
 | Publishing | `settingsPublish`   | the page Publish opens on each site (↺ default), forum user, tip link                                                                                   |
 | Languages  | `settingsLanguages` | the app's language, your texts' languages, each site's language                                                                                         |
 | Portals    | `settingsPortals`   | sale portals: on / off, format, languages, limits, their fields                                                                                         |
+| Delivery   | `settingsDelivery`  | the carriers you send with, their sizes and prices, your own ones, room for packing (features/sell/delivery.js)                                         |
 | Currencies | `settingsPrices`    | your currencies, the default, tax on shipping, exchange rates                                                                                           |
 | Materials  | `settingsMaterials` | filament per kg, your filaments (features/filaments), the preferred slicer (features/slicing), presets in your 3MFs (features/presets), sleeve products |
 | Sync       | `settingsSync`      | how often ↻ Sync runs by itself                                                                                                                         |
@@ -45,6 +46,7 @@ is the first tab, as it decides which of the others show. A new feature-dependen
 so Find a setting doesn't find it while it's hidden.
 
 Components read and write `rs.settings` (app/reactive-state.js) and call `persist()` after a change; Portals writes
-`rs.portals` (portals.json, features/sell/portals.js) and calls `persistPortals()`. A new setting:
+`rs.portals` (portals.json, features/sell/portals.js) and calls `persistPortals()`; Delivery
+writes `rs.delivery` (delivery.json) and calls `persistDelivery()`. A new setting:
 its default in `app/settings.js`, its field in the tab it belongs to (with a `.fld` / `.lab` label, so Find a setting
 finds it), its text in that component's labels file.

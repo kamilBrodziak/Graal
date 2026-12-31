@@ -1,8 +1,16 @@
-.neg {
-    display: block;
-    margin: 0 0 var(--space-4);
+.price {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    font-size: var(--font-size-md);
 }
-.exchange,
+.total {
+    width: 130px;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
 .currency {
-    width: 100%;
+    width: auto;
+    margin-left: calc(-1 * var(--space-2));
 }

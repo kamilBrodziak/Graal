@@ -271,7 +271,7 @@ def run(T, v):
     # ---- the game's offer: one of its expansions kept, on its Listings tab ----
     page.locator("g-earnings-sales .salerow a", has_text=T.folder.name).filter(has_not_text="–").first.click()
     page.wait_for_selector("g-sell-offer-page", timeout=10000)
-    page.locator("g-sell-offer-rail button, g-sell-offer-rail a", has_text="Listings").first.click()
+    page.locator("g-sell-offer-listings .correct").first.click()
     tick = page.locator("g-sell-offer-listings g-sell-sale-parts input[type=checkbox]").first
     tick.uncheck()
     page.wait_for_timeout(600)

@@ -1,0 +1,18 @@
+{
+    "en": {
+        "auto": "auto",
+        "autoHint": "Ticked by itself when the offer lists sleeves",
+        "backToAuto": "Follow the offer's sleeves again",
+        "priceOf": "{name}: price",
+        "elsewhere": "not in this preview",
+        "elsewhereHint": "Changes nothing in the text shown now, only on another portal or in another language: BGG's description is in English, so only English listings get it."
+    },
+    "pl": {
+        "auto": "auto",
+        "autoHint": "Zaznacza się sama, gdy ogłoszenie ma koszulki",
+        "backToAuto": "Znów według koszulek w ogłoszeniu",
+        "priceOf": "{name}: cena",
+        "elsewhere": "nie w tym podglądzie",
+        "elsewhereHint": "Nic nie zmienia w pokazanym tekście, tylko na innym portalu albo w innym języku: opis z BGG jest po angielsku, więc trafia tylko do ogłoszeń po angielsku."
+    }
+}

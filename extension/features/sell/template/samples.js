@@ -12,6 +12,12 @@ import { OFFER_TYPES } from "./defaults.js";
 
 export const SAMPLE_IDS = OFFER_TYPES;
 
+/** How the made-up offers are sent, as offerFor words it. */
+const DELIVERIES = [
+  { name: "InPost", size: "B", price: "18,49 zł" },
+  { name: "Orlen Paczka", size: "M", price: "14,49 zł" },
+];
+
 const ABOUT = {
   blurb: "An engine-building game about building a city, one district at a time.",
   players: "1–4",
@@ -28,6 +34,8 @@ export function sampleOffer(type = "game") {
       type,
       game: "Example Game",
       items: [{ kind: "expansion", name: "Example Expansion", lang: "PL" }],
+      played: "exact",
+      plays: 2,
       setOnly: true,
       sleeves: [{ count: "60", brand: "Sloyca", size: "63.5 × 88 mm", microns: "70" }],
       about: { ...ABOUT, blurb: "Adds a fifth player and a new district to the city." },
@@ -42,6 +50,7 @@ export function sampleOffer(type = "game") {
         { kind: "upgrade", name: "Metal coins", price: "60 zł" },
         { kind: "accessory", name: "Neoprene playmat", price: "90 zł" },
       ],
+      played: "new",
       setOnly: false,
       about: ABOUT,
       price: { total: "140 zł", sum: "150 zł", negotiable: true },
@@ -72,6 +81,8 @@ export function sampleOffer(type = "game") {
     };
   return {
     type: "game",
+    played: "exact",
+    plays: 4,
     game: "Example Game",
     items: [
       { kind: "game", name: "Example Game", lang: "PL" },
@@ -94,6 +105,7 @@ export function sampleOffer(type = "game") {
     price: { total: "250 zł", sum: "290 zł", negotiable: true },
     exchange: "wishlist",
     wanted: "Brass: Birmingham, Ark Nova",
+    deliveries: DELIVERIES,
     sections: { delivery: { prices: { inpost: "15 zł" } } },
   };
 }
@@ -128,6 +140,7 @@ export function sampleList() {
       { ...sampleOffer("insert"), listings: {} },
     ],
     exchange: "yes",
+    deliveries: DELIVERIES.map((d) => ({ ...d, price: "" })),
     sections: {},
   };
 }

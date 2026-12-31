@@ -7,6 +7,10 @@ import { runMigrations } from "./migrations.js";
 import { toSections, needsSections } from "../features/models/sections/migrate.js";
 import { addForumSections } from "../features/models/template/defaults.js";
 import { sellToSections, offerNeedsSections } from "../features/sell/sections/migrate.js";
+import { needsPlayed, addPlayed } from "../features/sell/sections/played.js";
+import { addDeliveries, needsDeliveries } from "../features/sell/sections/deliveries.js";
+import { mendLabels } from "../features/sell/sections/labels.js";
+import { refreshOffer } from "../features/sell/auto.js";
 import { convertSellTemplate } from "../features/sell/sections/convert.js";
 import { portalList } from "../features/sell/portals.js";
 import { fetchRates, converter } from "../features/games/rates.js";
@@ -53,6 +57,7 @@ export const state = {
   sellTemplate: null, // templates/sections/sell.json: the sell offer template (features/sell/sections/)
   listTemplate: null, // templates/sections/list.json: the list post template
   postTemplates: {}, // templates/sections/month.json, year.json, want.json: the posts' templates (features/posts/)
+  delivery: { carriers: {} }, // delivery.json: your carriers, their sizes and prices (features/sell/delivery.js)
   portals: { portals: {} }, // portals.json: your changes to the sale portals and your own (features/sell/portals.js)
   sell: { offers: {} }, // sell.json: your sell offers (features/sell/offers.js)
   inserts: { inserts: {} }, // inserts.json: other people's inserts (features/inserts/insert.js)
@@ -212,6 +217,9 @@ async function load() {
   }
   await moveToSectionTemplates(fresh);
   await moveSellToSections(freshSell);
+  await followCollection(freshSell);
+  await moveDeliveries(freshSell);
+  await nameTicks();
   await giveTipCodes();
   revokeThumbs();
   // what the panels left for the app: one that fails (stays queued for next time) doesn't stop the app opening
@@ -343,6 +351,49 @@ async function moveSellToSections(fresh) {
     ownText: moved.filter((o) => Object.values(o.sections || {}).some((s) => typeof s.text === "string")).length,
     backup: copied ? "backups/before-sell-section-templates/" : undefined,
   });
+}
+
+/**
+ * The offers follow your collection (features/sell/auto.js), and the sell template says how much a game was played by
+ * them (features/sell/sections/played.js): once, after a copy of both in backups/before-offers-follow-collection/.
+ */
+async function followCollection(fresh) {
+  const all = [...Object.values(state.sell.offers || {}), ...Object.values(state.sell.trash || {})].filter(Boolean);
+  const old = needsPlayed(state.sellTemplate);
+  const left = all.filter((o) => !o.typed);
+  if (!old && !left.length) return;
+  if (!fresh) await state.store.copyToBackups("before-offers-follow-collection", ["templates/sections", "sell.json"]);
+  if (old) addPlayed(state.sellTemplate, all);
+  for (const o of left) refreshOffer(o, state.bgg, state.settings.sleeves || []);
+  // the offers first: stopped between the two, the template is still the old one and it's done again
+  if (all.length) await saveSell();
+  if (old) await state.store.saveSectionTemplate(state.sellTemplate, "sell");
+  if (!fresh) await state.store.log("migration", labels.offersFollow, { offers: left.length });
+}
+
+/**
+ * How you send what you sell comes from Settings › Delivery (features/sell/sections/deliveries.js): once, after a copy of
+ * the templates and offers in backups/before-delivery/.
+ */
+async function moveDeliveries(fresh) {
+  const templates = [state.sellTemplate, state.listTemplate];
+  if (!templates.some(needsDeliveries)) return;
+  const all = [...Object.values(state.sell.offers || {}), ...Object.values(state.sell.trash || {})].filter(Boolean);
+  if (!fresh) await state.store.copyToBackups("before-delivery", ["templates/sections", "sell.json", "delivery.json"]);
+  addDeliveries(templates, all, state.delivery);
+  // the templates last: stopped before them, it's done again
+  if (all.length) await saveSell();
+  await saveDelivery();
+  await state.store.saveSectionTemplate(state.sellTemplate, "sell");
+  await state.store.saveSectionTemplate(state.listTemplate, "list");
+  if (!fresh) await state.store.log("migration", labels.deliveries, { offers: all.length });
+}
+
+/** The sell template's ticks that lost their facts named again (features/sell/sections/labels.js). */
+async function nameTicks() {
+  if (!mendLabels(state.sellTemplate)) return;
+  await state.store.saveSectionTemplate(state.sellTemplate, "sell");
+  await state.store.log("migration", labels.ticksNamed);
 }
 
 export async function reloadModels() {
@@ -524,6 +575,9 @@ export const saveSell = () => state.store.file("sell.json").save(state.sell);
 
 /** Save earnings.json (sales without an offer, tips). */
 export const saveEarnings = () => state.store.file("earnings.json").save(state.earnings);
+
+/** Save delivery.json (your carriers). */
+export const saveDelivery = () => state.store.file("delivery.json").save(state.delivery);
 
 /** Save portals.json (your sale portals). */
 export const savePortals = () => state.store.file("portals.json").save(state.portals);

@@ -6,16 +6,43 @@ it's done; add notes under it as decisions are made. Only things to build belong
 
 ## Next
 
+### BGG updates
+
+- **Graal's own token, through a proxy**: BGG wants an app for non-programmers to have its own token, not to ask each user for
+  one. A new application on BGG for it (as commercial: tips count, though BGG says such a license will most likely be free),
+  and a small server of ours that holds the token, keeps answers for a while and limits requests. Until then: each user's
+  own token, if BGG agrees.
+  - To decide: where it runs, what it may keep and for how long, and how private data (`showprivate`) is read, if at all.
+  - README's "no server" and the token field in Settings › Accounts change with it.
+- **"Powered by BGG" logo**, linked to BGG and large enough to read, where BGG's data is shown (the sidebar or Games, Stats,
+  Settings › Accounts). Required for public-facing apps; BGG's own logo files.
+- **Credit in what Graal writes**: a line naming BoardGameGeek as the source in sell offers and posts that use its data, in the
+  text's language.
+- **Error 500 is "too busy" too**: `getXml` (features/games/bgg-api.js) waits and tries again only on 429 and 503; today a 500
+  stops that part of Sync.
+- **5 seconds between requests**, as BGG suggests: today 2.5 s between the two collection requests and between pages of plays,
+  and none from the collection to the details to the plays.
+
 ### Market: more automation in sales
 
-- **Parcel size** worked out from the box (`boxOf`) plus room for packing, chosen in the offer's form: a new fact in
-  sell/facts.js. The user can always change it; several boxes in one parcel are a suggestion only.
-- **Generic, not InPost only**: carrier profiles, built in but editable, and your own (like portals.json): name, country,
-  sizes (three sides, weight), prices. Built in, for Poland (sizes from the carriers' own pages):
-  - InPost lockers: A / B / C, 8 / 19 / 41 × 38 × 64 cm, 25 kg.
-  - DHL BOX 24/7: S / M / L, 8 / 19 / 41 × 38 × 64 cm, 25 kg.
-  - DPD Pickup lockers: up to 50 × 44 × 59 cm, 20 kg (DPD gives only the largest).
+- Carriers are in Settings › Delivery (features/sell/README.md). Left: the parcel size as a fact for a portal's form
+  (sell/facts.js), FedEx's prices (its calculator needs an account).
 - Next: a price suggested from today's new price (Price tracking), a reminder to lower an old offer.
+
+### Setup: your country
+
+- **Why**: someone in another country shouldn't get what only makes sense in Poland (its portals, carriers, currency).
+- Setup asks which country you're in and fills in Graal's defaults from it. The answer itself isn't saved: only the settings it
+  filled in are, and each can be changed later.
+- Poland: the Polish portals (OLX, Allegro Lokalnie, gry-planszowe.pl) and what goes with them on, PLN, the Polish carriers and
+  their prices, 23% tax on shipping. Another country: those off, its own currency, tax and date order.
+- **The language is asked apart, never taken from the country**: someone Polish living in England may want Graal in Polish. It sets
+  the app's language and the languages of your texts; the country sets the rest.
+- More languages for the app itself, besides English and Polish: a few popular ones (German, French, Spanish first?), each a set of
+  labels (<name>.labels.json; a text missing in one shows in English), and the default templates' texts in them.
+- What goes by country gets it in the built-in lists (portals, carriers, shops), so adding a country is data, not code.
+- For popular countries: carriers with sizes and prices, and whatever else is easy to find.
+- No migration: everyone using Graal right now is in Poland, so what they have stays as it is.
 
 ### Market: selling a bundle
 

@@ -1,15 +1,21 @@
-<div class="sec">
-    <h3>{labels.heading}</h3>
-    <p class="hint">{labels.hint}</p>
-    <div class="fld" g:for={rows} g:item="r" key={r.id}>
-        <span class="lab"><span>{r.name}</span><span class="r small">{r.since}</span></span>
-        <input type="url" class="listing" value={r.url} placeholder={labels.urlPlaceholder} onchange={setUrl} />
-    </div>
-    <template g:if={hasSales}>
-        <span class="k2">{labels.salesHeading}</span>
+<div class="strip">
+    <span g:for={rows} g:item="r" key={r.id} class={r.cls} data-portal={r.id}><span class="dot"></span><a g:if={r.url} href={r.url}
+           target="_blank" rel="noopener">{r.name}</a><strong g:else>{r.name}</strong><span class="muted">{r.state}</span>
+        <g-popup>
+            <button slot="trigger" type="button" class="link small address" title={labels.address}>✎</button>
+            <div class="menu">
+                <label class="fld"><span class="lab"><span>{labels.address}</span></span>
+                    <input type="url" class="listing" autofocus value={r.url} placeholder={labels.urlPlaceholder}
+                           onchange={setUrl} /></label>
+                <p class="hint">{labels.hint}</p>
+            </div>
+        </g-popup>
+    </span>
+</div>
+<div class="sale" g:for={sales} g:item="r" key={r.s.id}>
+    <div class="row"><span>{r.text}</span><button type="button" class="link correct" onclick={flipSale}>{r.openLabel}</button></div>
+    <div class="edit" g:if={r.open}>
         <p class="hint">{salesHint}</p>
-    </template>
-    <div class="sale" g:for={sales} g:item="r" key={r.s.id}>
         <div class="f3">
             <div class="fld">
                 <span class="lab"><span>{labels.soldAt}</span></span>

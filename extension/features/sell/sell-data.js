@@ -32,19 +32,23 @@ import {
   offersList,
   offerFor,
   localNames,
-  aboutGame,
   suggestPrice,
   factsOf,
   insertFilament,
+  insertsFor,
 } from "./offers.js";
+import { autoOf, refreshOffer, type as typeOver, untype, usualInputs } from "./auto.js";
+import { offerScope } from "./sections/scope.js";
+import { offerAt } from "./sections/filled.js";
 import { activePortals, portalList, portalCurrency } from "./portals.js";
+import { carrierList, packingOf, parcelOf, deliveriesOf, deliveriesSaid, carriersSaid } from "./delivery.js";
 
 /** The offer page's tabs (its rail). */
-export const OFFER_TABS = ["contents", "price", "description", "photos", "listings"];
+export const OFFER_TABS = ["offer", "description", "photos"];
 
 /** What the pages show: the list's tab, the offer open and its tab, the preview's portal and language. */
-/** sec: the section of the offer you're on (outlined in the preview, which scrolls to it) */
-export const sv = reactive({ tab: "open", id: "", otab: "contents", pv: "", lang: "", sec: "" });
+/** sec: the section of the offer you're on (outlined in the preview, which scrolls to it); fields: the sections showing their fields */
+export const sv = reactive({ tab: "open", id: "", otab: "offer", pv: "", lang: "", sec: "", fields: {} });
 
 export const persist = autosave(() => saveSell(), { delay: 300, what: "sell" });
 
@@ -53,6 +57,16 @@ const have = () => LANGS.map((l) => l.id);
 export const allPortals = () => portalList(rs.portals, have());
 /** The portals you sell on: the preview's tabs, the offer's listings. */
 export const portals = () => activePortals(rs.portals, have());
+
+/** Every carrier (Settings › Delivery), the ones you don't use and the removed ones too. */
+export const carriers = () => carrierList(rs.delivery);
+/** The parcel an offer makes: its box with room for packing. */
+export const parcel = (offer) => {
+  dataVersion.value;
+  return parcelOf(offer, toRaw(state.bgg), packingOf(rs.delivery));
+};
+/** How an offer is sent: the carriers you use, each with its size and price for this offer. */
+export const deliveries = (offer) => deliveriesOf(offer, carriers(), parcel(offer));
 
 /** Your offers, reactive. */
 export const offers = () => rs.sell.offers;
@@ -128,6 +142,10 @@ export function createOffer(pick, type = "game") {
       currency: portalCurrency(portals()[0], mainCurrency()),
     },
   );
+  refreshOffer(offer, toRaw(state.bgg), state.settings.sleeves || []);
+  // how you're paid and pickup, as on your latest offer
+  const last = offersList(toRaw(state.sell.offers)).sort((a, b) => String(b.createdAt).localeCompare(a.createdAt))[0];
+  offer.inputs = usualInputs(last, sellTemplate("sell"));
   offers()[id] = offer;
   persist();
   return id;
@@ -162,23 +180,37 @@ export function restartOffer(offer) {
   if (type === "expansion" && !fresh.game) Object.assign(fresh, { game: offer.game, bggId: offer.bggId });
   for (const k of ["game", "bggId", "items", "allIn", "setOnly", "sleeves", "inserts", "copies", "about"])
     offer[k] = fresh[k];
+  // what you said of its plays stays
+  offer.typed = Object.fromEntries(Object.entries(offer.typed || {}).filter(([k]) => ["played", "plays"].includes(k)));
+  refreshOffer(offer, toRaw(state.bgg), state.settings.sleeves || []);
   changed(offer);
 }
 
-/** The offer's facts still empty filled from its game in bgg.json (the blurb, players…): -> how many were filled. */
-export function fillFacts(offer) {
-  const game = offer.bggId && state.bgg.items[offer.bggId];
-  if (!game) return 0;
-  const about = (offer.about ||= {});
-  let n = 0;
-  for (const [k, v] of Object.entries(aboutGame(game)))
-    if (v && !String(about[k] ?? "").trim()) {
-      about[k] = v;
-      n++;
-    }
-  if (n) changed(offer);
-  return n;
+/** Your offers not sold out brought up to date with your collection (auto.js: all you didn't type yourself). */
+export function refreshOffers() {
+  let any = false;
+  for (const o of Object.values(offers()))
+    if (refreshOffer(o, toRaw(state.bgg), state.settings.sleeves || [])) any = true;
+  if (any) persist.quiet();
 }
+
+/** You changed one of the values that follow your collection (auto.js): it stays as you typed it. */
+export function typed(offer, key) {
+  typeOver(offer, key);
+  changed(offer);
+}
+
+/** Values of an offer follow your collection again. */
+export function backToAuto(offer, ...keys) {
+  untype(offer, keys, toRaw(state.bgg), state.settings.sleeves || []);
+  changed(offer);
+}
+
+/** The plays logged of what the offer sells. */
+export const playsLogged = (offer) => {
+  dataVersion.value;
+  return autoOf(offer, toRaw(state.bgg), []).plays;
+};
 
 /** Offers you deleted (sell.json `trash`), newest first. */
 export const trashed = () =>
@@ -284,9 +316,49 @@ export const suggestedPrice = (offer) => {
 export function asPortalGets(thing, template, portal, lang) {
   const conv = priceConverter();
   const to = { currency: portalCurrency(portal, mainCurrency()), lang, convert: (a, f, t) => conv(a, f, t).value };
-  if (template.kind === "list") return { ...thing, offers: thing.offers.map((o) => offerFor(inParts(o), to)) };
+  if (template.kind === "list")
+    return {
+      ...thing,
+      offers: thing.offers.map((o) => offerFor(inParts(o), to)),
+      deliveries: offerFor({ deliveries: carriersSaid(carriers()) }, to).deliveries,
+    };
   // read through the reactive offer: the preview follows your changes
-  return offerFor(inParts(thing), to);
+  return offerFor({ ...inParts(thing), deliveries: deliveriesSaid(thing, carriers(), parcel(thing)) }, to);
+}
+
+/** Where an offer's text is shown and edited (sections/filled.js): the preview's portal, in the language it shows. */
+export function placeOf(portal, lang) {
+  const template = toRaw(sellTemplate("sell"));
+  return offerAt(template, portal?.id || "", lang, (offer) => {
+    const got = portal ? asPortalGets(offer, template, portal, lang) : offer;
+    const x = renderCtx(lang).inLang(lang, got);
+    return offerScope(x.offer, template, x.ctx, { portal, lang });
+  });
+}
+
+/** What of your collection the offer could sell too: the game's own things and your inserts for it that it doesn't list. */
+export function couldAdd(offer) {
+  dataVersion.value;
+  const db = toRaw(state.bgg);
+  if (!offer.bggId || !db.items[offer.bggId]) return [];
+  const models = features().myModels ? state.models : [];
+  const all = newOffer(db, { bggId: offer.bggId, name: offer.game }, { id: "", models, sleeves: [] }).items;
+  const listed = new Set((offer.items || []).map((x) => x.ref));
+  const inserts = insertsFor(models, db.items[offer.bggId]);
+  return [
+    ...all.filter((x) => x.ref && !listed.has(x.ref)).map((x) => ({ key: x.ref, kind: x.kind, name: x.name, item: x })),
+    ...inserts
+      .filter((x) => !(offer.inserts || []).some((y) => y.model === x.model))
+      .map((x) => ({ key: `insert:${x.model}`, kind: "insert", name: x.name, insert: x })),
+  ];
+}
+
+/** An offer's own choice for a carrier (delivery.js: on, size, price); undefined goes back to what's suggested. */
+export function setDelivery(offer, id, change) {
+  const st = { ...(offer.delivery?.[id] || {}), ...change };
+  for (const k of Object.keys(st)) if (st[k] === undefined) delete st[k];
+  offer.delivery = { ...(offer.delivery || {}), [id]: st };
+  changed(offer);
 }
 
 /** The language the preview shows for a portal: the one picked if the portal gets it, else its first. */
@@ -350,7 +422,7 @@ function factsItem(offer) {
 }
 
 /** Whether a portal's condition is "new": still in shrink, or an insert made for the buyer (a new print). */
-const isNew = (offer) => offer.type === "insert" || offer.inputs?.condition_shrink === true;
+const isNew = (offer) => offer.type === "insert" || offer.played === "new";
 
 /**
  * Put an offer – or, with `list`, the list post of the offers still for sale – up on a portal: its "new offer" page

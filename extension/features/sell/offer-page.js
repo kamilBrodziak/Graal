@@ -9,7 +9,7 @@ await load(new URL("./components/sellOfferPage/sellOfferPage.js", import.meta.ur
 export const page = {
   tag: "g-sell-offer-page",
   open({ params }) {
-    if (sv.id !== params.id) sv.otab = "contents";
+    if (sv.id !== params.id) sv.otab = "offer";
     sv.id = params.id;
   },
 };

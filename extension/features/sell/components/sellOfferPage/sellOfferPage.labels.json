@@ -21,7 +21,14 @@
         "put_noUrl": "{portal} has no \"new offer\" address (Settings › Portals).",
         "put_refused": "Graal can't open {portal}'s pages without your OK.",
         "put_photosNeedOk": "The photos' folder needs your OK first: open the Photos tab and click Allow.",
-        "put_failed": "Couldn't start: {error}"
+        "put_failed": "Couldn't start: {error}",
+        "moreHint": "More",
+        "addNote": "Add a note",
+        "note": "Note",
+        "noteHint": "Only for you: never shown on a portal",
+        "notePlaceholder": "Where it is, who asked…",
+        "removeHint": "To the trash (Sell › Trash brings it back)",
+        "langNote": "Type in the text as the preview's portal gets it. Language: {lang} – pick another portal in the preview for the others."
     },
     "pl": {
         "notFoundHeading": "Nie ma takiej oferty",
@@ -45,6 +52,13 @@
         "put_noUrl": "{portal} nie ma adresu nowego ogłoszenia (Ustawienia › Portale).",
         "put_refused": "Graal nie otworzy stron {portal} bez Twojej zgody.",
         "put_photosNeedOk": "Folder zdjęć potrzebuje najpierw Twojej zgody: otwórz kartę Zdjęcia i kliknij Zezwól.",
-        "put_failed": "Nie udało się zacząć: {error}"
+        "put_failed": "Nie udało się zacząć: {error}",
+        "moreHint": "Więcej",
+        "addNote": "Dodaj notatkę",
+        "note": "Notatka",
+        "noteHint": "Tylko dla Ciebie: nigdy nie trafia na portal",
+        "notePlaceholder": "Gdzie leży, kto pytał…",
+        "removeHint": "Do kosza (Sprzedaż › Kosz ją przywraca)",
+        "langNote": "Pisz w tekście takim, jaki dostaje portal z podglądu. Język: {lang} – inne po wybraniu innego portalu w podglądzie."
     }
 }

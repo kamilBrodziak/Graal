@@ -1,0 +1,15 @@
+<template g:for={rows} g:item="r" key={r.id}>
+    <label class="it" g:if={r.isYes} data-input={r.id}>
+        <input type="checkbox" checked={r.yes} onchange={tick} />
+        <span class="txt">{r.label}</span>
+        <span class="badge accent" g:if={r.auto} title={labels.autoHint}>{labels.auto}</span>
+        <span class="badge" g:if={r.elsewhere} title={labels.elsewhereHint}>{labels.elsewhere}</span>
+        <button type="button" class="link small" g:if={r.canAuto} title={labels.backToAuto} onclick={tickAuto}>↺</button>
+    </label>
+    <label class="fld" g:elseif={r.isLong}><span class="lab"><span>{r.label}</span></span>
+        <textarea rows="3" value={r.value} placeholder={r.placeholder} oninput={setText}></textarea>
+    </label>
+    <label class="fld" g:else><span class="lab"><span>{r.label}</span></span>
+        <input type="text" value={r.value} placeholder={r.placeholder} oninput={setText} />
+    </label>
+</template>

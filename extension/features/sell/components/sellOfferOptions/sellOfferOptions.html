@@ -1,0 +1,42 @@
+<div class="sec">
+    <p class="sum"><span class="muted sumtext">{summary}</span> <button type="button" class="link change"
+                onclick={flip}>{openLabel}</button></p>
+    <div class="more" g:if={open}>
+        <div class="f3">
+            <div class="fld">
+                <span class="lab"><span>{labels.copies}</span></span>
+                <input type="number" min="1" step="1" class="copies" value={copies} disabled={unlimited} oninput={setCopies} />
+            </div>
+            <div class="fld" g:if={toOrder}>
+                <span class="lab"><span>{labels.days}</span></span>
+                <input type="number" min="1" step="1" class="days" value={days} placeholder={labels.daysPlaceholder} oninput={setDays} />
+            </div>
+            <div class="fld">
+                <span class="lab"><span>{labels.sum}</span></span>
+                <input type="number" min="0" step="any" class="itemsum" value={price.sum} title={labels.sumHint} oninput={setSum} />
+            </div>
+        </div>
+        <div class="switches">
+            <g-switch-toggle class="unlimited" checked={unlimited} label={labels.unlimited} hint={labels.unlimitedHint}
+                             onchange={setUnlimited}></g-switch-toggle>
+            <g-switch-toggle class="toorder" checked={toOrder} label={labels.toOrder} hint={labels.toOrderHint} onchange={setToOrder}>
+            </g-switch-toggle>
+            <g-switch-toggle class="setonly" checked={offer.setOnly} label={labels.setOnly} hint={labels.setOnlyHint} onchange={setSetOnly}>
+            </g-switch-toggle>
+            <g-switch-toggle checked={offer.allIn} label={labels.allIn} hint={labels.allInHint} onchange={setAllIn}></g-switch-toggle>
+        </div>
+        <div class="f2">
+            <div class="fld">
+                <span class="lab"><span>{labels.exchange}</span></span>
+                <select class="exchange" value={offer.exchange} onchange={pickExchange}>
+                    <option g:for={modes} g:item="m" key={m.id} value={m.id}>{m.label}</option>
+                </select>
+            </div>
+            <div class="fld" g:if={wants}>
+                <span class="lab"><span>{labels.wanted}</span></span>
+                <input type="text" name="wanted" value={offer.wanted} placeholder={labels.wantedPlaceholder} oninput={setWanted} />
+            </div>
+        </div>
+        <p class="hint" g:if={stockNote}>{stockNote}</p>
+    </div>
+</div>

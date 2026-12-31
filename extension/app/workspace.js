@@ -57,6 +57,7 @@ export async function loadData(store, { modelId } = {}) {
     sellTemplates: sellTemplates.length ? sellTemplates : [defaultSellTemplate()],
     listTemplates: listTemplates.length ? listTemplates : [defaultListTemplate()],
     portals: { portals: {}, ...((await store.file("portals.json").read()) || {}) },
+    delivery: { carriers: {}, ...((await store.file("delivery.json").read()) || {}) },
     sell: sellOffers((await store.file("sell.json").read()) || {}, settings.currency),
     inserts: { inserts: {}, ...((await store.file("inserts.json").read()) || {}) },
     earnings: { ...emptyBook(), ...((await store.file("earnings.json").read()) || {}) },

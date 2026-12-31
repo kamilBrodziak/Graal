@@ -1,0 +1,449 @@
+{
+  "packing": 2,
+  "carriers": [
+    {
+      "id": "inpostLocker",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "locker",
+      "name": "InPost parcel locker",
+      "names": {
+        "pl": "Paczkomat InPost"
+      },
+      "checked": "2026-03-01",
+      "kg": 25,
+      "on": true,
+      "sizes": [
+        {
+          "id": "A",
+          "name": "A",
+          "box": [8, 38, 64],
+          "price": 16.49
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "box": [19, 38, 64],
+          "price": 18.49
+        },
+        {
+          "id": "C",
+          "name": "C",
+          "box": [41, 38, 64],
+          "price": 20.49
+        }
+      ]
+    },
+    {
+      "id": "inpostCourier",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "InPost courier",
+      "names": {
+        "pl": "Kurier InPost"
+      },
+      "checked": "2026-03-01",
+      "kg": 25,
+      "sizes": [
+        {
+          "id": "A",
+          "name": "A",
+          "box": [8, 38, 64],
+          "price": 19.49
+        },
+        {
+          "id": "B",
+          "name": "B",
+          "box": [19, 38, 64],
+          "price": 20.49
+        },
+        {
+          "id": "C",
+          "name": "C",
+          "box": [41, 38, 64],
+          "price": 25.49
+        },
+        {
+          "id": "D",
+          "name": "D",
+          "box": [50, 50, 80],
+          "price": 36.49
+        }
+      ]
+    },
+    {
+      "id": "orlen",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "locker",
+      "name": "Orlen Paczka",
+      "checked": "2026-08-17",
+      "kg": 20,
+      "sizes": [
+        {
+          "id": "S",
+          "name": "S",
+          "box": [8, 38, 60],
+          "price": 13.49
+        },
+        {
+          "id": "M",
+          "name": "M",
+          "box": [19, 38, 60],
+          "price": 14.49
+        },
+        {
+          "id": "L",
+          "name": "L",
+          "box": [41, 38, 60],
+          "price": 15.49
+        }
+      ]
+    },
+    {
+      "id": "dpdLocker",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "locker",
+      "name": "DPD parcel locker",
+      "names": {
+        "pl": "Automat DPD Pickup"
+      },
+      "checked": "2026-12-31",
+      "kg": 20,
+      "sizes": [
+        {
+          "id": "kg0.5",
+          "name": "≤ 0.5 kg",
+          "box": [41, 59, 38],
+          "kg": 0.5,
+          "price": 12.99
+        },
+        {
+          "id": "kg1",
+          "name": "≤ 1 kg",
+          "box": [41, 59, 38],
+          "kg": 1,
+          "price": 13.99
+        },
+        {
+          "id": "kg3",
+          "name": "≤ 3 kg",
+          "box": [41, 59, 38],
+          "kg": 3,
+          "price": 15.99
+        },
+        {
+          "id": "kg5",
+          "name": "≤ 5 kg",
+          "box": [41, 59, 38],
+          "kg": 5,
+          "price": 17.99
+        },
+        {
+          "id": "kg10",
+          "name": "≤ 10 kg",
+          "box": [41, 59, 38],
+          "kg": 10,
+          "price": 21.99
+        },
+        {
+          "id": "kg20",
+          "name": "≤ 20 kg",
+          "box": [41, 59, 38],
+          "kg": 20,
+          "price": 26.99
+        }
+      ]
+    },
+    {
+      "id": "dpdCourier",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "DPD courier",
+      "names": {
+        "pl": "Kurier DPD"
+      },
+      "checked": "2026-12-31",
+      "kg": 20,
+      "sizes": [
+        {
+          "id": "kg1",
+          "name": "≤ 1 kg",
+          "box": [41, 59, 38],
+          "kg": 1,
+          "price": 16.99
+        },
+        {
+          "id": "kg3",
+          "name": "≤ 3 kg",
+          "box": [41, 59, 38],
+          "kg": 3,
+          "price": 18.99
+        },
+        {
+          "id": "kg5",
+          "name": "≤ 5 kg",
+          "box": [41, 59, 38],
+          "kg": 5,
+          "price": 21.99
+        },
+        {
+          "id": "kg10",
+          "name": "≤ 10 kg",
+          "box": [41, 59, 38],
+          "kg": 10,
+          "price": 25.99
+        },
+        {
+          "id": "kg20",
+          "name": "≤ 20 kg",
+          "box": [41, 59, 38],
+          "kg": 20,
+          "price": 31
+        }
+      ]
+    },
+    {
+      "id": "dhlLocker",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "locker",
+      "name": "DHL parcel locker",
+      "names": {
+        "pl": "Automat DHL BOX 24/7"
+      },
+      "checked": "2026-12-31",
+      "kg": 25,
+      "sizes": [
+        {
+          "id": "XS",
+          "name": "XS",
+          "box": [8, 26, 35],
+          "kg": 1,
+          "price": 9.9
+        },
+        {
+          "id": "S",
+          "name": "S",
+          "box": [8, 38, 64],
+          "price": 14.5
+        },
+        {
+          "id": "M",
+          "name": "M",
+          "box": [15, 38, 64],
+          "price": 17.5
+        },
+        {
+          "id": "L",
+          "name": "L",
+          "box": [41, 38, 64],
+          "price": 19
+        }
+      ]
+    },
+    {
+      "id": "dhlCourier",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "DHL courier",
+      "names": {
+        "pl": "Kurier DHL"
+      },
+      "checked": "2026-12-31",
+      "kg": 31.5,
+      "sizes": [
+        {
+          "id": "XS",
+          "name": "XS",
+          "box": [8, 10, 25],
+          "kg": 1,
+          "price": 18.6
+        },
+        {
+          "id": "S",
+          "name": "S",
+          "box": [8, 38, 64],
+          "kg": 25,
+          "price": 20.8
+        },
+        {
+          "id": "M",
+          "name": "M",
+          "box": [15, 38, 64],
+          "kg": 25,
+          "price": 23.9
+        },
+        {
+          "id": "L",
+          "name": "L",
+          "box": [41, 38, 64],
+          "kg": 25,
+          "price": 37.5
+        },
+        {
+          "id": "XL",
+          "name": "XL",
+          "box": [40, 60, 80],
+          "price": 41
+        },
+        {
+          "id": "XXL",
+          "name": "XXL",
+          "box": [60, 60, 120],
+          "price": 57
+        }
+      ]
+    },
+    {
+      "id": "glsPoint",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "locker",
+      "name": "GLS pickup point",
+      "names": {
+        "pl": "Punkt GLS"
+      },
+      "checked": "2025-07-01",
+      "kg": 20,
+      "sizes": [
+        {
+          "id": "XS",
+          "name": "XS",
+          "box": [6, 25, 35],
+          "price": 12.99
+        },
+        {
+          "id": "S",
+          "name": "S",
+          "box": [8, 38, 60],
+          "price": 13.99
+        },
+        {
+          "id": "M",
+          "name": "M",
+          "box": [19, 38, 60],
+          "price": 15.99
+        },
+        {
+          "id": "L",
+          "name": "L",
+          "box": [41, 38, 60],
+          "price": 25.99
+        }
+      ]
+    },
+    {
+      "id": "glsCourier",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "GLS courier",
+      "names": {
+        "pl": "Kurier GLS"
+      },
+      "checked": "2025-07-01",
+      "kg": 31.5,
+      "girth": 300,
+      "sizes": [
+        {
+          "id": "XS",
+          "name": "XS",
+          "box": [6, 25, 35],
+          "price": 15.99
+        },
+        {
+          "id": "S",
+          "name": "S",
+          "box": [8, 38, 60],
+          "price": 16.99
+        },
+        {
+          "id": "M",
+          "name": "M",
+          "box": [19, 38, 60],
+          "price": 18.99
+        },
+        {
+          "id": "L",
+          "name": "L",
+          "box": [41, 38, 60],
+          "price": 28.99
+        },
+        {
+          "id": "XL",
+          "name": "XL",
+          "box": [80, 80, 200],
+          "price": 44.99
+        }
+      ]
+    },
+    {
+      "id": "ups",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "UPS courier",
+      "names": {
+        "pl": "Kurier UPS"
+      },
+      "checked": "2026-12-31",
+      "kg": 30,
+      "volumetric": 5000,
+      "sizes": [
+        {
+          "id": "kg1",
+          "name": "≤ 1 kg",
+          "kg": 1,
+          "price": 27.57
+        },
+        {
+          "id": "kg5",
+          "name": "≤ 5 kg",
+          "kg": 5,
+          "price": 29.06
+        },
+        {
+          "id": "kg10",
+          "name": "≤ 10 kg",
+          "kg": 10,
+          "price": 30.13
+        },
+        {
+          "id": "kg20",
+          "name": "≤ 20 kg",
+          "kg": 20,
+          "price": 34.31
+        },
+        {
+          "id": "kg30",
+          "name": "≤ 30 kg",
+          "kg": 30,
+          "price": 98.68
+        }
+      ]
+    },
+    {
+      "id": "fedex",
+      "country": "PL",
+      "currency": "PLN",
+      "kind": "courier",
+      "name": "FedEx courier",
+      "names": {
+        "pl": "Kurier FedEx"
+      },
+      "checked": "",
+      "sizes": [
+        {
+          "id": "parcel",
+          "name": "",
+          "price": null
+        }
+      ]
+    }
+  ]
+}

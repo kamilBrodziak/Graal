@@ -201,6 +201,10 @@ export function newOffer(
     exchange: "no",
     wanted: "",
     inputs: {},
+    // what you changed yourself of what follows your collection (auto.js), and what it says of its plays
+    typed: {},
+    played: "",
+    plays: 0,
     sections: {},
     photos: { folder: "", order: [], excluded: [] },
     listings: {},
@@ -259,6 +263,20 @@ export function offerFor(offer, { currency, lang = "en", convert = (a) => a }) {
   };
   return {
     ...offer,
+    // how it's sent (delivery.js deliveriesSaid), each carrier's price in its own currency
+    deliveries: (offer.deliveries || []).map((/** @type {any} */ d) => ({
+      id: d.id,
+      name: d.names?.[lang] || d.name,
+      size: d.size,
+      price:
+        d.amount === null
+          ? ""
+          : money(
+              d.currency === currency ? d.amount : Math.round(convert(d.amount, d.currency, currency)),
+              currency,
+              lang,
+            ),
+    })),
     items: (offer.items || []).map((/** @type {any} */ it) => ({ ...it, price: word(it.price) })),
     price: { ...offer.price, total: word(offer.price?.amount), sum: word(offer.price?.sum) },
     sales: salesOf(offer).map((/** @type {any} */ x) => ({ ...x, price: word(x.amount) })),

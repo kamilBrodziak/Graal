@@ -15,6 +15,7 @@ offers.js            sell offers (pure): newOffer (from the collection, per offe
                      what it holds, its sleeves –),
                      offerSleeves, insertsFor, aboutGame, offersList (for sale newest first, then sold out),
                      offerState, offerName
+auto.js              (pure) what an offer has by itself from the collection until it sells: facts, languages, sleeves, plays
 sale-materials.js    the insert and sleeves that went with a sale, and their cost
 sale-data.js         a sale as the forms record it: its lines, its cost, the collection following it (games/pieces.js)
 stock.js             (pure) copies and sales: copiesOf / copiesLeft (null: unlimited), soldOut, lastSale
@@ -45,14 +46,21 @@ sections/            the sell offer and list post templates as section templates
                      (renderSell: an offer or list post for a portal – per section, per language, the text style;
                      offerTitle), convert.js (an old versioned template -> sections), migrate.js (offers' ticks,
                      prices and variables -> inputs; their own texts -> own section text)
-offer-sections.js    an offer's Description sections: the ones for its type, the inputs each shows, picking one
+offer-sections.js    an offer's sections: the ones for its type, the inputs each shows (usedInputs: only those that change what
+                     this offer says), its condition and delivery sections, offerTodo (what's open before it goes up)
+delivery.js          (pure) the carriers (delivery.json + yours), a parcel from the box, the size it needs, an offer's deliveries
+delivery.json        the built-in carriers: sizes, prices and the day they're from
+sections/filled.js   what's typed in an offer's finished text, put where it belongs (on top of models/sections/filled.js)
+sections/labels.js   the ticks' names that lost their facts ("👥 … players") put right at start-up
+sections/deliveries.js  the move of the old "InPost" and "Courier" ticks to the carriers, once (backups/before-delivery/)
 consider.js          Consider selling (pure): the score of an owned game, its factors, rules, the list (below)
 consider-data.js     its games worked out from bgg.json, the formula (settings.json), the games kept (sell.json `keep`)
 components/          sellPage (the offers, New offer – games you own, Want to sell first –, the List post tab), sellOfferPage (an
-                     offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferContents, sellOfferPrice
-                     – amount, currency, exchange, notes –, sellOfferDetails – facts, a sellOfferSection card per
-                     template section (on / off, its ticks and prices, Edit for this offer) –,
-                     sellOfferPhotos, sellOfferListings – listings, and the sales to correct or remove),
+                     offer, laid out like the model page: sellOfferRail – its tabs –, sellOfferListings on top – where it's
+                     listed, its sales –; Offer: sellOfferPrice, sellOfferContents – a chip per item –,
+                     sellOfferCondition, sellOfferDelivery, sellOfferOptions – copies, set, exchange –, sellOfferTodo;
+                     Description: a sellOfferSection per template section, its finished text to type in, its ticks and
+                     facts as fields in ⋯; sellOfferPhotos; sellOfferInputs: a section's ticks and texts),
                      sellSaleDialog (Record a sale…, on the offer's page and in the list: sellSaleForm as a popup), sellPreview (an offer or the list post
                      per portal, with Copy); sellConsider (the lists), sellConsiderRow (a game: reasons, score, open: its
                      factors), sellFormula (⚙ What counts: a popover)
@@ -67,6 +75,10 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
   folder's handle in IndexedDB), `listings: { <portal>: { url, at } }`, `notes` (yours, never rendered).
 - Types (`type`): game, expansion (sold without its base game), accessories, insert. Changing it on the offer's page
   asks whether to start the contents again (`restartOffer`).
+- **It follows the collection** (auto.js `refreshOffer`, on opening the Sell pages and after any change of the data; state.js
+  `followCollection` at start-up for offers from before): `about`, each item's `lang` (your edition's), `sleeves`, `plays` (the
+  number logged) and `played` (exact, rough, new, none; "": not known, the page asks). What you changed is noted in `typed` and
+  never written over; ↺ drops the note. A sold out offer stays as it was sold. BGG's description goes only into English listings.
 - Copies and sales (stock.js): `copies` (a number; null: unlimited – you can get or make more; offers from before:
   1), `toOrder` + `days` (made to order, ready in so many days), `sales: [{ id, at, amount, paid, went }]` (a copy sold
   each, `went`: what of the offer went with it and how many, recorded by `recordSales`: several at once, and ending the offer – features/earnings/README.md; `paid`: an insert's filament for every copy, another offer's cost only when you bought as many as it sells). An insert offer
@@ -80,11 +92,21 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
   `price.total` / `.sum`, `items[].price` and `sales[].price` as text. Offers saved with text prices get numbers when
   read (`upgradeOffer`, app/workspace.js).
 - What you set on an offer for the template is `inputs: { <input id>: value }` – the ticks (`condition_shrink`: true),
-  a delivery's price (`delivery_inpost_price`), your own variables (`city`) –: the template's defaults until you change
-  them on the offer's Description tab. `sections: { <section id>: { off?, show?, text?, langs?, variants?, base? } }`:
-  a section switched off (or on, one the template has off), or the offer's own text (**Edit for this offer**; `base`:
+  your own variables (`city`) –: the template's defaults until you change
+  them on the offer. `sections: { <section id>: { off?, show?, text?, langs?, variants?, base? } }`:
+  a section switched off (or on, one the template has off), or the offer's own text (typed on Description; `base`:
   the template's text it was copied from – the page says when the template changed since).
 - The list post (Sell › List post) is every offer not sold out, rendered with the list post template.
+
+## Delivery
+
+- delivery.json in the config folder: `{ packing, carriers: { <id>: { …changes } } }` – a built-in carrier's changed fields, or a
+  whole carrier of yours; `removed`: taken off the list. An update of Graal brings new prices, never over yours.
+- An offer keeps only what you picked: `delivery: { <carrier id>: { on?, size?, price? } }`; the rest is worked out when shown: the
+  parcel (the largest box plus room for packing, the weights) and the smallest size it fits, a heavier tier only by a known weight.
+- The templates list them with `[each=deliveries as=method]` (name, size, price); empty on a portal that handles delivery
+  (Allegro Lokalnie, Vinted, eBay), where an `[if=controlled]` line says the shipping options and prices are in the listing.
+- Carriers without a price yet (FedEx: its prices need an account) are listed without one. Newer prices: change delivery.json and its `checked` day.
 
 ## Consider selling (Sell › Consider selling)
 
@@ -123,10 +145,13 @@ folderRef?, order, excluded }` (like a model's files: models/folders.js – a pa
   (`sec.langs.pl`: a portal in Polish gets it) and a portal's own (`sec.variants[portal]`, first); `on`: the portals
   a section shows on; `types`: the offer types it's for (none: every type).
 - Inputs come from the old template's phrases: a tick each (`<section>_<item>`, `i18n.pl.label` its Polish words; a
-  label with `{{facts}}` shows the offer's), a delivery method's price beside its tick (`price: true`), your variables.
+  label with `{{facts}}` shows the offer's), a price beside its tick (`price: true`: personal pickup's), your variables.
 - What the old section kinds did is in the text now: a section a portal's own form asks for is in
   `[if=!asksPrice]` / `asksCondition` / `asksExchange`; a delivery method on a portal that handles delivery in
   `[if=controlled]`; an item for some offer types in `[if=isGame]`… sections/scope.js gives every value.
+- Plays: `played` (what the offer says; "unplayed" for exactly 0), `plays`, `timesPlayed` ("4 times", "5 partii").
+  sections/played.js moves a template with the old ticks (New in shrink, Played a few times) to them, once. An input with
+  `auto: "sleeves"` (Cards sleeved) is ticked when the offer lists sleeves and isn't new.
 - render.js: a section of one line goes after its heading ("💰 **Price:** 250 zł"; `inlined`: a paragraph line, one
   list item, or a few short items joined with commas); plain text in the portal's text style (engine/output.js
   `toStyledText`: headings in capitals or underlined, the icons, the bullet); a portal with several languages gets the

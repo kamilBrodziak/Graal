@@ -1,5 +1,5 @@
-// <g-sell-offer-rail offer={offer}>: the offer page's left column – its tabs (what it sells, price, description,
-// photos, listings), each with what it holds so far (how many items, the price, where it's listed); under Description
+// <g-sell-offer-rail offer={offer}>: the offer page's left column – its tabs (the offer: price, contents, condition,
+// delivery; description; photos), with the price asked; under Description
 // the outline of its sections (the one you're on marked, the ones off for this offer struck through – pick one to
 // bring it up in the form).
 import { Component, prop, format } from '../../../../core/ui/component/component.js';
@@ -47,13 +47,10 @@ export class SellOfferRail extends Component {
 
     get tabs() {
         const o = this.offer;
-        const st = offerState(o);
         const counts = {
-            contents: String((o.items || []).length + (o.inserts || []).length),
-            price: moneyText(o.price?.amount, o.price?.currency),
-            listings: st.sold ? this.labels.sold : st.listed ? String(st.listed) : '',
+            offer: moneyText(o.price?.amount, o.price?.currency),
         };
-        return OFFER_TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id] || '', warn: id === 'price' && !counts.price }));
+        return OFFER_TABS.map(id => ({ id, label: this.labels[`tab_${id}`], count: counts[id] || '', warn: id === 'offer' && !counts.offer }));
     }
 
     get state() {

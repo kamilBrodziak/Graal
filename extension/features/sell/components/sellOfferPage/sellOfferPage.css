@@ -2,3 +2,27 @@ g-confirm-bar {
     display: block;
     margin-bottom: var(--space-3);
 }
+
+/* the private note, under the name on every tab: a few lines of it until you're in it */
+.note {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    margin: 0 0 var(--space-4);
+    font-size: var(--font-size-md);
+}
+.note textarea {
+    flex: 1;
+    min-height: 0;
+    max-height: 4.5lh;
+    padding: var(--space-half) 0;
+    border-color: transparent transparent var(--color-border);
+    border-radius: var(--radius-sm);
+    background: none;
+    resize: none;
+    field-sizing: content;
+}
+.note textarea:focus {
+    max-height: 40vh;
+    border-color: var(--color-accent);
+}

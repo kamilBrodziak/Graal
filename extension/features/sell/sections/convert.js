@@ -235,7 +235,7 @@ function forTypes(it, bb) {
 }
 
 /** A phrase that is only a fact: its input is named after it (in English; the Polish version gets its own). */
-const FACT_NAMES = { blurb: { en: "About the game (BGG's description)", pl: "O grze (opis z BGG)" } };
+export const FACT_NAMES = { blurb: { en: "About the game (BGG's description)", pl: "O grze (opis z BGG)" } };
 /** The label of a phrase's input: its words, short (an offer's page puts its facts in the {{variables}}). @param {string} text */
 const labelOf = (text) => {
   const words = short(stripMd(text || "").replace(/\{\{(\w+)\?\}\}/g, "{{$1}}"));

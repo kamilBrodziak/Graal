@@ -7,10 +7,10 @@
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { sellTemplate } from '../../../../app/state.js';
-import { sv, offers, offerShown, shownOffers, findGames, createOffer, allPortals, listPost, moneyText, coverOf, trashed, restoreOffer, portals, startFill } from '../../sell-data.js';
+import { sv, offers, offerShown, shownOffers, findGames, createOffer, allPortals, listPost, moneyText, coverOf, trashed, restoreOffer, portals, startFill, refreshOffers } from '../../sell-data.js';
 import { offerState, offerName, OFFER_TYPES } from '../../offers.js';
 import { statusBadgeList } from '../../../games/badges.js';
-import { rs, features } from '../../../../app/reactive-state.js';
+import { rs, features, dataVersion } from '../../../../app/reactive-state.js';
 
 export class SellPage extends Component {
     static sheets = ['../../../models/components/page.css'];
@@ -66,6 +66,11 @@ export class SellPage extends Component {
 
     get noTrash() {
         return !this.trashRows.length;
+    }
+
+    connectedCallback() {
+        // the offers follow your collection, a sync while the page is open too
+        this.watch(() => dataVersion.value, refreshOffers, { now: true });
     }
 
     restore(e, { r }) {

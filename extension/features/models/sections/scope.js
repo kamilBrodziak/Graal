@@ -13,7 +13,7 @@ import { itemDefault, plansFor, planVars, sortedUpdates } from "../template/mode
  * @typedef {{ id: string, type: "text" | "number" | "yesno" | "list", as?: string, link?: boolean,
  *   fields?: { id: string, type: "text" | "number" | "yesno" | "list", fields?: { id: string, type: string }[] }[] }} VarDef
  * @typedef {{ id: string, label: string, kind: "text" | "longtext" | "yesno" | "lines", default?: any,
- *   when?: string, suggestions?: string[], i18n?: Record<string, any>, price?: boolean,
+ *   when?: string, auto?: string, suggestions?: string[], i18n?: Record<string, any>, price?: boolean,
  *   legacy?: { var?: string, sec?: string, item?: string, custom?: boolean, text?: boolean } }} InputDef
  */
 

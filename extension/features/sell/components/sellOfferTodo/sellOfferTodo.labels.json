@@ -1,0 +1,24 @@
+{
+    "en": {
+        "heading": "Before you put it up",
+        "todo_price": "No price yet",
+        "todo_photos": "No photos yet",
+        "addPhotos": "Add photos",
+        "todo_plays": "Say how much it was played",
+        "todo_complete": "“{name}”: is it?",
+        "itIs": "Yes",
+        "itIsnt": "No, leave it out",
+        "todo_sizes": "No size or price for: {name}"
+    },
+    "pl": {
+        "heading": "Zanim wystawisz",
+        "todo_price": "Brak ceny",
+        "todo_photos": "Brak zdjęć",
+        "addPhotos": "Dodaj zdjęcia",
+        "todo_plays": "Podaj, ile była grana",
+        "todo_complete": "„{name}”: zgadza się?",
+        "itIs": "Tak",
+        "itIsnt": "Nie, pomiń",
+        "todo_sizes": "Brak gabarytu albo ceny: {name}"
+    }
+}

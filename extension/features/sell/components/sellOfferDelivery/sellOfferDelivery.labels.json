@@ -1,0 +1,36 @@
+{
+    "en": {
+        "heading": "Delivery",
+        "none": "Nothing chosen",
+        "change": "Change",
+        "done": "Done",
+        "auto": "auto",
+        "autoHint": "The smallest size the box fits, with room for packing",
+        "backToAuto": "Back to the suggested size and its price",
+        "price": "Price",
+        "parcel": "The parcel: about {box}, {kg} kg (from BGG's box size, with room for packing).",
+        "parcelNoKg": "The parcel: about {box} (from BGG's box size, with room for packing; its weight isn't known).",
+        "noBox": "The box's size isn't known: pick a size.",
+        "tooBig": "the box is too big for it",
+        "pickSize": "Pick a size",
+        "upTo": "up to {kg} kg",
+        "settings": "Carriers and prices: Settings › Delivery"
+    },
+    "pl": {
+        "heading": "Wysyłka",
+        "none": "Nic nie wybrano",
+        "change": "Zmień",
+        "done": "Gotowe",
+        "auto": "auto",
+        "autoHint": "Najmniejszy gabaryt, w który wejdzie pudełko z opakowaniem",
+        "backToAuto": "Wróć do proponowanego gabarytu i jego ceny",
+        "price": "Cena",
+        "parcel": "Paczka: około {box}, {kg} kg (z rozmiaru pudełka na BGG, z miejscem na opakowanie).",
+        "parcelNoKg": "Paczka: około {box} (z rozmiaru pudełka na BGG, z miejscem na opakowanie; waga nieznana).",
+        "noBox": "Rozmiar pudełka nieznany: wybierz gabaryt.",
+        "tooBig": "pudełko jest za duże",
+        "pickSize": "Wybierz gabaryt",
+        "upTo": "do {kg} kg",
+        "settings": "Przewoźnicy i ceny: Ustawienia › Wysyłka"
+    }
+}

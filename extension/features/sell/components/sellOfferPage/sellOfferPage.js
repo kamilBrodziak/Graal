@@ -1,20 +1,27 @@
-// <g-sell-offer-page>: an offer's page (#/sell/<id>) – what it sells, its price and exchange, the photos (from a folder),
-// where it's listed and its sales, beside the preview as each portal gets it. Record a sale… opens the form as a popup
-// (while there's a copy left to sell). Every change is saved by itself;
-// Delete asks first.
+// <g-sell-offer-page>: an offer's page (#/sell/<id>) – where it's listed and its sales on top, then its tabs (the offer:
+// price, contents, condition, delivery; its description, typed in its finished text; the photos, from a folder) beside
+// the preview as each portal gets it. Your private note is under the name (never on a portal); Record a sale… opens the
+// form as a popup (while there's a copy left to sell); ⋯ has Add a note and Delete, which asks first. Every change is saved
+// by itself.
 import { Component, format } from '../../../../core/ui/component/component.js';
 import { fmtDate, toast } from '../../../../core/ui/dom.js';
 import { teachStatus } from '../../teaching.js';
 import { sellTemplate } from '../../../../app/state.js';
-import { sv, current, removeOffer, OFFER_TABS, portals, startFill } from '../../sell-data.js';
+import { sv, current, changed, removeOffer, OFFER_TABS, portals, langFor, startFill, refreshOffers } from '../../sell-data.js';
+import { langLabel } from '../../../../core/lang.js';
 import { offerName } from '../../offers.js';
 import { soldOut } from '../../stock.js';
-import { pickOfferSection } from '../../offer-sections.js';
+import { dataVersion } from '../../../../app/reactive-state.js';
+import { offerSections, pickOfferSection } from '../../offer-sections.js';
 
 export class SellOfferPage extends Component {
     static sheets = ['../../../models/components/page.css'];
     asking = false;
     selling = false;
+    /** you're in the note (empty too): it stays shown */
+    inNote = false;
+    /** asked for in ⋯: the field gets the focus */
+    noteAsked = false;
 
     get offer() {
         return current();
@@ -39,6 +46,30 @@ export class SellOfferPage extends Component {
             format(this.labels.created, { date: fmtDate(o.createdAt) }),
             o.updatedAt !== o.createdAt ? format(this.labels.changed, { date: fmtDate(o.updatedAt) }) : '',
         ].filter(Boolean);
+    }
+
+    get noteShown() {
+        return this.inNote || !!(this.offer.notes || '').trim();
+    }
+
+    get moreItems() {
+        return [
+            ...(this.noteShown ? [] : [{ key: 'note', name: this.labels.addNote, sub: this.labels.noteHint }]),
+            { key: 'remove', name: this.labels.remove, sub: this.labels.removeHint, danger: true },
+        ];
+    }
+
+    /** The template's sections for this type of offer. */
+    get sections() {
+        return offerSections(this.offer);
+    }
+
+    /** The text typed is one language's: which one, when the portals get several. */
+    get langNote() {
+        const all = portals();
+        const portal = all.find(p => p.id === sv.pv) || all[0];
+        const several = new Set(all.flatMap(p => p.langs)).size > 1;
+        return portal && several ? format(this.labels.langNote, { lang: langLabel(langFor(portal)) }) : '';
     }
 
     get canSell() {
@@ -78,6 +109,11 @@ export class SellOfferPage extends Component {
         }
     }
 
+    connectedCallback() {
+        // the offers follow your collection, a sync while the page is open too
+        this.watch(() => dataVersion.value, refreshOffers, { now: true });
+    }
+
     openSale() {
         this.selling = true;
     }
@@ -91,8 +127,26 @@ export class SellOfferPage extends Component {
         pickOfferSection(e.detail, { scroll: true });
     }
 
-    askRemove() {
-        this.asking = true;
+    more(e) {
+        if (e.detail === 'remove') this.asking = true;
+        else {
+            this.inNote = true;
+            this.noteAsked = true;
+        }
+    }
+
+    openNote() {
+        this.inNote = true;
+    }
+
+    setNote(e) {
+        this.offer.notes = e.currentTarget.value;
+        changed(this.offer);
+    }
+
+    closeNote() {
+        this.inNote = false;
+        this.noteAsked = false;
     }
 
     cancelAsk() {

@@ -1,0 +1,12 @@
+<div class="warnbox" g:if={rows.length}>
+    <strong>{labels.heading}</strong>
+    <ul>
+        <li g:for={rows} g:item="r" key={r.id} data-todo={r.id}>{r.text}
+            <button type="button" class="link" g:if={r.isPhotos} onclick={openPhotos}>{labels.addPhotos}</button>
+            <template g:if={r.input}>
+                <button type="button" class="link yes" onclick={yes}>{labels.itIs}</button>
+                <button type="button" class="link no" onclick={no}>{labels.itIsnt}</button>
+            </template>
+        </li>
+    </ul>
+</div>

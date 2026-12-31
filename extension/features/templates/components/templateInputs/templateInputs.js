@@ -20,7 +20,7 @@ export class TemplateInputs extends Component {
             isLong: i.kind === 'longtext',
             yes: !!i.default,
             text: typeof i.default === 'string' ? i.default : '',
-            rule: i.when ? format(this.labels.byFiles, { rule: i.when }) : '',
+            rule: i.when ? format(this.labels.byFiles, { rule: i.when }) : i.auto ? this.labels.bySleeves : '',
         }));
     }
 

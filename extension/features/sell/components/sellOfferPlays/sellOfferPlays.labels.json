@@ -1,0 +1,28 @@
+{
+    "en": {
+        "mode_exact": "Exact plays",
+        "mode_rough": "A few plays",
+        "mode_new": "New in shrink",
+        "mode_none": "Don't say",
+        "times": "{n|play|plays}",
+        "auto": "auto",
+        "autoHint": "From the plays logged on BGG, until the offer sells",
+        "backToAuto": "Back to the plays logged on BGG",
+        "ask": "No plays logged: pick what's true. Until you do, the offer says nothing about it.",
+        "logged": "Plays logged on BGG: {n}",
+        "noneLogged": "No plays logged on BGG"
+    },
+    "pl": {
+        "mode_exact": "Liczba partii",
+        "mode_rough": "Kilka partii",
+        "mode_new": "Nowa w folii",
+        "mode_none": "Nie podawaj",
+        "times": "{n|raz|razy}",
+        "auto": "auto",
+        "autoHint": "Z partii zapisanych na BGG, dopóki ogłoszenie się nie sprzeda",
+        "backToAuto": "Wróć do partii zapisanych na BGG",
+        "ask": "Brak zapisanych partii: wybierz, co się zgadza. Do tego czasu ogłoszenie nic o tym nie mówi.",
+        "logged": "Partie zapisane na BGG: {n}",
+        "noneLogged": "Brak partii zapisanych na BGG"
+    }
+}

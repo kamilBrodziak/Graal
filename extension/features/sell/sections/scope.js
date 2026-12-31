@@ -1,11 +1,12 @@
 // @ts-check
 // Section templates (the sell offer and list post templates) · what an offer – or a list post – gives its template:
 // the variables (the catalog the editor offers, by id: the editor's labels name them) and their values for one portal
-// in one language. A template's inputs are what you fill in on each offer (offer.inputs): the phrases ticked, the
-// delivery methods and their prices, your own variables.
-import { tr } from "../../../core/lang.js";
+// in one language. A template's inputs are what you fill in on each offer (offer.inputs): the phrases ticked, personal
+// pickup, your own variables.
+import { BASE, tr } from "../../../core/lang.js";
 import { copiesLeft, soldOut } from "../stock.js";
 import { portalAsks } from "../portals.js";
+import { timesPlayed } from "../auto.js";
 
 /** @typedef {import("../../models/sections/scope.js").VarDef} VarDef @typedef {import("../../models/sections/scope.js").InputDef} InputDef */
 
@@ -25,6 +26,18 @@ const INSERT_FIELDS = /** @type {VarDef["fields"]} */ ([
   { id: "sleeves", type: "text" },
   { id: "url", type: "text" },
 ]);
+
+/** The carriers it's sent with (Settings › Delivery), the size its parcel takes and what that costs. @type {VarDef} */
+const DELIVERIES = {
+  id: "deliveries",
+  type: "list",
+  as: "method",
+  fields: [
+    { id: "name", type: "text" },
+    { id: "size", type: "text" },
+    { id: "price", type: "text" },
+  ],
+};
 
 /** The variables every offer has (the editor's labels name them: var_<id>, field_<id>). @type {VarDef[]} */
 export const OFFER_VARS = [
@@ -72,6 +85,9 @@ export const OFFER_VARS = [
   { id: "designer", type: "text" },
   { id: "publisher", type: "text" },
   { id: "bggUrl", type: "text" },
+  { id: "played", type: "text" },
+  { id: "plays", type: "number" },
+  { id: "timesPlayed", type: "text" },
   { id: "total", type: "text" },
   { id: "sum", type: "text" },
   { id: "bundle", type: "yesno" },
@@ -80,6 +96,7 @@ export const OFFER_VARS = [
   { id: "unlimited", type: "yesno" },
   { id: "toOrder", type: "yesno" },
   { id: "days", type: "number" },
+  DELIVERIES,
   { id: "exchange", type: "text" },
   { id: "wanted", type: "text" },
   { id: "site", type: "text" },
@@ -118,11 +135,15 @@ export const LIST_VARS = [
       },
     ],
   },
+  DELIVERIES,
   { id: "exchange", type: "text" },
   { id: "wanted", type: "text" },
   { id: "site", type: "text" },
   { id: "controlled", type: "yesno" },
 ];
+
+/** The carriers a portal's text names: none where the portal handles sending itself. @param {any} record @param {any} portal */
+const deliveriesFor = (record, portal) => (portal?.delivery === "controlled" ? [] : record.deliveries || []);
 
 /** The portal's own variables: where it goes, whether it handles delivery, what its own form asks for. @param {any} portal */
 const portalScope = (portal) => ({
@@ -168,9 +189,12 @@ export function offerScope(offer, template, ctx, { portal = null, lang }) {
   }));
   const p = offer.price || {};
   const type = offer.type || "game";
+  const plays = Math.max(0, Math.floor(Number(offer.plays)) || 0);
   /** @type {Record<string, any>} */
   const scope = {
     ...offer.about,
+    // BGG's description is in English: a listing in another language gets only one you wrote yourself
+    blurb: lang === BASE || !offer.typed || offer.typed.blurb ? offer.about?.blurb || "" : "",
     game,
     items: items
       .filter((x) => x.kind !== "game")
@@ -201,6 +225,10 @@ export function offerScope(offer, template, ctx, { portal = null, lang }) {
     inserts,
     oneInsert: inserts.length === 1,
     insert: inserts.length === 1 ? inserts[0] : "",
+    // what it says of its plays: exact (their number), unplayed (exactly none), rough, new; "" says nothing
+    played: offer.played === "none" ? "" : offer.played === "exact" && !plays ? "unplayed" : offer.played || "",
+    plays: String(plays),
+    timesPlayed: timesPlayed(plays, lang),
     total: p.total || "",
     sum: p.sum || "",
     bundle: !!p.sum && p.sum !== p.total,
@@ -209,6 +237,7 @@ export function offerScope(offer, template, ctx, { portal = null, lang }) {
     unlimited: left === null,
     toOrder: !!offer.toOrder,
     days: offer.toOrder && Number(offer.days) > 0 ? String(offer.days) : "",
+    deliveries: deliveriesFor(offer, portal),
     exchange: offer.exchange || "",
     wanted: offer.exchange && offer.exchange !== "no" ? offer.wanted || "" : "",
     ...portalScope(portal),
@@ -256,6 +285,7 @@ export function listScope(list, template, ctx, { portal = null }) {
     games: games.join(", "),
     count: String(open.length),
     offers,
+    deliveries: deliveriesFor(list, portal),
     exchange: list.exchange || "",
     wanted: list.exchange && list.exchange !== "no" ? list.wanted || "" : "",
     ...portalScope(portal),
@@ -263,6 +293,9 @@ export function listScope(list, template, ctx, { portal = null }) {
   for (const i of template.inputs || []) scope[i.id] = inputValue(i, list, ctx);
   return scope;
 }
+
+/** Whether a tick follows the offer (its sleeves) and wasn't set on it. @param {any} i @param {any} record */
+export const inputIsAuto = (i, record) => !!i.auto && typeof record.inputs?.[i.id] !== "boolean";
 
 /**
  * An input's value for an offer (or a list post): what it set (offer.inputs), or the input's default; your own
@@ -275,7 +308,9 @@ export function inputValue(i, record, ctx) {
     own !== undefined && own !== null
       ? own
       : i.kind === "yesno"
-        ? !!i.default
+        ? i.auto === "sleeves"
+          ? !!record.sleeves?.length && record.played !== "new"
+          : !!i.default
         : (i.default ?? (i.kind === "lines" ? [] : ""));
   if (Array.isArray(v)) v = v.filter((x) => String(x ?? "").trim());
   if (i.kind !== "yesno" && !String(v ?? "").trim() && ctx.sampleVars?.[i.id]) v = ctx.sampleVars[i.id];

@@ -4,40 +4,77 @@
             </select></span></h3>
     <g-confirm-bar g:if={asking} class="restart" text={askText} points={askPoints} ok={labels.restart} oncancel={keepContents}
                    onconfirm={restart}></g-confirm-bar>
-    <p class="muted" g:if={noItems}>{labels.noItems}</p>
-    <div class="irow" g:for={items} g:item="it" key={it.id}>
-        <select name="kind" value={it.kind} onchange={setItem}>
-            <option g:for={kinds} g:item="k" key={k.id} value={k.id}>{k.label}</option>
-        </select>
-        <input type="text" name="name" class="nm" value={it.name} placeholder={labels.name} oninput={setItem} />
-        <input type="text" name="lang" class="sm" value={it.lang} placeholder={labels.lang} title={labels.langHint} oninput={setItem} />
-        <input type="text" name="note" value={it.note} placeholder={labels.note} title={labels.noteTitle} oninput={setItem} />
-        <input type="number" min="0" step="any" class="sm" g:if={priced} value={it.price} placeholder={currency} title={labels.price}
-               oninput={setItemPrice} />
-        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeItem}>×</button>
+    <p class="muted" g:if={empty}>{labels.noItems}</p>
+    <div class="chips">
+        <span class="cw" g:for={itemChips} g:item="c" key={c.it.id}>
+            <g-popup>
+                <button slot="trigger" type="button" class="chip item" title={c.hint}>{c.name}<span class="muted" g:if={c.more}> ·
+                        {c.more}</span></button>
+                <div class="menu">
+                    <label class="fld"><span class="lab"><span>{labels.name}</span></span>
+                        <input type="text" name="name" value={c.it.name} oninput={setItem} /></label>
+                    <div class="f2">
+                        <label class="fld"><span class="lab"><span>{labels.kind}</span></span><select name="kind" value={c.it.kind}
+                                    onchange={setItem}>
+                                <option g:for={kinds} g:item="k" key={k.id} value={k.id}>{k.label}</option>
+                            </select></label>
+                        <label class="fld"><span class="lab"><span>{labels.lang}</span><button type="button" class="link small r"
+                                        g:if={c.langTyped} title={labels.langAuto} onclick={followLang}>↺</button></span>
+                            <input type="text" name="lang" value={c.it.lang} placeholder={labels.langPlaceholder} title={labels.langHint}
+                                   oninput={setItem} /></label>
+                    </div>
+                    <label class="fld"><span class="lab"><span>{labels.note}</span></span>
+                        <input type="text" name="note" value={c.it.note} placeholder={labels.noteTitle} oninput={setItem} /></label>
+                    <label class="fld" g:if={priced}><span class="lab"><span>{labels.price}</span><span class="r">{currency}</span></span>
+                        <input type="number" name="price" min="0" step="any" value={c.it.price} oninput={setItemPrice} /></label>
+                    <p class="hint" g:else>{labels.setPrice}</p>
+                    <button type="button" class="it danger leaveout" data-close onclick={leaveOut}>{labels.leaveOut}</button>
+                </div>
+            </g-popup>
+        </span>
+        <span class="cw" g:for={insertChips} g:item="c" key={c.key}>
+            <g-popup>
+                <button slot="trigger" type="button" class="chip insert" title={c.hint}>{c.name}</button>
+                <div class="menu">
+                    <label class="fld"><span class="lab"><span>{labels.name}</span></span>
+                        <input type="text" name="name" value={c.x.name} oninput={setInsert} /></label>
+                    <label class="fld"><span class="lab"><span>{labels.material}</span></span>
+                        <input type="text" name="material" value={c.x.material} placeholder={labels.materialPlaceholder}
+                               oninput={setInsert} /></label>
+                    <label class="fld"><span class="lab"><span>{labels.url}</span></span>
+                        <input type="text" name="url" value={c.x.url} oninput={setInsert} /></label>
+                    <button type="button" class="it danger" data-close onclick={leaveInsertOut}>{labels.leaveOut}</button>
+                </div>
+            </g-popup>
+        </span>
+        <span class="cw" g:if={sleeves.length}>
+            <g-popup>
+                <button slot="trigger" type="button" class="chip sleeves">{sleevesLabel}</button>
+                <div class="menu wide">
+                    <div class="srow" g:for={sleeves} g:item="r" key={r.key}>
+                        <input type="text" name="count" value={r.s.count} placeholder={labels.count} oninput={setSleeve} />
+                        <input type="text" name="brand" value={r.s.brand} placeholder={labels.brand} oninput={setSleeve} />
+                        <input type="text" name="size" value={r.s.size} placeholder={labels.size} oninput={setSleeve} />
+                        <input type="text" name="microns" value={r.s.microns} placeholder={labels.microns} oninput={setSleeve} />
+                        <button type="button" class="icon danger" title={labels.leaveOut} onclick={removeSleeve}>×</button>
+                    </div>
+                    <button type="button" class="it" onclick={addSleeve}>{labels.addSleeve}</button>
+                    <button type="button" class="it" g:if={sleevesTyped} onclick={followSleeves}>{labels.sleevesAuto}</button>
+                </div>
+            </g-popup>
+        </span>
+        <span class="cw">
+            <g-popup>
+                <button slot="trigger" type="button" class="add" onclick={newSearch}>{labels.add}</button>
+                <div class="menu">
+                    <input type="text" class="newitem" autofocus value={q} placeholder={labels.addPlaceholder} oninput={typeName} />
+                    <button type="button" class="it cand" g:for={candidates} g:item="c" key={c.key} data-close onclick={addOne}><span
+                              class="grow">{c.name}</span><span class="badge">{c.kindName}</span></button>
+                    <button type="button" class="it" g:for={freeText} g:item="f" key={f.kind} data-close
+                            onclick={addFree}>{f.label}</button>
+                    <button type="button" class="it" g:if={!sleeves.length} data-close onclick={addSleeve}>{labels.addSleeve}</button>
+                </div>
+            </g-popup>
+        </span>
     </div>
-    <button type="button" class="link" onclick={addItem}>{labels.addItem}</button>
-    <div class="switches">
-        <g-switch-toggle checked={offer.setOnly} label={labels.setOnly} hint={labels.setOnlyHint} onchange={setSetOnly}></g-switch-toggle>
-        <g-switch-toggle checked={offer.allIn} label={labels.allIn} hint={labels.allInHint} onchange={setAllIn}></g-switch-toggle>
-    </div>
-    <span class="k2">{labels.sleeves}</span>
-    <div class="irow" g:for={sleeves} g:item="r" key={r.key}>
-        <input type="text" name="count" class="sm" value={r.s.count} placeholder={labels.count} oninput={setSleeve} />
-        <input type="text" name="brand" value={r.s.brand} placeholder={labels.brand} oninput={setSleeve} />
-        <input type="text" name="size" value={r.s.size} placeholder={labels.size} oninput={setSleeve} />
-        <input type="text" name="microns" class="sm" value={r.s.microns} placeholder={labels.microns} oninput={setSleeve} />
-        <button type="button" class="icon danger" title={labels.removeItem} onclick={removeSleeve}>×</button>
-    </div>
-    <button type="button" class="link" onclick={addSleeve}>{labels.addSleeve}</button>
-    <template g:if={models}>
-        <span class="k2">{labels.inserts}</span>
-        <div class="irow" g:for={inserts} g:item="r" key={r.key}>
-            <input type="text" name="name" class="nm" value={r.x.name} placeholder={labels.insertName} oninput={setInsert} />
-            <input type="text" name="material" value={r.x.material} placeholder={labels.material} oninput={setInsert} />
-            <input type="text" name="url" value={r.x.url} placeholder={labels.url} oninput={setInsert} />
-            <button type="button" class="icon danger" title={labels.removeItem} onclick={removeInsert}>×</button>
-        </div>
-        <button type="button" class="link" onclick={addInsert}>{labels.addInsert}</button>
-    </template>
 </div>

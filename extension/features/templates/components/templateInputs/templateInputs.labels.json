@@ -17,6 +17,7 @@
         "onByDefault": "On unless the model says otherwise",
         "defaultHint": "Default text",
         "byFiles": "On by default when the model's files match: {rule}",
+        "bySleeves": "On by itself when the offer lists sleeves",
         "removeHint": "Remove the input (the template's text keeps its name)"
     },
     "pl": {
@@ -37,6 +38,7 @@
         "onByDefault": "Włączone, chyba że model mówi inaczej",
         "defaultHint": "Domyślny tekst",
         "byFiles": "Domyślnie włączone, gdy pliki modelu pasują: {rule}",
+        "bySleeves": "Włącza się sama, gdy ogłoszenie ma koszulki",
         "removeHint": "Usuń pole (tekst szablonu zachowa jego nazwę)"
     }
 }

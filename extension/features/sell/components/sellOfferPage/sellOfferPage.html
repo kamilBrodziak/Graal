@@ -11,7 +11,8 @@
             <g-menu-button class="putup" look="primary" label={labels.putUp} heading={labels.putUpHeading} items={putItems} align="right"
                            onpick={putUp}></g-menu-button>
             <button g:if={canSell} type="button" class="recordsale" onclick={openSale}>{labels.recordSale}</button>
-            <button type="button" class="danger" onclick={askRemove}>{labels.remove}</button>
+            <g-menu-button class="more" look="icon" label="⋯" hint={labels.moreHint} items={moreItems} align="right" onpick={more}>
+            </g-menu-button>
         </div>
     </div>
     <g-sell-sale-dialog g:if={selling} offer={offer} onclose={closeSale}></g-sell-sale-dialog>
@@ -19,27 +20,34 @@
         <a href="#/sell">{labels.back}</a>
         <span g:for={facts} g:item="f" key={f}>{f}</span>
     </div>
+    <div class="note" g:if={noteShown}>
+        <span class="muted" title={labels.noteHint}>{labels.note}</span>
+        <textarea rows="1" g:focus={noteAsked} value={offer.notes} placeholder={labels.notePlaceholder} title={labels.noteHint}
+                  onfocus={openNote} oninput={setNote} onblur={closeNote}></textarea>
+    </div>
     <div class="lay">
         <g-sell-offer-rail offer={offer}></g-sell-offer-rail>
         <div class="content">
             <g-confirm-bar g:if={asking} text={removeText} ok={labels.remove} danger oncancel={cancelAsk} onconfirm={removeIt}>
             </g-confirm-bar>
+            <g-sell-offer-listings offer={offer}></g-sell-offer-listings>
             <div class="fp">
                 <div class="form">
-                    <div class="fpanel" data-tab="contents" hidden={!on.contents}>
-                        <g-sell-offer-contents offer={offer}></g-sell-offer-contents>
-                    </div>
-                    <div class="fpanel" data-tab="price" hidden={!on.price}>
+                    <div class="fpanel" data-tab="offer" hidden={!on.offer}>
                         <g-sell-offer-price offer={offer}></g-sell-offer-price>
+                        <g-sell-offer-contents offer={offer}></g-sell-offer-contents>
+                        <g-sell-offer-condition offer={offer}></g-sell-offer-condition>
+                        <g-sell-offer-delivery offer={offer}></g-sell-offer-delivery>
+                        <g-sell-offer-options offer={offer}></g-sell-offer-options>
+                        <g-sell-offer-todo offer={offer}></g-sell-offer-todo>
                     </div>
                     <div class="fpanel" data-tab="description" hidden={!on.description}>
-                        <g-sell-offer-details offer={offer}></g-sell-offer-details>
+                        <p class="hint" g:if={langNote}>{langNote}</p>
+                        <g-sell-offer-section g:for={sections} g:item="s" key={s.id} data-sid={s.id} offer={offer} sec={s}>
+                        </g-sell-offer-section>
                     </div>
                     <div class="fpanel" data-tab="photos" hidden={!on.photos}>
                         <g-sell-offer-photos offer={offer}></g-sell-offer-photos>
-                    </div>
-                    <div class="fpanel" data-tab="listings" hidden={!on.listings}>
-                        <g-sell-offer-listings offer={offer}></g-sell-offer-listings>
                     </div>
                 </div>
                 <g-sell-preview offer={offer} template={template} onpicksection={pickSection}></g-sell-preview>

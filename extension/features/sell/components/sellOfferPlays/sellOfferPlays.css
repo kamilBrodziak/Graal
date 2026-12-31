@@ -1,0 +1,27 @@
+:host {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+.count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+}
+.count input {
+    width: 70px;
+}
+.grow {
+    flex: 1;
+}
+p {
+    margin: 0;
+}

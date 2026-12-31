@@ -1,60 +1,11 @@
-<div class="sec">
-    <h3>{labels.priceHeading}<span class="r" g:if={paid}>{paid}</span></h3>
-    <div class="f3">
-        <div class="fld">
-            <span class="lab"><span>{labels.total}</span></span>
-            <input type="number" min="0" step="any" name="amount" class="total" value={price.amount} placeholder={labels.totalPlaceholder}
-                   oninput={setAmount} />
-        </div>
-        <div class="fld">
-            <span class="lab"><span>{labels.currency}</span></span>
-            <select class="currency" value={price.currency} title={labels.currencyHint} onchange={pickCurrency}>
-                <option g:for={currencies} g:item="c" key={c.id} value={c.id}>{c.id}</option>
-            </select>
-        </div>
-        <div class="fld">
-            <span class="lab"><span>{labels.sum}</span></span>
-            <input type="number" min="0" step="any" name="sum" value={price.sum} title={labels.sumHint} oninput={setAmount} />
-        </div>
-    </div>
-    <p class="hint sugg" g:if={suggestion}>{suggestion} <button type="button" class="link use" onclick={useSuggested}>{labels.use}</button>
-    </p>
+<div class="sec price">
+    <input type="number" min="0" step="any" name="amount" class="total" value={price.amount} placeholder={labels.totalPlaceholder}
+           title={labels.total} aria-label={labels.total} oninput={setAmount} />
+    <select class="currency" value={price.currency} title={labels.currencyHint} aria-label={labels.currency} onchange={pickCurrency}>
+        <option g:for={currencies} g:item="c" key={c.id} value={c.id}>{c.id}</option>
+    </select>
     <g-switch-toggle class="neg" checked={price.negotiable} label={labels.negotiable} onchange={setNegotiable}></g-switch-toggle>
-    <div class="f2">
-        <div class="fld">
-            <span class="lab"><span>{labels.exchange}</span></span>
-            <select class="exchange" value={offer.exchange} onchange={pickExchange}>
-                <option g:for={modes} g:item="m" key={m.id} value={m.id}>{m.label}</option>
-            </select>
-        </div>
-        <div class="fld" g:if={wants}>
-            <span class="lab"><span>{labels.wanted}</span></span>
-            <input type="text" name="wanted" value={offer.wanted} placeholder={labels.wantedPlaceholder} oninput={setField} />
-        </div>
-    </div>
-</div>
-<div class="sec avail">
-    <h3>{labels.availHeading}</h3>
-    <p class="hint">{labels.availHint}</p>
-    <div class="f3">
-        <div class="fld">
-            <span class="lab"><span>{labels.copies}</span></span>
-            <input type="number" min="1" step="1" class="copies" value={copies} disabled={unlimited} oninput={setCopies} />
-        </div>
-        <div class="fld" g:if={toOrder}>
-            <span class="lab"><span>{labels.days}</span></span>
-            <input type="number" min="1" step="1" class="days" value={days} placeholder={labels.daysPlaceholder} oninput={setDays} />
-        </div>
-    </div>
-    <div class="switches">
-        <g-switch-toggle class="unlimited" checked={unlimited} label={labels.unlimited} hint={labels.unlimitedHint} onchange={setUnlimited}>
-        </g-switch-toggle>
-        <g-switch-toggle class="toorder" checked={toOrder} label={labels.toOrder} hint={labels.toOrderHint} onchange={setToOrder}>
-        </g-switch-toggle>
-    </div>
-    <p class="hint" g:if={stockNote}>{stockNote}</p>
-</div>
-<div class="sec">
-    <h3>{labels.notesHeading}</h3>
-    <textarea name="notes" rows="3" value={offer.notes} placeholder={labels.notesPlaceholder} oninput={setField}></textarea>
+    <span class="muted" g:if={paid}>{paid}</span>
+    <span class="muted sugg" g:if={suggestion} title={suggestionHint}>{suggestion} <button type="button" class="link use"
+                onclick={useSuggested}>{labels.use}</button></span>
 </div>

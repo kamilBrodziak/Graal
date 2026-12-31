@@ -1,0 +1,11 @@
+<div class="row">
+    <g-tab-bar look="pills" tabs={modes} active={offer.played} onpick={pickMode}></g-tab-bar>
+    <label class="count" g:if={exact}>
+        <input type="number" name="plays" min="0" step="1" value={offer.plays} oninput={setPlays} />
+        <span class="muted">{timesWord}</span>
+    </label>
+    <span class="grow"></span>
+    <button type="button" class="link small" g:if={changedHere} title={labels.backToAuto} onclick={followAgain}>↺</button>
+    <span class="badge accent" g:elseif={offer.played} title={labels.autoHint}>{labels.auto}</span>
+</div>
+<p class={noteCls}>{note}</p>

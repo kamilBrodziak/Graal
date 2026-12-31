@@ -15,7 +15,7 @@ README.md (short, for non-developers: see "Keeping README.md up to date"). Plann
    `npm run test:e2e` too for anything the user sees (it needs the project's `.venv` with Playwright:
    `python -m venv .venv` + `.venv\Scripts\pip install -r requirements-dev.txt`).
 3. The user's data lives in their Graal folder (`D:\3dPrints\_MyGrail_` on their machine): a folder per profile,
-   `profiles/<name>/` (the config folder: bgg.json, models/, templates/ (model/, sell/, list/), portals.json, sell.json,
+   `profiles/<name>/` (the config folder: bgg.json, models/, templates/ (model/, sell/, list/), portals.json, delivery.json, sell.json,
    inserts.json, orders.json, earnings.json, presets.json, forums.json, rules/orders.json, training/, backups/, logs/), and rates.json shared by all
    (core/data/profiles.js). Don't edit it while the app could be open; if you must, the app's
    merge keeps both sides – and a backup exists.
@@ -103,7 +103,7 @@ extension/
               games you don't have), buy-data, components/
     sell/     selling: the Market's Sell page (marketHead: the switch to Buy and Sales; #/sell, #/sell/<id>: offers.js, sell-data.js, sell.json in the config folder; Consider selling: consider.js, consider-data.js), the sell offer and list post templates (section
               templates: sections/ – scope, render, the move from the old template/; offer-sections: an offer's cards), the
-              sale portals (portals.json built in + the config folder's portals.json: Settings › Portals) and
+              sale portals (portals.json built in + the config folder's portals.json: Settings › Portals), the carriers (delivery.json, the same way: Settings › Delivery) and
               teaching a portal's "new offer" form (teaching, teach-sync, page/teach.js, teach/: the panel), putting an offer up
               there (fill, fill-sync, fill/: the panel filling the taught form), facts (a game's BGG facts
               to a portal's own options)

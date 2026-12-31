@@ -14,6 +14,7 @@
 //                              the move to section templates and the importer)
 //   templates/sell/v1.json …   the sell offer template's versions
 //   portals.json               your sale portals (added, taught, changed): merged over the built-in ones
+//   delivery.json              your carriers, their sizes and prices (changed, added, removed): merged the same way
 //   sell.json                  your sell offers: { offers: { <id>: offer } } (features/sell/offers.js), the games you
 //                              keep: { keep: { <game id>: the day they're suggested again } } (consider-data.js)
 //   presets.json               the presets your 3MFs name, the last update with them (features/presets)

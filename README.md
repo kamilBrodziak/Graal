@@ -20,7 +20,7 @@ and sell games on sale portals. Everything stays on your computer: no server, no
    - **Your profiles**: your Printables, MakerWorld and forum names, so Graal finds your listings.
    - **BoardGameGeek**: your username and an API token for the full collection (or import BGG's CSV export
      instead: no covers, plays one by one, designers, mechanics, descriptions, box sizes or missing expansions).
-   - **Languages**, **Currencies**, **Materials** (sleeves, your filaments and their prices), **Portals** (where you sell).
+   - **Languages**, **Currencies**, **Materials** (sleeves, your filaments and their prices), **Portals** (where you sell), **Delivery** (how you send, sizes and prices).
 6. Click **Sync** in the sidebar to bring in your games and published listings.
 
 To update, use **Settings › Update to <version>** (see [Updates](#updates)); in a git clone, `git pull` on `main`,
@@ -175,9 +175,17 @@ then click ↻ on Graal's card in `chrome://extensions`.
 
 - Write an offer from your collection: a game (with its expansions, upgrades, sleeves and insert), an expansion on its
   own, one of your upgrades, or one of your insert models (what it holds and its sleeves come from the model).
-- **Availability** (Price tab): how many copies you sell, **Unlimited** when you can get or make more, **Made to
-  order** with the days it takes; **Record a sale…** (on the offer and in the list) notes how
-  many sold and for how much, and can end the offer; the **Listings** tab is where you correct or remove a sale.
+- The offer follows your collection until it sells: the game's facts, your edition's language, its sleeves and how many times
+  you played it; what you type yourself stays (**↺** goes back).
+- **Condition** says the exact number of plays, a few, or new in shrink; without plays logged it asks you.
+- An offer's **Offer** tab has it all: the price, what it sells (click a part for its language, note or price, or to leave it out),
+  the condition, delivery, copies and exchange, and what's still open **Before you put it up**.
+- **Description**: type straight in the finished text; what you change belongs to this offer, and **Back to the template** drops it.
+- **Delivery** suggests each carrier's parcel size from the game's box, with its price; **Settings › Delivery** has the carriers you
+  use (InPost, Orlen, DPD, DHL, GLS, UPS, FedEx, or your own), their sizes and prices.
+- Copies: how many you sell, **Unlimited** when you can get or make more, **Made to order** with the days it takes.
+- Where it's listed is on top of the offer; **Record a sale…** (there and in the list) notes how many sold and for how much, and
+  can end the offer, and **Correct** changes or removes a sale.
 - A preview for each portal (OLX, Allegro Lokalnie, Vinted, the forum…) with **Copy**.
 - **Teach** a portal's "new offer" form once, then **Put up on…** fills it in for you.
 - A **list post** with all your offers in one post.
@@ -215,8 +223,7 @@ then click ↻ on Graal's card in `chrome://extensions`.
 - **Sell template** and **List post template**: what your sale offers say, and several offers in one post – sections
   of rich text like the model template's, each with a **Polish version** and a portal's own; **For offers** picks the
   kinds of offer (game, expansion, accessories, insert) a section is for; **Portals** sets their text style and titles.
-- On an offer's Description tab each section is a card: switch it off, tick what's true, give a delivery its price, or
-  **Edit for this offer** (**Use the template's text** brings the template's back).
+- Delivery in both is the carriers of **Settings › Delivery**, so a new price needs no change in the template.
 - **Month summary**, **Year summary** and **Want to buy** templates: what those posts say, in each language.
 - Sell templates and offers from before were moved when Graal updated; a copy is in the profile's
   `backups/before-sell-section-templates/`.

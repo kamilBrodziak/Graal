@@ -1,0 +1,61 @@
+<div class="sec">
+    <h3>{labels.heading}</h3>
+    <p class="hint">{labels.hint}</p>
+    <div class="carrier {r.cls}" g:for={rows} g:item="r" key={r.id} data-carrier={r.id}>
+        <div class="line">
+            <g-switch-toggle checked={r.c.on} hint={labels.onHint} onchange={setOn}></g-switch-toggle>
+            <span class="nm"><strong>{r.title}</strong><span class="badge" g:if={r.c.changed}>{labels.changed}</span></span>
+            <span class="prices"><span g:for={r.prices} g:item="p" key={p.key} title={p.hint}><span class="muted">{p.name}</span>
+                    {p.price}</span><span class="muted" g:if={r.noPrice}>{labels.noPrice}</span></span>
+            <span class="small muted from">{r.from}</span>
+            <button type="button" class="link edit" onclick={flipEdit}>{r.editLabel}</button>
+        </div>
+        <div class="editor" g:if={r.open}>
+            <div class="f3">
+                <label class="fld" g:for={r.names} g:item="l" key={l.id}><span class="lab"><span>{l.label}</span></span><input type="text"
+                           value={l.value} placeholder={l.placeholder} onchange={setName} /></label>
+                <label class="fld"><span class="lab"><span>{labels.checked}</span></span><input type="date" value={r.c.checked}
+                           onchange={setChecked} /></label>
+            </div>
+            <div class="sizes">
+                <div class="size head small muted">
+                    <span>{labels.size}</span><span>{labels.sides}</span><span>{labels.kg}</span><span>{r.c.currency}</span><span></span>
+                </div>
+                <div class="size" g:for={r.sizes} g:item="z" key={z.key}>
+                    <input type="text" name="size" value={z.s.name} placeholder={labels.sizePlaceholder} onchange={setSizeName} />
+                    <span class="sides"><input g:for={z.sides} g:item="d" key={d.n} type="number" min="0" step="any" value={d.value}
+                               onchange={setSide} /></span>
+                    <input type="number" name="kg" min="0" step="any" value={z.s.kg} onchange={setKg} />
+                    <input type="number" name="price" min="0" step="any" value={z.s.price} onchange={setPrice} />
+                    <button type="button" class="icon danger" title={labels.dropSize} onclick={dropSize}>×</button>
+                </div>
+            </div>
+            <div class="acts">
+                <button type="button" class="link addsize" onclick={addSize}>{labels.addSize}</button>
+                <span class="grow"></span>
+                <button type="button" class="link reset" g:if={r.c.changed} title={labels.resetHint} onclick={reset}>{labels.reset}</button>
+                <button type="button" class="link danger takeoff" onclick={takeOff}>{labels.remove}</button>
+            </div>
+        </div>
+    </div>
+    <div class="addrow">
+        <input type="text" class="newname" value={newName} placeholder={labels.newPlaceholder} oninput={typeName} />
+        <button type="button" class="addown" disabled={!canAdd} onclick={addOwn}>{labels.add}</button>
+    </div>
+    <template g:if={removed.length}>
+        <button type="button" class="link small removed" onclick={flipRemoved}>{removedLabel}</button>
+        <div g:if={showRemoved}>
+            <div class="gone" g:for={removed} g:item="x" key={x.id}>
+                <span class="grow">{x.name}</span>
+                <button type="button" class="link putback" onclick={putBack}>{labels.putBack}</button>
+                <button type="button" class="link danger" g:if={x.own} onclick={deleteOwn}>{labels.deleteOk}</button>
+            </div>
+        </div>
+    </template>
+</div>
+<div class="sec">
+    <h3>{labels.packingHeading}</h3>
+    <label class="pack"><input type="number" class="packing" min="0" step="0.5" value={packing} onchange={setPacking} />
+        <span>{labels.cm}</span></label>
+    <p class="hint">{labels.packingHint}</p>
+</div>

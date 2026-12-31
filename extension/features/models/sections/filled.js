@@ -1,5 +1,5 @@
 // @ts-check
-// A model's section as you edit it on the model page: its text filled in (your lines, features and updates as text;
+// A record's section as you edit it on its page – a model's here; an offer's: sell/sections/filled.js. On the model page: its text filled in (your lines, features and updates as text;
 // the model's figures – filament, bed – stay variables, so they follow the files), and what you typed put where it
 // belongs. The new text is compared line by line with the filled one:
 //   - a template's line gone or back: its yes / no input;
@@ -20,7 +20,8 @@ import { MODEL_VARS, modelScope } from "./scope.js";
  * @typedef {{ kind: string, depth: number, bb: string, src?: any, owner?: Owner }} Line
  * @typedef {{ key: string, index: number, sub: boolean }} Owner  the list's item a line is of ("features", "supports_custom", "update.items/2")
  * @typedef {{ inputs?: import("./scope.js").InputDef[], sections?: any[] }} Template
- * @typedef {{ template: Template, ctx: any, site: string, lang: string }} Where
+ * @typedef {{ template: Template, ctx: any, site: string, lang: string, scopeOf?: (record: any) => any, kept?: Set<string>, textLang?: string }} Where
+ *   an offer's section (sell/sections/filled.js): scopeOf its variables, kept the ones that stay, textLang the language's version of the text
  * @typedef {{ old: number | null, lines: Line[], same: boolean }} Item  one of a list's items as it reads now: the one it was
  */
 
@@ -29,9 +30,13 @@ const KEPT = new Set(
   MODEL_VARS.filter((v) => v.type !== "list" && v.type !== "yesno" && v.id !== "site").map((v) => v.id),
 );
 /** What the variables left in the text show. @param {Record<string, any>} scope @returns {Record<string, string>} */
-export const figures = (scope) =>
-  Object.fromEntries([...KEPT].map((k) => [k, String(scope[k] ?? "")]).filter(([, v]) => v));
-const OPTS = { trace: true, keep: (/** @type {string} */ p) => KEPT.has(p) };
+export const figures = (scope, kept = KEPT) =>
+  Object.fromEntries([...kept].map((k) => [k, String(scope[k] ?? "")]).filter(([, v]) => v));
+const optsFor = (kept = KEPT) => ({ trace: true, keep: (/** @type {string} */ p) => kept.has(p) });
+/** A record's variables where its text is shown. @param {any} record @param {Where} at */
+const scopeAt = (record, at) => (at.scopeOf ? at.scopeOf(record) : modelScope(record, at.template, at.ctx, at));
+/** A section's text there. @param {any} sec @param {Where} at */
+const textAt = (sec, at) => sectionTextFor(sec, at.site, at.textLang);
 const NOTES = /** @type {Record<string, string>} */ ({ expansions: "expansionNotes", upgrades: "upgradeNotes" });
 
 /** A list whose items are typed here: your lines, the features, an update's points (not the expansions: Basics has them). @param {string} list */
@@ -97,9 +102,9 @@ export function linesOf(nodes) {
   return out;
 }
 
-/** A section's text filled for editing: its text (the model's figures as variables) and its lines, each with where it's from. @param {string} text @param {any} scope */
-export function filled(text, scope) {
-  const nodes = /** @type {any[]} */ (fill(parse(text), scope, OPTS));
+/** A section's text filled for editing: its text (the model's figures as variables) and its lines, each with where it's from. @param {string} text @param {any} scope @param {Set<string>} [kept] */
+export function filled(text, scope, kept) {
+  const nodes = /** @type {any[]} */ (fill(parse(text), scope, optsFor(kept)));
   const lines = linesOf(nodes);
   lines.forEach((l, i) => {
     const item = l.src?.scope.$item;
@@ -112,13 +117,17 @@ export function filled(text, scope) {
   return { text: serialize(/** @type {any} */ (nodes)), lines };
 }
 
-/** The version of a section a site shows, and which it is ("" every site's). @param {any} sec @param {string} site */
-const versionOf = (sec, site) => (sec.variants?.[site] !== undefined ? site : "");
+/** Where the version of a section shown there is kept: a site's own, a language's, or null (every site's). @param {any} sec @param {Where} at */
+const versionOf = (sec, at) =>
+  sec.variants?.[at.site] !== undefined
+    ? { map: "variants", key: at.site }
+    : at.textLang && sec.langs?.[at.textLang] !== undefined
+      ? { map: "langs", key: at.textLang }
+      : null;
 
 /** What the model page shows of a section: filled, of the version its site gets. @param {any} model @param {any} sec @param {Where} at */
 export function sectionFilled(model, sec, at) {
-  const scope = modelScope(model, at.template, at.ctx, at);
-  return filled(sectionTextFor(ownSection(model, sec.id) || sec, at.site), scope);
+  return filled(textAt(ownSection(model, sec.id) || sec, at), scopeAt(model, at), at.kept);
 }
 
 /** Whether two texts read the same (blank lines and spaces aside). @param {string} a @param {string} b */
@@ -137,12 +146,12 @@ function switchOf(node, template) {
 
 /**
  * The template's lines a section doesn't show because the model switched them off: [{ id: the input, line }].
- * @param {string} text @param {any} scope @param {Template} template
+ * @param {string} text @param {any} scope @param {Template} template @param {Set<string>} [kept]
  */
-export function offLines(text, scope, template) {
+export function offLines(text, scope, template, kept) {
   const off = (template.inputs || []).filter((i) => i.kind === "yesno" && !scope[i.id]).map((i) => i.id);
   if (!off.length) return [];
-  const all = filled(text, { ...scope, ...Object.fromEntries(off.map((id) => [id, true])) });
+  const all = filled(text, { ...scope, ...Object.fromEntries(off.map((id) => [id, true])) }, kept);
   return all.lines
     .filter((l) => !l.owner && l.src)
     .map((line) => ({ id: switchOf(line.src.node, template), line }))
@@ -170,10 +179,10 @@ function markdown(nodes) {
 }
 const mdOf = (/** @type {string} */ bb) => markdown(parse(bb));
 
-/** What can be typed over in a template's line: text inputs, a feature's name and text, an expansion's or upgrade's note. @param {any} src @param {Template} template */
-function editable(src, template) {
+/** What can be typed over in a template's line: text inputs, a feature's name and text, an expansion's or upgrade's note. @param {any} src @param {Where} at */
+function editable(src, { template, scopeOf }) {
   const item = src.scope.$item;
-  const fields = item?.list === "features" ? ["title", "text"] : NOTES[item?.list] ? ["note"] : [];
+  const fields = scopeOf ? [] : item?.list === "features" ? ["title", "text"] : NOTES[item?.list] ? ["note"] : [];
   return varsIn([src.node]).filter(
     (p) =>
       template.inputs?.some((i) => i.id === p && (i.kind === "text" || i.kind === "longtext")) ||
@@ -183,10 +192,10 @@ function editable(src, template) {
 
 /**
  * The values a line has now, read against its template line: tried with each of its values there or empty (an empty
- * one often takes words around it along). -> { path: value } or null @param {any} src @param {string} bb @param {Template} template
+ * one often takes words around it along). -> { path: value } or null @param {any} src @param {string} bb @param {Where} at
  */
-function readValues(src, bb, template) {
-  const paths = editable(src, template);
+function readValues(src, bb, at) {
+  const paths = editable(src, at);
   if (!paths.length || paths.length > 4) return null;
   const { scope } = src;
   const valueOf = (/** @type {string} */ p) => p.split(".").reduce((o, k) => o?.[k], scope);
@@ -200,7 +209,7 @@ function readValues(src, bb, template) {
       const [as, field] = p.split(".");
       probe[as] = field ? { ...probe[as], [field]: token } : token;
     });
-    const line = linesOf(fill([{ t: "tag", name: "list", arg: "", kids: [src.node] }], probe, OPTS))[0]?.bb;
+    const line = linesOf(fill([{ t: "tag", name: "list", arg: "", kids: [src.node] }], probe, optsFor(at.kept)))[0]?.bb;
     if (!line) continue;
     /** @type {string[]} */
     const order = [];
@@ -377,8 +386,8 @@ function common(a, b) {
  * @param {any} model @param {string} text the section's text (the template's, or the model's own) @param {string} typed @param {Where} at
  */
 function mapped(model, text, typed, at) {
-  const scope = modelScope(model, at.template, at.ctx, at);
-  const was = filled(text, scope).lines;
+  const scope = scopeAt(model, at);
+  const was = filled(text, scope, at.kept).lines;
   const nodes = parse(typed);
   const now = linesOf(nodes);
   const whole = wholeInput(text, at.template);
@@ -415,7 +424,7 @@ function wholeValue(model, id, nodes, text, at) {
 
 /** The section filled again reads as the lines typed. @param {any} m @param {string} text @param {Line[]} now @param {Where} at */
 function readsAs(m, text, now, at) {
-  const got = filled(text, modelScope(m, at.template, at.ctx, at)).lines;
+  const got = filled(text, scopeAt(m, at), at.kept).lines;
   return (
     got.length === now.length &&
     got.every((l, i) => {
@@ -438,7 +447,7 @@ function placed(model, was, now, fallback, text, scope, at) {
   const values = [];
   /** @type {Record<string, boolean>} */
   const switches = {};
-  const back = offLines(text, scope, at.template);
+  const back = offLines(text, scope, at.template, at.kept);
   const touched = new Set();
   let [i, j] = [0, 0];
   for (const [ti, tj] of pairs) {
@@ -475,9 +484,7 @@ function placed(model, was, now, fallback, text, scope, at) {
       i++;
       const next = left[0]?.line;
       const got =
-        next && o.src && next.kind === o.kind && next.depth === o.depth
-          ? readValues(o.src, next.bb, at.template)
-          : null;
+        next && o.src && next.kind === o.kind && next.depth === o.depth ? readValues(o.src, next.bb, at) : null;
       if (got) {
         values.push({ src: o.src, values: got });
         left.shift();
@@ -548,32 +555,32 @@ export function editSection(model, sec, typed, at) {
   const own = ownSection(model, sec.id);
   const keys = (/** @type {Line[]} */ lines) => lines.map(keyOf).join("\n");
   if (!own && keys(sectionFilled(model, sec, at).lines) === keys(linesOf(parse(typed)))) return model;
-  if (!own || onlyThis(own, sec, at.site)) {
-    const m = mapped(model, sectionTextFor(sec, at.site), typed, at);
+  if (!own || onlyThis(own, sec, at)) {
+    const m = mapped(model, textAt(sec, at), typed, at);
     if (m) {
       if (own) useTemplateText(m.sections[sec.id]);
       return m;
     }
   }
   if (own && !readsSame(typed, sectionFilled(model, sec, at).text)) {
-    const m = mapped(model, sectionTextFor(own, at.site), typed, at);
+    const m = mapped(model, textAt(own, at), typed, at);
     if (m) return m;
   }
   const m = structuredClone(model);
   const st = ((m.sections ||= {})[sec.id] ||= {});
   if (!own) customize(st, sec);
-  const v = versionOf(st, at.site);
-  if (v) st.variants[v] = typed;
+  const v = versionOf(st, at);
+  if (v) st[v.map][v.key] = typed;
   else st.text = typed;
   return m;
 }
 
 /** The model's own text differs from the template it came from only in this site's version (and the template is still that). */
-function onlyThis(/** @type {any} */ own, /** @type {any} */ sec, /** @type {string} */ site) {
+function onlyThis(/** @type {any} */ own, /** @type {any} */ sec, /** @type {Where} */ at) {
   if (!own.base || !sameText(own.base, sec)) return false;
   const x = structuredClone(own);
-  const v = versionOf(sec, site);
-  if (v) (x.variants ||= {})[v] = sec.variants[v];
+  const v = versionOf(sec, at);
+  if (v) (x[v.map] ||= {})[v.key] = sec[v.map][v.key];
   else x.text = sec.text;
   return sameText(x, sec);
 }
